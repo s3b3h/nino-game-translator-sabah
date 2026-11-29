@@ -157,7 +157,9 @@ async function askGemini(env, model, lang, lines, context, timeoutMs, fetcher, m
 }
 
 /** DeepL hedef dil kodları (Nino dili → DeepL). */
-const DEEPL_LANGS = { tr: "TR", ar: "AR", id: "ID", nl: "NL", vi: "VI", th: "TH" };
+const DEEPL_LANGS = { tr: "TR", ar: "AR", id: "ID", nl: "NL", vi: "VI", th: "TH", ja: "JA" };
+/** DeepL hitap biçimi: gündelik ("prefer_less"); Japoncada kibar です/ます ("prefer_more"). */
+const DEEPL_FORMALITY = { ja: "prefer_more" };
 
 /** DeepL (çeviri motoru, model yok): "deepl:free". Bağlam satırları `context` olarak verilir (ücretlendirilmez). */
 async function askDeepL(env, lang, lines, context, timeoutMs, fetcher) {
@@ -168,7 +170,7 @@ async function askDeepL(env, lang, lines, context, timeoutMs, fetcher) {
     text: lines,
     source_lang: "EN",
     target_lang: target,
-    formality: "prefer_less",
+    formality: DEEPL_FORMALITY[lang] ?? "prefer_less",
     ...(context.length ? { context: context.join("\n") } : {}),
   }, timeoutMs, fetcher);
   const texts = (data.translations ?? []).map((t) => t.text);
@@ -181,7 +183,7 @@ async function askDeepL(env, lang, lines, context, timeoutMs, fetcher) {
  * (varsayılan 8.000) dolunca o gün hiç çağrılmaz. m2m100: milyon jeton başına 31.050 nöron (girdi ve çıktı ayrı).
  */
 export const WORKERS_AI_NEURONS_PER_TOKEN = 31050 / 1_000_000;
-const M2M_LANGS = { tr: "turkish", ar: "arabic", hi: "hindi", id: "indonesian", th: "thai", vi: "vietnamese", ur: "urdu", bn: "bengali", ms: "malay", nl: "dutch" };
+const M2M_LANGS = { tr: "turkish", ar: "arabic", hi: "hindi", id: "indonesian", th: "thai", vi: "vietnamese", ur: "urdu", bn: "bengali", ms: "malay", nl: "dutch", ja: "japanese" };
 
 /** Tahmini nöron: girdi + çıktı jetonu (≈ 3 harf bir jeton, Türkçe çıktı biraz uzun; bol tutulur). */
 export function workersAiEstimate(lines) {

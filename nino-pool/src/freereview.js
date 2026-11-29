@@ -32,10 +32,13 @@ export function reviewChain(env) {
 const PLACEHOLDER = /⟦[^⟧]*⟧/gu;
 const LABEL = /^([^:\n]{1,30}):\s/u;
 const ARABIC = /[؀-ۿ]/u;
+/** Japon yazısı: hiragana, katakana, kanji. */
+const JAPANESE = /[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff]/u;
 /** Küfür izi: eski çeviride varken öneride yoksa küfür yumuşatılmış demektir (ücretsiz modellerin sık hatası). */
 const SWEAR = {
   tr: /(sik|amına|amın|amcık|orospu|piç|göt|bok|kaltak|sürtük|yarra|taşak|\blan\b|lanet)/iu,
   ar: /(لعن|عاهر|قضيب|تبا|تبً|الجحيم|حقير|ابن ال|مؤخر|قذر|كس|ضاجع|خرا)/u,
+  ja: /(クソ|くそ|糞|ちくしょう|チクショウ|畜生|てめえ|テメエ|野郎|ふざけ|ぶっ殺|くたばれ|ビッチ|売女|クズ|カス(?!タ))/u,
 };
 
 function bag(text, re) {
@@ -64,13 +67,16 @@ export function reviewGuard(source, before, after, lang) {
   const la = [...a].length;
   const ls = [...String(source)].length;
   const lb = [...b].length;
-  if (la > Math.max(ls * 2.2, lb * 2) + 10 || la < Math.min(ls * 0.3, lb * 0.5)) return "uzunluk";
+  // Japonca harf sayısıyla İngilizceden çok kısadır ("Where are you going?" → "どこへ行くの？"): alt sınır gevşek.
+  const floor = lang === "ja" ? 0.12 : 0.3;
+  if (la > Math.max(ls * 2.2, lb * 2) + 10 || la < Math.min(ls * floor, lb * 0.5)) return "uzunluk";
   if (a === String(source).trim() && b !== String(source).trim()) return "çevrilmemiş";
   if (lang === "ar" && ARABIC.test(b) && !ARABIC.test(a)) return "yazı";
   // Arapçada adlar Arap harfiyle yazılır: öneri Latin harfli sözcük eklemesin ("كيرك" → "Kirk").
   const latin = (t) => (t.match(/[A-Za-z]{2,}/g) ?? []).length;
   if (lang === "ar" && latin(a) > latin(b)) return "yazı";
-  if (/zenci|زنجي/iu.test(a)) return "sözcük";
+  if (lang === "ja" && JAPANESE.test(b) && !JAPANESE.test(a)) return "yazı";
+  if (/zenci|زنجي|黒んぼ|ニガー/iu.test(a)) return "sözcük";
   const swear = SWEAR[lang];
   if (swear && swear.test(b) && !swear.test(a)) return "küfür";
   if (/&(amp|quot|lt|gt|#\d+);/.test(a)) return "html";

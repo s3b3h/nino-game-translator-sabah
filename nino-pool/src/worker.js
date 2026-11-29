@@ -161,7 +161,8 @@ export async function handle(request, env, now = Math.floor(Date.now() / 1000), 
     if (!env.EXPORT_TOKEN) return json(503, { ok: false, error: "export_disabled" });
     if (!authorized(request, env)) return json(401, { ok: false, error: "unauthorized" });
     const chunks = Math.min(10, Math.max(1, Number(url.searchParams.get("chunks")) || 2));
-    const lang = url.searchParams.get("lang") === "ar" ? "ar" : "tr";
+    const lang = String(url.searchParams.get("lang") ?? "tr").toLowerCase().split(/[-_]/)[0] || "tr";
+    if (!LANGUAGES[lang]) return json(400, { ok: false, error: "bad_lang" });
     return json(200, { ok: true, lang, ...(await batchTranslate(env.DB, env, now, { maxChunks: chunks, lang })) });
   }
 
@@ -170,7 +171,8 @@ export async function handle(request, env, now = Math.floor(Date.now() / 1000), 
     if (!env.EXPORT_TOKEN) return json(503, { ok: false, error: "export_disabled" });
     if (!authorized(request, env)) return json(401, { ok: false, error: "unauthorized" });
     const chunks = Math.min(10, Math.max(1, Number(url.searchParams.get("chunks")) || 2));
-    const lang = url.searchParams.get("lang") === "ar" ? "ar" : "tr";
+    const lang = String(url.searchParams.get("lang") ?? "tr").toLowerCase().split(/[-_]/)[0] || "tr";
+    if (!LANGUAGES[lang]) return json(400, { ok: false, error: "bad_lang" });
     return json(200, { ok: true, lang, ...(await freeReview(env.DB, env, now, { maxChunks: chunks, lang })) });
   }
 

@@ -139,8 +139,8 @@ bölümleriyle çelişirse o iki bölüm doğrudur (güncel uygulamaların gerç
 - Capture card + monitör: Mac/Windows'ta görüntü kaynağı Capture Card, altyazının yeri bilgisayar ekranı; PS5'te HDCP kapalı.
 
 ## Diller
-- 11 çeviri dili: Türkçe, Arapça, Hintçe, Endonezce, Tayca, Vietnamca, Urduca, Bengalce, Malayca, Filipince,
-  Felemenkçe. Uygulamanın menüleri de seçilen dile geçer.
+- 12 çeviri dili: Türkçe, Arapça, Hintçe, Endonezce, Tayca, Vietnamca, Urduca, Bengalce, Malayca, Filipince,
+  Felemenkçe, Japonca. Uygulamanın menüleri de seçilen dile geçer.
 - Ücretsiz çeviri hangi dili destekler: Mac ve iPhone'da Apple'ın çevirisi (Urduca, Bengalce, Filipince yok; onlar için
   yapay zekâ motoru, Gemini ücretsiz). Android'de Google ML Kit (11 dilin hepsi). Windows'ta Türkçe, Arapça, Hintçe,
   Endonezce, Vietnamca, Felemenkçe ücretsiz; Tayca, Urduca, Bengalce, Malayca, Filipince için yapay zekâ motoru gerekir.

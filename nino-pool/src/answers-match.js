@@ -24,6 +24,9 @@ const THAI = /[฀-๿]/;
 const ARABIC = /[؀-ۿ]/;
 const DEVANAGARI = /[ऀ-ॿ]/;
 const BENGALI = /[ঀ-৿]/;
+/** Japonca: hiragana/katakana kesin Japonca; yalnız kanji (Çince de olabilir) uygulama dili Japoncaysa. */
+const KANA = /[\u3040-\u30ff]/;
+const HAN = /[\u4e00-\u9fff]/;
 const LANG_ALIASES = { tl: "fil", in: "id" };
 const MAX_DIRECT_WORDS = 14;
 
@@ -80,8 +83,12 @@ export function scriptLang(text, appLang) {
   if (DEVANAGARI.test(text)) return "hi";
   if (BENGALI.test(text)) return "bn";
   if (ARABIC.test(text)) return appLang === "ur" ? "ur" : "ar";
+  if (KANA.test(text) || (appLang === "ja" && HAN.test(text))) return "ja";
   return null;
 }
+
+/** Eşit güçteki tetikleyicilerde dil önceliği: uygulama dili, İngilizce, öbürleri. Uygulama dili yoksa ilk gelen. */
+const langRank = (lang, appLang) => (!appLang ? 0 : lang === appLang ? 0 : lang === "en" ? 1 : 2);
 
 const flat = (text) => String(text ?? "").replace(/\s+/g, " ").trim();
 
@@ -164,7 +171,9 @@ export function matchAnswer(library, input) {
     for (const trigger of entry.triggers) {
       const s = score(trigger, words, joined);
       if (s.coverage === 0) continue;
-      if (!best || s.value > best.value + 1e-9 || (Math.abs(s.value - best.value) < 1e-9 && trigger.lang === appLang)) {
+      // Eşit güçte: önce uygulama dili, sonra İngilizce ("PS5 TV" Türkçe ve İngilizce tetikleyicide de var; Japonca
+      // uygulamaya Türkçe cevap gitmesin).
+      if (!best || s.value > best.value + 1e-9 || (Math.abs(s.value - best.value) < 1e-9 && langRank(trigger.lang, appLang) < langRank(best.trigger.lang, appLang))) {
         best = { ...s, trigger };
       }
     }
@@ -174,9 +183,12 @@ export function matchAnswer(library, input) {
   candidates.sort((a, b) => b.value - a.value);
   const top = candidates[0];
 
-  const lang = top.trigger.lang === "*"
+  let lang = top.trigger.lang === "*"
     ? (previous?.lang ?? (top.entry.reply?.[appLang] ? appLang : null) ?? scriptLang(last.text, appLang) ?? "en")
     : top.trigger.lang;
+  // Japonca yazılmış mesaj (Latin harfli "PS5 TV" tetikleyicisine uysa da) başka dilde hazır cevap almaz: o dilde
+  // cevap yoksa hazır cevap modele ipucu olur, model Japonca yazar.
+  if (lang !== "ja" && scriptLang(last.text, appLang) === "ja") lang = "ja";
   const group = platformGroup(input.platform);
   // Platforma özel cevap varsa genel cevap o platformda yanlıştır (ör. iPhone'da olmayan ayar): o dilde yazılmamışsa
   // hazır cevap verilmez, model platform cevabını ipucu alıp kullanıcının dilinde yazar.

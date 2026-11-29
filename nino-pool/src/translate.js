@@ -61,7 +61,7 @@ const FALLBACK_MICRO_USD = 20000;
 
 export const LANGUAGES = Object.freeze({
   tr: "Turkish", ar: "Arabic", hi: "Hindi", id: "Indonesian", th: "Thai", vi: "Vietnamese",
-  ur: "Urdu", bn: "Bengali", ms: "Malay", tl: "Filipino (Tagalog)", nl: "Dutch",
+  ur: "Urdu", bn: "Bengali", ms: "Malay", tl: "Filipino (Tagalog)", nl: "Dutch", ja: "Japanese",
 });
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -91,6 +91,7 @@ const LANGUAGE_NOTES = {
   ].join("\n"),
   ar: "Use natural spoken Modern Standard Arabic suitable for game subtitles.",
   nl: "Use informal \"je/jij\" unless clearly formal.",
+  ja: "Japanese: natural Japanese game subtitles, polite です/ます form by default (narration, UI prompts, objectives, strangers); keep rough speakers rough (casual form, swearing like クソ / ちくしょう / てめえ at the same intensity) where the English is slangy. Write names of people, places, brands and missions in Latin letters exactly as in the English (Jason, Lucia, Vice City), not katakana. Use Japanese punctuation 、。！？ (full-width), no spaces between words. Keep placeholders like ⟦T1⟧ exactly. \"nigga\" → お前 / 相棒 / あいつ, never a racial word.",
 };
 
 /**
@@ -106,6 +107,7 @@ export function compactInstructions(lang) {
     "Controller buttons are PlayStation 5: LB → L1, RB → R1, LT → L2, RT → R2 (OCR \"LI\" = L1, \"RI\" = R1).",
     lang === "tr" ? "Turkish: role labels in Turkish (Local: → Yerli:, Locals: → Yerliler:, Stranger: → Yabancı:, Cop: → Polis:, Tourist: → Turist:, Clerk: → Tezgâhtar:), name labels unchanged; informal \"sen\"; street slang where the English is slangy (bro → kanka, dude → lan/abi); \"Fuck!\" → \"Siktir!\", \"What the fuck?\" → \"Ne halt?\", \"motherfucker\" → \"orospu çocuğu\", \"shit\" → \"bok\"; \"fuck around\" = dalga geçmek. \"nigga\" is never \"zenci\": address → kanka / lan, noun → herif, plural → herifler." : "",
     lang === "ar" ? "Arabic: Modern Standard Arabic (فصحى) for every line, never a dialect (no Egyptian/Levantine words like ده، دايمًا، عايز). Address Lucia with feminine forms. \"nigga\" → يا صاح / الرجل, never a racial word." : "",
+    lang === "ja" ? "Japanese: natural Japanese game subtitles, polite です/ます form by default (narration, UI prompts, objectives, strangers); keep rough speakers rough (casual form, swearing like クソ / ちくしょう / てめえ at the same intensity) where the English is slangy. Write names of people, places, brands and missions in Latin letters exactly as in the English (Jason, Lucia, Vice City), not katakana. Use Japanese punctuation 、。！？ (full-width), no spaces between words. Keep placeholders like ⟦T1⟧ exactly. \"nigga\" → お前 / 相棒 / あいつ, never a racial word." : "",
     "Output only the translations.",
   ].filter(Boolean).join("\n");
 }
