@@ -180,3 +180,9 @@ test("/v1/assistant: Japonca soru modele Japonca uygulama diliyle gider; sınır
   assert.equal(busy.reply, ANSWERS.busy.ja);
   assert.equal(calls.length, 2);
 });
+
+import { packId } from "../src/packs.js";
+test("packId önekini iki kez eklemez", () => {
+  assert.equal(packId("pool-pool-grand-theft-auto-vi"), "pool-grand-theft-auto-vi");
+  assert.equal(packId("grand-theft-auto-vi"), "pool-grand-theft-auto-vi");
+});

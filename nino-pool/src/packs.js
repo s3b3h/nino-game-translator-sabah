@@ -85,7 +85,9 @@ const ROMAN = new Set(["ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x", "
 
 /** Havuzun oyun kimliğinden paket kimliği: `grand-theft-auto-vi` → `pool-grand-theft-auto-vi`; uymuyorsa null. */
 export function packId(game) {
-  const slug = String(game ?? "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+/, "").slice(0, 59).replace(/-+$/, "");
+  // Uygulamalar paket kimliğini (pool-…) oyun kimliği diye gönderebiliyor; önek iki kez eklenmesin.
+  const slug = String(game ?? "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+/, "").replace(/^(?:pool-)+/, "")
+    .slice(0, 59).replace(/-+$/, "");
   if (!slug) return null;
   const id = `pool-${slug}`;
   return PACK_ID.test(id) ? id : null;
