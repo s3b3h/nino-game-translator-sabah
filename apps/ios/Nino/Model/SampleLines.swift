@@ -31,6 +31,7 @@ enum SampleLines {
         "ms": ["Siapa di sana?", "Mereka datang. Jangan sampai dilihat.", "Naik ke bumbung. Sekarang!"],
         "tl": ["Sino'ng nandiyan?", "Paparating na sila. Huwag kang magpapakita.", "Umakyat ka sa bubong. Ngayon na!"],
         "nl": ["Wie is daar?", "Ze komen eraan. Blijf uit het zicht.", "Ga naar het dak. Nu!"],
+        "ja": ["そこにいるのは誰だ？", "奴らが来る。見つからないように隠れろ。", "屋上へ行け。今すぐだ！"],
     ]
 
     /// Hedef dilin örnekleri: üç satırlık listesi olan dillerde o, yoksa Türkçe ya da Arapça altılı liste.

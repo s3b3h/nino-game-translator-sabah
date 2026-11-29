@@ -26,6 +26,7 @@ enum Languages {
         Choice(code: "ms", name: "Bahasa Melayu", flag: "🇲🇾", englishName: "Malay"),
         Choice(code: "tl", name: "Filipino", flag: "🇵🇭", englishName: "Filipino"),
         Choice(code: "nl", name: "Nederlands", flag: "🇳🇱", englishName: "Dutch"),
+        Choice(code: "ja", name: "日本語", flag: "🇯🇵", englishName: "Japanese"),
     ]
 
     /// "tr-TR" → "tr"; "fil" → "tl".

@@ -26,6 +26,7 @@
 		<string>ms</string>
 		<string>fil</string>
 		<string>nl</string>
+		<string>ja</string>
 	</array>
 	<key>CFBundleName</key>
 	<string>$(PRODUCT_NAME)</string>

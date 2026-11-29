@@ -2,9 +2,9 @@
 // Copyright (C) 2026 Nino contributors
 package com.ninotranslator.core.translation
 
-/** Seçilebilen 11 hedef dil (ceviri.md 2). Kod ayarın ilk iki harfidir. */
+/** Seçilebilen 12 hedef dil (ceviri.md 2). Kod ayarın ilk iki harfidir. */
 enum class TargetLanguage(val code: String) {
-    TR("tr"), AR("ar"), HI("hi"), ID("id"), TH("th"), VI("vi"), UR("ur"), BN("bn"), MS("ms"), TL("tl"), NL("nl");
+    TR("tr"), AR("ar"), HI("hi"), ID("id"), TH("th"), VI("vi"), UR("ur"), BN("bn"), MS("ms"), TL("tl"), NL("nl"), JA("ja");
 
     val isTurkish: Boolean get() = this == TR
     /** Havuzda oyun paketi olan diller (Türkçe ve Arapça). */
@@ -18,6 +18,8 @@ enum class TargetLanguage(val code: String) {
             TH -> { cp -> Character.UnicodeScript.of(cp) == Character.UnicodeScript.THAI }
             HI -> { cp -> Character.UnicodeScript.of(cp) == Character.UnicodeScript.DEVANAGARI }
             BN -> { cp -> Character.UnicodeScript.of(cp) == Character.UnicodeScript.BENGALI }
+            // Hiragana/katakana kesin işarettir; yalnız kanji Çince de olabilir ama kaynak İngilizce, yeter.
+            JA -> return text.codePoints().anyMatch(::isJapanese)
             else -> return false
         }
         return text.codePoints().anyMatch { Character.isLetter(it) && script(it) }
@@ -41,6 +43,10 @@ enum class TargetLanguage(val code: String) {
         }
 
         /** Anahtarlı çeviri hizmetinin (DeepL) desteklediği hedefler. */
-        val DEEPL_TARGETS = setOf(TR, AR, ID, TH, VI, NL)
+        val DEEPL_TARGETS = setOf(TR, AR, ID, TH, VI, NL, JA)
+
+        /** Japonca yazı: hiragana, katakana (ses uzantıları ve yarım genişlik dahil), ortak kanji. */
+        fun isJapanese(cp: Int): Boolean =
+            cp in 0x3040..0x30FF || cp in 0x31F0..0x31FF || cp in 0xFF66..0xFF9F || cp in 0x4E00..0x9FFF
     }
 }

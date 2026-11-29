@@ -214,3 +214,14 @@ private struct FakeDevice: TranslationProvider {
         try result.get()
     }
 }
+
+/// Apple dil çifti durumu → ana ekran uyarısı: yalnız indirilebilir çift "paket eksik"tir.
+final class TranslatorReadinessMappingTests: XCTestCase {
+    func testUnsupportedPairIsNotPackMissing() {
+        XCTAssertEqual(TranslatorReadinessCheck.readiness(status: .installed, source: "en", target: "ja"), .ready)
+        XCTAssertEqual(TranslatorReadinessCheck.readiness(status: .supported, source: "en", target: "ja"),
+                       .languagePackMissing(source: "en", target: "ja"))
+        XCTAssertEqual(TranslatorReadinessCheck.readiness(status: .unsupported, source: "en", target: "ur"),
+                       .unsupported(source: "en", target: "ur", systemHasTranslator: true))
+    }
+}

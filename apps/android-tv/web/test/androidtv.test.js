@@ -14,13 +14,16 @@ const vm = require('node:vm');
 const SOURCE = fs.readFileSync(path.join(__dirname, '..', 'androidtv.js'), 'utf8');
 
 function element() {
-  return { className: '', style: {}, appendChild() {}, setAttribute() {}, querySelector: () => element(),
+  const found = {};
+  return { className: '', style: {}, appendChild() {}, setAttribute() {},
+    querySelector: (selector) => found[selector] || (found[selector] = element()),
     querySelectorAll: () => [], textContent: '' };
 }
 
 /** androidtv.js'i sahte bir sayfada yükler. mode: inapp | overlay | home | permission. */
 function load(mode, extra) {
   const calls = [];
+  const created = [];
   const webLinks = [];
   const stored = Object.assign({}, (extra && extra.stored) || {});
   const protocol = {
@@ -75,8 +78,9 @@ function load(mode, extra) {
     now = until;
   };
   const window = {
-    navigator: { language: 'tr-TR' },
-    document: { createElement: element, head: element(), body: element(), addEventListener() {} },
+    navigator: { language: (extra && extra.language) || 'tr-TR' },
+    document: { createElement: () => { const el = element(); created.push(el); return el; }, head: element(), body: element(),
+      addEventListener() {} },
     setTimeout: fakeSetTimeout, clearTimeout: fakeClearTimeout,
     Nino: { Link: FakeWebLink, protocol },
     NinoNative: {
@@ -104,7 +108,7 @@ function load(mode, extra) {
     onDrop: () => { drops++; },
     onTvAddress() {},
   });
-  return { window, link, web: webLinks[0], calls, statuses, commands, drops: () => drops, advance };
+  return { window, link, web: webLinks[0], calls, statuses, commands, created, drops: () => drops, advance };
 }
 
 // Sayfanın sıfır süreli zamanlayıcıları (kurulum, bekleme) için saati biraz ilerletir.
@@ -292,4 +296,19 @@ test('aynı gönderici iki yoldan: yeni yol (47800) açıkken eski yol yeniden b
   t.web.o.onCommand({ kind: 'show', text: 'eski yoldan' });
   assert.strictEqual(t.commands.length, 0);
   assert.ok(t.calls.includes('legacyLinked false'));
+});
+
+test('Japonca TV: ana ekran İngilizce, Japonca altyazı ortak sayfaya olduğu gibi gider', () => {
+  const t = load('home', { language: 'ja-JP' });
+  t.window.NINO_PLATFORM.init();
+  tick(t);
+  const welcome = t.created.find((el) => el.id === 'nino-welcome');
+  assert.ok(welcome, 'ana ekran kurulmadı');
+  assert.strictEqual(welcome.querySelector('.foot').textContent.split('  ·  ')[0], 'Back button: exit');
+  const text = 'この街には彼を見守る誰かが必要だ。「お前もそれは俺と同じくらいよく分かっているはずだ」と彼は言った。';
+  t.window.ninoAndroid.receive({ type: 'link', open: true });
+  t.window.ninoAndroid.receive({ type: 'show', id: 3, text });
+  const shown = t.commands.filter((c) => c.kind === 'show');
+  assert.strictEqual(shown.length, 1);
+  assert.strictEqual(shown[0].text, text);
 });

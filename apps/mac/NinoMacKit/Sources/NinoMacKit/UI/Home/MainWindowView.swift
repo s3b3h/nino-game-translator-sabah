@@ -22,7 +22,7 @@ public struct MainWindowView: View {
         return supportedLanguages.contains(code) ? code : "en"
     }
 
-    public static let supportedLanguages: Set<String> = ["en", "tr", "ar", "bn", "fil", "hi", "id", "ms", "nl", "th", "ur", "vi"]
+    public static let supportedLanguages: Set<String> = ["en", "tr", "ar", "bn", "fil", "hi", "id", "ms", "nl", "th", "ur", "vi", "ja"]
 
     private var language: String { Self.interfaceLanguage(for: state.settings.targetLanguage) }
 

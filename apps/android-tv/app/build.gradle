@@ -41,7 +41,7 @@ android {
         minSdk 24
         targetSdk 35
         // 4.5.3 (48): ekran kipi (çözünürlük/yoğunluk) değişince sayfa yeniden ölçeklenir; 4.5.2'nin (47) üstüne kurulur.
-        versionCode 49
+        versionCode 50
         versionName '4.6.0'
     }
 

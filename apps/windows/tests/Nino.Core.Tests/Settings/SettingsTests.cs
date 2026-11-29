@@ -131,6 +131,7 @@ public class SettingsTests : IDisposable
     [InlineData("fil", "tl")]
     [InlineData("fi", "tr")]
     [InlineData("ar-SA", "ar")]
+    [InlineData("ja-JP", "ja")]
     public void IlkAcilistaCeviriDiliSistemDilinden(string ui, string expected)
     {
         var store = new JsonFileSettingsStore(_tmp.File("yok", "settings.json"), () => ui);

@@ -30,11 +30,12 @@ public static class PhoneLayout
 
     /// <summary>
     /// Sarma ölçüsü: satır başı harf <c>max(12, ⌊genişlik / max(0,004, boy × 0,5 × 9/16)⌋)</c>; sözcük sözcük.
-    /// Döner: (satır sayısı, en uzun satırın uzunluğu).
+    /// Japonca metin harf arasından ölçülür (Japonca harf iki birim). Döner: (satır sayısı, en uzun satırın uzunluğu).
     /// </summary>
     public static (int Lines, int Longest) Wrap(string text, double width, double lineHeight)
     {
         var perLine = Math.Max(12, (int)Math.Floor(width / Math.Max(0.004, lineHeight * 0.5 * 9 / 16)));
+        if (Nino.Core.Reading.JapaneseWrap.Applies(text)) return Nino.Core.Reading.JapaneseWrap.Measure(text, perLine);
         var lines = new List<string>();
         var current = "";
         foreach (var word in PhoneText.Words(text))

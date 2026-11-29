@@ -39,6 +39,12 @@
             "value": "Nino tidak dapat menaruh Greenlight ke folder Aplikasi Anda."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NinoはGreenlightをアプリケーションフォルダにコピーできませんでした。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -113,6 +119,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Unduhan Greenlight rusak. Silakan coba sekali lagi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Greenlightのダウンロードが破損していました。もう一度お試しください。"
           }
         },
         "ms": {
@@ -191,6 +203,12 @@
             "value": "Unduhan Greenlight terhenti di tengah jalan. Pastikan Anda online, lalu coba lagi."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Greenlightのダウンロードが途中で止まりました。インターネットに接続されているか確認してから、再試行してください。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -265,6 +283,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rilis Greenlight terbaru tidak ditemukan. Pastikan Anda online."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Greenlightの最新リリースが見つかりませんでした。インターネットに接続されているか確認してください。"
           }
         },
         "ms": {

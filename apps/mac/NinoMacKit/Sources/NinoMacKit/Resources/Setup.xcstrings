@@ -40,6 +40,12 @@
             "value": "Setelah stik dinyalakan, pilih profil UTAMA milik Anda di konsol PS5. Akun kedua Nino hanya dipakai untuk membaca layar; kalau Anda bermain dengan akun itu, stik tidak akan merespons di dalam game."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コントローラーの電源を入れたら、PS5でメインのプロフィールを選んでください。Ninoの2つ目のアカウントは画面を読み取るためだけのものです。そのアカウントでプレイすると、ゲーム内でコントローラーが反応しなくなります。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -115,6 +121,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lewat akun ini, Nino mengikuti jalannya permainan via Remote Play. Kalau Nino memakai akun pribadi Anda, PS5 akan memutus stik Anda; dengan akun terpisah, Anda tetap bisa bermain. Cukup diatur sekali saja."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NinoはこのアカウントでRemote Play経由でゲームを追跡します。ご自身のアカウントを使うと、PS5がコントローラーの接続を切ってしまいます。別のアカウントを使えば、そのままプレイを続けられます。設定は一度だけです。"
           }
         },
         "ms": {
@@ -194,6 +206,12 @@
             "value": "Daftarkan satu akun baru tanpa biaya di playstation.com memakai email yang berbeda."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "playstation.comで、別のメールアドレスを使って無料のアカウントを作成してください。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -269,6 +287,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pada PS5, buka Add User, kemudian login satu kali memakai akun yang baru."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PS5で「ユーザーを追加」を選び、新しいアカウントで一度サインインしてください。"
           }
         },
         "ms": {
@@ -348,6 +372,12 @@
             "value": "Tetap di profil baru itu, masuk lewat menu Pengaturan › Sistem › Remote Play. Nyalakan opsi Aktifkan Remote Play; setelah itu, di bawahnya nyalakan Sembunyikan Status Koneksi agar spanduk Remote Play tidak muncul menutupi game."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "その新しいプロフィールのまま、設定 › システム › リモートプレイを開いてください。「リモートプレイを有効にする」をオンにし、さらに下にある「接続状態を非表示にする」もオンにすると、ゲーム画面にRemote Playの通知が表示されなくなります。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -423,6 +453,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kembali ke profil biasa Anda dan bisukan pemberitahuan di Pengaturan › Notifikasi supaya tidak ada yang muncul di atas subtitel."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "いつものプロフィールに戻り、設定 › 通知で通知をオフにして、字幕の上に何も表示されないようにしてください。"
           }
         },
         "ms": {
@@ -502,6 +538,12 @@
             "value": "Akun PSN Kedua"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2つ目のPSNアカウント"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -577,6 +619,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ambil chiaki-ng"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "chiaki-ngを入手"
           }
         },
         "ms": {
@@ -656,6 +704,12 @@
             "value": "Ambil PS Remote Play"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PS Remote Playを入手"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -731,6 +785,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Langsung dari Mac ini, Nino bisa mengambil subtitel dari chiaki-ng (PS Remote Play juga bisa). Tak perlu akun kedua, tak perlu memasangkan PS5, dan TV bisa ditambahkan kapan saja."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このMacでは、Ninoがchiaki-ngから直接字幕を読み取れます（PS Remote Playでも可能です）。2つ目のアカウントもPS5とのペアリングも不要で、TVはいつでも追加できます。"
           }
         },
         "ms": {
@@ -810,6 +870,12 @@
             "value": "PS Remote Play maupun chiaki-ng belum terinstal di Mac ini."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このMacにはPS Remote Playもchiaki-ngもインストールされていません。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -885,6 +951,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pilih"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選択"
           }
         },
         "ms": {
@@ -964,6 +1036,12 @@
             "value": "Tanpa akun kedua? Baca subtitel dari jendela Remote Play"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2つ目のアカウントがない場合は、Remote Playのウインドウから字幕を読み取れます"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -1039,6 +1117,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kembali"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "戻る"
           }
         },
         "ms": {
@@ -1118,6 +1202,12 @@
             "value": "Tutup dan kembali ke layar utama"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "閉じてホームに戻る"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -1193,6 +1283,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Selesai"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完了"
           }
         },
         "ms": {
@@ -1272,6 +1368,12 @@
             "value": "Keluar dari penyiapan?"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定を終了しますか？"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -1347,6 +1449,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Yang sudah Anda lakukan tidak hilang. Anda bisa melanjutkan penyiapan dari layar utama kapan saja."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "これまでの設定は失われません。ホーム画面からいつでも設定を続けられます。"
           }
         },
         "ms": {
@@ -1426,6 +1534,12 @@
             "value": "Keluar"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "終了"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -1501,6 +1615,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tetap di penyiapan"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定を続ける"
           }
         },
         "ms": {
@@ -1580,6 +1700,12 @@
             "value": "Batal"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キャンセル"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -1655,6 +1781,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Otomatis"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自動"
           }
         },
         "ms": {
@@ -1734,6 +1866,12 @@
             "value": "Kartu sudah tersambung, tetapi gambarnya belum masuk. Hidupkan konsol PS5, lalu nonaktifkan HDCP (ada di langkah terakhir)."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キャプチャーカードは接続されていますが、映像が届いていません。PS5の電源を入れ、HDCPをオフにしてください（最後の手順）。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -1809,6 +1947,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Perlu izin kamera"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ninoにカメラへのアクセスが必要です"
           }
         },
         "ms": {
@@ -1888,6 +2032,12 @@
             "value": "Sumber tangkapan"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キャプチャーソース"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -1963,6 +2113,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mencari kartu capture Anda…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キャプチャーカードを探しています…"
           }
         },
         "ms": {
@@ -2042,6 +2198,12 @@
             "value": "Kartu tidak ditemukan"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キャプチャーカードがありません"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -2117,6 +2279,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Akses ditolak"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アクセスが拒否されました"
           }
         },
         "ms": {
@@ -2196,6 +2364,12 @@
             "value": "Ke Pengaturan Kamera"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カメラの設定を開く"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -2271,6 +2445,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mac memperlakukan kartu capture seperti kamera, jadi Nino butuh izin Kamera: Pengaturan Sistem › Privasi & Keamanan › Kamera. Setelah itu, tutup Nino lalu buka lagi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Macはキャプチャーカードをカメラとして扱います。Ninoにカメラへのアクセスを許可してください：システム設定 › プライバシーとセキュリティ › カメラ。その後、Ninoを終了して再度開いてください。"
           }
         },
         "ms": {
@@ -2350,6 +2530,12 @@
             "value": "Colokkan kartu langsung ke salah satu port USB 3 milik Mac. Kalau memakai hub, ganti dengan port bawaan Mac."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カードをこのMacのUSB 3ポートに直接接続してください。ハブを使っている場合は、Mac本体のポートに接続してください。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -2425,6 +2611,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mencari…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "検索しています…"
           }
         },
         "ms": {
@@ -2504,6 +2696,12 @@
             "value": "Kartu berfungsi. Gambar PS5 sudah masuk."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "準備が完了しました。PS5の映像を受信しています。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -2579,6 +2777,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kartu capture mengambil video HDMI dari PS5 dan meneruskannya lewat USB ke Mac ini. Akun PSN tambahan tidak diperlukan, dan Remote Play tidak dipakai."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キャプチャーカードはPS5のHDMI映像を取り込み、USB経由でこのMacに送ります。2つ目のPSNアカウントは不要で、Remote Playも使いません。"
           }
         },
         "ms": {
@@ -2658,6 +2862,12 @@
             "value": "PS5 Anda Tersambung Lewat Apa?"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PS5の接続先は？"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -2733,6 +2943,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Selesai"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完了"
           }
         },
         "ms": {
@@ -2812,6 +3028,12 @@
             "value": "Jika headphone tercolok ke stik, semua suara masuk ke headphone dan kartu tidak menerima audio."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コントローラーにヘッドホンを接続していると、音声はすべてヘッドホンに送られ、カードには音が届きません。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -2887,6 +3109,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Proteksi salin HDCP di PS5 membuat kartu capture tidak berfungsi. Game Anda tidak terpengaruh, dan pengaturan ini cukup diubah sekali."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PS5のHDCPコピー保護により、キャプチャーカードが使えません。ゲームには影響せず、設定の変更は一度だけで済みます。"
           }
         },
         "ms": {
@@ -2966,6 +3194,12 @@
             "value": "Selama HDCP mati, Netflix dan aplikasi streaming lain tidak bisa jalan di PS5. Aktifkan kembali saat ingin menonton."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HDCPをオフにしている間は、Netflixなどの動画配信アプリがPS5で動作しません。視聴するときは再度オンにしてください。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -3041,6 +3275,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Untuk sementara, colok PS5 secara langsung pada televisi atau monitor, karena opsi ini tidak bisa dibuka lewat kartu."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この設定はカード経由では変更できないため、一時的にPS5をTVまたはモニターに直接接続してください。"
           }
         },
         "ms": {
@@ -3120,6 +3360,12 @@
             "value": "Di PS5, masuk ke Pengaturan › Sistem › HDMI."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PS5で設定 › システム › HDMIを開いてください。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -3195,6 +3441,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Matikan opsi Aktifkan HDCP, lalu colokkan kabel HDMI PS5 ke input kartu."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「HDCPを有効にする」をオフにし、PS5のHDMIケーブルをカードの入力端子に接続してください。"
           }
         },
         "ms": {
@@ -3274,6 +3526,12 @@
             "value": "Matikan HDCP"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HDCPをオフにする"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -3349,6 +3607,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Monitor, atau televisi yang tidak punya aplikasi"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "モニター、またはアプリを使えないTV"
           }
         },
         "ms": {
@@ -3428,6 +3692,12 @@
             "value": "Game tampil penuh di layar Mac lengkap dengan suaranya, dan terjemahannya muncul di atasnya. Pakai kabel HDMI untuk menyambungkan Mac dengan layar Anda."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ゲームが音声とともにMacの画面全体に表示され、その上に翻訳が重なります。HDMIケーブルでMacと画面をつないでください。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -3503,6 +3773,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Colokkan kabel HDMI PS5 ke input kartu, lalu kabel USB kartu ke Mac ini. Terakhir, sambungkan Mac dengan layar yang Anda pakai."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PS5のHDMIケーブルをカードの入力端子に、カードのUSBケーブルをこのMacに接続してください。最後に、このMacをディスプレイに接続してください。"
           }
         },
         "ms": {
@@ -3582,6 +3858,12 @@
             "value": "Colokkan Kartu"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カードを接続"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -3657,6 +3939,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Colokkan kabel HDMI PS5 ke input kartu, output HDMI kartu ke TV, dan kabel USB kartu ke Mac ini."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PS5のHDMIケーブルをカードの入力端子に、カードのHDMI出力をTVに、USBケーブルをこのMacに接続してください。"
           }
         },
         "ms": {
@@ -3736,6 +4024,12 @@
             "value": "Smart TV yang memakai aplikasi Nino"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NinoアプリをインストールしたスマートTV"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -3811,6 +4105,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Butuh kartu yang meneruskan HDMI (passthrough). Game tiba di TV tanpa tambahan jeda, sementara Nino memantau kartu dan meneruskan hasil terjemahan pada aplikasi TV milik Nino."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HDMIパススルーに対応したカードが必要です。ゲームは遅延なくTVに届き、Ninoはカードの映像を見て翻訳をTVのNinoアプリに送ります。"
           }
         },
         "ms": {
@@ -3890,6 +4190,12 @@
             "value": "Lanjutkan"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "続ける"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -3965,6 +4271,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tahap %1$lld dari total %2$lld"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ステップ%1$lld／%2$lld"
           }
         },
         "ms": {
@@ -4044,6 +4356,12 @@
             "value": "Dapatkan Kunci Gratis"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無料でキーを取得"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -4119,6 +4437,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kunci API"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "APIキー"
           }
         },
         "ms": {
@@ -4198,6 +4522,12 @@
             "value": "Penerjemah bawaan Nino bekerja tanpa internet, tetapi hasilnya kadang kaku. Gemini buatan Google terdengar jauh lebih wajar, dan Anda cukup butuh kunci gratisnya. Boleh dilewati."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ninoの内蔵翻訳はインターネットなしで動作しますが、硬い訳になりがちです。GoogleのGeminiははるかに自然に翻訳でき、無料のキーだけで使えます。この手順はスキップしてもかまいません。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -4273,6 +4603,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Jika kuota gratis habis, penerjemah gratis akan mengambil alih."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無料枠を使い切ると、無料の翻訳に切り替わります。"
           }
         },
         "ms": {
@@ -4352,6 +4688,12 @@
             "value": "Lebih suka layanan lain? Pilih Claude, DeepL, OpenAI, atau model di komputer Anda sendiri kapan saja lewat Pengaturan, bagian Terjemahan."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ほかのサービスを使いたい場合は、設定の「翻訳」でClaude、DeepL、OpenAI、またはご自身のパソコン上のモデルをいつでも選べます。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -4427,6 +4769,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Google hanya menerima teks subtitel, tidak lebih."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Googleに送られるのは字幕のテキストだけです。"
           }
         },
         "ms": {
@@ -4506,6 +4854,12 @@
             "value": "Gemini sudah siap"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geminiの準備ができました"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -4581,6 +4935,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mulai sekarang, subtitel diterjemahkan oleh Gemini."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "これからはGeminiが字幕を翻訳します。"
           }
         },
         "ms": {
@@ -4660,6 +5020,12 @@
             "value": "Tetap dekat. Ada sesuatu yang bergerak di luar sana."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "離れるな。外で何かが動いている。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -4735,6 +5101,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kita berangkat saat fajar, dengan atau tanpa dia."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "夜明けに出発する。あいつが来ようと来まいと。"
           }
         },
         "ms": {
@@ -4814,6 +5186,12 @@
             "value": "Kau kembali. Aku tahu kau akan kembali."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "戻ってきたんだな。そうすると思っていた。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -4889,6 +5267,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Simpan dan Uji"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存してテスト"
           }
         },
         "ms": {
@@ -4968,6 +5352,12 @@
             "value": "Klik Dapatkan Kunci Gratis, lalu login ke Google."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「無料でキーを取得」を押して、Googleにサインインしてください。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -5043,6 +5433,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pilih Create API key, lalu salin kunci barunya."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「Create API key」を選び、作成されたキーをコピーしてください。"
           }
         },
         "ms": {
@@ -5122,6 +5518,12 @@
             "value": "Tempel kunci di bawah, lalu pilih Simpan dan Uji."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下にキーを貼り付けて、「保存してテスト」を選んでください。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -5197,6 +5599,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Menguji…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "テストしています…"
           }
         },
         "ms": {
@@ -5276,6 +5684,12 @@
             "value": "Terjemahan Lebih Alami, Gratis"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "より自然な翻訳を無料で"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -5351,6 +5765,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bahasa tujuan"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "翻訳先の言語"
           }
         },
         "ms": {
@@ -5430,6 +5850,12 @@
             "value": "Kode (8 angka)"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コード（8桁）"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -5505,6 +5931,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hubungkan"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接続"
           }
         },
         "ms": {
@@ -5584,6 +6016,12 @@
             "value": "Menghubungi PS5… Bisa butuh sekitar 30 detik."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PS5に接続しています…30秒ほどかかる場合があります。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -5659,6 +6097,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ketemu: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@が見つかりました"
           }
         },
         "ms": {
@@ -5738,6 +6182,12 @@
             "value": "Alamat IP, misalnya 192.168.0.25"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IPアドレス（例：192.168.0.25）"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -5813,6 +6263,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Masukkan kode delapan angka yang tampil di PS5."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PS5に表示されている8桁のコードを入力してください。"
           }
         },
         "ms": {
@@ -5892,6 +6348,12 @@
             "value": "Masuk dulu dengan akun PSN tambahan."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "まず、2つ目のPSNアカウントでサインインしてください。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -5967,6 +6429,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Masuk"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サインイン"
           }
         },
         "ms": {
@@ -6046,6 +6514,12 @@
             "value": "PS5 Tidak Ditemukan"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PS5が見つかりません"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -6121,6 +6595,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nino tidak menemukan PS5. Pastikan konsol menyala dan memakai jaringan yang sama seperti Mac ini, atau ketik sendiri alamat IP konsol. Izinkan juga Nino lewat Pengaturan Sistem › Privasi & Keamanan › Jaringan Lokal."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PS5が見つかりませんでした。PS5の電源が入っていて、このMacと同じネットワークに接続されているか確認するか、本体のIPアドレスを直接入力してください。また、システム設定 › プライバシーとセキュリティ › ローカルネットワークでNinoを許可してください。"
           }
         },
         "ms": {
@@ -6200,6 +6680,12 @@
             "value": "Pasangkan Ulang"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再ペアリング"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -6275,6 +6761,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "PS5 sudah dipasangkan"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PS5とペアリングしました"
           }
         },
         "ms": {
@@ -6354,6 +6846,12 @@
             "value": "Cari lagi"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再検索"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -6429,6 +6927,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sedang mencari PS5 Anda…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PS5を探しています…"
           }
         },
         "ms": {
@@ -6508,6 +7012,12 @@
             "value": "Tampilkan File Log"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ログファイルを表示"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -6583,6 +7093,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tombol PS › foto akun › Ganti Pengguna"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PSボタン › プロフィール画像 › ユーザーを切り替える"
           }
         },
         "ms": {
@@ -6662,6 +7178,12 @@
             "value": "Ganti ke profil tambahan"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2つ目のプロフィールに切り替える"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -6737,6 +7259,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pengaturan › Sistem › Remote Play › Pasangkan Perangkat"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定 › システム › リモートプレイ › 機器を登録する"
           }
         },
         "ms": {
@@ -6816,6 +7344,12 @@
             "value": "Masuk ke Pasangkan Perangkat"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「機器を登録する」を開く"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -6891,6 +7425,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ketik kode delapan angka di bawah. Tiap kode berlaku 5 menit."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下に8桁のコードを入力してください。各コードの有効期限は5分です。"
           }
         },
         "ms": {
@@ -6970,6 +7510,12 @@
             "value": "Masukkan kodenya"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コードを入力"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -7045,6 +7591,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "PS5 dipasangkan: %1$@ (%2$@). Tekan Lanjutkan."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PS5とペアリングしました：%1$@（%2$@）。「続ける」を押してください。"
           }
         },
         "ms": {
@@ -7124,6 +7676,12 @@
             "value": "Hubungkan PS5"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PS5を接続"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -7199,6 +7757,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hubungkan lewat alamat IP"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IPアドレスで接続"
           }
         },
         "ms": {
@@ -7278,6 +7842,12 @@
             "value": "ID akun PSN"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PSNアカウントID"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -7353,6 +7923,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Satu-satunya yang disimpan Nino adalah ID akun."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ninoが保存するのはアカウントIDだけです。"
           }
         },
         "ms": {
@@ -7432,6 +8008,12 @@
             "value": "Cukup masuk sekali; Nino tidak akan meminta lagi."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サインインは一度だけです。Ninoが再度求めることはありません。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -7507,6 +8089,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kata sandi hanya diketik di halaman masuk PlayStation. Nino tidak bisa melihatnya."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "パスワードはPlayStationのサインインページにのみ入力されます。Ninoがアクセスすることはできません。"
           }
         },
         "ms": {
@@ -7586,6 +8174,12 @@
             "value": "Halaman masuk PlayStation tidak terbuka? Beberapa penyedia internet memblokirnya. Sebagai gantinya, ketik PSN ID akun kedua Anda (base64, 12 karakter), misalnya AbCdEfGhIjk=."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PlayStationのサインインページが開きませんか？一部のプロバイダーはこのページをブロックしています。代わりに、2つ目のアカウントのPSN ID（base64、12文字）を入力してください。例：AbCdEfGhIjk="
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -7661,6 +8255,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Itu bukan ID akun yang valid. ID terdiri dari 12 karakter base64, mis. AbCdEfGhIjk=."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このアカウントIDは正しくないようです。12文字のbase64である必要があります。例：AbCdEfGhIjk="
           }
         },
         "ms": {
@@ -7740,6 +8340,12 @@
             "value": "Halaman masuk tidak bisa dibuka? Ketik ID akun sendiri"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サインインページが開かない場合は、アカウントIDを直接入力してください"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -7815,6 +8421,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Simpan"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存"
           }
         },
         "ms": {
@@ -7894,6 +8506,12 @@
             "value": "Login memakai akun kedua yang barusan dibuat; dengan begitu Nino tersambung ke PlayStation Network. Nino mengikuti subtitel lewat akun itu dan hanya menyimpan ID-nya."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新しく作成した2つ目のアカウントでサインインしてください。これでNinoがPlayStation Networkに接続されます。Ninoはこのアカウントで字幕を追跡し、保存するのはそのIDだけです。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -7969,6 +8587,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lanjutkan dengan PlayStation"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PlayStationで続ける"
           }
         },
         "ms": {
@@ -8048,6 +8672,12 @@
             "value": "Keluar"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サインアウト"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -8123,6 +8753,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sudah masuk"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サインイン済み"
           }
         },
         "ms": {
@@ -8202,6 +8838,12 @@
             "value": "Masuk ke Akun Kedua"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2つ目のアカウントでサインイン"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -8277,6 +8919,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Host PC IP yang tercatat pada TV: %1$@. Yang benar: %2$@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TVのHost PC IPは%1$@になっています。%2$@にする必要があります"
           }
         },
         "ms": {
@@ -8356,6 +9004,12 @@
             "value": "Host PC IP sudah sesuai dengan komputer ini (%@)"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Host PC IPはこのパソコン（%@）と一致しています"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -8431,6 +9085,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sedang memeriksa TV…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TVを確認しています…"
           }
         },
         "ms": {
@@ -8510,6 +9170,12 @@
             "value": "Detail:"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "詳細："
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -8585,6 +9251,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pengaturannya tampak benar, tetapi TV memutus sambungan. Cabut kabel daya TV, tunggu kira-kira semenit, lalu colokkan lagi, dan beri waktu semenit lagi setelah menyala. Nino otomatis mencoba lagi begitu TV kembali."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定は正しいようですが、TVが接続を切断しました。TVの電源コードを抜き、1分ほど待ってから差し直し、電源が入ってからさらに1分お待ちください。TVが復帰すると、Ninoが自動的に再試行します。"
           }
         },
         "ms": {
@@ -8664,6 +9336,12 @@
             "value": "Alamat di TV Anda diawali angka nol yang berlebih (%1$@), sehingga komputer ini ditolak. Ketik ulang tanpa nol tersebut: %2$@."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TVのアドレス（%1$@）の先頭に余分なゼロが入力されているため、TVがこのパソコンを拒否しています。ゼロを除いてもう一度入力してください：%2$@。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -8739,6 +9417,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Di TV Anda, kolom Host PC IP terisi 127.0.0.1. Nilai itu hanya cocok untuk penginstal yang berjalan di dalam TV, sedangkan Nino menginstal dari komputer ini, jadi ubah menjadi %@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TVのHost PC IPが127.0.0.1になっています。この値はTV内で動作するインストーラー専用です。Ninoはこのパソコンからインストールを行うため、%@に設定してください。"
           }
         },
         "ms": {
@@ -8818,6 +9502,12 @@
             "value": "Host PC IP untuk komputer ini: %@"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このパソコンのHost PC IP：%@"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -8893,6 +9583,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Segera setelah Developer Mode menyala, Nino langsung memasang aplikasinya di TV untuk Anda."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Developer Modeをオンにすると、NinoがTVにアプリを自動でインストールします。"
           }
         },
         "ms": {
@@ -8972,6 +9668,12 @@
             "value": "Berikutnya, login satu kali memakai akun Samsung (tanpa biaya). Samsung mewajibkan ini untuk menandatangani Nino khusus bagi TV Anda."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次に、Samsungアカウント（無料）で一度だけサインインしてください。Samsungはお使いのTV向けにNinoへ署名するためにこれを必要とします。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -9047,6 +9749,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Menunggu TV merespons…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TVからの応答を待っています…"
           }
         },
         "ms": {
@@ -9126,6 +9834,12 @@
             "value": "Cek apakah TV hidup dan memakai jaringan yang sama seperti komputer ini. Halaman ini akan lanjut dengan sendirinya."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TVの電源が入っていて、このパソコンと同じネットワークに接続されているか確認してください。この画面は自動的に次へ進みます。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -9201,6 +9915,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "TV menolak komputer ini. Pada layar Developer Mode milik TV, cek bahwa isi Host PC IP sama persis dengan alamat komputer ini; sesudah itu matikan dan nyalakan kembali TV."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TVがこのパソコンを拒否しました。TVのDeveloper Mode画面で、Host PC IPがこのパソコンのアドレスと同じであることを確認してから、TVの電源を入れ直してください。"
           }
         },
         "ms": {
@@ -9280,6 +10000,12 @@
             "value": "Developer Mode sudah aktif, tetapi TV masih harus dimulai ulang sepenuhnya sebelum mengizinkan instalasi."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Developer Modeはオンになっていますが、インストールを許可するにはTVを完全に再起動する必要があります。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -9355,6 +10081,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tekan terus tombol power di remote hingga logo Samsung tampil, atau lepas steker TV kira-kira semenit. Kalau hanya ditekan singkat, TV cuma masuk mode siaga. Layar ini akan lanjut dengan sendirinya."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Samsungのロゴが表示されるまでリモコンの電源ボタンを押し続けるか、TVの電源コードを抜いて1分ほどお待ちください。短く押すだけではスタンバイになるだけです。この画面は自動的に次へ進みます。"
           }
         },
         "ms": {
@@ -9434,6 +10166,12 @@
             "value": "Saya sudah memulai ulang TV sepenuhnya setelah mengubahnya"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "変更後にTVを完全に再起動しました"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -9509,6 +10247,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "TV selesai di-restart dan siap menerima instalasi"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TVが再起動し、インストールの準備ができました"
           }
         },
         "ms": {
@@ -9588,6 +10332,12 @@
             "value": "Kalau ditekan singkat, TV Samsung cuma masuk mode siaga. Untuk restart penuh, tekan terus tombol power di remote kira-kira 2 detik hingga gambar padam."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "短く押すだけでは、Samsung TVはスタンバイになるだけです。完全に再起動するには、画面が消えるまでリモコンの電源ボタンを2秒ほど押し続けてください。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -9663,6 +10413,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Urutan alamat yang disimpan TV terbalik (%1$@). Hal ini muncul bila TV memakai bahasa yang ditulis dari arah kanan. Nonaktifkan Developer mode, aktifkan kembali, lalu masukkan alamat dengan urutan dibalik supaya yang akhirnya tersimpan di TV adalah %2$@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TVがアドレスを逆順で保存しています（%1$@）。TVの表示言語が右から左に書く言語の場合に起こります。Developer modeをOffにしてからOnに戻し、TVに%2$@として保存されるよう、アドレスを逆順で入力してください。"
           }
         },
         "ms": {
@@ -9742,6 +10498,12 @@
             "value": "Developer Mode nonaktif"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Developer modeがオフになっています"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -9817,6 +10579,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Developer Mode aktif"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Developer modeがオンになっています"
           }
         },
         "ms": {
@@ -9896,6 +10664,12 @@
             "value": "Tetap Coba"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このまま試す"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -9971,6 +10745,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Masukkan 1 2 3 4 5 memakai remote TV"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TVのリモコンで1 2 3 4 5を入力"
           }
         },
         "ms": {
@@ -10050,6 +10830,12 @@
             "value": "Selesai. Kalau di TV tidak ada yang terbuka, coba cara lain."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "送信しました。TVに何も表示されない場合は、別の方法をお試しください。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -10125,6 +10911,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nino tidak bisa menjangkau TV. Apakah TV sudah hidup? Setelah itu, ulangi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TVに接続できませんでした。TVの電源が入っているか確認してから、再試行してください。"
           }
         },
         "ms": {
@@ -10204,6 +10996,12 @@
             "value": "Jendela tidak terbuka?"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ウインドウが開きませんか？"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -10279,6 +11077,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "1. Buka Apps di TV, gulir sampai paling bawah, kemudian masuk ke App Settings."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1. TVで「アプリ」を開き、一番下までスクロールして「アプリの設定」を選んでください。"
           }
         },
         "ms": {
@@ -10358,6 +11162,12 @@
             "value": "1. Buka Apps di TV. Jika App Settings ada di paling ujung, pilih itu."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1. TVで「アプリ」を開いてください。一番下に「アプリの設定」があれば、それを選んでください。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -10433,6 +11243,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "2. Masukkan 1 2 3 4 5. Remote Anda tidak ada tombol nomornya? Pencet 123 dan pilih angkanya di layar. Setelah angka kelima, kotak Developer Mode akan muncul."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2. 1 2 3 4 5と入力してください。リモコンに数字ボタンがない場合は、123ボタンを押して画面上で数字を選んでください。5桁目を入力すると、Developer Modeの画面が表示されます。"
           }
         },
         "ms": {
@@ -10512,6 +11328,12 @@
             "value": "3. Nyalakan Developer mode (On). Di Developer Mode, isi Host PC IP dengan %@ (komputer ini) persis apa adanya, tanpa angka nol tambahan di awal (tulis 1, jangan 001), kemudian tekan OK. Kalau alamatnya terkunci dan tak bisa diedit, pencet 123 dulu."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3. Developer modeをOnにしてください。Developer Modeの画面で、Host PC IPに%@（このパソコン）を入力します。各部分を正確に、先頭に何も付けずに入力し（001ではなく1）、OKを選んでください。アドレスを編集できない場合は、先に123ボタンを押してください。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -10587,6 +11409,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "4. Restart TV: tekan terus tombol power di remote hingga logo Samsung tampil, atau lepas steker dan tunggu kira-kira semenit. Nino akan lanjut di layar ini dengan sendirinya."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "4. TVを再起動してください：Samsungのロゴが表示されるまでリモコンの電源ボタンを押し続けるか、電源コードを抜いて1分ほどお待ちください。この画面は自動的に次へ進みます。"
           }
         },
         "ms": {
@@ -10666,6 +11494,12 @@
             "value": "• Ketik angkanya di dalam App Settings, yang ada di ujung Apps. Pada TV keluaran 2022 ke atas, layar Apps pertama mengabaikan angka tersebut."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• 数字は「アプリ」画面の最後にある「アプリ設定」の中で入力してください。2022年以降のTVでは、最初の「アプリ」画面では数字が反応しません。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -10741,6 +11575,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "• Restart TV secara penuh (tekan terus tombol power hingga logo Samsung tampil), kemudian ulangi. Beberapa TV baru memunculkan jendelanya setelah dua atau tiga kali percobaan."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• TVを完全に再起動し（Samsungのロゴが表示されるまで電源ボタンを長押し）、もう一度お試しください。TVによっては、2〜3回試してようやくウィンドウが表示されることがあります。"
           }
         },
         "ms": {
@@ -10820,6 +11660,12 @@
             "value": "• Pasang keyboard USB ke televisi, lalu ketik 12345 dengan keyboard itu. Beberapa TV juga menerima tombol angka di SmartThings pada ponsel Anda."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• TVにUSBキーボードを接続し、それで12345と入力してください。TVによっては、スマートフォンのSmartThingsの数字キーも使えます。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -10895,6 +11741,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "• Nino juga bisa mengetikkannya: masuk ke App Settings di televisi, lalu klik tombol yang ada di bawah. Bisa jadi TV bertanya dulu apakah Nino diizinkan. Tidak semua TV mendukung cara ini."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• Ninoに入力させることもできます。TVで「アプリ設定」を開き、下のボタンをクリックしてください。最初にTVがNinoを許可するかどうか確認する場合があります。すべてのTVが対応しているわけではありません。"
           }
         },
         "ms": {
@@ -10974,6 +11826,12 @@
             "value": "Host PC IP yang tercatat pada TV adalah alamat lain (%1$@), sehingga komputer ini ditolak. Ubah menjadi %2$@."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TVの「Host PC IP」が別のアドレス（%1$@）に設定されているため、TVがこのパソコンを拒否しています。%2$@に変更してください。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -11049,6 +11907,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Masih belum berhasil? Kirimkan berkas ini kepada kami: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "まだ解決しない場合は、このファイルをお送りください：%@"
           }
         },
         "ms": {
@@ -11128,6 +11992,12 @@
             "value": "Lewati untuk sekarang"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今はしない"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -11203,6 +12073,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Atur jendela subtitel"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "字幕ウィンドウを設定"
           }
         },
         "ms": {
@@ -11282,6 +12158,12 @@
             "value": "Ini subtitle uji. Apakah terlihat di atas game?"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ninoのサンプル字幕です。ゲームの上に表示されていますか？"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -11357,6 +12239,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Contoh subtitel akan tampil di sepanjang tepi bawah layar komputer."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このパソコンの画面下部にサンプル字幕が表示されます。"
           }
         },
         "ms": {
@@ -11436,6 +12324,12 @@
             "value": "Nino akan menampilkan subtitel uji di layar TV. Cari di bagian bawah, menimpa tampilan game."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NinoがTV画面にテスト字幕を表示します。ゲームの上、画面下部を確認してください。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -11511,6 +12405,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tidak"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "いいえ"
           }
         },
         "ms": {
@@ -11590,6 +12490,12 @@
             "value": "Sedang membuka aplikasi TV…"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TVアプリを起動しています…"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -11665,6 +12571,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Apakah terlihat di layar?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "字幕が見えますか？"
           }
         },
         "ms": {
@@ -11744,6 +12656,12 @@
             "value": "Apakah terlihat di TV?"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TVに字幕が表示されていますか？"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -11819,6 +12737,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sambungkan Ulang TV"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TVを再接続"
           }
         },
         "ms": {
@@ -11898,6 +12822,12 @@
             "value": "Tampilkan Subtitel Uji di TV"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TVにテスト字幕を表示"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -11973,6 +12903,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kirim lagi"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "もう一度送信"
           }
         },
         "ms": {
@@ -12052,6 +12988,12 @@
             "value": "Tampilkan Subtitel Uji"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "テスト字幕を表示"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -12127,6 +13069,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sedang ditampilkan…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "表示中…"
           }
         },
         "ms": {
@@ -12206,6 +13154,12 @@
             "value": "Lihat di dekat tepi bawah layar; subtitel tampil beberapa detik. Lalu kirim sekali lagi."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "画面の下端付近を確認してください。数秒間表示されます。その後、もう一度送信してください。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -12281,6 +13235,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cek apakah TV hidup dan Nino sudah terbuka di TV, kemudian ulangi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TVの電源が入っていて、TVでNinoが開いていることを確認してから、もう一度お試しください。"
           }
         },
         "ms": {
@@ -12360,6 +13320,12 @@
             "value": "Ayo Kita Uji"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "かんたんテスト"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -12435,6 +13401,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "TV tersambung"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TVに接続済み"
           }
         },
         "ms": {
@@ -12514,6 +13486,12 @@
             "value": "Aplikasi TV belum siap"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TVアプリの準備ができていません"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -12589,6 +13567,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ya, Terlihat"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "はい、表示されています"
           }
         },
         "ms": {
@@ -12668,6 +13652,12 @@
             "value": "TV berbasis Android dari merek seperti Arçelik, Beko, Grundig, iFFALCON, Philips, Sony, TCL, dan Vestel."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arçelik、Beko、Grundig、iFFALCON、Philips、Sony、TCL、VestelなどのAndroidベースのTV。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -12743,6 +13733,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Panduan Android TV lengkap dengan foto"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "写真付きAndroid TVガイド"
           }
         },
         "ms": {
@@ -12822,6 +13818,12 @@
             "value": "Setujui permintaan di TV…"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TVに表示された確認を承認してください…"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -12897,6 +13899,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Di TV, pilih Allow pada permintaan yang muncul dengan remote. Nino akan menunggu hingga 60 detik."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TVに表示された確認で、リモコンを使って「許可」を選択してください。Ninoは60秒間待機します。"
           }
         },
         "ms": {
@@ -12976,6 +13984,12 @@
             "value": "TV tidak menjawab. TV sudah hidup dan memakai jaringan yang sama seperti Mac ini?"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TVから応答がありません。TVの電源が入っていて、このMacと同じネットワークに接続されているか確認してください。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -13051,6 +14065,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Permintaan di TV tidak disetujui tepat waktu (60 detik). Jika permintaan itu tidak pernah muncul, kembali ke layar awal TV dan pilih Hubungkan lagi. Jika sebelumnya Anda menolak Nino, beri izin di Settings › General › External Device Manager › Device Connection Manager › Device List."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TVの確認が時間内（60秒）に承認されませんでした。確認が表示されなかった場合は、TVのホーム画面に戻り、もう一度「接続」を選択してください。以前にNinoを拒否した場合は、「設定 › 一般 › 外部機器マネージャー › デバイス接続マネージャー › デバイスリスト」で許可してください。"
           }
         },
         "ms": {
@@ -13130,6 +14150,12 @@
             "value": "TV menolak sambungan. Di TV, beri izin untuk Nino di Settings › General › External Device Manager › Device Connection Manager › Device List, lalu pilih Hubungkan lagi."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TVが接続を拒否しました。TVの「設定 › 一般 › 外部機器マネージャー › デバイス接続マネージャー › デバイスリスト」でNinoを許可し、もう一度「接続」を選択してください。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -13205,6 +14231,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Buka Panduan"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ガイドを開く"
           }
         },
         "ms": {
@@ -13284,6 +14316,12 @@
             "value": "Ikuti panduannya agar aplikasi TV milik Nino terpasang di sini, lalu jalankan. Aplikasinya akan mendeteksi komputer ini secara otomatis."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ガイドに従ってこのTVにNinoのTVアプリをインストールし、起動してください。アプリがこのパソコンを自動的に見つけます。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -13359,6 +14397,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Merek LG atau Samsung"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LGまたはSamsung"
           }
         },
         "ms": {
@@ -13438,6 +14482,12 @@
             "value": "TV dengan LG webOS atau Samsung Tizen. Nino otomatis mendeteksinya di jaringan Anda."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LG webOSまたはSamsung Tizenを搭載したTV。Ninoがネットワーク上で自動的に見つけます。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -13513,6 +14563,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ganti ke TV Lain"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "別のTVを選択"
           }
         },
         "ms": {
@@ -13592,6 +14648,12 @@
             "value": "Hubungkan"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接続"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -13667,6 +14729,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Belum terdeteksi satu pun TV Samsung atau LG. TV Anda sudah hidup dan memakai jaringan yang sama seperti Mac ini?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SamsungまたはLGのTVが見つかりません。TVの電源が入っていて、このMacと同じネットワークに接続されているか確認してください。"
           }
         },
         "ms": {
@@ -13746,6 +14814,12 @@
             "value": "Cari Lagi"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再検索"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -13821,6 +14895,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "TV Samsung atau LG di jaringan Anda"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ネットワーク上のSamsungまたはLGのTV"
           }
         },
         "ms": {
@@ -13900,6 +14980,12 @@
             "value": "Hidupkan TV. Begitu tombol Hubungkan ditekan, TV akan meminta izin satu kali; setujui dengan remote. Jika Nino belum ada di TV, layar ini akan memandu pemasangannya."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TVの電源を入れてください。「接続」を押すと、TVが一度だけ許可を求めます。リモコンで承認してください。TVにNinoがまだない場合は、この画面でインストール手順をご案内します。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -13975,6 +15061,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tak punya TV? Mainkan game di Mac ini saja"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TVがない場合は、このMacでゲームを表示"
           }
         },
         "ms": {
@@ -14054,6 +15146,12 @@
             "value": "Anda main langsung di Mac ini lewat Remote Play, dan subtitel tampil di dalam jendelanya. TV bisa ditambahkan kapan pun Anda mau."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remote Playを使ってこのMacでプレイし、字幕はそのウィンドウ内に表示されます。TVはいつでも追加できます。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -14129,6 +15227,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Anda main langsung di Mac ini dalam jendela Xbox sendiri, dan subtitel tampil di situ juga. TV bisa ditambahkan kapan pun Anda mau."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このMacのXboxのウィンドウでプレイし、字幕もそこに表示されます。TVはいつでも追加できます。"
           }
         },
         "ms": {
@@ -14208,6 +15312,12 @@
             "value": "Terhubung ke %@"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@に接続しました"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -14283,6 +15393,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sambungkan TV Anda"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TVを接続"
           }
         },
         "ms": {
@@ -14362,6 +15478,12 @@
             "value": "TV Anda jenis apa?"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TVの種類を選んでください"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -14437,6 +15559,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lihat TV: ada pertanyaan apakah komputer ini boleh memakai debugging."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TVを確認してください。このパソコンにデバッグを許可するかどうか尋ねています。"
           }
         },
         "ms": {
@@ -14516,6 +15644,12 @@
             "value": "Beri tanda centang pada “Always allow from this computer”, lalu setujui dengan Allow. Instalasi akan berjalan otomatis."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「このパソコンからのデバッグを常に許可する」にチェックを入れ、「許可」で承認してください。その後、インストールが自動的に行われます。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -14591,6 +15725,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sedang mencari televisi di jaringan…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ネットワーク上でTVを検索しています…"
           }
         },
         "ms": {
@@ -14670,6 +15810,12 @@
             "value": "Tiap merek menamai menunya sedikit berlainan. Aplikasinya sudah terpasang di TV? Lewati saja."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メニューの表記はメーカーによって少しずつ異なります。TVにアプリがすでにある場合は、この手順をスキップしてください。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -14745,6 +15891,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nino belum ada di TV. Begitu debugging aktif, Nino mengirimnya lewat jaringan Anda."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NinoはまだTVにありません。デバッグをオンにすると、すぐにNinoがネットワーク経由で送信します。"
           }
         },
         "ms": {
@@ -14824,6 +15976,12 @@
             "value": "1. Pada TV, masuk ke Settings › Device Preferences › About (untuk model Google TV, bukalah Settings › System › About)."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1. TVで「設定 › デバイス設定 › 情報」を開いてください（Google TVの場合：「設定 › システム › 情報」）。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -14899,6 +16057,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "2. Sorot Build lalu tekan OK tujuh kali, hingga tampil pesan yang menyatakan Anda sudah menjadi developer."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2. 「ビルド」を選択し、開発者になったことを知らせるメッセージが表示されるまでOKを7回押してください。"
           }
         },
         "ms": {
@@ -14978,6 +16142,12 @@
             "value": "3. Balik lagi ke Device Preferences (di Google TV: System), buka Developer options, lalu aktifkan USB debugging. Bila tersedia, aktifkan pula Network debugging."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3. 「デバイス設定」（Google TVの場合は「システム」）に戻り、「開発者向けオプション」を開いて「USBデバッグ」をオンにしてください。「ネットワークデバッグ」がある場合は、それもオンにしてください。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -15053,6 +16223,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Instal dengan USB Stick Saja"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "USBメモリからインストール"
           }
         },
         "ms": {
@@ -15132,6 +16308,12 @@
             "value": "Sedang menunggu TV…"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TVを待っています…"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -15207,6 +16389,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Memasang Nino di TV…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TVにNinoをインストールしています…"
           }
         },
         "ms": {
@@ -15286,6 +16474,12 @@
             "value": "Versi lama aplikasi TV Nino terpasang di TV, dan Nino akan membukanya. Versi ini masih berfungsi."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TVには古いバージョンのNino TVアプリがインストールされており、Ninoはそれを開きます。このバージョンも引き続き使えます。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -15361,6 +16555,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Anda bisa memasang versi baru kapan saja. Versi baru dipasang di samping versi lama, dan versi lama tetap ada sampai Anda menghapusnya sendiri."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新しいバージョンはいつでもインストールできます。古いバージョンと並べてインストールされ、古いバージョンはご自身で削除するまで残ります。"
           }
         },
         "ms": {
@@ -15440,6 +16640,12 @@
             "value": "Pasang Versi Baru"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新しいバージョンをインストール"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -15515,6 +16721,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Setiap kali Nino dibuka, Developer Mode diperpanjang untuk Anda."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ninoを開くたびに、開発者モードが自動的に延長されます。"
           }
         },
         "ms": {
@@ -15594,6 +16806,12 @@
             "value": "Sisa waktu Developer Mode: %lld jam. Setiap kali Nino dibuka, waktunya diperpanjang untuk Anda."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開発者モードの残り時間は%lld時間です。Ninoを開くたびに自動的に延長されます。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -15669,6 +16887,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pasang di TV Saya"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TVにインストール"
           }
         },
         "ms": {
@@ -15748,6 +16972,12 @@
             "value": "Developer Mode sudah siap. Tinggal satu hal lagi sebelum Nino masuk ke TV:"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開発者モードの準備ができました。NinoをTVにインストールするまで、あと1つだけです："
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -15823,6 +17053,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nino belum ada di TV. Selama Developer Mode aktif, Nino bisa memasangnya."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NinoはまだTVにありません。開発者モードをオンにすると、Ninoがインストールできます。"
           }
         },
         "ms": {
@@ -15902,6 +17138,12 @@
             "value": "Di TV, jalankan Developer Mode, nyalakan Key Server, lalu jangan tutup layar itu. Ketik Passphrase yang tertera di sana pada kolom di bawah."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TVでDeveloper Modeを起動し、Key Serverをオンにして、その画面を表示したままにしてください。そこに表示されているPassphraseを下に入力してください。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -15977,6 +17219,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "1. Daftar akun developer tanpa biaya lewat webostv.developer.lge.com."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1. webostv.developer.lge.comで無料の開発者アカウントを作成してください。"
           }
         },
         "ms": {
@@ -16056,6 +17304,12 @@
             "value": "2. Di TV, ambil aplikasi Developer Mode lewat LG Content Store, lalu login."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2. TVでLG Content StoreからDeveloper Modeをダウンロードし、サインインしてください。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -16131,6 +17385,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "3. Nyalakan Dev Mode Status. Setelah TV restart, Nino otomatis melanjutkan di sini."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3. Dev Mode Statusをオンにしてください。TVが再起動し、Ninoがここで自動的に続行します。"
           }
         },
         "ms": {
@@ -16210,6 +17470,12 @@
             "value": "Aplikasi TV sudah siap (versi %@)."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TVアプリの準備ができました（バージョン%@）。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -16285,6 +17551,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Selagi Nino berjalan di TV, apakah TV terus pindah ke input lain seperti HDMI 1? Pada TV, masuk ke Settings › All Settings › Connection › External Device Manager, lalu nonaktifkan Anynet+ (HDMI-CEC) serta Auto Source Switching."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TVでNinoを使用中に、TVがHDMI 1など別の入力に勝手に切り替わりますか？TVの「設定 › すべての設定 › 接続 › 外部機器マネージャー」を開き、Anynet+（HDMI-CEC）と自動入力切替をオフにしてください。"
           }
         },
         "ms": {
@@ -16364,6 +17636,12 @@
             "value": "Browser Anda sedang menampilkan halaman akun Samsung; tuntaskan login di halaman itu. Tidak ketemu? Pindah ke browser, atau pilih Buka Halaman Lagi."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ブラウザにSamsungのアカウントページが表示されています。そこでサインインを完了してください。見つからない場合は、ブラウザに切り替えるか、「ページを再度開く」を選択してください。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -16439,6 +17717,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Salin Tautan"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リンクをコピー"
           }
         },
         "ms": {
@@ -16518,6 +17802,12 @@
             "value": "Belum punya akun? Buat gratis di halaman itu. Jika browser minta izin menjangkau perangkat di jaringan lokal, izinkan saja."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウントをお持ちでない場合は、そのページで無料で作成できます。ブラウザがローカルネットワーク上のデバイスへのアクセスを求めた場合は、許可してください。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -16593,6 +17883,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Jendela masuk tidak muncul? Mungkin browser memblokirnya karena dikira iklan. Pakai tombol di samping alamat web agar halaman ini boleh membuka jendela baru, lalu pilih Buka Halaman Lagi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サインインウィンドウが表示されない場合は、ブラウザが広告ウィンドウと判断してブロックした可能性があります。Webアドレスの横にあるボタンで、このページが新しいウィンドウを開けるよう許可してから、「ページを再度開く」を選択してください。"
           }
         },
         "ms": {
@@ -16672,6 +17968,12 @@
             "value": "Buka Halaman Lagi"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ページを再度開く"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -16747,6 +18049,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Menunggu Anda masuk…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サインインを待っています…"
           }
         },
         "ms": {
@@ -16826,6 +18134,12 @@
             "value": "Lewat akun Samsung yang gratis, Samsung menandatangani Nino untuk TV milik Anda sendiri."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Samsungは、無料のSamsungアカウントを通じて、お使いのTV専用にNinoへ署名します。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -16901,6 +18215,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aplikasi TV Nino"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nino TVアプリ"
           }
         },
         "ms": {
@@ -16980,6 +18300,12 @@
             "value": "Coba Lagi"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再試行"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -17055,6 +18381,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Saya punya kartu capture"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キャプチャーカードを使用"
           }
         },
         "ms": {
@@ -17134,6 +18466,12 @@
             "value": "Akun kedua tidak dibutuhkan. Nino membaca gambar yang masuk lewat kartu lalu menaruh terjemahan di atas gambar itu."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "追加のアカウントは不要です。Ninoがキャプチャーカードから届く映像を読み取り、その上に翻訳を表示します。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -17209,6 +18547,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nino bekerja dengan keduanya, dan Anda dapat beralih nanti di Pengaturan."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ninoはどちらにも対応しています。選択は「設定」でいつでも変更できます。"
           }
         },
         "ms": {
@@ -17288,6 +18632,12 @@
             "value": "Remote Play via Wi-Fi memakai satu akun PSN tambahan"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wi-Fi経由のRemote Play（追加のPSNアカウントを使用）"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -17363,6 +18713,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Anda main di konsol yang mana?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "どの本体でプレイしていますか？"
           }
         },
         "ms": {
@@ -17442,6 +18798,12 @@
             "value": "Xbox One atau Xbox Series X|S, dengan gambar dikirim ke Mac ini"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xbox OneまたはXbox Series X|S（映像をこのMacに送信）"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -17517,6 +18879,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Proses penyiapan kira-kira 5 menit."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "セットアップは約5分で完了します。"
           }
         },
         "ms": {
@@ -17596,6 +18964,12 @@
             "value": "Yang harus disiapkan"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "必要なもの"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -17671,6 +19045,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Satu akun PSN lagi"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2つ目のPSNアカウント"
           }
         },
         "ms": {
@@ -17750,6 +19130,12 @@
             "value": "Gratis, siap dalam 2 menit"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無料、2分で準備完了"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -17825,6 +19211,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Satu Wi-Fi bersama Mac ini"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このMacと同じWi-Fiに接続"
           }
         },
         "ms": {
@@ -17904,6 +19296,12 @@
             "value": "Smart TV"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スマートTV"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -17979,6 +19377,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Samsung, LG, Google TV, atau Android TV"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Samsung、LG、Google TVまたはAndroid TV"
           }
         },
         "ms": {
@@ -18058,6 +19462,12 @@
             "value": "Selagi Anda memainkan game PS5, Nino menangkap subtitel bahasa Inggrisnya dan menampilkan versi bahasa Arab di atas gambar TV. Anda tetap bermain santai dari sofa dengan stik yang biasa."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PS5のゲームをプレイ中、Ninoが英語の字幕を読み取り、アラビア語に翻訳してTVの映像の上に表示します。その間、いつものコントローラーを持ってソファからプレイを続けられます。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -18133,6 +19543,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Selagi Anda memainkan game PS5, Nino menangkap subtitel bahasa Inggrisnya dan menampilkan versi berbahasa Anda di atas gambar TV. Anda tetap bermain santai dari sofa dengan stik yang biasa."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PS5のゲームをプレイ中、Ninoが英語の字幕を読み取り、あなたの言語に翻訳してTVの映像の上に表示します。その間、いつものコントローラーを持ってソファからプレイを続けられます。"
           }
         },
         "ms": {
@@ -18212,6 +19628,12 @@
             "value": "Selagi Anda memainkan game PS5, Nino menangkap subtitel bahasa Inggrisnya dan menampilkan versi bahasa Turki di atas gambar TV. Anda tetap bermain santai dari sofa dengan stik yang biasa."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PS5のゲームをプレイ中、Ninoが英語の字幕を読み取り、トルコ語に翻訳してTVの映像の上に表示します。その間、いつものコントローラーを持ってソファからプレイを続けられます。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -18287,6 +19709,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nino Menyambut Anda"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ninoへようこそ"
           }
         },
         "ms": {
@@ -18366,6 +19794,12 @@
             "value": "Saya main langsung di Mac ini memakai PS Remote Play"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PS Remote Playを使ってこのMacでプレイする"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -18441,6 +19875,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tidak perlu TV maupun akun kedua. Nino memantau tampilan Remote Play dan menaruh terjemahan menimpa tampilan game."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TVも2つ目のアカウントも不要です。NinoがRemote Playの画面を読み取り、ゲームの上に翻訳を表示します。"
           }
         },
         "ms": {
@@ -18520,6 +19960,12 @@
             "value": "Atau coba lewat browser, tanpa perlu memasang apa pun"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "または、インストール不要のブラウザで試す"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -18595,6 +20041,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nino memeriksa tiap langkah sendiri lalu melanjutkan. Cukup diatur sekali saja."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ninoが各手順を自動で確認して先に進みます。設定は一度だけです。"
           }
         },
         "ms": {
@@ -18674,6 +20126,12 @@
             "value": "Hubungkan Xbox"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xboxを接続"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -18749,6 +20207,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lanjutkan di Greenlight"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Greenlightで続ける"
           }
         },
         "ms": {
@@ -18828,6 +20292,12 @@
             "value": "Unduh Greenlight"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Greenlightを入手"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -18903,6 +20373,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aplikasi Mac gratis untuk Xbox. Gambarnya paling jernih, jadi subtitel paling mudah dibaca."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xbox用の無料Macアプリです。最も鮮明な映像が得られるため、字幕を最も正確に読み取れます。"
           }
         },
         "ms": {
@@ -18982,6 +20458,12 @@
             "value": "Greenlight Sudah Siap"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Greenlightの準備完了"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -19057,6 +20539,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Besarnya sekitar 220 MB. Semuanya diurus Nino: diunduh, dipindahkan ke Applications, lalu dijalankan."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "約220 MBです。Ninoがダウンロードし、「アプリケーション」フォルダに入れて起動します。"
           }
         },
         "ms": {
@@ -19136,6 +20624,12 @@
             "value": "Menyiapkan Greenlight… %lld%%"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Greenlightをセットアップしています…%lld%%"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -19211,6 +20705,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Jalankan Greenlight"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Greenlightを起動"
           }
         },
         "ms": {
@@ -19290,6 +20790,12 @@
             "value": "Kunjungi microsoft.com/link"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "microsoft.com/linkを開く"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -19365,6 +20871,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Izinkan Fitur Jarak Jauh pada Xbox"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xboxでリモート機能を許可"
           }
         },
         "ms": {
@@ -19444,6 +20956,12 @@
             "value": "Settings › Devices & connections › Remote features. Lalu buka preferensi aplikasi Xbox dan izinkan semua perangkat tersambung."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「設定 › デバイスと接続 › リモート機能」を開いてください。次に、Xboxアプリの設定で、すべてのデバイスからの接続を許可してください。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -19519,6 +21037,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Login dengan Microsoft"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Microsoftでサインイン"
           }
         },
         "ms": {
@@ -19598,6 +21122,12 @@
             "value": "Greenlight akan menampilkan sebuah kode. Kunjungi microsoft.com/link dan masukkan kode itu sambil login ke akun Xbox, lalu setujui dengan OK di Greenlight."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Greenlightにコードが表示されます。Xboxアカウントでサインインした状態でmicrosoft.com/linkを開いてコードを入力し、Greenlightに戻ってOKで確定してください。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -19673,6 +21203,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Login Microsoft Selesai"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Microsoftでサインイン済み"
           }
         },
         "ms": {
@@ -19752,6 +21288,12 @@
             "value": "Nyalakan Xbox Anda"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xboxを起動"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -19827,6 +21369,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pilih konsol di dalam Greenlight lalu tekan Start. Masih berputar terus? Tutup streaming Xbox lain, lalu izinkan Greenlight di Privacy & Security › Local Network."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Greenlightで本体を選択し、「Start」を押してください。読み込みが終わらない場合は、ほかのXboxストリーミングを終了してから、「プライバシーとセキュリティ › ローカルネットワーク」でGreenlightを許可してください。"
           }
         },
         "ms": {
@@ -19906,6 +21454,12 @@
             "value": "Xbox Anda Ada di Mac Ini"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "XboxがこのMacに表示されています"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -19981,6 +21535,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Subtitel sekarang dibaca dari Greenlight."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "字幕はGreenlightから読み取られています。"
           }
         },
         "ms": {
@@ -20060,6 +21620,12 @@
             "value": "Bagaimana Nino Menerjemahkan?"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ninoの翻訳方法を選択"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -20135,6 +21701,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Game dengan paket siap pakai tidak perlu apa-apa lagi. Untuk game lain, pilih cara di bawah. Anda bisa mengubahnya nanti di Pengaturan › Terjemahan."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "翻訳パックがあるゲームでは、何もする必要はありません。それ以外のゲームについては、下から1つ選んでください。「設定 › 翻訳」でいつでも変更できます。"
           }
         },
         "ms": {
@@ -20214,6 +21786,12 @@
             "value": "Perpustakaan Nino Aktif"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ninoライブラリがオンです"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -20289,6 +21867,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "GTA 6 dan game dengan paket siap pakai diterjemahkan dari perpustakaan Nino yang gratis."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GTA 6をはじめ、翻訳パックがあるすべてのゲームは無料のNinoライブラリから翻訳されます。"
           }
         },
         "ms": {
@@ -20368,6 +21952,12 @@
             "value": "+%d lainnya"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ほか%d本"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -20443,6 +22033,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Game lain"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "その他のゲーム"
           }
         },
         "ms": {
@@ -20522,6 +22118,12 @@
             "value": "Gratis"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無料"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -20597,6 +22199,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pool Nino ditambah penerjemah bawaan Mac ini. Tidak perlu kunci."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ninoのプールと、このMac内蔵の翻訳機能。キーは不要です。"
           }
         },
         "ms": {
@@ -20676,6 +22284,12 @@
             "value": "Kunci API saya sendiri"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自分のAPIキー"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -20751,6 +22365,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gemini, DeepL, OpenAI, Claude, atau model di komputer ini: hasil paling alami."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gemini、Claude、DeepL、OpenAI、またはこのMacで動作するモデル：最も自然な翻訳になります。"
           }
         },
         "ms": {
@@ -20830,6 +22450,12 @@
             "value": "Untuk kualitas terbaik di game lain, masukkan kunci API. Kunci Anda tidak disimpan di server Nino dan tidak dikirim ke mana pun: kunci tetap di Keychain Mac ini dan hanya dipakai untuk terhubung ke layanan pilihan Anda."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "その他のゲームで最高の品質を得るには、APIキーを入力してください。キーがNinoのサーバーに保存されることはなく、ほかのどこにも送信されません。このMacのキーチェーンに保管され、選択したサービスへの接続にのみ使用されます。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -20905,6 +22531,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pakai DeepL, OpenAI, Claude, atau model lokal sebagai gantinya"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude、DeepL、OpenAI、またはローカルモデルに切り替える"
           }
         },
         "ms": {
@@ -20984,6 +22616,12 @@
             "value": "Google hanya menerima teks subtitel. Nino tidak menyimpan salinan kunci Anda."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Googleに送信されるのは字幕のテキストだけです。Ninoはキーのコピーを保持しません。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -21059,6 +22697,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Boleh dilewati: tanpa kunci, game lain diterjemahkan oleh pool Nino dan penerjemah bawaan Mac ini."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スキップしても問題ありません。キーがない場合、その他のゲームはNinoのプールとこのMac内蔵の翻訳機能で翻訳されます。"
           }
         },
         "ms": {
@@ -21138,6 +22782,12 @@
             "value": "%@ siap"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@の準備ができました"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -21213,6 +22863,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mulai sekarang, %@ menerjemahkan game tanpa paket."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "これからは、翻訳パックのないゲームを%@が翻訳します。"
           }
         },
         "ms": {

@@ -16,7 +16,7 @@ public sealed record ContextLine(string Source, string? Translation);
 /// <summary>Yapay zekâ isteğinin istemleri (çeviri tarifi §12.3).</summary>
 public static class AiPrompts
 {
-    /// <summary>Sistem yönergesi (hedefe göre üç çeşit).</summary>
+    /// <summary>Sistem yönergesi (hedefe göre dört çeşit: Türkçe, Japonca, Arapça, diğerleri).</summary>
     public static string Instruction(string target)
     {
         var code = TargetLanguages.Code(target);
@@ -26,6 +26,15 @@ public static class AiPrompts
                 + "Leave character names, place names and speaker tags (for example VERA:) untouched, and keep every "
                 + "line break where it is. Carry over the full meaning and the tone; add nothing and drop nothing. "
                 + "Reply with the translation alone, with no comments, notes or surrounding quotes.";
+        if (code == "ja")
+            return "Your job: turn English subtitles from a video game into natural, easy to read Japanese, like "
+                + "well-made Japanese subtitles for games. Use the polite です/ます style for narration and menus; in "
+                + "dialogue keep each speaker's tone (casual speech stays casual). Lines must stay short and quick to "
+                + "read on screen. Names of characters and places and speaker tags (for example NADIA:) stay exactly as "
+                + "written, in Latin letters. Use Japanese punctuation (、。！？) and Western digits. Controller button "
+                + "symbols (✕ ○ △ □, L1, R2 and the like) must not change, and placeholders such as ⟦T1⟧ stay exactly "
+                + "as written, once, where the button belongs. Line breaks, meaning and tone all stay intact; add "
+                + "nothing and drop nothing. Reply with the translation alone.";
         var language = TargetLanguages.EnglishName(code);
         var sb = new StringBuilder();
         if (code == "ar")

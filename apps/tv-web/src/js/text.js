@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 Nino contributors
 //
-// Yazıyla ilgili saf işler (DOM yok): uzun çeviriyi bölme, iki satırın aynı olup olmadığı, Arapça algılama,
+// Yazıyla ilgili saf işler (DOM yok): uzun çeviriyi bölme, iki satırın aynı olup olmadığı, Arapça ve Japonca algılama,
 // düğme simgesi ve vurgu parçaları. Tarif: docs/yeni/tv-web/tarif.md §3.1, §3.3, §3.6.
 (function (root) {
   'use strict';
@@ -32,11 +32,14 @@
   }
 
   // Parçaları "parts" satıra en dengeli biçimde dağıtır: önce en uzun satır kısa, sonra kareler toplamı küçük.
-  function balance(list, parts) {
+  // sep: parçaların arasına giren ayraç (sözcükler ' ', Japonca harf parçaları ''); measure: parçanın genişliği.
+  function balance(list, parts, sep, measure) {
+    if (sep === undefined) sep = ' ';
+    measure = measure || charCount;
     var n = list.length;
     var prefix = [0];
-    for (var i = 0; i < n; i++) prefix.push(prefix[i] + charCount(list[i]));
-    function width(a, b) { return prefix[b] - prefix[a] + (b - a - 1); }
+    for (var i = 0; i < n; i++) prefix.push(prefix[i] + measure(list[i]));
+    function width(a, b) { return prefix[b] - prefix[a] + (b - a - 1) * sep.length; }
     var best = null;
     function score(cuts) {
       var edges = [0].concat(cuts, [n]);
@@ -56,16 +59,79 @@
     } else {
       for (a = 1; a < n; a++) score([a]);
     }
-    if (!best) return list.join(' ');
+    if (!best) return list.join(sep);
     var cuts = [0].concat(best.cuts, [n]);
     var lines = [];
-    for (var c = 0; c + 1 < cuts.length; c++) lines.push(list.slice(cuts[c], cuts[c + 1]).join(' '));
+    for (var c = 0; c + 1 < cuts.length; c++) {
+      var line = list.slice(cuts[c], cuts[c + 1]).join(sep);
+      lines.push(sep ? line : line.replace(/\s+$/, ''));
+    }
     return lines.join('\n');
+  }
+
+  // --- Japonca ---
+  // Altyazıyla dil bilgisi gelmez (protokolde yok); Arapça gibi yazıdan anlaşılır. Kana varsa Japoncadır. Yalnız kanji
+  // olan kısa satırlar ("了解。") da Japonca sayılır: Nino'nun Çince hedef dili yok, Korece (Hangul) ayrıca dışarıda.
+  var KANA = /[\u3040-\u30FF\u31F0-\u31FF\uFF66-\uFF9F]/;
+  var HAN = /[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]|[\uD840-\uD87F][\uDC00-\uDFFF]/;
+  var HANGUL = /[\u1100-\u11FF\u3130-\u318F\uAC00-\uD7AF]/;
+  function isJapanese(text) {
+    text = String(text);
+    return KANA.test(text) || (HAN.test(text) && !HANGUL.test(text));
+  }
+  // Yazının dil etiketi (altyazı öğesinin lang'ı): kanji Çince glif şekliyle çizilmesin. Japonca değilse ''.
+  function languageOf(text) { return isJapanese(text) ? 'ja' : ''; }
+
+  // Tam genişlikli harfler (kanji, kana, Japonca noktalama) Latin harfinin yaklaşık iki katı yer kaplar.
+  var WIDE = /^(?:[\u1100-\u115F\u2E80-\u303E\u3040-\u33FF\u3400-\u4DBF\u4E00-\u9FFF\uAC00-\uD7A3\uF900-\uFAFF\uFE30-\uFE4F\uFF01-\uFF60\uFFE0-\uFFE6]|[\uD840-\uD87F][\uDC00-\uDFFF])$/;
+  function textWidth(text) {
+    var list = String(text).match(/[\uD800-\uDBFF][\uDC00-\uDFFF]|[\s\S]/g) || [];
+    var w = 0;
+    for (var i = 0; i < list.length; i++) w += WIDE.test(list[i]) ? 2 : 1;
+    return w;
+  }
+
+  // Satır başına gelmeyenler (kapanışlar, küçük kana, uzatma) ve satır sonunda kalmayanlar (açılışlar).
+  var NO_START = '、。，．・：；？！ー…‥」』）〕］｝〉》】〙〗”’ゝゞ々ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶ⟧)]},.!?:;%';
+  var NO_END = '「『（〔［｛〈《【〘〖“‘⟦([{';
+
+  // Boşluksuz Japonca yazıyı satır bölünebilecek parçalara ayırır; parçalar art arda yazılınca yazının kendisidir.
+  // Tuş yer tutucusu (⟦T1⟧), Latin sözcük/sayı (PS5, L1) ve vekil çift bölünmez; vurgu (⟦…⟧) içinden bölünebilir.
+  function japaneseUnits(text) {
+    var raw = String(text).match(/⟦T\d{1,2}⟧\s*|[A-Za-z0-9\u00C0-\u024F'’\-]+\s*|[\uD800-\uDBFF][\uDC00-\uDFFF]\s*|\s+|[\s\S]\s*/g) || [];
+    var out = [];
+    for (var i = 0; i < raw.length; i++) {
+      var unit = raw[i];
+      var prev = out.length ? out[out.length - 1] : null;
+      var prevLast = prev ? prev.replace(/\s+$/, '').slice(-1) : '';
+      var glue = prev !== null && (/^\s+$/.test(prev) || /\s$/.test(prev) === false && NO_END.indexOf(prevLast) >= 0 ||
+        NO_START.indexOf(unit.charAt(0)) >= 0);
+      if (glue) out[out.length - 1] = prev + unit; else out.push(unit);
+    }
+    // Konuşanın adı ("アーサー：") sonraki parçayla tek parça kalır (Latin yazıdaki words() gibi).
+    for (var j = 0; j < Math.min(out.length - 1, 12); j++) {
+      var end = out[j].replace(/\s+$/, '').slice(-1);
+      if (end === ':' || end === '：') { out.splice(0, j + 2, out.slice(0, j + 2).join('')); break; }
+      if (/[。！？.!?]/.test(out[j])) break;
+    }
+    return out;
+  }
+
+  function wrapJapanese(text) {
+    var length = textWidth(text);
+    if (length <= LINE_CHARS || text.indexOf('\n') >= 0) return { text: text, scale: 1 };
+    var list = japaneseUnits(text);
+    if (list.length < 2) return { text: text, scale: 1 };
+    var scale = Math.min(1, Math.max(MIN_SCALE, LINE_CHARS * MAX_LINES / length));
+    var perLine = Math.floor(LINE_CHARS / scale);
+    var lines = Math.min(MAX_LINES, Math.max(2, Math.ceil(length / perLine)));
+    return { text: balance(list, Math.min(lines, list.length), '', textWidth), scale: scale };
   }
 
   // Dönüş: {text, scale}. Kısa yazı ve elle bölünmüş yazı olduğu gibi kalır.
   function wrap(text) {
     text = String(text);
+    if (isJapanese(text)) return wrapJapanese(text);
     var length = charCount(text);
     if (length <= LINE_CHARS || text.indexOf('\n') >= 0) return { text: text, scale: 1 };
     var list = words(text);
@@ -76,7 +142,7 @@
     return { text: balance(list, Math.min(lines, list.length)), scale: scale };
   }
 
-  var PUNCTUATION = /[.,!?;:…"'“”‘’«»()\[\]\-–—،؟؛]+/g;
+  var PUNCTUATION = /[.,!?;:…"'“”‘’«»()\[\]\-–—،؟؛、。，．・：；？！「」『』（）〈〉《》【】～]+/g;
 
   function plain(text) {
     return String(text).toLowerCase().replace(PUNCTUATION, '').replace(/\s+/g, ' ').replace(/^ | $/g, '');
@@ -92,6 +158,10 @@
     if (!x || !y) return !x && !y;
     var cx = x.replace(/ /g, ''), cy = y.replace(/ /g, '');
     if (cy === cx) return true;
+    // Boşluksuz Japonca: sözcük sınırı yok; biri ötekinin içinde geçiyorsa (en az iki harf) aynı cümledir.
+    if (isJapanese(x + y) && x.indexOf(' ') < 0 && y.indexOf(' ') < 0) {
+      return (cx.indexOf(cy) >= 0 && cy.length >= 2) || (cy.indexOf(cx) >= 0 && cx.length >= 2);
+    }
     if (cx.indexOf(cy) >= 0) return y.indexOf(' ') >= 0 || containsWord(x, y);
     if (cy.indexOf(cx) >= 0) return x.indexOf(' ') >= 0 || containsWord(y, x);
     return false;
@@ -232,6 +302,9 @@
     plain: plain,
     sameLine: sameLine,
     isArabic: isArabic,
+    isJapanese: isJapanese,
+    languageOf: languageOf,
+    textWidth: textWidth,
     parts: parts,
     charCount: charCount
   };

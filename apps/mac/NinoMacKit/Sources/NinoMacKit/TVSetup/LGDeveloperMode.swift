@@ -168,8 +168,11 @@ public struct LGDeveloperMode: Sendable {
 
         let reply = try await ssh(host: host, key: key, command: Self.installScript(remotePackage: remote, wait: timing.installWait),
                                   timeout: TimeInterval(timing.installWait) + 30)
-        let outcome = Self.parseInstallReply(reply.output)
-        log.write("LG kurulum yanıtı: \(Self.clip(reply.output))")
+        let (replyText, luna) = Self.splitLunaStatus(reply.output)
+        let outcome = Self.parseInstallReply(replyText)
+        log.write("LG kurulum yanıtı: \(replyText.isEmpty ? "(boş)" : Self.clip(replyText)); luna-send-pub: \(luna ?? "durum yok"); "
+                  + "ssh çıkış kodu \(reply.exitCode)\(reply.timedOut ? " (süre doldu)" : "")"
+                  + (reply.errorOutput.isEmpty ? "" : "; hata çıktısı: \(Self.clip(reply.errorOutput))"))
         if case let .failure(text) = outcome {
             let problem: TVInstallError.Problem = TVInstallError.mentionsNoSpace(text) ? .noSpace : .installFailed
             throw TVInstallError(problem, reason: Self.clip(text))
@@ -185,8 +188,11 @@ public struct LGDeveloperMode: Sendable {
             if clock.now() >= deadline { break }
             try await clock.sleep(timing.verifyInterval)
         }
-        let detail = TVSetupText.versionNotVisible(package.version, reply: Self.clip(reply.output, limit: 300))
-        let problem: TVInstallError.Problem = TVInstallError.mentionsNoSpace(reply.output) ? .noSpace : .installFailed
+        // Yanıt boşsa "kurulum yanıtı: " sonrası boş kalıyordu (bildirimlerde böyle geldi): açık metin gösterilir.
+        let trimmed = replyText.trimmingCharacters(in: .whitespacesAndNewlines)
+        let detail = trimmed.isEmpty ? TVSetupText.installNoReply(package.version)
+            : TVSetupText.versionNotVisible(package.version, reply: Self.clip(trimmed, limit: 300))
+        let problem: TVInstallError.Problem = TVInstallError.mentionsNoSpace(replyText) ? .noSpace : .installFailed
         throw TVInstallError(problem, reason: detail)
     }
 
@@ -203,9 +209,24 @@ public struct LGDeveloperMode: Sendable {
             "while [ $i -lt \(wait) ]; do if grep -qiE 'installed|success|failed|\"returnValue\": *false' \(log) 2>/dev/null; then break; fi; sleep 1; i=$((i+1)); done",
             "sleep 1",
             "cat \(log)",
-            "kill $P 2>/dev/null",
+            // luna-send-pub bittiyse çıkış kodu, bitmediyse "running" (günlük için; yanıttan ayıklanır).
+            "if kill -0 $P 2>/dev/null; then kill $P 2>/dev/null; echo '\(lunaMarker)running'; else wait $P; echo \"\(lunaMarker)exit $?\"; fi",
             "rm -f \(log)",
         ].joined(separator: "; ")
+    }
+
+    static let lunaMarker = "NINO_LUNA="
+
+    /// Betik çıktısından luna-send-pub durum satırını ayırır: (yanıt, "exit 0" / "running" / nil).
+    static func splitLunaStatus(_ output: String) -> (reply: String, status: String?) {
+        var status: String?
+        let lines = output.components(separatedBy: "\n").filter { line in
+            let t = line.trimmingCharacters(in: .whitespaces)
+            guard t.hasPrefix(lunaMarker) else { return true }
+            status = String(t.dropFirst(lunaMarker.count)).replacingOccurrences(of: "running", with: "hâlâ çalışıyordu")
+            return false
+        }
+        return (lines.joined(separator: "\n"), status)
     }
 
     enum InstallReply: Equatable {

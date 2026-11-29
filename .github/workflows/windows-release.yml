@@ -31,6 +31,11 @@ on:
         description: "Android TV APK'sının SHA-256'sı (denetlenir)"
         required: false
         default: ""
+      download_previous:
+        description: "Delta için önceki sürümü indir (aynı sürüm yeniden paketlenirken kapatılır)"
+        type: boolean
+        required: false
+        default: true
 
 permissions:
   contents: read
@@ -160,7 +165,9 @@ jobs:
         # Önceki sürüm (delta için) anahtarsız indirilir: taslak sürümler görünmez, yalnız herkese açık son sürüm.
         env:
           GITHUB_TOKEN: ""
-        run: pwsh apps/windows/tools/package-windows.ps1 -Version "${{ inputs.version }}" -TvAppSource (Resolve-Path dist/tv-app).Path -DownloadPrevious
+        run: |
+          $prev = "${{ inputs.download_previous }}" -ne "false"
+          pwsh apps/windows/tools/package-windows.ps1 -Version "${{ inputs.version }}" -TvAppSource (Resolve-Path dist/tv-app).Path -DownloadPrevious:$prev
       - name: Duman testi
         shell: pwsh
         run: |

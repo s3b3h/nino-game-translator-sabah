@@ -110,6 +110,11 @@ public class PackTests
         Assert.Null(lib.Lookup("Who 1eft the lantern on?"));
         Assert.Equal("Feneri kim açık bıraktı?", lib.Lookup("Who left the lantern on?"));
         Assert.Equal("pool-lantern-coast", lib.ScopeId);
+        lib.ResetScope();
+        Assert.Null(lib.ScopeId);
+        Assert.Null(lib.ScopeTitle);
+        Assert.Equal("Feneri kim açık bıraktı?", lib.Lookup("Who left the lantern on?"));
+        Assert.Equal("pool-lantern-coast", lib.ScopeId);
         Assert.Equal("Feneri kim açık bıraktı?", lib.Lookup("Who 1eft the lantern on?"));
         Assert.Null(lib.Lookup("Wh0 1eft the 1antem 0n?"));
 

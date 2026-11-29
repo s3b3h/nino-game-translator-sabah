@@ -18,7 +18,7 @@ settings:
   base:
     SWIFT_VERSION: "5.0"
     MARKETING_VERSION: "4.6.0"
-    CURRENT_PROJECT_VERSION: "50"
+    CURRENT_PROJECT_VERSION: "51"
     DEVELOPMENT_TEAM: ""
     CODE_SIGN_STYLE: Automatic
     ARCHS: arm64
@@ -65,7 +65,7 @@ targets:
         CFBundleDisplayName: Nino Game Translator
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
-        CFBundleLocalizations: [en, tr, ar, hi, id, th, vi, ur, bn, ms, fil, nl]
+        CFBundleLocalizations: [en, tr, ar, hi, id, th, vi, ur, bn, ms, fil, nl, ja]
         LSApplicationCategoryType: public.app-category.utilities
         ITSAppUsesNonExemptEncryption: false
         NSLocalNetworkUsageDescription: Nino connects to your PS5 and TV on the home network to read and send translated subtitles, and installs and updates its TV app on your TV.

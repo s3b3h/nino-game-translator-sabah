@@ -4,7 +4,7 @@
 """Ekran metinleri kataloğunu denetler (Nino/Resources/Localizable.xcstrings).
 
 - Koddaki her L("anahtar") katalogda olmalı.
-- Her anahtarın 12 dilde çevirisi olmalı ve yer tutucuları İngilizcesiyle aynı olmalı.
+- Her anahtarın 13 dilde çevirisi olmalı ve yer tutucuları İngilizcesiyle aynı olmalı.
 - Kodda kullanılmayan anahtarlar listelenir.
 Çıkış kodu: sorun varsa 1.
 """
@@ -14,7 +14,7 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-LANGS = ["en", "tr", "ar", "hi", "id", "th", "vi", "ur", "bn", "ms", "fil", "nl"]
+LANGS = ["en", "tr", "ar", "hi", "id", "th", "vi", "ur", "bn", "ms", "fil", "nl", "ja"]
 PH = re.compile(r"%(?:\d+\$)?(?:lld|ld|d|@)")
 
 

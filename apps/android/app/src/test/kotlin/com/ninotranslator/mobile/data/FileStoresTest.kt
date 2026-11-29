@@ -157,6 +157,10 @@ class AppLanguageTest {
         assertEquals("id", AppLanguage.fromDevice("in"))
         assertEquals("tl", AppLanguage.fromDevice("fil"))
         assertEquals("nl", AppLanguage.normalizeForSave("NL-be"))
+        assertEquals("ja", AppLanguage.fromDevice("ja-JP"))
+        assertEquals("ja", AppLanguage.uiTag("ja"))
+        assertTrue("ja" in AppLanguage.UI_TAGS)
+        assertFalse(AppLanguage.isRtl("ja"))
         for (l in AppLanguage.TARGET_LANGUAGES) assertTrue(AppLanguage.uiTag(l) in AppLanguage.UI_TAGS)
     }
 }

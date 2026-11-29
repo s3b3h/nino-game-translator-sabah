@@ -132,7 +132,9 @@ class GameTracker(enabled: Boolean) {
     /** Gösterilen satır: paketten ve yalnız bir pakette bulunduysa o paket sayılır. */
     fun onShown(origin: LineResult.Origin?, packId: String?, uniquePack: Boolean): Boolean = change {
         val packs = if (origin == LineResult.Origin.PACK && packId != null && uniquePack) setOf(packId) else emptySet()
-        resolver.packGame = guesser.record(packs) ?: resolver.packGame
+        // Oyun paket kimliğiyle değil oyun kimliğiyle tutulur ("pool-grand-theft-auto-vi" → "gta-6"): paket kimliği
+        // havuza oyun diye gidince sunucu öneki bir daha ekliyor, "pool-pool-…" paketleri doğuyordu.
+        resolver.packGame = guesser.record(packs)?.let(com.ninotranslator.core.packs.GameIds::ofPack) ?: resolver.packGame
     }
 
     fun onScreen(game: String?): Boolean = change { resolver.screenGame = game }

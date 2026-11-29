@@ -118,6 +118,14 @@ class InstallFlowTest {
         assertEquals("10.0.0.2" to 41235, AndroidTvInstaller(e2).parseHostPort(" 10,0,0,2:41235 "))
         assertEquals(null, AndroidTvInstaller(e2).parseHostPort("10.0.0.2:70000"))
         assertTrue(AndroidTvInstaller.parseDumpsys("installerPackageName=com.android.vending versionName=1.2").fromPlay)
+        // Ana kullanıcıdan kaldırılmış (başka kullanıcıda ya da -k ile kalmış) paket kurulu sayılmaz; devre dışı paket işaretlenir.
+        val dump = { user: String -> "Packages:\n  Package [com.ninotranslator.tv] (1a2b):\n    versionCode=48\n    versionName=4.5.5\n    $user\n" }
+        val ok = AndroidTvInstaller.parseDumpsys(dump("User 0: ceDataInode=1 installed=true hidden=false suspended=false stopped=false enabled=0"))
+        assertEquals("4.5.5", ok.version); assertFalse(ok.disabled)
+        assertEquals(null, AndroidTvInstaller.parseDumpsys(dump("User 0: ceDataInode=0 installed=false hidden=false enabled=0")).version)
+        val off = AndroidTvInstaller.parseDumpsys(dump("User 0: ceDataInode=1 installed=true hidden=false enabled=3"))
+        assertEquals("4.5.5", off.version); assertTrue(off.disabled)
+        assertEquals(null, AndroidTvInstaller.parseDumpsys("").version)
         assertTrue(AndroidTvInstaller.overlayFailed("Security exception: not allowed"))
         val space = runCatching { AndroidTvInstaller.checkInstallOutput("Failure [INSTALL_FAILED_INSUFFICIENT_STORAGE]", false, false) }.exceptionOrNull() as TvInstallException
         assertEquals(TvInstallError.SPACE, space.error)

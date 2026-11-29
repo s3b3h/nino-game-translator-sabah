@@ -172,6 +172,51 @@ public class LineWrapTests
         var p = string.Join(" ", Enumerable.Repeat("kelime", 20));
         Assert.Equal((p, 1.0), SubtitleStack.Visible(p, paragraphs: true));
     }
+
+    [Fact]
+    public void Japanese_WrapsBetweenLettersByWidth()
+    {
+        // 20 harf = 40 birim: sığar, sarılmaz.
+        const string shortLine = "嵐が過ぎる前に港へ戻って船を固定しましょ";
+        Assert.Equal((shortLine, 1.0), LineWrap.Wrap(shortLine));
+
+        const string longLine = "嵐が過ぎる前に、私たちは全員で港へ戻って、船をしっかり固定しなければなりません。";
+        var (t, scale) = LineWrap.Wrap(longLine);
+        var lines = t.Split('\n');
+        Assert.Equal(2, lines.Length);
+        Assert.Equal(1, scale);
+        Assert.Equal(longLine, string.Concat(lines));
+        Assert.All(lines, l => Assert.True(JapaneseWrap.Width(l) <= LineWrap.LineChars, l));
+        Assert.All(lines.Skip(1), l => Assert.DoesNotContain(l[0], "、。！？ー）」っゃゅょ"));
+        Assert.All(lines, l => Assert.DoesNotContain(l[^1], "（「"));
+    }
+
+    [Fact]
+    public void Japanese_KeepsSpeakerLatinRunsAndTokens()
+    {
+        var (t, _) = LineWrap.Wrap("NADIA: 早くここを出なければなりません。⟦T1⟧を押してドアを開け、Marcusと一緒にPS5のある部屋へ急いでください。");
+        var lines = t.Split('\n');
+        Assert.InRange(lines.Length, 2, 3);
+        Assert.StartsWith("NADIA: ", lines[0]);
+        Assert.True(lines[0].Length > "NADIA: ".Length);
+        Assert.Contains("⟦T1⟧", t);
+        Assert.Contains("Marcus", t);
+        Assert.Contains("PS5", t);
+
+        var (many, s2) = LineWrap.Wrap(string.Concat(Enumerable.Repeat("これは長い字幕です。", 12)));
+        Assert.Equal(3, many.Split('\n').Length);
+        Assert.InRange(s2, 0.75, 0.999);
+
+        const string manual = "一行目です。\n二行目です。";
+        Assert.Equal((manual, 1.0), LineWrap.Wrap(manual));
+    }
+
+    [Fact]
+    public void Japanese_PhoneMeasureCountsWideLetters()
+    {
+        Assert.Equal((2, 12), JapaneseWrap.Measure("あいうえおかきくけ", 12));
+        Assert.Equal((1, 7), JapaneseWrap.Measure("OK です", 12));
+    }
 }
 
 public class GameTests

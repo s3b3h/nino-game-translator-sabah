@@ -39,7 +39,7 @@ class StringResourcesTest {
 
     @Test fun expectedLanguagesExist() {
         val dirs = translations
-        for (d in listOf("values-en", "values-in", "values-vi", "values-ms", "values-b+fil", "values-tl", "values-nl")) {
+        for (d in listOf("values-en", "values-in", "values-vi", "values-ms", "values-b+fil", "values-tl", "values-nl", "values-ja")) {
             assertTrue("$d yok", d in dirs)
         }
     }

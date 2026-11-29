@@ -25,8 +25,8 @@ public class TextCatalogTests
     }
 
     [Fact]
-    public void TwelveLanguages() =>
-        Assert.Equal(["en", "tr", "ar", "hi", "id", "th", "vi", "ur", "bn", "ms", "fil", "nl"], UiLanguage.All);
+    public void ThirteenLanguages() =>
+        Assert.Equal(["en", "tr", "ar", "hi", "id", "th", "vi", "ur", "bn", "ms", "fil", "nl", "ja"], UiLanguage.All);
 
     [Theory]
     [MemberData(nameof(Languages))]
@@ -62,6 +62,7 @@ public class TextCatalogTests
     [InlineData("hi")]
     [InlineData("th")]
     [InlineData("ur")]
+    [InlineData("ja")]
     public void NonLatinLanguages_AreActuallyTranslated(string language)
     {
         var en = Raw("en");
@@ -105,6 +106,8 @@ public class TextCatalogTests
         Assert.Equal("en", TextCatalog.For("de").Language);
         Assert.Equal("الإعدادات", TextCatalog.For("ar").Get("common.settings"));
         Assert.True(TextCatalog.For("ar").IsRightToLeft);
+        Assert.Equal("設定", TextCatalog.For("ja").Get("common.settings"));
+        Assert.False(TextCatalog.For("ja").IsRightToLeft);
         Assert.False(tr.IsRightToLeft);
     }
 
@@ -143,6 +146,8 @@ public class TextCatalogTests
     [InlineData("ar-SA", "ar")]
     [InlineData("ur-PK", "ur")]
     [InlineData("nl-BE", "nl")]
+    [InlineData("ja-JP", "ja")]
+    [InlineData("ja", "ja")]
     [InlineData("", "en")]
     [InlineData(null, "en")]
     public void UiLanguage_FromCulture(string? culture, string expected) =>

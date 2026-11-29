@@ -201,6 +201,18 @@ public sealed class LanguageFlag : FrameworkElement
             case "nl":
                 Stripes(dc, Hex(0xAE1C28), White, Hex(0x21468B));
                 break;
+            case "ja":
+            {
+                // Beyaz zemin, ortada kırmızı daire (çap yüksekliğin 3/5'i).
+                Background(dc, White);
+                var d = FlagHeight * 0.6;
+                Disc(dc, Hex(0xBC002D), d, (FlagWidth - d) / 2, (FlagHeight - d) / 2);
+                // Zemin bütünüyle beyaz: açık temada kenarı görünsün diye ince gri çizgi.
+                var edge = new Pen(Frozen(Color.FromArgb(0x33, 0, 0, 0)), 1);
+                edge.Freeze();
+                dc.DrawRoundedRectangle(null, edge, new Rect(0.5, 0.5, FlagWidth - 1, FlagHeight - 1), 2, 2);
+                break;
+            }
             default:
             {
                 var red = Hex(0xE30A17);

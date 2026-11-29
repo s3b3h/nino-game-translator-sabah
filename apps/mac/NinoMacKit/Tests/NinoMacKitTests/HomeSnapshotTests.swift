@@ -92,7 +92,7 @@ final class HomeSnapshotTests: XCTestCase {
 
     /// Alt şeridin kısa etiketleri 12 dilde var ve kısa; her kopma nedeni kısa bir etikete düşer.
     func testShortStatusLabels() {
-        let languages = ["en", "tr", "ar", "bn", "fil", "hi", "id", "ms", "nl", "th", "ur", "vi"]
+        let languages = ["en", "tr", "ar", "bn", "fil", "hi", "id", "ms", "nl", "th", "ur", "vi", "ja"]
         for key in HomeStatus.shortKeys {
             for language in languages {
                 let value = NinoL10n.string(key, table: "Home", language: language)
@@ -122,7 +122,7 @@ final class HomeSnapshotTests: XCTestCase {
         XCTAssertEqual(HomeStatus.translationValue(state, tr), "DeepL")
         state.settings.onlineTranslation = false
         XCTAssertEqual(HomeStatus.translationValue(state, tr), "Nino · Other Aktif")
-        for language in ["en", "tr", "ar", "bn", "fil", "hi", "id", "ms", "nl", "th", "ur", "vi"] {
+        for language in ["en", "tr", "ar", "bn", "fil", "hi", "id", "ms", "nl", "th", "ur", "vi", "ja"] {
             let value = NinoL10n.string("home.translation.poolGame %@", table: "Home", language: language)
             XCTAssertFalse(value.localizedCaseInsensitiveContains("premium"), language)
         }
@@ -135,6 +135,25 @@ final class HomeSnapshotTests: XCTestCase {
         XCTAssertTrue(long.text.hasPrefix("NADIA: Feneri"))
         XCTAssertLessThanOrEqual(long.text.components(separatedBy: "\n").count, 3)
         XCTAssertGreaterThanOrEqual(long.shrink, 0.75)
+    }
+
+    /// Japonca (boşluksuz) satır karakter sınırından, tercihen 、。 sonrasından bölünür; kapanış işareti satır başına düşmez.
+    func testBalancedJapaneseLines() {
+        XCTAssertEqual(SubtitleText.balancedLines("ここに来て。").text, "ここに来て。")
+        let text = "灯台に火をつけて、ボートを桟橋につなげ。さもないと波が朝まで沖へ流してしまう。"
+        let split = SubtitleText.balancedLines(text)
+        let lines = split.text.components(separatedBy: "\n")
+        XCTAssertGreaterThan(lines.count, 1)
+        XCTAssertLessThanOrEqual(lines.count, 3)
+        XCTAssertEqual(lines.joined(), text)
+        for line in lines.dropFirst() { XCTAssertFalse("、。！？ー」".contains(line.first!), line) }
+        XCTAssertTrue(lines.dropLast().allSatisfy { "、。".contains($0.last!) }, split.text)
+        XCTAssertGreaterThanOrEqual(split.shrink, 0.75)
+        // Latin ad ve tuş simgesi bölünmez.
+        let mixed = SubtitleText.balancedLines("PlayStationのボタン⟦cross⟧を押して、Remote Playの画面からゲームを続けてください。")
+        XCTAssertTrue(mixed.text.contains("PlayStation") && mixed.text.contains("⟦cross⟧") && mixed.text.contains("Remote Play"), mixed.text)
+        // Latin metin eskisi gibi.
+        XCTAssertEqual(SubtitleText.balancedLines("Buraya gel.").text, "Buraya gel.")
     }
 
     // MARK: Ortak bileşenler

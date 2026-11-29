@@ -7,7 +7,7 @@ using Nino.Core.Text;
 namespace Nino.App.Strings;
 
 /// <summary>
-/// Arayüz metinleri. Katalog <c>Nino.Core/Text/Catalog</c>'da (12 dil); Windows'ta arayüz dili Windows'un kendi
+/// Arayüz metinleri. Katalog <c>Nino.Core/Text/Catalog</c>'da (13 dil); Windows'ta arayüz dili Windows'un kendi
 /// dilidir ve uygulama açıkken değişmez. Kodda <c>L.Get("common.settings")</c>, <c>L.Format("key", a, b)</c>.
 /// </summary>
 public static class L

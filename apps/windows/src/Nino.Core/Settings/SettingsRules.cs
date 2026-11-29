@@ -20,7 +20,7 @@ public static class SettingsRules
 
     /// <summary>Çeviri dilleri (Türkçe ilk).</summary>
     public static IReadOnlyList<string> TargetLanguages { get; } =
-        ["tr", "ar", "hi", "id", "th", "vi", "ur", "bn", "ms", "tl", "nl"];
+        ["tr", "ar", "hi", "id", "th", "vi", "ur", "bn", "ms", "tl", "nl", "ja"];
 
     /// <summary>Bekleme sürelerinin kullanılırken sıkıştırıldığı üst sınır (ms).</summary>
     public const int MaxWaitMs = 2000;

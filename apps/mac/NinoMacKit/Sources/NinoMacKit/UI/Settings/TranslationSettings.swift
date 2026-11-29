@@ -119,7 +119,7 @@ struct LanguageRows: View {
     /// "bayrak + iki boşluk + dilin kendi adı" (çevrilmez).
     static func targetLabel(_ code: String) -> String {
         let flags = ["tr": "🇹🇷", "ar": "🇸🇦", "hi": "🇮🇳", "id": "🇮🇩", "th": "🇹🇭", "vi": "🇻🇳", "ur": "🇵🇰",
-                     "bn": "🇧🇩", "ms": "🇲🇾", "tl": "🇵🇭", "nl": "🇳🇱"]
+                     "bn": "🇧🇩", "ms": "🇲🇾", "tl": "🇵🇭", "nl": "🇳🇱", "ja": "🇯🇵"]
         let name = TargetLanguage.find(code)?.nativeName ?? code
         return (flags[code] ?? "") + "  " + name
     }

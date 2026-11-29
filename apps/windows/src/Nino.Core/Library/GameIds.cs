@@ -69,6 +69,12 @@ public static class GameIds
         ["007-first-light"] = "007 First Light",
     };
 
+    /// <summary>Havuz paketlerinin kimlik öneki (<c>pool-gta-6</c>).</summary>
+    public const string PoolPackPrefix = "pool-";
+
+    // Genel havuz paketi: öneki atılmaz.
+    const string GeneralPoolPack = "pool-genel";
+
     /// <summary>Kullanıcının elle eklediği paketlerin kimlik öneki (havuz/paket tarifi §5.2).</summary>
     public const string ImportedPackPrefix = "community-";
 
@@ -77,8 +83,9 @@ public static class GameIds
         { "i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x" };
 
     /// <summary>
-    /// Kimliği asıl kimliğe çevirir: küçük harf, art arda tireler teke, sonra takma ad tablosu. Takma ad değilse sadeleşmiş
-    /// hâli döner; null ya da boşsa olduğu gibi.
+    /// Kimliği asıl kimliğe çevirir: küçük harf, art arda tireler teke, baştaki havuz paketi önekleri (<c>pool-</c>, bozuk
+    /// kayıtlarda <c>pool-pool-…</c>) atılır, sonra takma ad tablosu. Genel paket (<c>pool-genel</c>) kendi kimliğiyle
+    /// kalır. Takma ad değilse sadeleşmiş hâli döner; null ya da boşsa olduğu gibi.
     /// </summary>
     public static string? Canonical(string? id)
     {
@@ -91,6 +98,10 @@ public static class GameIds
             sb.Append(c);
         }
         var clean = sb.ToString();
+        // Havuz paketi kimliği oyun kimliği olarak giderse sunucu bir "pool-" daha ekliyordu (pool-pool-…).
+        while (clean.StartsWith(PoolPackPrefix, StringComparison.Ordinal) && clean.Length > PoolPackPrefix.Length
+               && clean != GeneralPoolPack)
+            clean = clean[PoolPackPrefix.Length..];
         return Aliases.TryGetValue(clean, out var target) ? target : clean;
     }
 

@@ -58,7 +58,7 @@ public struct MacSettings: Equatable, Sendable {
     public init() {}
 
     /// Çeviri dili seçenekleri. Filipince ayarda `tl` olarak tutulur.
-    public static let targetLanguages = ["tr", "ar", "hi", "id", "th", "vi", "ur", "bn", "ms", "tl", "nl"]
+    public static let targetLanguages = ["tr", "ar", "hi", "id", "th", "vi", "ur", "bn", "ms", "tl", "nl", "ja"]
     public static let rightToLeftLanguages: Set<String> = ["ar", "ur"]
 
     /// Hiç ayar yokken: sistem dili listedeyse o, değilse Türkçe.

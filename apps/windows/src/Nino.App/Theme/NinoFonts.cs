@@ -17,13 +17,26 @@ public static class NinoFonts
     /// <summary>Gömülü ailelerde olmayan harfler (Arapça, Tayca, Hintçe, Bengalce) için sistem yazıları.</summary>
     public const string FallbackChain = "Segoe UI, Segoe UI Historic, Nirmala UI, Leelawadee UI";
 
-    public static FontFamily Text { get; } = new("Segoe UI Variable Text, Segoe UI");
-    public static FontFamily Display { get; } = new("Segoe UI Variable Display, Segoe UI");
+    /// <summary>
+    /// Japonca yedek yazılar (Windows 10/11'de hazır: Yu Gothic UI, yoksa Meiryo UI). Yalnız Japonca metinde ve Japonca
+    /// arayüzde zincirin sonuna eklenir: kanji Çince biçimle çizilmez, diğer dillerde düğme simgeleri (✕ ○ △ □) değişmez.
+    /// </summary>
+    public const string JapaneseChain = "Yu Gothic UI, Meiryo UI, Yu Gothic, Meiryo";
+
+    private static readonly bool JapaneseUi = Nino.Core.Text.UiLanguage.FromSystem() == "ja";
+
+    private static string WithJapanese(string chain) => JapaneseUi ? chain + ", " + JapaneseChain : chain;
+
+    public static FontFamily Text { get; } = new(WithJapanese("Segoe UI Variable Text, Segoe UI"));
+    public static FontFamily Display { get; } = new(WithJapanese("Segoe UI Variable Display, Segoe UI"));
     public static FontFamily Icon { get; } = new("Segoe Fluent Icons, Segoe MDL2 Assets");
 
     private static readonly Uri FontBase = new("pack://application:,,,/");
 
     private static FontFamily Embedded(string family) => new(FontBase, $"./Fonts/#{family}, {FallbackChain}");
+
+    private static FontFamily EmbeddedJapanese(string family) =>
+        new(FontBase, $"./Fonts/#{family}, {FallbackChain}, {JapaneseChain}");
 
     /// <summary>"Nino Action" (Barlow Condensed'in yeniden adlandırılmış kopyası), SemiBold ve Bold.</summary>
     public static FontFamily Action { get; } = Embedded("Nino Action");
@@ -41,6 +54,23 @@ public static class NinoFonts
         SubtitleFont.Modern => Modern,
         SubtitleFont.Rounded => Rounded,
         _ => null,
+    };
+
+    private static readonly FontFamily SubtitleTextJapanese = new("Segoe UI Variable Text, Segoe UI, " + JapaneseChain);
+    private static readonly FontFamily ActionJapanese = EmbeddedJapanese("Nino Action");
+    private static readonly FontFamily ModernJapanese = EmbeddedJapanese("Barlow");
+    private static readonly FontFamily RoundedJapanese = EmbeddedJapanese("Nunito");
+
+    /// <summary>
+    /// Japonca altyazı için yazı tipi: seçilen aile, sonunda Japonca yedek yazılarla (Sade/Sistem için Segoe UI +
+    /// Japonca yazılar).
+    /// </summary>
+    public static FontFamily ForJapaneseSubtitle(SubtitleFont font) => font switch
+    {
+        SubtitleFont.Condensed => ActionJapanese,
+        SubtitleFont.Modern => ModernJapanese,
+        SubtitleFont.Rounded => RoundedJapanese,
+        _ => SubtitleTextJapanese,
     };
 
     /// <summary>Belirteç kalınlığı → WPF kalınlığı: bold 700, semibold 600, medium 500, diğerleri 400.</summary>

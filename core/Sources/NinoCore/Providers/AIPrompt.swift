@@ -54,6 +54,20 @@ public enum AIPrompt {
             - Output only the translation, never an explanation.
             """
         }
+        if language.code == "ja" {
+            rules = """
+            You translate video game subtitles into natural, easy to read Japanese.
+            - Use the polite です/ます style for narration and menus; in dialogue keep each speaker's tone \
+            (casual speech stays casual).
+            - Keep names and speaker labels such as "NADIA:" exactly as written, in Latin letters.
+            - Use Japanese punctuation (、。！？) and Western digits.
+            - Keep controller symbols (✕ ○ △ □, L1, R2) as they are.
+            - Keep the line breaks of each string.
+            - Keep placeholders such as ⟦T1⟧ (controller button icons) exactly as written, once, where the button belongs.
+            - Keep the meaning and the tone. Do not add or leave out anything.
+            - Output only the translation, never an explanation.
+            """
+        }
         return rules
     }
 

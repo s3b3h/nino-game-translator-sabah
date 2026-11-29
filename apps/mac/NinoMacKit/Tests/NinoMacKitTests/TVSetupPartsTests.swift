@@ -450,7 +450,28 @@ final class TVSetupPartsTests: XCTestCase {
             let e = error as? TVInstallError
             XCTAssertEqual(e?.problem, .installFailed)
             XCTAssertTrue(e?.reason?.contains("0.7.0") == true)
+            XCTAssertEqual(e?.reason, TVSetupText.installNoReply("0.7.0"), "boş yanıt açık metinle anlatılır")
         }
+        // luna-send-pub'ın çıkış kodu ve ssh hata çıktısı günlüğe yazılır, yanıttan ayıklanır.
+        f.processes.runHandler = { call in
+            if call.arguments.last!.contains("luna-send-pub") {
+                return TVProcessResult(exitCode: 0, stdout: Data("NINO_LUNA=exit 127\n".utf8), stderr: Data("luna-send-pub: not found".utf8))
+            }
+            return TVProcessResult(exitCode: 0)
+        }
+        do { _ = try await lgDev(f).install(host: "h", key: "K", package: pkg); XCTFail() } catch {
+            XCTAssertEqual((error as? TVInstallError)?.reason, TVSetupText.installNoReply("0.7.0"))
+        }
+        XCTAssertTrue(f.logSink.all.contains { $0.contains("luna-send-pub: exit 127") && $0.contains("luna-send-pub: not found") },
+                      f.logSink.all.joined(separator: "\n"))
+    }
+
+    func testLGLunaStatusSplit() {
+        let (reply, status) = LGDeveloperMode.splitLunaStatus("{\"returnValue\":true}\nNINO_LUNA=running\n")
+        XCTAssertEqual(reply.trimmingCharacters(in: .whitespacesAndNewlines), "{\"returnValue\":true}")
+        XCTAssertEqual(status, "hâlâ çalışıyordu")
+        XCTAssertEqual(LGDeveloperMode.splitLunaStatus("x").status, nil)
+        XCTAssertTrue(LGDeveloperMode.installScript(remotePackage: "/x.ipk", wait: 180).contains("wait $P; echo \"NINO_LUNA=exit $?\""))
     }
 
     func testLGReplyParsingAndHours() {

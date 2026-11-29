@@ -133,4 +133,9 @@ public enum TVSetupText {
     static func versionNotVisible(_ version: String, reply: String) -> String {
         format("tv.lg.versionNotVisible", version, reply)
     }
+
+    /// Sürüm görünmedi ve TV kurulum komutuna hiç yanıt vermedi.
+    static func installNoReply(_ version: String) -> String {
+        format("tv.lg.installNoReply %@", version)
+    }
 }

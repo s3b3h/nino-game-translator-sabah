@@ -8,7 +8,7 @@ import XCTest
 /// Bütün metin tabloları 12 dilde dolu mu, yer tutucular İngilizceyle aynı mı.
 /// Tablolar diskten okunur; sonradan eklenen tablo ve anahtarları da kendiliğinden yakalar.
 final class LocalizationTests: XCTestCase {
-    static let languages = ["en", "tr", "ar", "bn", "fil", "hi", "id", "ms", "nl", "th", "ur", "vi"]
+    static let languages = ["en", "tr", "ar", "bn", "fil", "hi", "id", "ms", "nl", "th", "ur", "vi", "ja"]
 
     private static var resources: URL {
         URL(fileURLWithPath: #filePath)

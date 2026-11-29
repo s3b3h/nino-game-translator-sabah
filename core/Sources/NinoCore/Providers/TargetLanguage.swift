@@ -26,6 +26,7 @@ public struct TargetLanguage: Equatable, Hashable, Sendable {
         .init(code: "ms", nativeName: "Bahasa Melayu", promptName: "Malay", deepLSupported: false),
         .init(code: "tl", nativeName: "Filipino", promptName: "Filipino", deepLSupported: false),
         .init(code: "nl", nativeName: "Nederlands", promptName: "Dutch", deepLSupported: true),
+        .init(code: "ja", nativeName: "日本語", promptName: "Japanese", deepLSupported: true),
     ]
 
     public static let turkish = all[0]

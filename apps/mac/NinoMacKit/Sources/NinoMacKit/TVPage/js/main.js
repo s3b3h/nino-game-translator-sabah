@@ -128,7 +128,9 @@
   function toggleStatus() { if (isOn(statusBox)) hideStatus(); else showStatus(false); }
 
   function noteLast(text) {
-    statusBox.querySelector('.last .text').textContent = text.length > 60 ? text.slice(0, 60) + '…' : text;
+    var last = statusBox.querySelector('.last .text');
+    last.textContent = text.length > 60 ? text.slice(0, 60) + '…' : text;
+    if (N.text.languageOf(text)) last.setAttribute('lang', 'ja'); else last.removeAttribute('lang');
     on($('status-last'), true);
   }
 

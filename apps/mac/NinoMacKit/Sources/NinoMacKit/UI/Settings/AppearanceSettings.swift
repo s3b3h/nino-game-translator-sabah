@@ -73,6 +73,8 @@ public struct SubtitlePreview: View {
                "دھند ہر آواز نگل جاتی ہے۔", "چھت پر چلو۔ جلدی!", "ہمارا کام یہاں ابھی ختم نہیں ہوا۔"],
         "vi": ["Phải có ai đó trông chừng thị trấn này.", "Chúng tới rồi. Cúi đầu xuống.", "Có ai ở đó không?",
                "Sương mù nuốt chửng mọi âm thanh.", "Lên mái nhà. Nhanh!", "Chuyện ở đây chưa xong đâu."],
+        "ja": ["誰かがこの町を見張らないと。", "来たぞ。頭を低くしろ。", "誰かいるのか？",
+               "霧があらゆる音をのみ込んでいく。", "屋上へ上がれ。急げ！", "ここでの用はまだ終わっていない。"],
     ]
 
     private enum Phase { case english, turkish, gap }

@@ -21,7 +21,11 @@ class AndroidTvInstaller(private val env: TvInstallEnv) {
     private val log = env.log
     val key: AdbKey by lazy { AdbKey.loadOrCreate(env.file("adb", "adbkey")) }
 
-    data class Installed(val version: String?, val fromPlay: Boolean)
+    /**
+     * TV'deki uygulama. [version] null: kurulu değil (ana kullanıcıda `installed=false` olan paket de kurulu sayılmaz).
+     * [disabled]: paket var ama devre dışı (`enabled=2/3/4`); ana ekranda görünmez.
+     */
+    data class Installed(val version: String?, val fromPlay: Boolean, val disabled: Boolean = false)
 
     /** "ip:port" ayrıştırması: son `:`'dan sonrası 1–65535. */
     fun parseHostPort(s: String?): Pair<String, Int>? {
@@ -76,6 +80,7 @@ class AndroidTvInstaller(private val env: TvInstallEnv) {
                 val tv = readInstalled(c)
                 log("Android TV'deki sürüm: ${tv.version ?: "yok"} (Play: ${tv.fromPlay}), telefondaki ${pkg.version}")
                 if (!TvVersions.phoneIsNewer(pkg.version, tv.version)) {
+                    if (tv.disabled) enableApp(c)
                     removeOldApp(c)
                     grantOverlay(c)
                     onStep(TvInstallStep.LAUNCHING)
@@ -90,6 +95,7 @@ class AndroidTvInstaller(private val env: TvInstallEnv) {
                 val out = installApk(c, apk)
                 log("kurulum çıktısı: ${out.take(2000)}")
                 checkInstallOutput(out, tv.fromPlay, request.replaceExisting)
+                if (tv.disabled) enableApp(c)
                 removeOldApp(c)
                 grantOverlay(c)
                 onStep(TvInstallStep.LAUNCHING)
@@ -126,6 +132,12 @@ class AndroidTvInstaller(private val env: TvInstallEnv) {
         }.onFailure { log("eski TV uygulaması kaldırılamadı: ${it.message}") }
     }
 
+    /** Devre dışı bırakılmış paket: "zaten kurulu" denip ana ekranda görünmüyordu (4.5.5). */
+    private fun enableApp(c: AdbConnection) {
+        runCatching { log("etkinleştirme: ${c.shell("pm enable ${TvAppIds.ANDROID_PACKAGE}").trim().take(200)}") }
+            .onFailure { log("etkinleştirilemedi: ${it.message}") }
+    }
+
     private fun grantOverlay(c: AdbConnection) {
         runCatching {
             val o = c.shell("appops set ${TvAppIds.ANDROID_PACKAGE} SYSTEM_ALERT_WINDOW allow")
@@ -142,10 +154,18 @@ class AndroidTvInstaller(private val env: TvInstallEnv) {
     }
 
     companion object {
+        /**
+         * `dumpsys package` çıktısı. Yalnız `versionName` okunurdu: paket ana kullanıcıdan kaldırılıp başka kullanıcıda
+         * (ya da `-k` ile) kalınca, ya da devre dışıyken "zaten kurulu" denip yeniden kurulmuyordu; uygulama TV'de
+         * görünmüyordu (4.5.5). Artık "User 0:" satırındaki `installed=` ve `enabled=` da okunur.
+         */
         fun parseDumpsys(out: String): Installed {
             val version = Regex("versionName=(\\S+)").find(out)?.groupValues?.get(1)
             val installer = Regex("installerPackageName=(\\S+)").find(out)?.groupValues?.get(1)
-            return Installed(version, installer == "com.android.vending")
+            val user0 = out.lineSequence().map { it.trim() }.firstOrNull { it.startsWith("User 0:") }
+            val installedForUser = user0?.let { Regex("\\binstalled=(true|false)").find(it)?.groupValues?.get(1) != "false" } ?: true
+            val enabled = user0?.let { Regex("\\benabled=(\\d+)").find(it)?.groupValues?.get(1)?.toIntOrNull() } ?: 0
+            return Installed(version.takeIf { installedForUser }, installer == "com.android.vending", disabled = enabled in 2..4)
         }
 
         /** `pm list packages` çıktısında tam o paket var mı (önek eşleşmesi sayılmaz). */

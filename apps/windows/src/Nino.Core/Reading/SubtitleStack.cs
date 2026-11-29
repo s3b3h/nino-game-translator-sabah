@@ -183,7 +183,8 @@ public sealed class SubtitleStack
 
 /// <summary>
 /// Uzun çeviri sarma: satır başına en çok 42 karakter, en çok 3 satır, sözcük sınırından ve dengeli; 3 satıra
-/// sığmayacaksa yazı küçülür (ölçek en az 0,75). Konuşan adı bölünmez, hep ilk satırdadır.
+/// sığmayacaksa yazı küçülür (ölçek en az 0,75). Konuşan adı bölünmez, hep ilk satırdadır. Japonca metin
+/// <see cref="JapaneseWrap"/> ile harf arasından sarılır.
 /// </summary>
 public static class LineWrap
 {
@@ -199,8 +200,10 @@ public static class LineWrap
     /// <summary>Metni sarar; (satırlar <c>\n</c> ile, ölçek).</summary>
     public static (string Text, double Scale) Wrap(string text)
     {
+        if (text.Contains('\n')) return (text, 1);
+        if (JapaneseWrap.Applies(text)) return JapaneseWrap.Wrap(text);
         int length = new StringInfo(text).LengthInTextElements;
-        if (length <= LineChars || text.Contains('\n')) return (text, 1);
+        if (length <= LineChars) return (text, 1);
         var words = TextKey.Words(text).ToList();
         var nameAt = words.Take(3).ToList().FindIndex(w => w.EndsWith(':') || w.EndsWith('：'));
         if (nameAt >= 0 && nameAt + 1 < words.Count)

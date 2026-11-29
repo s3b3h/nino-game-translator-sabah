@@ -93,7 +93,7 @@ final class TVLinkTests: XCTestCase {
             .appendingPathComponent("Sources/NinoMacKit/Resources/Sheets.xcstrings")
         let root = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
         let strings = try XCTUnwrap(root["strings"] as? [String: Any])
-        let langs = ["ar", "bn", "en", "fil", "hi", "id", "ms", "nl", "th", "tr", "ur", "vi"]
+        let langs = ["ar", "bn", "en", "fil", "hi", "id", "ja", "ms", "nl", "th", "tr", "ur", "vi"]
         var keys = ["sheets.health.tv.lastDrop %@ %@"]
         keys += TVDropNote.Cause.allCases.map { "sheets.health.tv.dropCause.\($0.rawValue)" }
         for k in keys {

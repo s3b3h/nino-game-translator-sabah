@@ -130,3 +130,49 @@ test('vurgu sözcükleri simge sanılmaz; ⟦ ⟧ işaretleri görünmez (görev
   // Yalnız ⟦T+sayı⟧ ve icons'ta karşılığı olan simge olur; "T" ile başlayan sözcük vurgudur.
   assert.deepStrictEqual(T.parts('⟦Tom⟧ geldi', [{ id: 'T1', name: 'cross' }]), [{ text: 'Tom', accent: true }, { text: ' geldi' }]);
 });
+
+// --- Japonca ---
+
+test('Japonca yazıdan anlaşılır: kana ya da yalnız kanji; Türkçe, Arapça ve Korece değil', () => {
+  assert.strictEqual(T.languageOf('ここで待っていろ。'), 'ja');
+  assert.strictEqual(T.languageOf('了解。'), 'ja');
+  assert.strictEqual(T.languageOf('Buraya gel.'), '');
+  assert.strictEqual(T.languageOf('تعال إلى هنا'), '');
+  assert.strictEqual(T.languageOf('여기로 와 漢字'), '');
+});
+
+test('kısa Japonca yazı bölünmez', () => {
+  assert.deepStrictEqual(T.wrap('ここで待っていろ。'), { text: 'ここで待っていろ。', scale: 1 });
+});
+
+test('boşluksuz uzun Japonca yazı harf aralarından iki dengeli satıra bölünür, Japonca kurallarla', () => {
+  const text = 'この街には彼を見守る誰かが必要だ。「お前もそれは俺と同じくらいよく分かっているはずだ」と彼は言った。';
+  const out = T.wrap(text);
+  const lines = out.text.split('\n');
+  assert.strictEqual(lines.length, 2);
+  assert.strictEqual(lines.join(''), text);
+  for (const line of lines) {
+    assert.ok(!/^[、。」』）！？ーっゃゅょ]/.test(line), 'satır başı: ' + line);
+    assert.ok(!/[「『（]$/.test(line), 'satır sonu: ' + line);
+    assert.ok(T.textWidth(line) <= Math.ceil(T.LINE_CHARS / out.scale) + 2, 'genişlik: ' + line);
+  }
+  assert.ok(Math.abs(T.textWidth(lines[0]) - T.textWidth(lines[1])) <= 6);
+});
+
+test('Japonca bölmede tuş yer tutucusu ve Latin sözcük bölünmez, boşluk eklenmez', () => {
+  const text = 'ドアを開けるには⟦T1⟧を押してから、PlayStationの画面で確認してください。その後、もう一度⟦T2⟧を押して戻ってください。';
+  const out = T.wrap(text);
+  assert.strictEqual(out.text.split('\n').length, 2);
+  assert.strictEqual(out.text.replace('\n', ''), text);
+  assert.ok(out.text.includes('⟦T1⟧') && out.text.includes('⟦T2⟧') && out.text.includes('PlayStation'));
+});
+
+test('büyüyen Japonca satır öncekinin devamı sayılır', () => {
+  assert.ok(T.sameLine('ここで待っていろ', 'ここで待っていろ。すぐ戻る。'));
+  assert.ok(!T.sameLine('ここで待っていろ。', 'もう行くぞ。'));
+});
+
+test('baştaki boşluk Japonca bölmeyi bozmaz', () => {
+  const text = ' この街には彼を見守る誰かが必要だ。お前もそれは俺と同じくらいよく分かっているはずだと彼は言った。';
+  assert.strictEqual(T.wrap(text).text.split('\n').length, 2);
+});

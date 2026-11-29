@@ -143,7 +143,13 @@ internal object SubtitleSplit {
     const val LIMIT = 42
 
     fun split(text: String): Pair<String, Float> {
-        if (text.length <= LIMIT || '\n' in text) return text to 1f
+        if ('\n' in text) return text to 1f
+        // Japonca gibi boşluksuz yazı: çekirdekteki harf bazlı bölme (tam genişlikli harf iki sayılır).
+        if (com.ninotranslator.core.reading.live.LineWrapper.isSpaceless(text)) {
+            val w = com.ninotranslator.core.reading.live.LineWrapper.wrap(text, LIMIT)
+            return w.text to w.scale.toFloat()
+        }
+        if (text.length <= LIMIT) return text to 1f
         val raw = text.split(' ').filter { it.isNotEmpty() }
         if (raw.size < 2) return text to 1f
         // Konuşan adını sonraki sözcüğe bağla.
@@ -191,6 +197,8 @@ private fun PhoneSubtitleContent(onClose: () -> Unit) {
     val color = remember(rev) { if (settings.textColor == TextColor.YELLOW) NinoColors.SubtitleYellow else Color.White }
     val stack = remember(rev) { settings.stackPrevious }
     val rtl = AppLanguage.isRtl(remember(rev) { settings.targetLanguage })
+    // Japonca hedefte kanji Japonca glifle çizilir (Çince biçimiyle değil).
+    val textLocale = remember(rev) { subtitleLocale(settings.targetLanguage) }
     val connected = live.running && live.streaming
 
     Box(Modifier.fillMaxSize().background(Color.Black)) {
@@ -252,11 +260,11 @@ private fun PhoneSubtitleContent(onClose: () -> Unit) {
                     }
                     val baseSp = subtitleBase * scalePct / 100f * ratio
                     if (stack && current != null && !prev.isNullOrBlank() && prev != current && current.length < 90) {
-                        Text(withKeys(prev), style = subtitleStyle(font, MirrorColors.Previous, baseSp * 0.8f, rtl), maxLines = 2,
+                        Text(withKeys(prev), style = subtitleStyle(font, MirrorColors.Previous, baseSp * 0.8f, rtl, textLocale), maxLines = 2,
                             inlineContent = keyInline(MirrorColors.Previous),
                             overflow = TextOverflow.Ellipsis)
                     }
-                    if (text != null) FittedSubtitle(withSpeaker(body), subtitleStyle(font, color, baseSp, rtl))
+                    if (text != null) FittedSubtitle(withSpeaker(body), subtitleStyle(font, color, baseSp, rtl, textLocale))
                 }
             }
             Text(stringResource(R.string.subtitle_screen_note), Modifier.align(Alignment.CenterHorizontally), fontSize = 13.sp,
@@ -266,10 +274,17 @@ private fun PhoneSubtitleContent(onClose: () -> Unit) {
     }
 }
 
-private fun subtitleStyle(font: androidx.compose.ui.text.font.FontFamily, color: Color, sizeSp: Float, rtl: Boolean) = TextStyle(
+private fun subtitleStyle(
+    font: androidx.compose.ui.text.font.FontFamily, color: Color, sizeSp: Float, rtl: Boolean,
+    locale: androidx.compose.ui.text.intl.LocaleList? = null,
+) = TextStyle(
     fontFamily = font, fontWeight = FontWeight.SemiBold, fontSize = sizeSp.sp, lineHeight = (sizeSp * 44f / 36f).sp, color = color,
-    textAlign = TextAlign.Center, textDirection = if (rtl) TextDirection.Rtl else TextDirection.Content,
+    textAlign = TextAlign.Center, textDirection = if (rtl) TextDirection.Rtl else TextDirection.Content, localeList = locale,
 )
+
+/** Altyazı metninin yereli: yalnız Japonca hedefte `ja` (Han harfleri Japonca biçimde); diğerlerinde uygulamanınki. */
+internal fun subtitleLocale(targetLanguage: String?): androidx.compose.ui.text.intl.LocaleList? =
+    if (targetLanguage?.lowercase()?.startsWith("ja") == true) androidx.compose.ui.text.intl.LocaleList("ja") else null
 
 /** Konuşan adı ("KIRK:") sarı; tuş işaretleri satır içinde. */
 private fun withSpeaker(text: String): AnnotatedString {

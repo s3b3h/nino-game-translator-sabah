@@ -21,7 +21,9 @@ public enum SubtitleText {
     /// ("ARTHUR:") sonraki sözcükle birlikte tutulur. 3 satıra sığmazsa küçültme oranı (en az 0,75) döner.
     /// Satır sonu içeren ya da 42 karakterden kısa metin olduğu gibi kalır.
     public static func balancedLines(_ text: String, target: Int = 42) -> (text: String, shrink: CGFloat) {
-        if text.contains("\n") || text.count <= target { return (text, 1) }
+        if text.contains("\n") { return (text, 1) }
+        if text.containsCJK { return balancedCJK(text, target: target) }
+        if text.count <= target { return (text, 1) }
         var words: [String] = []
         let raw = text.split(separator: " ", omittingEmptySubsequences: true).map(String.init)
         var index = 0
@@ -52,6 +54,103 @@ public enum SubtitleText {
         let shrink = longest > target ? max(0.75, CGFloat(target) / CGFloat(longest)) : 1
         return (lines.joined(separator: "\n"), shrink)
     }
+
+    /// Japonca (boşluksuz) satırın bölünmesi: tam genişlikli karakter 2 sayılır, karakter sınırından bölünür.
+    /// Kapanış işareti (、。」ー ゃ…) satır başına, açılış işareti satır sonuna düşmez; Latin harf/rakam dizisi
+    /// (aradaki boşluk dahil: "Remote Play") ve ⟦…⟧ tuş simgesi bölünmez. 、。！？ sonrası bölme yeğlenir.
+    static func balancedCJK(_ text: String, target: Int) -> (text: String, shrink: CGFloat) {
+        let chars = Array(text)
+        let widths = chars.map { $0.isWideCJK ? 2 : 1 }
+        let total = widths.reduce(0, +)
+        if total <= target || chars.count < 2 { return (text, 1) }
+        let noStart: Set<Character> = ["、", "。", "，", "．", "！", "？", "!", "?", ",", ".", "」", "』", "）", ")", "】", "〕",
+                                       "ー", "…", "・", "：", ":", "ぁ", "ぃ", "ぅ", "ぇ", "ぉ", "っ", "ゃ", "ゅ", "ょ",
+                                       "ゎ", "ァ", "ィ", "ゥ", "ェ", "ォ", "ッ", "ャ", "ュ", "ョ", "ヮ", "ヵ", "ヶ", "々", "〜", "～", "⟧"]
+        let noEnd: Set<Character> = ["「", "『", "（", "(", "【", "〔", "⟦"]
+        let soft: Set<Character> = ["、", "。", "！", "？", "!", "?", "，"]
+        // Tuş simgesinin içi bölünmez.
+        var inside = [Bool](repeating: false, count: chars.count + 1)
+        var depth = 0
+        for (i, c) in chars.enumerated() {
+            if c == "⟦" { depth += 1 } else if c == "⟧" { depth = max(0, depth - 1) }
+            inside[i + 1] = depth > 0
+        }
+        // Konuşmacı etiketinin ("アーサー：") hemen ardından bölünmez.
+        let firstColon = chars.prefix(16).firstIndex { $0 == "：" || $0 == ":" }
+        func canBreak(_ i: Int) -> Bool {
+            let prev = chars[i - 1], next = chars[i]
+            if inside[i] || noStart.contains(next) || noEnd.contains(prev) { return false }
+            if let firstColon, i == firstColon + 1 { return false }
+            return prev.isWideCJK || next.isWideCJK
+        }
+        let cuts = (1..<chars.count).filter(canBreak)
+        guard !cuts.isEmpty else { return (text, max(0.75, CGFloat(target) / CGFloat(total))) }
+        var prefix = [0]
+        for w in widths { prefix.append(prefix.last! + w) }
+        let lineCount = min(3, Int((Double(total) / Double(target)).rounded(.up)))
+        // En uzun satır kısa olsun; noktalama sonrası her kesme 3 birim kazanç; eşitlikte kareler toplamı.
+        var best: (score: Int, squares: Int, cuts: [Int])?
+        func consider(_ chosen: [Int]) {
+            let edges = [0] + chosen + [chars.count]
+            var longest = 0, squares = 0
+            for k in 0..<(edges.count - 1) {
+                let w = prefix[edges[k + 1]] - prefix[edges[k]]
+                longest = max(longest, w)
+                squares += w * w
+            }
+            let score = longest - 3 * chosen.filter { soft.contains(chars[$0 - 1]) }.count
+            if best == nil || score < best!.score || (score == best!.score && squares < best!.squares) {
+                best = (score, squares, chosen)
+            }
+        }
+        if lineCount >= 3, cuts.count >= 2 {
+            for a in 0..<(cuts.count - 1) { for b in (a + 1)..<cuts.count { consider([cuts[a], cuts[b]]) } }
+        } else {
+            for c in cuts { consider([c]) }
+        }
+        let edges = [0] + (best?.cuts ?? []) + [chars.count]
+        let lines = (0..<(edges.count - 1)).map {
+            String(chars[edges[$0]..<edges[$0 + 1]]).trimmingCharacters(in: .whitespaces)
+        }
+        let longest = lines.map { $0.reduce(0) { $0 + ($1.isWideCJK ? 2 : 1) } }.max() ?? 0
+        let shrink = longest > target ? max(0.75, CGFloat(target) / CGFloat(longest)) : 1
+        return (lines.joined(separator: "\n"), shrink)
+    }
+
+    /// Kana içeren metin Japonca dizilir (Çince glif biçimlerine düşmesin).
+    static func isJapanese(_ text: String) -> Bool {
+        text.unicodeScalars.contains { (0x3040...0x30FF).contains($0.value) || (0x31F0...0x31FF).contains($0.value)
+            || (0xFF66...0xFF9F).contains($0.value) }
+    }
+}
+
+extension View {
+    /// Japonca altyazıda dizgi dili "ja" (macOS 15+); öbür metinde değişiklik yok.
+    @ViewBuilder
+    func subtitleTypesetting(_ text: String) -> some View {
+        if #available(macOS 15.0, *), SubtitleText.isJapanese(text) {
+            self.typesettingLanguage(Locale.Language(identifier: "ja"))
+        } else {
+            self
+        }
+    }
+}
+
+extension Character {
+    /// Tam genişlikli CJK karakteri (kana, kanji, tam genişlikli işaretler).
+    var isWideCJK: Bool {
+        unicodeScalars.contains { s in
+            let v = s.value
+            return (0x3000...0x30FF).contains(v) || (0x3400...0x4DBF).contains(v) || (0x4E00...0x9FFF).contains(v)
+                || (0xF900...0xFAFF).contains(v) || (0xFF01...0xFF60).contains(v) || (0xFFE0...0xFFE6).contains(v)
+                || (0x31F0...0x31FF).contains(v) || (0xAC00...0xD7AF).contains(v)
+        }
+    }
+}
+
+extension String {
+    /// Metinde Japonca/Çince/Korece karakter var mı.
+    var containsCJK: Bool { contains { $0.isWideCJK } }
 }
 
 /// Temalı satır (§12). B yazı boyudur.
@@ -90,6 +189,7 @@ public struct ThemedSubtitleLine: View {
             .multilineTextAlignment(.center)
             .lineLimit(lineLimit)
             .environment(\.layoutDirection, SubtitleText.direction(of: text))
+            .subtitleTypesetting(text)
     }
 
     public var body: some View {
@@ -195,6 +295,7 @@ public struct ClassicSubtitleLine: View {
             .foregroundStyle(color.opacity(box == .solid && hasBox ? fade : 1))
             .multilineTextAlignment(isParagraph ? .leading : .center)
             .environment(\.layoutDirection, box == .solid ? .leftToRight : SubtitleText.direction(of: text))
+            .subtitleTypesetting(text)
             .shadow(color: shadowRadius > 0 ? .black : .clear, radius: shadowRadius, y: 2 * scale)
             .padding(.vertical, (isCurrent ? 10 : 6) * scale)
             .padding(.horizontal, (isCurrent ? 26 : 20) * scale)
@@ -225,6 +326,7 @@ public struct ExtraAreaBox: View {
             .font(.subtitle(style.font, size: size, bold: false))
             .foregroundStyle(style.textColor == .yellow ? NinoFixedColor.subtitleYellow.color : Color.white)
             .multilineTextAlignment(.leading)
+            .subtitleTypesetting(text)
             .padding(.vertical, 6 * scale)
             .padding(.horizontal, 14 * scale)
             .background(RoundedRectangle(cornerRadius: 8 * scale, style: .continuous)

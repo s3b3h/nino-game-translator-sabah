@@ -85,6 +85,7 @@ object SampleLines {
         "ms" -> three("Ada sesiapa di luar sana?", "Ada bunyi tapak kaki di tingkat atas. Jangan bersuara.", "Ambil peta itu dan jumpa saya di jeti!")
         "tl" -> three("May tao ba riyan sa labas?", "May mga yabag sa itaas. Huwag kang mag-ingay.", "Kunin mo ang mapa at magkita tayo sa daungan!")
         "nl" -> three("Is daar buiten iemand?", "Voetstappen boven. Maak geen geluid.", "Pak de kaart en kom naar de steiger!")
+        "ja" -> three("外に誰かいるの？", "上の階で足音がする。音を立てるな。", "地図を持って、桟橋で落ち合おう！")
         else -> forLanguage("tr")
     }
 }

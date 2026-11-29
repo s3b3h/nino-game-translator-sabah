@@ -221,6 +221,53 @@ final class LogicTests: XCTestCase {
         XCTAssertLessThanOrEqual(wrapped.split(separator: "\n").count, 3)
     }
 
+    /// Japonca boşluksuz: karakter genişliğine göre bölünür, satır başına "。" düşmez, konuşan adı ilk satırda kalır.
+    func testBalancedWrapJapanese() {
+        let short = "そこにいるのは誰だ？"
+        XCTAssertEqual(BalancedWrap.wrap(short), short)
+        let text = "カーク：今すぐここから逃げないと、奴らに見つかってしまう。急いで屋上へ向かえ、ヘリが待っているはずだ。"
+        let wrapped = BalancedWrap.wrap(text)
+        let lines = wrapped.split(separator: "\n").map(String.init)
+        XCTAssertGreaterThan(lines.count, 1)
+        XCTAssertLessThanOrEqual(lines.count, 3)
+        XCTAssertEqual(lines.joined(), text)
+        XCTAssertTrue(lines[0].hasPrefix("カーク：今"))
+        for line in lines.dropFirst() {
+            XCTAssertFalse("、。！？ー）」".contains(line.first!), line)
+        }
+        // Latin sözcük ve ⟦…⟧ işareti bölünmez.
+        let mixed = "KIRK: スカンクエイプを追跡中だ。⟦T1⟧を長押しして相棒と話せ。PlayStationのコントローラーを使え。"
+        let mixedLines = BalancedWrap.wrap(mixed).split(separator: "\n").map(String.init)
+        XCTAssertTrue(mixedLines[0].hasPrefix("KIRK: ス"))
+        XCTAssertTrue(mixedLines.contains { $0.contains("⟦T1⟧") })
+        XCTAssertTrue(mixedLines.contains { $0.contains("PlayStation") })
+        // Sayı ve adres bölünmez.
+        let money = "報酬は$1,000,000だ。銀行口座に振り込んでおいたから、明日の朝までに確認してくれ。192.168.1.20に接続しろ。"
+        let moneyLines = BalancedWrap.wrap(money).split(separator: "\n").map(String.init)
+        XCTAssertGreaterThan(moneyLines.count, 1)
+        XCTAssertTrue(moneyLines.contains { $0.contains("$1,000,000") })
+        XCTAssertTrue(moneyLines.contains { $0.contains("192.168.1.20") })
+    }
+
+    func testJapaneseTypesetting() {
+        XCTAssertTrue(TextDirection.isJapanese("そこにいるのは誰だ？", interface: "tr"))
+        XCTAssertTrue(TextDirection.isJapanese("了解", interface: "ja"))
+        XCTAssertFalse(TextDirection.isJapanese("了解", interface: "tr"))
+        XCTAssertFalse(TextDirection.isJapanese("Beni dinliyor musun?", interface: "ja"))
+    }
+
+    func testJapaneseLanguage() {
+        XCTAssertEqual(Languages.normalized("ja-JP"), "ja")
+        XCTAssertEqual(Languages.preferred(["ja-JP"]), "ja")
+        XCTAssertEqual(Languages.interfaceCode(for: "ja"), "ja")
+        XCTAssertEqual(Languages.flag("ja"), "🇯🇵")
+        XCTAssertEqual(Languages.nativeName("ja"), "日本語")
+        XCTAssertFalse(Languages.isRightToLeft("ja"))
+        XCTAssertEqual(Languages.all.map(\.code), TargetLanguage.all.map(\.code))
+        XCTAssertEqual(SampleLines.lines(for: "ja").first?.translation, "そこにいるのは誰だ？")
+        XCTAssertNil(GamePackLibrary.packLanguage("ja"))
+    }
+
     func testLanguages() {
         XCTAssertEqual(Languages.preferred(["fil-PH"]), "tl")
         XCTAssertEqual(Languages.interfaceCode(for: "tl"), "fil")

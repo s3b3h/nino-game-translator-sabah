@@ -40,6 +40,12 @@
             "value": "Tidak dapat membaca layar: PS5 belum mengirim gambar."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "画面を読み取れませんでした。PS5からまだ映像が届いていません。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -115,6 +121,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Menerjemahkan isi layar…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "画面の内容を翻訳しています…"
           }
         },
         "ms": {
@@ -194,6 +206,12 @@
             "value": "Layar tak memuat tulisan apa pun."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "画面に読み取れる文字がありません。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -269,6 +287,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Penerjemahan layar gagal: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "画面の翻訳に失敗しました：%@"
           }
         },
         "ms": {

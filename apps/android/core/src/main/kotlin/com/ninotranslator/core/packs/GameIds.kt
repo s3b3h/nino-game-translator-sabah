@@ -107,16 +107,23 @@ object GameIds {
      */
     fun fromAny(nameOrId: String?): String? = id(nameOrId)?.let(::ofPack)
 
-    /** Paketin oyunu: `pool-` öneki atılmış kimliğin asıl adı ("pool-gta-6", "pool-grand-theft-auto-vi" → "gta-6"). */
+    /**
+     * Paketin oyunu: `pool-` öneki atılmış kimliğin asıl adı ("pool-gta-6", "pool-grand-theft-auto-vi" → "gta-6").
+     * Art arda önekler de atılır: sunucu oyun alanına paket kimliği gelince önek bir daha ekliyordu
+     * ("pool-pool-grand-theft-auto-vi", 4.5.5–4.6.0).
+     */
     fun ofPack(packId: String): String {
-        val c = canonical(packId)
-        return if (c.startsWith(POOL_PREFIX)) canonical(c.removePrefix(POOL_PREFIX)) else c
+        var c = canonical(packId)
+        while (c.startsWith(POOL_PREFIX) && c.length > POOL_PREFIX.length) c = canonical(c.removePrefix(POOL_PREFIX))
+        return c
     }
 
     /** Kayıtlı değer takma adsa asıl kimlik; değilse aynen (eski `lastGame`, altyazı yeri anahtarları). */
     fun upgradeStored(value: String?): String? {
         val v = value?.trim() ?: return value
         val clean = v.lowercase().replace(DASHES, "-")
+        // Bozuk kayıt: önek iki ve daha çok kez ("pool-pool-…") → oyunun asıl kimliği.
+        if (clean.startsWith(POOL_PREFIX + POOL_PREFIX)) return ofPack(clean)
         return ALIASES[clean] ?: value
     }
 

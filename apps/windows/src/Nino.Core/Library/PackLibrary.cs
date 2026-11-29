@@ -148,6 +148,19 @@ public sealed class PackLibrary
     }
 
     /// <summary>
+    /// Kapsamı (son ayırt edici isabetin paketi) ve ayırt edici isabeti siler; seçim kalır. Yeni oturumda çağrılır:
+    /// önceki oturumda tek bir satırla seçilen paket (ör. GTA 6) başka oyunda (ör. Death Stranding 2) kalmasın.
+    /// </summary>
+    public void ResetScope()
+    {
+        lock (_gate)
+        {
+            _scope = null;
+            _distinctive = null;
+        }
+    }
+
+    /// <summary>
     /// Kullanıcının seçtiği oyun (null/boş: seçim yok). Değişince kapsam, ayırt edici isabet ve bulunan paket sıfırlanır.
     /// </summary>
     public void SelectGame(string? gameName)

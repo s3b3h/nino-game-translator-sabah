@@ -253,6 +253,18 @@ struct HomeWarnings: View {
                 }
             }
             .frame(maxWidth: 640)
+            // "Dil paketi eksik" uyarısının düğmesi Sistem Ayarları'nı açar; dil orada indirilip Nino'ya dönülünce
+            // durum yeniden okunur (eskiden yalnız açılışta ve dil değişince okunuyordu, uyarı kalkmıyordu).
+            .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+                guard case .languagePackMissing = state.translator else { return }
+                let s = state.settings
+                Task { @MainActor in
+                    let readiness = await TranslatorReadinessCheck.current(source: s.sourceLanguage, target: s.targetLanguage)
+                    if s.sourceLanguage == state.settings.sourceLanguage, s.targetLanguage == state.settings.targetLanguage {
+                        state.translator = readiness
+                    }
+                }
+            }
         }
     }
 

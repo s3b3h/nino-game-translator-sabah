@@ -59,6 +59,8 @@ public struct TargetLanguageCheck: Sendable {
         }
         if t == "ar" || t == "ur", text.unicodeScalars.contains(where: TargetLanguage.isArabicScalar) { return true }
         if let range = Self.scriptRange[t], text.unicodeScalars.contains(where: { range.contains($0.value) }) { return true }
+        // Japonca: hiragana/katakana kesin işarettir; yalnız kanji Çince de olabilir ama kaynak İngilizce, yeter.
+        if t == "ja", text.unicodeScalars.contains(where: Self.isJapaneseScalar) { return true }
         if longWords.count >= 3, guesser.probability(text, is: t, among: [t, source]) >= threshold { return true }
         return false
     }
@@ -66,6 +68,13 @@ public struct TargetLanguageCheck: Sendable {
     static let scriptRange: [String: ClosedRange<UInt32>] = [
         "th": 0x0E00...0x0E7F, "hi": 0x0900...0x097F, "bn": 0x0980...0x09FF,
     ]
+
+    static func isJapaneseScalar(_ s: Unicode.Scalar) -> Bool {
+        switch s.value {
+        case 0x3040...0x309F, 0x30A0...0x30FF, 0x31F0...0x31FF, 0xFF66...0xFF9F, 0x4E00...0x9FFF: return true
+        default: return false
+        }
+    }
 
     /// Çeviri kaynakla neredeyse aynı mı (≥ 0.90)? Yankı denetimi de bunu kullanır.
     public static func isEcho(source: String, translation: String, threshold: Double = 0.90) -> Bool {

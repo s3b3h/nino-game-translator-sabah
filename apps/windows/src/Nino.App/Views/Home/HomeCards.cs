@@ -31,6 +31,7 @@ internal sealed class HomeCards : IDisposable
     readonly FrameworkElement _modelDownloading;
     readonly ProgressBar _modelProgress = new();
     readonly Button _modelButton;
+    readonly TextBlock _modelFailed;
 
     // 5–9
     readonly Card _unsupported = new();
@@ -56,7 +57,9 @@ internal sealed class HomeCards : IDisposable
         _modelDownloading.Margin = new Thickness(0, 12, 0, 0);
         _modelButton = HomeUi.Button(L.Get("home.card.model.download"), margin: new Thickness(0, 12, 0, 0));
         _modelButton.Click += (_, _) => _c.StartModelDownload();
-        _model.Content = Stack(Warning(L.Get("home.card.model.title")), _modelDownloading, _modelButton);
+        // İndirme hatası kartta yazılır: yoksa düğme bir an "İniyor…" olup geri geliyor, tepki vermiyor gibi görünüyordu.
+        _modelFailed = HomeUi.Text(L.Get("setup.model.downloadFailed"), "Text.Error", new Thickness(0, 12, 0, 0));
+        _model.Content = Stack(Warning(L.Get("home.card.model.title")), _modelDownloading, _modelFailed, _modelButton);
 
         // 5. Dil desteklenmiyor
         _unsupported.Content = Stack(Warning(L.Get("home.card.unsupportedLanguage.title")),
@@ -100,6 +103,7 @@ internal sealed class HomeCards : IDisposable
         _modelDownloading.Show(_c.ModelDownloading);
         _modelProgress.Value = _c.ModelProgress;
         _modelButton.Show(!_c.ModelDownloading);
+        _modelFailed.Show(!_c.ModelDownloading && _c.ModelError is not null);
 
         // 5–7
         _unsupported.Show(_c.TranslatorStatus == TranslatorStatus.Unsupported);

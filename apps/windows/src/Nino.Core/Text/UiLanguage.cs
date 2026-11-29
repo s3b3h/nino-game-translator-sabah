@@ -12,7 +12,7 @@ namespace Nino.Core.Text;
 public static class UiLanguage
 {
     /// <summary>İngilizce dışındaki desteklenen arayüz dilleri (katalog dosya adları).</summary>
-    public static IReadOnlyList<string> Translated { get; } = ["tr", "ar", "hi", "id", "th", "vi", "ur", "bn", "ms", "fil", "nl"];
+    public static IReadOnlyList<string> Translated { get; } = ["tr", "ar", "hi", "id", "th", "vi", "ur", "bn", "ms", "fil", "nl", "ja"];
 
     /// <summary>Bütün katalog dilleri: İngilizce + <see cref="Translated"/>.</summary>
     public static IReadOnlyList<string> All { get; } = ["en", .. Translated];

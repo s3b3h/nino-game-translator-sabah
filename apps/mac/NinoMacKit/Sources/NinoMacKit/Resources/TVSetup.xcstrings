@@ -40,6 +40,12 @@
             "value": "tidak keluar"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "終了しませんでした"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -115,6 +121,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "nino-tv-helper berhenti tanpa hasil (kode keluar %1$@): %2$@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nino-tv-helperが結果を返さずに停止しました（終了コード%1$@）：%2$@"
           }
         },
         "ms": {
@@ -194,6 +206,12 @@
             "value": "nino-tv-helper tidak ada di dalam aplikasi. Unduh dan instal Nino lagi."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ninoのnino-tv-helperファイルが見つかりません。Ninoをもう一度ダウンロードして、再インストールしてください。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -269,6 +287,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Detail:"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "詳細："
           }
         },
         "ms": {
@@ -348,6 +372,12 @@
             "value": "Nino versi App Store tidak bisa memasang aplikasi TV? Lakukan penyiapan pertama memakai build GitHub (DMG) dari Nino; setelahnya, versi App Store pun cukup."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Store版のNinoでTVアプリを設定できない場合は、初回のセットアップをNinoのGitHub（DMG）版で行ってください。その後はこのアプリだけで大丈夫です。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -423,6 +453,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Samsung tidak mengirim sertifikat penandatanganan. Tunggu sebentar lalu coba lagi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Samsungから署名証明書が届きませんでした。しばらく待ってから再試行してください。"
           }
         },
         "ms": {
@@ -502,6 +538,12 @@
             "value": "TV masih menyimpan Nino versi lama yang ditandatangani komputer lain, dan Nino gagal menghapusnya. Buka Apps di TV, pilih Nino, hapus aplikasinya, kemudian ulangi."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TVには別のパソコンで署名された古いNinoが残っており、Ninoはそれを削除できませんでした。TVの「アプリ」を開いてNinoを選択し、削除してから再試行してください。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -577,6 +619,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "TV menolak sertifikat penandatanganan. Sebelum mencoba lagi, cek apakah TV sedang online (TV memverifikasi sertifikat lewat Samsung) dan jamnya tepat (Settings › General › System Manager › Time). Nino akan meminta sertifikat baru, artinya Anda perlu login Samsung satu kali lagi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TVに署名証明書を拒否されました。TVがインターネットに接続されていること（Samsung経由で証明書を確認します）と、時計が正しいこと（設定›一般›システムマネージャー›時間）を確認してから再試行してください。Ninoは新しい証明書を申請するため、Samsungへのサインインがもう一度必要になります。"
           }
         },
         "ms": {
@@ -656,6 +704,12 @@
             "value": "Koneksi dengan TV putus di tengah pemasangan. Biarkan TV tetap hidup dan memakai jaringan komputer ini, kemudian ulangi."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "インストール中にTVとの接続が切れました。TVの電源を入れたまま、このパソコンと同じネットワークに接続して、再試行してください。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -731,6 +785,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aplikasi TV gagal dipasang. Silakan coba lagi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TVアプリをインストールできませんでした。もう一度お試しください。"
           }
         },
         "ms": {
@@ -810,6 +870,12 @@
             "value": "Aplikasi TV gagal dipasang. Silakan coba lagi; kalau tetap gagal, kirimkan kepada kami alasan yang tertera di bawah."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TVアプリをインストールできませんでした。再試行してください。それでも解決しない場合は、下記の理由をお知らせください。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -885,6 +951,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "TV menolak kuncinya. Ketik ulang passphrase di Key Server."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TVにキーを拒否されました。Key Serverでパスフレーズをもう一度入力してください。"
           }
         },
         "ms": {
@@ -964,6 +1036,12 @@
             "value": "Key Server tidak berjalan. Nyalakan di Developer Mode, lalu biarkan Developer Mode tetap terbuka pada TV."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Key Serverが起動していません。開発者モードでオンにし、TVで開発者モードを有効のままにしてください。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -1039,6 +1117,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Proses masuk ke Samsung belum tuntas. Ulangi, lalu selesaikan di halaman baru."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Samsungへのサインインが完了しませんでした。再試行して、新しいページでサインインを完了してください。"
           }
         },
         "ms": {
@@ -1118,6 +1202,12 @@
             "value": "Penyimpanan TV sudah penuh. Copot aplikasi yang sudah tidak dipakai, kemudian ulangi."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TVの空き容量がありません。使っていないアプリをアンインストールしてから、再試行してください。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -1193,6 +1283,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "TV tidak mengizinkan debugging. Ulangi, lalu pilih Allow saat TV bertanya."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TVでデバッグが許可されませんでした。再試行し、TVに確認が表示されたら「許可」を選択してください。"
           }
         },
         "ms": {
@@ -1272,6 +1368,12 @@
             "value": "TV tidak mau menerima Nino: salinan lama masih tercatat di TV (kode Tizen 118 / -22), kadang tanpa terlihat di daftar aplikasi. Cari Nino di antara aplikasi TV; kalau ada, copot lalu ulangi. Kalau tidak ada, buka Settings › Support › Device Care › Self Diagnosis › Reset Smart Hub (namanya agak berbeda di tiap model), lakukan reset, kemudian ulangi. Reset Smart Hub ikut menghapus semua aplikasi lain yang pernah Anda pasang."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TVがNinoを受け付けません。以前のNinoがまだ登録されています（Tizenコード118 / -22）。アプリ一覧に表示されないこともあります。TVのアプリの中からNinoを探し、あれば削除して再試行してください。見つからない場合は、「設定›サポート›デバイスケア›自己診断›Smart Hubのリセット」（名称は機種によって多少異なります）でリセットしてから再試行してください。Smart Hubをリセットすると、インストールしたほかのアプリも削除されます。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -1347,6 +1449,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aplikasi TV Nino tidak bisa berjalan di TV Samsung setua ini. Yang didukung adalah model 2017 dan sesudahnya."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NinoのTVアプリは、この古いSamsung TVでは動作しません。2017年以降のモデルに対応しています。"
           }
         },
         "ms": {
@@ -1426,6 +1534,12 @@
             "value": "Jam TV tertinggal, jadi TV belum menganggap sertifikat baru itu sah. Tunggu beberapa menit, atau betulkan tanggal dan jamnya (jalur: Settings › General › System Manager › Time), lalu coba lagi."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TVの時計が遅れているため、新しい証明書がまだ有効と見なされません。数分待つか、日付と時刻を修正してから（設定›一般›システムマネージャー›時間）、再試行してください。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -1501,6 +1615,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "TV tidak memberi respons. Cek apakah TV hidup dan memakai jaringan yang sama."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TVが応答しません。電源が入っていて、同じネットワークに接続されているか確認してください。"
           }
         },
         "ms": {
@@ -1580,6 +1700,12 @@
             "value": "TV memblokir Mac ini. Nilai Host PC IP yang tertera di Developer Mode TV harus sama dengan alamat IP Mac ini; jika berbeda, betulkan, lalu matikan dan nyalakan lagi TV."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TVがこのMacをブロックしました。TVの開発者モードに表示されるHost PC IPが、このMacのIPアドレスと一致している必要があります。一致していない場合は修正し、TVの電源を入れ直してください。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -1655,6 +1781,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Frasa sandi itu salah. Bandingkan dengan yang ada di layar TV."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "パスフレーズが違います。TVに表示されているものと照らし合わせてください。"
           }
         },
         "ms": {
@@ -1734,6 +1866,12 @@
             "value": "Apakah TV terus pindah ke input lain, misalnya HDMI 1, selagi Nino berjalan? Buka Settings › All Settings › Connection › External Device Manager, lalu matikan Auto Source Switching dan juga Anynet+ (HDMI-CEC)."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ninoの使用中に、TVがHDMI 1など別の入力に切り替わってしまいますか？「設定›すべての設定›接続›外部機器マネージャー」で、「自動入力切替」と「Anynet+（HDMI-CEC）」をオフにしてください。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -1809,6 +1947,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "TV menutup sambungan, padahal pengaturannya tampak benar. Cabut kabel daya TV, tunggu kira-kira semenit, lalu colokkan lagi; setelah menyala, beri waktu semenit lagi. Nino otomatis mencoba lagi begitu TV siap."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TVが接続を切断しましたが、設定には問題がないようです。TVの電源コードを抜いて1分ほど待ってから差し直し、起動後さらに1分ほど待ってください。TVの準備ができると、Ninoが自動的に再試行します。"
           }
         },
         "ms": {
@@ -1888,6 +2032,12 @@
             "value": "Untuk restart penuh TV Samsung, tekan dan tahan tombol power di remote kira-kira 2 detik — layar akan menjadi gelap. Kalau ditekan singkat, TV cuma masuk mode siaga."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Samsung TVを完全に再起動するには、リモコンの電源ボタンを約2秒間長押ししてください。画面が暗くなれば成功です。短く押すとスタンバイになるだけです。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -1963,6 +2113,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Muncul “Server under maintenance” di TV? Artinya TV tidak bisa menjangkau Samsung. Cek apakah TV sedang online dan jamnya tepat, matikan lalu hidupkan TV, kemudian ulangi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TVに「サーバーメンテナンス中」と表示されていますか？TVがSamsungに接続できていません。TVがインターネットに接続されていて時計が正しいか確認し、TVの電源を入れ直してから再試行してください。"
           }
         },
         "ms": {
@@ -2042,6 +2198,12 @@
             "value": "Host PC IP untuk komputer ini: %@"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このパソコンのHost PC IP：%@"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -2117,6 +2279,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Masih terjadi? Kirimkan berkas ini kepada kami: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "まだ解決しない場合は、このファイルをお送りください：%@"
           }
         },
         "ms": {
@@ -2196,6 +2364,12 @@
             "value": "Balasan TV:"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TVからの応答："
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -2230,6 +2404,89 @@
           "stringUnit": {
             "state": "translated",
             "value": "TV trả lời:"
+          }
+        }
+      }
+    },
+    "tv.lg.installNoReply %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يظهر الإصدار %@ على التلفاز، ولم يستجب التلفاز لأمر التثبيت. يُرجى إعادة تشغيل التلفاز والتأكد من تفعيل Developer Mode ثم المحاولة مرة أخرى."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "টিভিতে %@ সংস্করণ দেখা যায়নি, আর টিভি ইনস্টল কমান্ডে সাড়া দেয়নি। অনুগ্রহ করে টিভি রিস্টার্ট করুন, Developer Mode চালু আছে কি না দেখুন এবং আবার চেষ্টা করুন।"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version %@ didn't appear on the TV, and the TV didn't respond to the install command. Please restart the TV, check that Developer Mode is on and try again."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hindi lumabas sa TV ang bersyon %@, at hindi tumugon ang TV sa install command. Pakisubukang i-restart ang TV, tiyaking naka-on ang Developer Mode at subukang muli."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "टीवी पर संस्करण %@ नहीं दिखा, और टीवी ने इंस्टॉल कमांड का जवाब नहीं दिया। कृपया टीवी रीस्टार्ट करें, देखें कि Developer Mode चालू है और फिर से कोशिश करें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versi %@ tidak muncul di TV, dan TV tidak merespons perintah instalasi. Silakan mulai ulang TV, pastikan Developer Mode aktif, lalu coba lagi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TVにバージョン%@が表示されず、TVがインストールコマンドに応答しませんでした。TVを再起動し、Developer Modeがオンになっていることを確認してから、もう一度お試しください。"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versi %@ tidak muncul pada TV, dan TV tidak membalas arahan pemasangan. Sila mulakan semula TV, pastikan Developer Mode dihidupkan dan cuba lagi."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versie %@ verscheen niet op de tv en de tv reageerde niet op de installatieopdracht. Start de tv opnieuw op, controleer of Developer Mode aan staat en probeer het opnieuw."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไม่พบเวอร์ชัน %@ บนทีวี และทีวีไม่ตอบสนองต่อคำสั่งติดตั้ง โปรดรีสตาร์ททีวี ตรวจสอบว่าเปิด Developer Mode อยู่ แล้วลองอีกครั้ง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TV'de %@ sürümü görünmedi; TV kurulum komutuna yanıt vermedi. Lütfen TV'yi yeniden başlatınız, Developer Mode'un açık olduğunu denetleyiniz ve tekrar deneyiniz."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ٹی وی پر ورژن %@ ظاہر نہیں ہوا، اور ٹی وی نے انسٹال کمانڈ کا جواب نہیں دیا۔ براہ کرم ٹی وی ری اسٹارٹ کریں، دیکھیں کہ Developer Mode آن ہے اور دوبارہ کوشش کریں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phiên bản %@ không xuất hiện trên TV và TV không phản hồi lệnh cài đặt. Vui lòng khởi động lại TV, kiểm tra Developer Mode đang bật rồi thử lại."
           }
         }
       }
@@ -2271,6 +2528,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Versi %1$@ tidak muncul di TV; balasan instalasi: %2$@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TVにバージョン%1$@が表示されません。インストーラーの応答：%2$@"
           }
         },
         "ms": {
@@ -2348,6 +2611,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ini subtitle uji. Apakah terlihat di atas game?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "これはテスト字幕です。ゲームの上に見えていますか？"
           }
         },
         "ms": {

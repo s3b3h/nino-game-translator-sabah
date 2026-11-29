@@ -39,6 +39,12 @@
             "value": "Masih belum berhasil? Kirimkan berkas ini kepada kami: %@"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "まだうまくいかない場合は、このファイルをお送りください：%@"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -113,6 +119,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "PS5 belum mengenal akun ini. Pasangkan memakai profil PS5 yang berisi akun PSN Nino, atau ganti akun Nino ke akun profil tersebut."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このアカウントはPS5に登録されていません。NinoのPSNアカウントがあるPS5のユーザーでペアリングするか、Ninoのアカウントをそのユーザーのものに切り替えてください。"
           }
         },
         "ms": {
@@ -191,6 +203,12 @@
             "value": "Tak ada PS5 yang menjawab di alamat ini. Untuk melihat alamat IP konsol, buka Pengaturan › Jaringan › Status Koneksi di konsol itu."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このアドレスにはPS5が見つかりません。本体のIPアドレスは、本体の「設定›ネットワーク›接続状況」で確認できます。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -265,6 +283,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kode harus tepat 8 digit."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コードはちょうど8桁で入力してください。"
           }
         },
         "ms": {
@@ -343,6 +367,12 @@
             "value": "Remote Play di PS5 berhenti tiba-tiba. Mulai ulang konsol, lalu ketik kode baru."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PS5でRemote Playが予期せず終了しました。本体を再起動してから、新しいコードを入力してください。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -417,6 +447,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Remote Play sedang dipakai perangkat lain. Akhiri di sana, lalu ketik kode baru."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remote Playは別の端末で使用中です。そちらで終了してから、新しいコードを入力してください。"
           }
         },
         "ms": {
@@ -495,6 +531,12 @@
             "value": "PS5 menerima permintaan, tapi jawabannya terlambat. Buka lagi Pasangkan Perangkat di PS5, lalu ketik kode barunya."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PS5はリクエストを受け取りましたが、応答が遅すぎました。PS5で「機器を登録する」を開き直し、新しいコードを入力してください。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -569,6 +611,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "macOS menghalangi Nino mengakses jaringan lokal. Beri izin di sini: Pengaturan Sistem › Privasi & Keamanan › Jaringan Lokal. Setelah itu, ketik kode baru."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOSがNinoのローカルネットワークへのアクセスをブロックしています。「システム設定›プライバシーとセキュリティ›ローカルネットワーク」で許可してから、新しいコードを入力してください。"
           }
         },
         "ms": {
@@ -647,6 +695,12 @@
             "value": "Nino memerlukan akun PSN kedua sebelum bisa memasangkan. Tambahkan lewat login PlayStation Network."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ペアリングするには、Ninoに2つ目のPSNアカウントが必要です。PlayStation Networkにサインインして追加してください。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -721,6 +775,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nino tidak menemukan PS5. Pastikan konsol menyala dan memakai jaringan yang juga dipakai Mac ini, atau isi alamatnya secara manual."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PS5が見つかりませんでした。本体の電源が入っていて、このMacと同じネットワークに接続されているか確認するか、アドレスを手動で入力してください。"
           }
         },
         "ms": {
@@ -799,6 +859,12 @@
             "value": "Tak ada balasan dari PS5. Pastikan konsol sudah benar-benar bangun (tidak sedang beristirahat), memakai jaringan yang juga dipakai Mac ini, serta Remote Play-nya menyala. Setelah itu, coba lagi."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PS5から応答がありません。レストモードではなく完全に起動していること、このMacと同じネットワークに接続されていること、Remote Playが有効になっていることを確認してから、再試行してください。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -873,6 +939,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "PS5 menolak kode tersebut. Buka lagi Pasangkan Perangkat di PS5 dan ketik kode baru yang ditampilkannya."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "そのコードは受け付けられませんでした。PS5で「機器を登録する」を開き直し、新しいコードを入力してください。"
           }
         },
         "ms": {
@@ -951,6 +1023,12 @@
             "value": "Nino belum mendukung perangkat lunak sistem PS5 ini. Perbarui Nino ke versi terbaru, lalu coba lagi."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このPS5のシステムソフトウェアには、Ninoがまだ対応していません。最新のNinoを入手してから、再試行してください。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -1025,6 +1103,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kode itu keliru atau masa berlakunya habis. Buka lagi Pasangkan Perangkat di PS5, lalu ketik kode barunya."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "そのコードは間違っているか、有効期限が切れています。PS5で「機器を登録する」を開き直し、新しいコードを入力してください。"
           }
         },
         "ms": {
@@ -1103,6 +1187,12 @@
             "value": "Batal"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キャンセル"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -1177,6 +1267,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Proses login belum selesai. Silakan coba sekali lagi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サインインが完了しませんでした。もう一度お試しください。"
           }
         },
         "ms": {
@@ -1255,6 +1351,12 @@
             "value": "Ini tidak tampak seperti ID akun yang valid. ID terdiri dari 12 karakter base64 (misalnya AbCdEfGhIjk=)."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "そのアカウントIDは正しくないようです。AbCdEfGhIjk=のような12文字のbase64である必要があります。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -1329,6 +1431,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nino tidak bisa menjangkau halaman login PlayStation. Pastikan Anda online, lalu login sekali lagi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NinoがPlayStationのサインインページに接続できませんでした。インターネットに接続されているか確認してから、もう一度サインインしてください。"
           }
         },
         "ms": {
@@ -1407,6 +1515,12 @@
             "value": "Halaman login PlayStation gagal terbuka. Pastikan Anda online, lalu login sekali lagi."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PlayStationのサインインページが開きませんでした。インターネットに接続されているか確認してから、もう一度サインインしてください。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -1481,6 +1595,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Login PlayStation terhenti di tengah jalan. Tunggu sebentar, lalu ketuk Masuk lagi memakai akun kedua Anda."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PlayStationへのサインインが途中で止まりました。少し待ってから、2つ目のアカウントでもう一度「サインイン」をタップしてください。"
           }
         },
         "ms": {
@@ -1559,6 +1679,12 @@
             "value": "Ada masalah di halaman login PlayStation. Tunggu sebentar, lalu login sekali lagi."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PlayStationのサインインページで問題が発生しました。しばらく待ってから、もう一度サインインしてください。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -1633,6 +1759,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Terlalu banyak percobaan login. Coba lagi setelah kira-kira 15 menit."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サインインの試行回数が多すぎます。15分ほどしてから、もう一度お試しください。"
           }
         },
         "ms": {
@@ -1711,6 +1843,12 @@
             "value": "Nino tidak memahami balasan dari PlayStation. Login sekali lagi; jika terulang, perbarui Nino ke versi terbaru."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PlayStationからの応答をNinoが読み取れませんでした。もう一度サインインしてください。再び起きる場合は、最新のNinoを入手してください。"
+          }
+        },
         "ms": {
           "stringUnit": {
             "state": "translated",
@@ -1785,6 +1923,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Anda menutup jendela sebelum login selesai. Ketuk Masuk untuk memulai dari awal, lalu selesaikan di jendela yang baru."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サインインが完了する前にウインドウが閉じられました。「サインイン」をタップしてやり直し、新しいウインドウで完了してください。"
           }
         },
         "ms": {

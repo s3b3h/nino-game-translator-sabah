@@ -206,7 +206,7 @@ final class RoomSignTests: XCTestCase {
     }
 
     func testRoomStringsExistInAllLanguages() {
-        let languages = ["ar", "bn", "en", "fil", "hi", "id", "ms", "nl", "th", "tr", "ur", "vi"]
+        let languages = ["ar", "bn", "en", "fil", "hi", "id", "ja", "ms", "nl", "th", "tr", "ur", "vi"]
         for language in languages {
             for key in ["home.room.question", "home.room.skip"] {
                 XCTAssertNotEqual(NinoL10n.string(key, table: "Home", language: language), key, "\(key) \(language)")

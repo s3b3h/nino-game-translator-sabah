@@ -14,9 +14,14 @@ html, body {
   margin: 0; width: 100%; height: 100%; overflow: hidden;
   background: transparent; /* HDMI görüntüsü sayfanın altındaki katmanda */
   color: #fff;
-  font-family: "LG Smart UI", "Museo Sans", "SamsungOne", "Tizen Sans", Roboto, Arial, "Noto Naskh Arabic", "Noto Sans Arabic", "Droid Arabic Naskh", sans-serif;
+  font-family: "LG Smart UI", "Museo Sans", "SamsungOne", "Tizen Sans", Roboto, Arial, "Noto Naskh Arabic", "Noto Sans Arabic", "Droid Arabic Naskh", "Noto Sans CJK JP", "Noto Sans JP", sans-serif;
 }
 [dir="rtl"] { letter-spacing: 0 !important; unicode-bidi: embed; }
+/* Japonca (lang="ja", caption.js): boşluksuz satır harf aralarından, Japonca kurallarla (。」 satır başına gelmez)
+   bölünür; uzun Latin parça (adres) taşmaz. Nino'nun yazı tiplerinde Japonca harf yok: harf harf yığındaki
+   "Noto Sans CJK JP"/"Noto Sans JP"ye ya da TV'nin Japonca yazı tipine düşer; lang="ja" Japonca glif şeklini seçtirir. */
+[lang="ja"] { letter-spacing: 0 !important; -webkit-line-break: strict; line-break: strict; word-break: normal;
+  word-wrap: break-word; overflow-wrap: break-word; }
 .off { display: none !important; }
 
 #hdmi, #hdmi video { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
@@ -91,9 +96,9 @@ body[data-theme="outline"] #caption .current, body[data-theme="outline"] #captio
 }
 
 /* Yazı tipleri */
-body[data-font="modern"] #caption, body[data-font="modern"] #board { font-family: "Nino Modern", "LG Smart UI", "Museo Sans", "SamsungOne", "Tizen Sans", Roboto, Arial, "Noto Naskh Arabic", "Noto Sans Arabic", "Droid Arabic Naskh", sans-serif; }
-body[data-font="condensed"] #caption, body[data-font="condensed"] #board { font-family: "Nino Condensed", "LG Smart UI", "Museo Sans", "SamsungOne", "Tizen Sans", Roboto, Arial, "Noto Naskh Arabic", "Noto Sans Arabic", "Droid Arabic Naskh", sans-serif; letter-spacing: 0.01em; }
-body[data-font="rounded"] #caption, body[data-font="rounded"] #board { font-family: "Nino Rounded", "LG Smart UI", "Museo Sans", "SamsungOne", "Tizen Sans", Roboto, Arial, "Noto Naskh Arabic", "Noto Sans Arabic", "Droid Arabic Naskh", sans-serif; }
+body[data-font="modern"] #caption, body[data-font="modern"] #board { font-family: "Nino Modern", "LG Smart UI", "Museo Sans", "SamsungOne", "Tizen Sans", Roboto, Arial, "Noto Naskh Arabic", "Noto Sans Arabic", "Droid Arabic Naskh", "Noto Sans CJK JP", "Noto Sans JP", sans-serif; }
+body[data-font="condensed"] #caption, body[data-font="condensed"] #board { font-family: "Nino Condensed", "LG Smart UI", "Museo Sans", "SamsungOne", "Tizen Sans", Roboto, Arial, "Noto Naskh Arabic", "Noto Sans Arabic", "Droid Arabic Naskh", "Noto Sans CJK JP", "Noto Sans JP", sans-serif; letter-spacing: 0.01em; }
+body[data-font="rounded"] #caption, body[data-font="rounded"] #board { font-family: "Nino Rounded", "LG Smart UI", "Museo Sans", "SamsungOne", "Tizen Sans", Roboto, Arial, "Noto Naskh Arabic", "Noto Sans Arabic", "Droid Arabic Naskh", "Noto Sans CJK JP", "Noto Sans JP", sans-serif; }
 
 /* Cam görünüm (zemin koyuluğu %90 ve üstü): oval, kenarları eriyen zemin; yuvarlak yazı; %70 ölçek. */
 body.glass #shade { border: 0; border-radius: 30px; background: rgb(10, 10, 10) !important; box-shadow: 0 0 24px 6px rgba(10, 10, 10, 0.8); }
@@ -103,7 +108,7 @@ body.glass #caption .current, body.glass #caption .line > span {
   -webkit-transform: scale(0.7); transform: scale(0.7);
 }
 body.glass #caption, body.glass #caption .current, body.glass #caption .line > span {
-  font-family: "Nino Rounded", "LG Smart UI", Roboto, Arial, sans-serif !important; font-weight: 600 !important; letter-spacing: 0.01em;
+  font-family: "Nino Rounded", "LG Smart UI", Roboto, Arial, "Noto Sans CJK JP", "Noto Sans JP", sans-serif !important; font-weight: 600 !important; letter-spacing: 0.01em;
   text-shadow: -1px -1px 0 rgba(0,0,0,0.75), 1px -1px 0 rgba(0,0,0,0.75), -1px 1px 0 rgba(0,0,0,0.75), 1px 1px 0 rgba(0,0,0,0.75), 0 1px 3px rgba(0,0,0,0.6) !important;
 }
 body.glass #caption .current { line-height: 1.18; padding: 6px 18px; }
@@ -170,7 +175,7 @@ body.glass.frosted #shade {
 /* Telefon balonu: oyunun kutusunun tam üstü. */
 #board .piece.bubble { box-shadow: none; border-radius: 4px; padding: 0 2px; font-weight: 500; line-height: 1.12;
   text-align: left; text-align: start; white-space: normal; letter-spacing: 0; text-shadow: none;
-  font-family: "Nino Modern", Roboto, Arial, sans-serif;
+  font-family: "Nino Modern", Roboto, Arial, "Noto Sans CJK JP", "Noto Sans JP", sans-serif;
   -webkit-transition: left 0.25s ease-out, top 0.25s ease-out; transition: left 0.25s ease-out, top 0.25s ease-out; }
 #board .piece.bubble.side { border-radius: 12px; padding: 3px 10px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28); line-height: 1.18;
   -webkit-animation: n-bubble 0.32s ease-out both; animation: n-bubble 0.32s ease-out both; }

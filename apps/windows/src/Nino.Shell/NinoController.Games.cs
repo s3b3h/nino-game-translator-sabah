@@ -151,6 +151,9 @@ public sealed partial class NinoController
     void StartGameDetection()
     {
         _game.NewSession();
+        // Önceki oturumun paket kapsamı (ScopeTitle) yeni oturuma taşınmaz: yoksa oyun bilinmezken havuz soruları ve
+        // ekrandan tanımanın atlanması eski oyuna (ör. GTA 6) göre yapılıyordu.
+        _services.Packs?.ResetScope();
         _sessionStartedAt = _timers.Now;
         _screenSchedule.Restart(_timers.Now);
         _gamePickerOpen = false;

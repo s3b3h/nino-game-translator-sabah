@@ -107,8 +107,12 @@
       '<g' + ink + ' stroke-width="8">' + f[1] + '</g></svg>';
   }
 
+  // Yazı yönü (Arapça sağdan sola) ve dil etiketi (Japonca: kanji Japonca glif şekliyle, satır bölme Japonca
+  // kurallarıyla). Öğeler yeniden kullanıldığından ikisi de her yazıda yeniden ayarlanır.
   function direction(el, text) {
     if (T.isArabic(text)) el.setAttribute('dir', 'rtl'); else el.removeAttribute('dir');
+    var lang = T.languageOf(text);
+    if (lang) el.setAttribute('lang', lang); else el.removeAttribute('lang');
   }
 
   // Yazıyı simgeleri ve vurgularıyla öğeye yazar. Metin hiçbir zaman HTML olarak yorumlanmaz.
@@ -239,7 +243,8 @@
     }
     state.shownAt = t;
     state.paragraphs = !!cmd.paragraphs;
-    state.readUntil = t + Math.min(READ_MAX_MS, 2000 + text.length * 60);
+    // Okuma payı yazının genişliğine göre: tam genişlikli (Japonca) harf iki sayılır.
+    state.readUntil = t + Math.min(READ_MAX_MS, 2000 + T.textWidth(text) * 60);
     state.target = validBox(cmd.box);
     state.id = typeof cmd.id === 'number' ? cmd.id : null;
     state.position = cmd.position === 'top' ? 'top' : 'bottom';
@@ -251,7 +256,7 @@
     hideTimer = null;
     var d = cmd.durationMs;
     if (d === 0) return; // protokol: clear gelene kadar
-    var ms = d > 0 ? Math.max(MIN_SHOW_MS, d) : Math.min(8000, 2000 + text.length * 60);
+    var ms = d > 0 ? Math.max(MIN_SHOW_MS, d) : Math.min(8000, 2000 + T.textWidth(text) * 60);
     hideTimer = setTimeout(function () { hide('timer'); }, ms);
   }
 

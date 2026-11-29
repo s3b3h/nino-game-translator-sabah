@@ -300,6 +300,7 @@ class AiEngine(
             TargetLanguage.TR -> "Turkish"; TargetLanguage.AR -> "Arabic"; TargetLanguage.HI -> "Hindi"; TargetLanguage.ID -> "Indonesian"
             TargetLanguage.TH -> "Thai"; TargetLanguage.VI -> "Vietnamese"; TargetLanguage.UR -> "Urdu"; TargetLanguage.BN -> "Bengali"
             TargetLanguage.MS -> "Malay"; TargetLanguage.TL -> "Filipino"; TargetLanguage.NL -> "Dutch"
+            TargetLanguage.JA -> "Japanese"
         }
 
         /** Dile göre üç türlü sistem yönergesi. */
@@ -310,6 +311,11 @@ class AiEngine(
             TargetLanguage.AR -> "You translate English video game subtitles into Modern Standard Arabic. Keep it short and natural. " +
                 "Write names in Latin letters as written. Use Arabic punctuation and Western digits. Keep controller button symbols " +
                 "unchanged. Keep speaker labels and line breaks. " +
+                "Keep placeholders such as ⟦T1⟧ (controller button icons) exactly as written, once, where the button belongs. " + "Output only the translation."
+            TargetLanguage.JA -> "You translate English video game subtitles into natural, easy to read Japanese. " +
+                "Use the polite です/ます style for narration and menus; in dialogue keep each speaker's tone (casual speech stays casual). " +
+                "Keep names and speaker labels (such as \"KRATOS:\") exactly as written, in Latin letters. " +
+                "Use Japanese punctuation (、。！？) and Western digits. Keep controller button symbols and line breaks unchanged. " +
                 "Keep placeholders such as ⟦T1⟧ (controller button icons) exactly as written, once, where the button belongs. " + "Output only the translation."
             else -> "You translate English video game subtitles into natural, spoken ${languageName(t)}. Keep it short. " +
                 "Write names as written. Keep controller button symbols, speaker labels and line breaks unchanged. " +

@@ -380,7 +380,7 @@ public class TurkishRulesTests
     [Fact]
     public void HedefDiller()
     {
-        Assert.Equal(11, TargetLanguages.All.Count);
+        Assert.Equal(12, TargetLanguages.All.Count);
         Assert.Equal("tr", TargetLanguages.All[0].Code);
         Assert.Equal("Turkish", TargetLanguages.EnglishName("xx"));
         Assert.Equal("Arabic", TargetLanguages.EnglishName("ar-SA"));
@@ -392,6 +392,17 @@ public class TurkishRulesTests
         Assert.True(TargetLanguages.IsWrittenInTargetScript("সেটিংস", "bn"));
         Assert.True(TargetLanguages.IsWrittenInTargetScript("ترتیبات", "ur"));
         Assert.False(TargetLanguages.IsWrittenInTargetScript("Where is the harbor?", "th"));
+        Assert.True(TargetLanguages.IsWrittenInTargetScript("こんにちは", "ja"));
+        Assert.True(TargetLanguages.IsWrittenInTargetScript("NADIA: カメラ", "ja"));
+        Assert.True(TargetLanguages.IsWrittenInTargetScript("設定", "ja"));
+        Assert.True(TargetLanguages.IsWrittenInTargetScript("ｶﾒﾗ", "ja"));
+        Assert.False(TargetLanguages.IsWrittenInTargetScript("Where is the harbor?", "ja"));
+        Assert.False(TargetLanguages.IsWrittenInTargetScript("こんにちは", "tr"));
+        Assert.Equal("日本語", TargetLanguages.NativeName("ja"));
+        Assert.Equal("Japanese", TargetLanguages.EnglishName("ja-JP"));
+        Assert.True(TargetLanguages.DeepLSupports("ja"));
+        Assert.False(TargetLanguages.FreeModelSupports("en", "ja"));
+        Assert.False(TargetLanguages.IsRightToLeft("ja"));
         var marked = TargetLanguages.ApplyRtlMarks("LENA: أين السفينة؟\nانتظر قليلاً");
         Assert.All(marked.Split('\n'), p => Assert.StartsWith("‏", p));
         Assert.Equal(marked, TargetLanguages.ApplyRtlMarks(marked));

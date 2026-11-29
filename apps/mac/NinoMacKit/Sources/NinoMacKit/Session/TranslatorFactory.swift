@@ -3,6 +3,9 @@
 
 import Foundation
 import NinoCore
+#if canImport(Translation)
+import Translation
+#endif
 
 /// Ayarlardan çeviri zincirini kurar (ceviri.md §1–§4):
 /// paket → havuz deposu → [havuz öncelikliyse süreli soru] → önbellek → çevrimiçi motor (motor başına önbellek) →
@@ -191,11 +194,26 @@ public enum TranslatorReadinessCheck {
         }
         #if canImport(Translation)
         if #available(macOS 26.0, *) {
-            if await OnDeviceTranslationProvider.isInstalled(from: source, to: target) { return .ready }
-            return .languagePackMissing(source: source, target: target)
+            let status = await LanguageAvailability().status(from: Locale.Language(identifier: source),
+                                                             to: Locale.Language(identifier: target))
+            return readiness(status: status == .installed ? .installed : status == .supported ? .supported : .unsupported,
+                             source: source, target: target)
         }
         #endif
         return .unsupported(source: source, target: target, systemHasTranslator: false)
+    }
+
+    /// Apple'ın dil çifti durumu (LanguageAvailability.Status'un Nino karşılığı).
+    public enum PairStatus: Sendable { case installed, supported, unsupported }
+
+    /// Yalnız "indirilebilir ama inmemiş" çift paket eksiktir. Apple'ın hiç çeviremediği çift (en→ur, en→bn,
+    /// en→tl) eskiden de "paket eksik" sayılıyordu: indirilecek bir şey olmadığı halde "İndir" uyarısı hiç kalkmıyordu.
+    public static func readiness(status: PairStatus, source: String, target: String) -> TranslatorReadiness {
+        switch status {
+        case .installed: return .ready
+        case .supported: return .languagePackMissing(source: source, target: target)
+        case .unsupported: return .unsupported(source: source, target: target, systemHasTranslator: true)
+        }
     }
 }
 

@@ -252,7 +252,8 @@ public sealed class StreamWindow : Window
 
     static void ApplyFont(TextBlock t, SubtitleStyle style)
     {
-        if (NinoFonts.ForSubtitle(style.Font) is { } family) t.FontFamily = family;
+        if (Nino.Core.Reading.JapaneseWrap.Applies(t.Text)) t.FontFamily = NinoFonts.ForJapaneseSubtitle(style.Font);
+        else if (NinoFonts.ForSubtitle(style.Font) is { } family) t.FontFamily = family;
     }
 
     static Border LineBox(StackLine line, SubtitleStyle style, double scale)

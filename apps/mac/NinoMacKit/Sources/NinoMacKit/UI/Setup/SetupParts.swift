@@ -177,7 +177,7 @@ enum SetupLanguages {
         ("tr", "🇹🇷", "Türkçe"), ("ar", "🇸🇦", "العربية"), ("hi", "🇮🇳", "हिन्दी"),
         ("id", "🇮🇩", "Bahasa Indonesia"), ("th", "🇹🇭", "ไทย"), ("vi", "🇻🇳", "Tiếng Việt"),
         ("ur", "🇵🇰", "اردو"), ("bn", "🇧🇩", "বাংলা"), ("ms", "🇲🇾", "Bahasa Melayu"),
-        ("tl", "🇵🇭", "Filipino"), ("nl", "🇳🇱", "Nederlands"),
+        ("tl", "🇵🇭", "Filipino"), ("nl", "🇳🇱", "Nederlands"), ("ja", "🇯🇵", "日本語"),
     ]
 
     static func entry(_ code: String) -> (code: String, flag: String, name: String) {

@@ -119,6 +119,13 @@ public class AiProtocolTests
         Assert.Contains("Modern Standard Arabic", AiPrompts.Instruction("ar"));
         Assert.DoesNotContain("Turkish", AiPrompts.Instruction("ar"));
         Assert.Contains("Turkish", AiPrompts.Instruction("tr"));
+        var ja = AiPrompts.Instruction("ja");
+        Assert.Contains("Japanese", ja);
+        Assert.Contains("です/ます", ja);
+        Assert.Contains("、。！？", ja);
+        Assert.Contains("⟦T1⟧", ja);
+        Assert.Contains("Latin letters", ja);
+        Assert.DoesNotContain("Turkish", ja);
         var msg = AiPrompts.UserMessage(["Hi"], "ar", null, [new ContextLine("Marco?", "ماركو؟")]);
         Assert.Contains("into Arabic", msg);
         Assert.Contains("Arabic: ماركو؟", msg);

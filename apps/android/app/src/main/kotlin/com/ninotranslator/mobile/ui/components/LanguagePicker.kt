@@ -58,6 +58,7 @@ object TargetLanguages {
         TargetLanguageItem("ms", "🇲🇾", "Bahasa Melayu"),
         TargetLanguageItem("tl", "🇵🇭", "Filipino"),
         TargetLanguageItem("nl", "🇳🇱", "Nederlands"),
+        TargetLanguageItem("ja", "🇯🇵", "日本語"),
     )
 
     /** Bilinmeyen dil: 🌐 ve kodun kendisi. */

@@ -111,6 +111,8 @@ struct SubtitleScreen: View {
         .statusBarHidden()
         .persistentSystemOverlays(.hidden)
         .environment(\.layoutDirection, .leftToRight)
+        // Telefon/harita/görev kartları da Japonca dizilir (kanji Çince glif olmaz).
+        .typesettingLanguage(Locale.Language(identifier: "ja"), isEnabled: Languages.normalized(model.settings.targetLanguage) == "ja")
         .onAppear {
             Orientation.request(.landscape)
             savedBrightness = UIScreen.main.brightness

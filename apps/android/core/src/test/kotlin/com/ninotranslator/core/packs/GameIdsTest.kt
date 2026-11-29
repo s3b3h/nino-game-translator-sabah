@@ -103,6 +103,13 @@ class GameIdsTest {
         assertEquals("gta-6", GameIds.upgradeStored("grand-theft-auto-vi"))
         assertEquals("GTA 6", GameIds.upgradeStored("GTA 6"))
         assertNull(GameIds.upgradeStored(null))
+        // Yinelenen önek (sunucu paket kimliğine önek bir daha ekliyordu): okunurken normalleşir.
+        assertEquals("gta-6", GameIds.ofPack("pool-pool-grand-theft-auto-vi"))
+        assertEquals("gta-6", GameIds.ofPack("pool-pool-pool-grand-theft-auto-vi"))
+        assertEquals("elden-ring", GameIds.ofPack("POOL-pool-elden-ring"))
+        assertEquals("gta-6", GameIds.upgradeStored("pool-pool-grand-theft-auto-vi"))
+        assertEquals("elden-ring", GameIds.upgradeStored("pool-pool-pool-elden-ring"))
+        assertEquals("pool-", GameIds.ofPack("pool-"))
         assertTrue(GameNames.sameGame("pool-gta-6", "GTA 6"))
         assertTrue(GameNames.sameGame("grand-theft-auto-vi", "Grand Theft Auto VI"))
         assertFalse(GameNames.sameGame("pool-gta-v", "GTA 6"))

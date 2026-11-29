@@ -86,6 +86,7 @@ struct AppearanceSettingsScreen: View {
                 .foregroundStyle(model.settings.style.isYellow ? DS.Palette.subtitleYellow : .white)
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
+                .subtitleTypesetting(for: sample)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 6)
                 .background(RoundedRectangle(cornerRadius: 8).fill(Color.black.opacity(Double(model.settings.style.background) / 100)))

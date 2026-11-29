@@ -649,7 +649,7 @@ final class SheetsServicesTests: XCTestCase {
     func testCauseTextsResolveWithArguments() {
         let tr = Locale(identifier: "tr")
         XCTAssertEqual(HealthText.causeAction(.networkDropped(times: 3), tr),
-                       "Bu Mac 3 kez ağdan düştü. Mac'i modeme Ethernet kablosuyla takın ya da modemin yanına taşıyın.")
+                       "Bu Mac 3 kez ağdan düştü. Mac'i modeme Ethernet kablosuyla takınız ya da modemin yanına taşıyınız.")
         XCTAssertTrue(HealthText.causeAction(.slowTranslation(seconds: 2.5), tr).contains("2,5 sn"))
         for cause in [ProbableCause.noNetwork, .droppedAfterNetworkLoss, .ps5Asleep, .usedElsewhere, .ps5DroppedGeneral,
                       .couldNotConnect, .networkDropped(times: 1), .pictureLossWifi, .pictureLossWired,

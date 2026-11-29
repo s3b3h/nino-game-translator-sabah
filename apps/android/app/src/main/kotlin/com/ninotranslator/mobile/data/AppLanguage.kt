@@ -5,10 +5,10 @@ package com.ninotranslator.mobile.data
 /** Çeviri dili ve arayüz dili kuralları (§5.3). Saf; Android'e bağlı değil. */
 object AppLanguage {
     /** Çeviri dilleri (iki harfli). Filipince `tl` olarak tutulur. */
-    val TARGET_LANGUAGES = listOf("tr", "ar", "hi", "id", "th", "vi", "ur", "bn", "ms", "tl", "nl")
+    val TARGET_LANGUAGES = listOf("tr", "ar", "hi", "id", "th", "vi", "ur", "bn", "ms", "tl", "nl", "ja")
 
     /** Uygulamanın arayüz dilleri (`locales_config`). */
-    val UI_TAGS = listOf("tr", "en", "ar", "hi", "id", "th", "vi", "ur", "bn", "ms", "fil", "nl")
+    val UI_TAGS = listOf("tr", "en", "ar", "hi", "id", "th", "vi", "ur", "bn", "ms", "fil", "nl", "ja")
 
     /** Telefon dilinden çeviri dili: `in` → `id`, `fil…` → `tl`; listede yoksa `tr`. */
     fun fromDevice(language: String?): String {

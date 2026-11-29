@@ -17,6 +17,7 @@ final class SubtitlePreviewLanguageTests: XCTestCase {
     func testDemoLineFollowsTargetLanguage() {
         XCTAssertEqual(SubtitlePreview.demoLines(for: "tr").first?.translated, "Bu kasabaya birinin göz kulak olması lazım.")
         XCTAssertEqual(SubtitlePreview.demoLines(for: "ar").first?.translated, "لا بد أن يراقب أحدٌ هذه البلدة.")
+        XCTAssertEqual(SubtitlePreview.demoLines(for: "ja").first?.translated, "誰かがこの町を見張らないと。")
         XCTAssertEqual(SubtitlePreview.demoLines(for: "tl").first?.translated, "Kailangang may magbantay sa bayang ito.")
         // Bilinmeyen dil ve İngilizce: Türkçe değil, İngilizce.
         XCTAssertEqual(SubtitlePreview.demoLines(for: "xx").first?.translated, "Someone has to keep an eye on this town.")

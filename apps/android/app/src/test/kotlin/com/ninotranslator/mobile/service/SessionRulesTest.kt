@@ -137,6 +137,17 @@ class SessionRulesTest {
         assertTrue(ModelRetry.showWarning(2))
     }
 
+    @Test fun poolPackGameIsGameIdNotPackId() {
+        // Havuz paketi "pool-grand-theft-auto-vi": oyun "gta-6" olur; havuza paket kimliği gitmez (pool-pool-… döngüsü).
+        val g = GameTracker(enabled = true)
+        repeat(5) { g.onShown(LineResult.Origin.PACK, "pool-grand-theft-auto-vi", uniquePack = true) }
+        assertEquals("gta-6", g.current)
+        assertEquals("gta-6", com.ninotranslator.core.packs.GameIds.id(g.current))
+        val h = GameTracker(enabled = true)
+        repeat(5) { h.onShown(LineResult.Origin.PACK, "pool-pool-elden-ring", uniquePack = true) }
+        assertEquals("elden-ring", h.current)
+    }
+
     @Test fun gameFromPacksAfterFiveUniqueLines() {
         val g = GameTracker(enabled = true)
         repeat(4) { assertFalse(g.onShown(LineResult.Origin.PACK, "rdr2", uniquePack = true)) }

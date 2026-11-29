@@ -223,11 +223,11 @@ final class ProvidersTargetCheckTests: XCTestCase {
 
 final class ProvidersLanguageTests: XCTestCase {
     func testList() {
-        XCTAssertEqual(TargetLanguage.all.count, 11)
+        XCTAssertEqual(TargetLanguage.all.count, 12)
         XCTAssertEqual(TargetLanguage.find("fil-PH")?.code, "tl")
         XCTAssertEqual(TargetLanguage.find("tl")?.interfaceCode, "fil")
         XCTAssertEqual(TargetLanguage.find("TR-tr")?.promptName, "Turkish")
-        XCTAssertEqual(TargetLanguage.all.filter(\.deepLSupported).map(\.code).sorted(), ["ar", "id", "nl", "th", "tr", "vi"])
+        XCTAssertEqual(TargetLanguage.all.filter(\.deepLSupported).map(\.code).sorted(), ["ar", "id", "ja", "nl", "th", "tr", "vi"])
         XCTAssertEqual(TargetLanguage.initial(preferred: ["de-DE"]).code, "tr")
         XCTAssertEqual(TargetLanguage.initial(preferred: ["vi-VN"]).code, "vi")
         XCTAssertTrue(TargetLanguage.isRightToLeft("ur"))
@@ -345,5 +345,28 @@ final class ProvidersBudgetTests: XCTestCase {
         await b.lower("m", to: 8)
         l = await b.effectiveLimit("m", 10); XCTAssertEqual(l, 5)
         l = await b.effectiveLimit("m", 3); XCTAssertEqual(l, 3)
+    }
+}
+
+final class JapaneseTargetTests: XCTestCase {
+    struct NeverGuesser: LanguageGuesser {
+        func probability(_ text: String, is language: String, among languages: [String]) -> Double { 0 }
+    }
+
+    func testJapaneseIsListed() {
+        XCTAssertEqual(TargetLanguage.find("ja-JP")?.nativeName, "日本語")
+        XCTAssertFalse(TargetLanguage.find("ja")!.isRightToLeft)
+    }
+
+    func testJapaneseTextIsAlreadyTarget() {
+        let check = TargetLanguageCheck(guesser: NeverGuesser())
+        XCTAssertTrue(check.isAlreadyTarget("こんにちは、アーサー", target: "ja"))
+        XCTAssertTrue(check.isAlreadyTarget("設定", target: "ja"))
+        XCTAssertFalse(check.isAlreadyTarget("Press X to continue", target: "ja"))
+    }
+
+    func testJapanesePromptIsPolite() {
+        let rules = AIPrompt.system(for: TargetLanguage.find("ja")!)
+        XCTAssertTrue(rules.contains("です/ます"))
     }
 }

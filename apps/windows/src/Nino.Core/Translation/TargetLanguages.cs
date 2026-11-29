@@ -16,7 +16,7 @@ public sealed record TargetLanguage(string Code, string NativeName, string Engli
 /// <summary>Hedef diller, sağdan sola gösterim ve "hedefin yazısıyla yazılmış" denetimi.</summary>
 public static class TargetLanguages
 {
-    /// <summary>11 dil; Türkçe ilk.</summary>
+    /// <summary>12 dil; Türkçe ilk.</summary>
     public static IReadOnlyList<TargetLanguage> All { get; } =
     [
         new("tr", "Türkçe", "Turkish", true, true),
@@ -30,6 +30,7 @@ public static class TargetLanguages
         new("ms", "Bahasa Melayu", "Malay", false, false),
         new("tl", "Filipino", "Filipino", false, false),
         new("nl", "Nederlands", "Dutch", true, true),
+        new("ja", "日本語", "Japanese", true, false),
     ];
 
     /// <summary>Dil kodu: ilk iki harf, küçük harf.</summary>
@@ -77,9 +78,14 @@ public static class TargetLanguages
         return string.Join("\n", text.Split('\n').Select(p => p.StartsWith('‏') ? p : "‏" + p));
     }
 
+    /// <summary>Japonca harf mi: hiragana, katakana (yarım genişlik dahil) ya da kanji.</summary>
+    public static bool IsJapaneseLetter(int c) =>
+        c is >= 0x3040 and <= 0x30FF or >= 0x31F0 and <= 0x31FF or >= 0xFF66 and <= 0xFF9F or >= 0x4E00 and <= 0x9FFF;
+
     /// <summary>
     /// Satır hedefin kendi yazısıyla mı yazılmış (çeviri tarifi §13.3): <c>ar</c>/<c>ur</c> Arap harfi, <c>th</c>,
-    /// <c>hi</c>, <c>bn</c> kendi yazıları. Türkçede hep hayır.
+    /// <c>hi</c>, <c>bn</c> kendi yazıları, <c>ja</c> hiragana/katakana/kanji (kaynak İngilizce olduğundan yalnız
+    /// kanji de yeter). Türkçede hep hayır.
     /// </summary>
     public static bool IsWrittenInTargetScript(string text, string? target)
     {
@@ -89,6 +95,7 @@ public static class TargetLanguages
             "th" => c => c is >= 0x0E00 and <= 0x0E7F,
             "hi" => c => c is >= 0x0900 and <= 0x097F,
             "bn" => c => c is >= 0x0980 and <= 0x09FF,
+            "ja" => IsJapaneseLetter,
             _ => null,
         };
         return inScript is not null && text.EnumerateRunes().Any(r => inScript(r.Value));

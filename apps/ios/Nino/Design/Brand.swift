@@ -100,6 +100,32 @@ enum TextDirection {
         }
     }
 
+    /// Metinde hiragana/katakana var mı.
+    static func hasKana(_ text: String) -> Bool {
+        text.unicodeScalars.contains { s in
+            switch s.value {
+            case 0x3040...0x30FF, 0x31F0...0x31FF, 0xFF66...0xFF9F: true
+            default: false
+            }
+        }
+    }
+
+    /// Metinde kanji (Han) var mı.
+    static func hasHan(_ text: String) -> Bool {
+        text.unicodeScalars.contains { s in
+            switch s.value {
+            case 0x3400...0x4DBF, 0x4E00...0x9FFF, 0xF900...0xFAFF: true
+            default: false
+            }
+        }
+    }
+
+    /// Japonca dizilecek metin: kana varsa ya da arayüz dili Japonca iken kanji varken ("了解" gibi kanalı olmayan satır).
+    /// Böylece kanji Çince glifle değil Japonca glifle çizilir, satır da Japonca kurallarla bölünür.
+    static func isJapanese(_ text: String, interface: String = Loc.language) -> Bool {
+        hasKana(text) || (Languages.normalized(interface) == "ja" && hasHan(text))
+    }
+
     /// Arapça metnin her satırının başına sağdan sola işareti koyar.
     static func prepared(_ text: String) -> String {
         guard isArabic(text) else { return text }
@@ -115,6 +141,16 @@ extension View {
         if TextDirection.isArabic(text) {
             environment(\.layoutDirection, .rightToLeft)
                 .frame(maxWidth: fill ? .infinity : nil)
+        } else {
+            subtitleTypesetting(for: text)
+        }
+    }
+
+    /// Japonca metin Japonca dizilir (kanji glifleri ve satır bölme kuralları dile göre seçilir).
+    @ViewBuilder func subtitleTypesetting(for text: String) -> some View {
+        if TextDirection.isJapanese(text) {
+            typesettingLanguage(Locale.Language(identifier: "ja"))
+                .environment(\.locale, Locale(identifier: "ja"))
         } else {
             self
         }

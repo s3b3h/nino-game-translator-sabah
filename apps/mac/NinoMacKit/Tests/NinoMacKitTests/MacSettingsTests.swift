@@ -63,6 +63,7 @@ final class MacSettingsTests: XCTestCase {
     func testFreshUsesSystemLanguage() {
         XCTAssertEqual(MacSettings.fresh(preferredLanguages: ["ar-SA"]).targetLanguage, "ar")
         XCTAssertEqual(MacSettings.fresh(preferredLanguages: ["fil-PH"]).targetLanguage, "tl")
+        XCTAssertEqual(MacSettings.fresh(preferredLanguages: ["ja-JP"]).targetLanguage, "ja")
         XCTAssertEqual(MacSettings.fresh(preferredLanguages: ["de-DE"]).targetLanguage, "tr")
     }
 
