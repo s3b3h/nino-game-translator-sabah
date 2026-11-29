@@ -7,6 +7,8 @@ import SwiftUI
 public struct HomeView: View {
     private let state: AppState
     private let ui: HomeUIState
+    @Environment(\.ninoStaticRendering) private var isStatic
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     public init(state: AppState, ui: HomeUIState) {
         self.state = state
@@ -28,6 +30,7 @@ public struct HomeView: View {
                     .padding(.top, 6)
             }
             HomeKeySuggestion(state: state)
+            SetupPausedBanner(state: state)
             Group {
                 switch state.settings.homeStyle {
                 case .livingRoom: LivingRoomHome(state: state, ui: ui)
@@ -37,6 +40,8 @@ public struct HomeView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             BottomStrip(state: state)
         }
+        .disabled(ui.roomQuestionOpen)
+        .modifier(LanguagePackOffer(state: state))
         .overlay(alignment: .bottomTrailing) {
             // Admin: salon sahnesi yokken bileşik TV karesi küçük önizlemede.
             if state.adminMode, state.settings.homeStyle != .livingRoom, let preview = state.adminTVPreview {
@@ -48,7 +53,26 @@ public struct HomeView: View {
                     .allowsHitTesting(false)
             }
         }
+        .overlay {
+            if ui.roomQuestionOpen {
+                RoomQuestionView(state: state, ui: ui).transition(.opacity)
+            }
+        }
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: ui.roomQuestionOpen)
         .task(id: "updates") { await periodicUpdateCheck() }
+        .task(id: "downloads") {
+            // Toplam indirme sayacı: ana ekran görününce hemen, açık kaldıkça 10 dakikada bir.
+            guard !isStatic else { return }
+            await DownloadCounterService.keepFresh { state.refreshDownloadTotal() }
+        }
+        .onChange(of: state.isSetupComplete, initial: true) { considerRoomQuestion() }
+        .onChange(of: state.activeSheet) { considerRoomQuestion() }
+    }
+
+    /// Oyun odası sorusu (bir kez): kurulum bitmiş, sayfa kapalıyken. Ekran görüntülerinde sorulmaz.
+    private func considerRoomQuestion() {
+        guard !isStatic else { return }
+        ui.considerRoomQuestion(state)
     }
 
     /// Ana ekran açık kaldıkça yarım saatte bir yeni sürüme bakılır (ağa çıkma sınırını motor tutar).
@@ -90,13 +114,13 @@ struct HomeHeader: View {
             NinoLogo(size: 46)
             VStack(alignment: .leading, spacing: 5) {
                 NinoWordmark(size: 24)
-                Text(verbatim: state.version.short)
+                Text(verbatim: "V" + state.version.full)
                     .font(.ninoRounded(10, weight: .bold))
                     .foregroundStyle(NinoColor.textSecondary)
                     .padding(.horizontal, 7)
                     .padding(.vertical, 2)
                     .background(Capsule().fill(NinoColor.textSecondary.opacity(0.12)))
-                    .help("\(state.version.short) (\(state.version.full))")
+                    .help("V" + state.version.full)
                     .accessibilityLabel(HomeText.string("home.version %@", locale, state.version.full))
             }
             Spacer()
@@ -138,6 +162,40 @@ struct HomeActionButtons: View {
             }
             .buttonStyle(.nino(.ghost))
             .disabled(state.overlayAdjusting)
+        }
+    }
+}
+
+// MARK: - Yarım kalan kurulum
+
+/// İlk kurulumdan bitirmeden çıkıldıysa: kaldığı yerden sürdürme şeridi.
+struct SetupPausedBanner: View {
+    let state: AppState
+
+    var body: some View {
+        if state.setupPaused {
+            HStack(spacing: 12) {
+                Image(systemName: "list.bullet.clipboard")
+                    .font(.system(size: 22))
+                    .foregroundStyle(NinoColor.accent)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    HText("home.setupPaused.title").font(.nino(.callout).weight(.semibold))
+                    HText("home.setupPaused.hint").font(.nino(.caption)).foregroundStyle(NinoColor.textSecondary)
+                }
+                Spacer(minLength: 0)
+                Button {
+                    state.resumeSetup()
+                } label: {
+                    HText("home.setupPaused.resume")
+                }
+                .buttonStyle(.nino(.primary))
+            }
+            .padding(12)
+            .frame(maxWidth: 640)
+            .ninoGlass(cornerRadius: NinoRadius.card, edge: false)
+            .padding(.horizontal, NinoSpacing.xl)
+            .padding(.top, 12)
         }
     }
 }

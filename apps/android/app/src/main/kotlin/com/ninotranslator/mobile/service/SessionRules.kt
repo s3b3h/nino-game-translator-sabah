@@ -52,7 +52,7 @@ data class StyleInput(
     val backgroundShape: TvBackgroundShape = TvBackgroundShape.FIT,
     val bottomPercent: Int = 7,
     val displayMode: TvDisplayMode = TvDisplayMode.IN_APP,
-    val font: SubtitleFont = SubtitleFont.entries.first(),
+    val font: SubtitleFont = SubtitleFont.CONDENSED,
     val fontSize: Int = 46,
     val placement: TvPlacement = TvPlacement.COVER,
     val stackPrevious: Boolean = true,
@@ -73,8 +73,27 @@ object TvStyle {
         "placement" to s.placement.name.lowercase(),
         "stackPrevious" to s.stackPrevious,
         "textColor" to s.textColor.name.lowercase(),
+        // Mac `NinoStyle(SubtitleStyle)`: tema seçimi yok, hep "classic" gider (13. alan).
+        "theme" to "classic",
         "watermark" to s.watermark,
     )
+
+    /**
+     * Ayarlardan TV görünümü, Mac ile aynı (DisplayLinks `NinoStyle.init`): ayarlanabilenler boy (otomatik/boy),
+     * arka plan koyuluğu, gösterim kipi, yığma ve yazı rengi (beyaz/sarı, 4.5.4'te geri geldi). Mac'te seçilmeyen ya da
+     * arayüzden kalkan alanlar (zemin şekli, kalınlık, tema, yazı tipi, Nino işareti, yerleşim, TV'deki yer) Mac'in
+     * varsayılanıyla gider.
+     * Yerleşim hep `cover` olduğundan koyuluk 60'ın altındaysa 100 olur (Mac `normalize`).
+     */
+    fun mac(autoSize: Boolean, background: Int, displayMode: TvDisplayMode, fontSize: Int, stackPrevious: Boolean,
+            textColor: TextColor = TextColor.WHITE): Map<String, Any?> =
+        map(StyleInput(
+            autoSize = autoSize,
+            background = background.coerceIn(0, 100).let { if (it < 60) 100 else it },
+            displayMode = displayMode, fontSize = fontSize, stackPrevious = stackPrevious,
+            backgroundShape = TvBackgroundShape.FIT, bottomPercent = 7, font = SubtitleFont.CONDENSED,
+            placement = TvPlacement.COVER, textColor = textColor, watermark = true,
+        ))
 }
 
 /** Cihaz içi model indirme denemeleri (ceviri.md 3): 6 deneme, aralar 10, 20, 30, 40, 50 sn; 2. hatadan sonra uyarı. */
@@ -124,5 +143,17 @@ class GameTracker(enabled: Boolean) {
         block()
         val after = resolver.current
         return before == null && after != null || before != null && (after == null || !GameNames.sameGame(before, after))
+    }
+}
+
+/**
+ * GTA 6 yan okuyucuları (telefon, harita, köşeler) ne zaman çalışır: oyun havuz öncelikliyse; oyun GTA 6 diye
+ * biliniyorsa her dilde; oyun bilinmiyor ya da tahminse her dilde. 4.5.3'e kadar karar havuzun dil listesine
+ * (sunucuda yalnız "tr") bağlıydı; Arapçada telefon mesajları hiç okunmuyordu (c85c0979).
+ */
+object GtaGate {
+    fun active(poolFirst: Boolean, game: String?, unknownOrGuessed: Boolean): Boolean {
+        if (poolFirst || unknownOrGuessed) return true
+        return com.ninotranslator.core.pool.PoolConfig().isPoolFirstGame(game)
     }
 }

@@ -16,7 +16,7 @@
   var LEGACY_PORT = 8787;
 
   // Protokolün kendi türleri dışında anlaşılan Nino uzantıları (isteğe bağlı; bilmeyen gösterici yok sayar).
-  var EXTENSIONS = { style: 1, screen: 1, 'screen-clear': 1, region: 1, 'region-clear': 1, started: 1, stopped: 1 };
+  var EXTENSIONS = { style: 1, screen: 1, 'screen-clear': 1, region: 1, 'region-clear': 1, started: 1, stopped: 1, state: 1 };
 
   function utf8Length(text) {
     var bytes = 0;
@@ -90,6 +90,8 @@
       case 'screen':
         return { kind: 'screen', items: o.items || [], overlay: o.overlay === true, durationMs: screenDuration(o, legacy) };
       case 'region': return { kind: 'region', region: o };
+      // Gönderici durumu: etkin (bu TV için çeviri yapıyor) ya da boşta. Alan yoksa etkin sayılır (eski gönderici).
+      case 'state': return { kind: 'state', active: o.active !== false };
       default: return { kind: type };
     }
   }
@@ -256,6 +258,19 @@
     };
   }
 
+  // Tarama cevabındaki gönderici durumu: { active } ya da null (gönderici değil). /nino/info (yeni) ya da /hello (eski:
+  // düz yazıda "nino" geçer, yenisi JSON'da active taşır). active yoksa etkin sayılır.
+  function senderState(text, legacy) {
+    var o = null;
+    try { o = JSON.parse(text); } catch (e) { o = null; }
+    if (legacy) {
+      if (String(text).indexOf('nino') < 0) return null;
+      return { active: !(o && o.active === false) };
+    }
+    if (!o || o.app !== 'nino' || o.type !== 'info' || o.role !== 'sender') return null;
+    return { active: o.active !== false };
+  }
+
   // Bir taramada /nino/info cevabı gönderici mi? TV'ler (göstericiler) role alanı göndermez; yalnız "sender" kabul.
   function isSenderInfo(text) {
     try {
@@ -291,7 +306,8 @@
     utf8Length: utf8Length,
     isLocalHost: isLocalHost,
     parseAddress: parseAddress,
-    isSenderInfo: isSenderInfo
+    isSenderInfo: isSenderInfo,
+    senderState: senderState
   };
   root.Nino = root.Nino || {};
   root.Nino.protocol = api;

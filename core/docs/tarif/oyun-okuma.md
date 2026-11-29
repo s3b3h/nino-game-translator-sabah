@@ -119,7 +119,17 @@ görüldüyse ya da blok ortada değilse hemen atılır; **değilse bekletilir**
 sonraki kare iz aynı da olsa yeniden okunur ve aynı metin 400 ms okunursa altyazıdır (`they'll have that here.`,
 menüden sonra gelen `sell whatever…`). Satır belirirken yalnız sonu okunan kısmi okuma (`breakfast.`) kararlı
 olmadığından geçmez, tam satır (`Come on. Let's get some breakfast.`) gelince o okunur (23 Kasım 00:19; test
-`GameReadingBreakfastTests`, kareler `Resources/gta6-breakfast`). Aynı kutuda, aynı anda çıkıp kalkan
+`GameReadingBreakfastTests`, kareler `Resources/gta6-breakfast`).
+
+**Üst üste dizilen konuşma (GTA 6):** önceki satırlar yukarıda kalır, yeni konuşanın satırı alta eklenir. (1) Alttaki
+küçük harfle süren satır, en az 4 sözcük ve üstündeki satırla aynı eksende ortalıysa (orta farkı ≤ 0,03) "kırpılmış
+alt satır" sayılmaz (`so everyone is up in everybody's business.`, 23 Kasım 00:20:43). (2) Alt-ortadaki (üst ≥ 0,6,
+ortadan ≤ 0,12), satırları aynı eksende (≤ 0,04) ortalı blok, telefon açık değilken mesaj listesi sayılmaz
+(`Right. / But I'll tell you what... / if people…`, 00:25). (3) Telefon oyununda varsayılan alt alanın sağ kenarı
+0,99'dur (`GTA6Rules.phoneGameRegion`; kullanıcının kendi alanına dokunulmaz): sağ alt bildirim kartı (BuckMe)
+kesilmez, satırları "mesaj köşesi" adımında karta gider, altyazı olmaz. Test `GameReadingStackTests`
+(kareler `Resources/gta6-stack`, hata ayıklama kaydından).
+ Aynı kutuda, aynı anda çıkıp kalkan
 ikinci konuşanın gri satırı (`Uh-huh.`) blokla birlikte **tek altyazı** olarak gider: oyun ikisini
 birlikte gösterip birlikte kaldırır; ayrı satır yapılırsa biri ötekinin yerine geçip kaybolur.
 
@@ -201,6 +211,11 @@ düzenine çevrilir; etiketlerden öğrenilen adlar büyük harfle kalır. (Oyun
   kaçırabiliyor) tek ıska bayrağı kaldırmaz. Eskiden bayrak menü kapandıktan sonra da 5 sn açık
   kalıyor, menüden hemen sonraki ara sahne altyazıları boşaltılıyordu (GTA 6, 22 Kasım 23:41;
   test `GameReadingMenuExitTests`, gerçek kareler `Resources/gta6-menu-exit`).
+- **Menüde köşe yok:** menü bayrağı açıkken köşe turunda yalnız menü araması yapılır; sol üst ve görev şeridi
+  okunmaz, boş bildirilir (Android'deki gibi). Bayrak kalkınca sonraki turda köşeler geri gelir. Duraklatma
+  menüsünün görev seçenekleri (`Retry Checkpoint`, `Restart Mission`, `Quit Mission`…) en az ikisi okununca da menü
+  sayılır (1920 karede sol sütun 0,667 ölçekte çoğu kez okunmuyor) ve sağ üst bildirim sayılmaz (23 Kasım 04:58;
+  test `GameReadingPauseCornerTests`, kareler `Resources/gta6-pause-corner`).
   Kararlılık, 4 boş okuma, 40 çevirilik hafıza, PS5'in Türkçe ekranında 15 sn sessizlik.
 - **İpuçları:** görev çizgisinin altındakiler atılır; gezinme sözcükleri çevrilmez; anahtar
   değişmedikçe yeniden çevrilmez; yerleşim üste, titremeden.
@@ -256,8 +271,9 @@ videolarını (AVFoundation; kayıt yalnız okunur) kare kare tarar:
 1. **Bastırma kuralları kapalı okuma:** alt şerit (0,05–0,95 / 0,60–0,98) her karede OCR; süzgeç zinciri
    (§5–6, `FilterChain.chain`) bloğu seçer; menü bayrağı, telefon kuralları, yalnız-altyazı, eski yazı ve tekrar
    süzgeci yok. Menü ekranı (menü araması ya da harita ekranı tanınan) kareler sayılmaz.
-2. **Diyalog:** blok alt şeritte (üst ≥ 0,62), ortada (±0,15), küçük harf içeren ve en az iki sözcüklü (ya da `OK.`
-   gibi kısa cevap); tamamı büyük harfli (tabela, menü, HUD), ipucu ve eşya etiketi sayılmaz. Kayıtçının kendi
+2. **Diyalog:** blok alt şeritte (üst 0,62–0,93; altı görev şeridi), ortada (±0,15), telefonun üstünde değil, küçük
+   harf içeren ve en az iki sözcüklü (ya da `OK.` gibi kısa cevap), en az iki karede görülmüş ya da tek karede temiz
+   cümle; tamamı büyük harfli (tabela, menü, HUD), ipucu ve eşya etiketi sayılmaz. Kayıtçının kendi
    yazısı (`OKUNAN:`/`ÇEVİRİ:` şeridi) atılır. Aynı satır 3 sn içinde yeniden görülürse (benzerlik ≥ 0,8 ya da biri
    ötekini içeriyor) tek satırdır.
 3. **Karşılaştırma:** satır, görüldüğü aralığın 3 sn öncesi – 4 sn sonrası içindeki günlük okumasıyla (`#n okundu`,

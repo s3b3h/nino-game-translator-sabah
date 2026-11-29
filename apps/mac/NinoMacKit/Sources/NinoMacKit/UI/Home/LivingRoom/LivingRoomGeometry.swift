@@ -73,25 +73,27 @@ public struct LivingRoomGeometry: Equatable, Sendable {
     // MARK: Ölçekleme (§4.2)
 
     /// Sahne küçülür ama hiç büyümez.
-    public static func scale(for available: CGSize) -> CGFloat {
+    /// - Parameter topInset: Tuvalin üstünde ayrılan boşluk (tuval birimi; oyun odası tabelası için, yoksa 0).
+    public static func scale(for available: CGSize, topInset: CGFloat = 0) -> CGFloat {
         guard available.width > 0, available.height > 0 else { return 0 }
-        return min(1, available.width / canvas.width, available.height / canvas.height)
+        return min(1, available.width / canvas.width, available.height / (canvas.height + topInset))
     }
 
     /// Sehpanın ortasını pencerenin ortasına getiren yatay kayma (tuval birimi; ölçekle çarpılır).
     public var centeringShift: CGFloat { Self.canvas.width / 2 - cabinet.midX }
 
     /// Ölçeklenmiş tuvalin ayrılan alandaki sol üst köşesi (ortalanmış + sehpa kayması).
-    public func origin(in available: CGSize) -> CGPoint {
-        let s = Self.scale(for: available)
+    /// Üst boşluk varsa tuval + boşluk birlikte ortalanır; tuval boşluğun altından başlar.
+    public func origin(in available: CGSize, topInset: CGFloat = 0) -> CGPoint {
+        let s = Self.scale(for: available, topInset: topInset)
         return CGPoint(x: (available.width - Self.canvas.width * s) / 2 + centeringShift * s,
-                       y: (available.height - Self.canvas.height * s) / 2)
+                       y: (available.height - (Self.canvas.height + topInset) * s) / 2 + topInset * s)
     }
 
     /// Tuval noktasının ayrılan alandaki yeri (ölçek ve ortalama kayması uygulanmış).
-    public func viewPoint(_ canvasPoint: CGPoint, in available: CGSize) -> CGPoint {
-        let s = Self.scale(for: available)
-        let o = origin(in: available)
+    public func viewPoint(_ canvasPoint: CGPoint, in available: CGSize, topInset: CGFloat = 0) -> CGPoint {
+        let s = Self.scale(for: available, topInset: topInset)
+        let o = origin(in: available, topInset: topInset)
         return CGPoint(x: o.x + canvasPoint.x * s, y: o.y + canvasPoint.y * s)
     }
 
@@ -108,19 +110,33 @@ public struct LivingRoomGeometry: Equatable, Sendable {
     ///   - arrowLength: Okun boyu (pt).
     ///   - maxWidth: Balonun en geniş hâli (pt).
     public func plugHintPlacement(in available: CGSize, arrowLength: CGFloat = 18,
-                                  maxWidth: CGFloat = 260) -> HintPlacement {
-        let s = Self.scale(for: available)
-        let socketView = viewPoint(socket, in: available)
+                                  maxWidth: CGFloat = 260, topInset: CGFloat = 0) -> HintPlacement {
+        let s = Self.scale(for: available, topInset: topInset)
+        let socketView = viewPoint(socket, in: available, topInset: topInset)
         // Priz kapağı yaklaşık 100'lük; ok ucu kapağın hemen üstünde (fiş takılıyken de kapak görünür).
         let tip = CGPoint(x: socketView.x, y: socketView.y - 54 * s)
         let bottom = tip.y - arrowLength - 2
         // Balon TV'nin sağ kenarını aşmaz, pencereden taşmaz.
-        let leftBound = max(4, viewPoint(CGPoint(x: tvFrame.maxX, y: 0), in: available).x + 10)
+        let leftBound = max(4, viewPoint(CGPoint(x: tvFrame.maxX, y: 0), in: available, topInset: topInset).x + 10)
         let right = min(available.width - 4, max(socketView.x + 70 * s + 24, leftBound + 60))
         let width = max(60, min(maxWidth, right - leftBound))
-        let top = max(0, viewPoint(CGPoint(x: 0, y: tvFrame.minY), in: available).y)
+        let top = max(0, viewPoint(CGPoint(x: 0, y: tvFrame.minY), in: available, topInset: topInset).y)
         return HintPlacement(arrowTip: tip,
                              box: CGRect(x: right - width, y: top, width: width, height: max(0, bottom - top)))
+    }
+
+    // MARK: Oyun odası tabelası
+
+    /// Tabela için tuvalin üstünde ayrılan boşluk (tuval birimi). Tabela yokken 0 (sahne eskisi gibi).
+    public static let roomSignInset: CGFloat = 96
+
+    /// Tabelanın sığacağı kutu (tuval birimi; üstü eksi olabilir): TV'nin ortasında, çerçevenin üstünde (aradaki ışık şeridine binmez),
+    /// eni TV'nin %80'i. Yazı bunun içinde TV genişliğinin ~%40'ı olacak boyda çizilir.
+    public var roomSignBox: CGRect {
+        let bottom = tvFrame.minY - 30
+        let top = -Self.roomSignInset + 4
+        let width = tvFrame.width * 0.8
+        return CGRect(x: tvFrame.midX - width / 2, y: top, width: width, height: bottom - top)
     }
 
     // MARK: Fiş (§4.8)

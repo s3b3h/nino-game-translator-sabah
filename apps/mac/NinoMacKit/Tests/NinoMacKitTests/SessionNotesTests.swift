@@ -30,9 +30,9 @@ final class SessionNotesTests: XCTestCase {
             await session.process(SpeakerShowTests.image())
             clock.advance(100)
         }
-        XCTAssertEqual(traces.notes, ["atıldı: ortada değil \"bring the car keys\""])
+        XCTAssertEqual(traces.notes, ["atıldı: sağ alt köşe (kart tanınmadı) \"bring the car keys\""])
         await session.stop()
-        XCTAssertEqual(traces.notes.last, "özet: atıldı: ortada değil \"bring the car keys\" ×10, 0,9 sn")
+        XCTAssertEqual(traces.notes.last, "özet: atıldı: sağ alt köşe (kart tanınmadı) \"bring the car keys\" ×10, 0,9 sn")
         XCTAssertEqual(traces.notes.count, 2)
     }
 }

@@ -20,6 +20,10 @@ struct LivingRoomScene: View {
     @State private var counterAnimate = false
     @State private var dragOffset: CGSize = .zero
     @State private var dragging = false
+    /// Farenin üstünde olduğu parçalar (priz, fiş, balon); biri bile varsa balon görünür.
+    @State private var hoverParts: Set<HoverPart> = []
+
+    enum HoverPart: Hashable { case socket, plug, bubble }
 
     private var geometry: LivingRoomGeometry { .forConsole(state.settings.gameConsole) }
     private var holding: Bool { introHolding && !ui.livingRoomIntroPlayed && !isStatic }
@@ -30,8 +34,9 @@ struct LivingRoomScene: View {
 
     var body: some View {
         GeometryReader { proxy in
-            let scale = LivingRoomGeometry.scale(for: proxy.size)
-            let origin = geometry.origin(in: proxy.size)
+            let inset = roomSign == nil ? 0 : LivingRoomGeometry.roomSignInset
+            let scale = LivingRoomGeometry.scale(for: proxy.size, topInset: inset)
+            let origin = geometry.origin(in: proxy.size, topInset: inset)
             canvas
                 .scaleEffect(scale, anchor: .topLeading)
                 .frame(width: LivingRoomGeometry.canvas.width * scale,
@@ -39,12 +44,18 @@ struct LivingRoomScene: View {
                 .offset(x: origin.x, y: origin.y)
             if let key = hintKey, !dragging, !holding {
                 PlugHint(text: HomeText.string(key, locale),
-                         placement: geometry.plugHintPlacement(in: proxy.size, maxWidth: 220),
-                         direction: interfaceDirection)
+                         placement: geometry.plugHintPlacement(in: proxy.size, maxWidth: 220, topInset: inset),
+                         direction: interfaceDirection,
+                         onHover: { hover(.bubble, $0) })
+                    .opacity(ui.plugHintVisible ? 1 : PlugHintVisibility.fadedOpacity)
+                    .animation(reduceMotion ? nil : .easeInOut(duration: ui.plugHintVisible ? PlugHintVisibility.fadeIn
+                                                                : PlugHintVisibility.fadeOut),
+                               value: ui.plugHintVisible)
                     .transition(.opacity)
             }
         }
-        .background(ReturnKeyShortcut { ui.handleReturnKey(state) })
+        // Ekran görüntüsü çiziminde AppKit görünümü çizilemez (ImageRenderer yerine sarı dikdörtgen koyuyordu).
+        .background { if !isStatic { ReturnKeyShortcut { ui.handleReturnKey(state) } } }
         .environment(\.layoutDirection, .leftToRight)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(HomeText.string(plugged ? "home.action.stop" : "home.action.start", locale))
@@ -89,15 +100,20 @@ struct LivingRoomScene: View {
                 .clipped()
                 .offset(x: screen.minX, y: screen.minY)
                 .allowsHitTesting(false)
+            if let roomSign {
+                RoomSignView(content: roomSign, lit: plugged, box: geometry.roomSignBox, tvWidth: geometry.tvFrame.width)
+            }
             Color.clear
                 .frame(width: 120, height: 120)
                 .contentShape(Rectangle())
                 .onTapGesture { ui.togglePlug(state) }
+                .onHover { hover(.socket, $0) }
                 .position(geometry.socket)
             CableView(geometry: geometry, plug: plugPoint, seated: seated)
             PlugView(seated: seated, angle: angle, dragging: dragging)
                 .gesture(dragGesture)
                 .onTapGesture { ui.togglePlug(state) }
+                .onHover { hover(.plug, $0) }
                 .help(HomeText.string(plugged ? "home.plug.unplugToStop" : "home.plug.plugInToStart", locale))
                 .position(plugPoint)
         }
@@ -105,6 +121,16 @@ struct LivingRoomScene: View {
         .coordinateSpace(.named("livingRoom"))
         .animation(reduceMotion ? nil : NinoMotion.spring(0.5, 0.78), value: plugged)
         .animation(reduceMotion ? nil : NinoMotion.spring(0.5, 0.78), value: dragging)
+    }
+
+    /// Oyun odası tabelası (Ayarlar › Ana ekran); kapalıysa ya da ad boşsa nil, sahne eskisi gibi çizilir.
+    private var roomSign: RoomSign.Content? {
+        RoomSign.text(for: state.settings, uppercaseLanguage: NinoL10n.languageCode(for: locale))
+    }
+
+    private func hover(_ part: HoverPart, _ inside: Bool) {
+        if inside { hoverParts.insert(part) } else { hoverParts.remove(part) }
+        ui.plugHintHover(!hoverParts.isEmpty)
     }
 
     private var currentPlugPoint: CGPoint {
@@ -157,11 +183,12 @@ struct LivingRoomScene: View {
 
 /// Fiş ipucu (§4.9): prizin hemen üstünde tek kısa satırlık küçük balon ve prizi gösteren ok. Balon TV ile pencere
 /// kenarı arasında kalır, hiçbir görselin üstüne binmez. Ok ucu sahne ölçeğiyle prize bağlıdır; balonun yazısı
-/// ölçeklenmez (dar pencerede de okunur).
+/// ölçeklenmez (dar pencerede de okunur). Normalde soluktur (`PlugHintVisibility`); balonun kendisi fareyi izler.
 struct PlugHint: View {
     let text: String
     let placement: LivingRoomGeometry.HintPlacement
     let direction: LayoutDirection
+    var onHover: (Bool) -> Void = { _ in }
 
     var body: some View {
         let box = placement.box
@@ -177,6 +204,8 @@ struct PlugHint: View {
                 .padding(.vertical, 6)
                 .ninoGlass(cornerRadius: NinoRadius.inner + 2, edge: true)
                 .environment(\.layoutDirection, direction)
+                .contentShape(Rectangle())
+                .onHover(perform: onHover)
                 .frame(width: box.width, height: box.height, alignment: .bottomTrailing)
                 .position(x: box.midX, y: box.midY)
             Image(systemName: "arrow.down")
@@ -184,8 +213,8 @@ struct PlugHint: View {
                 .foregroundStyle(NinoColor.accent)
                 .frame(width: 18, height: 18)
                 .position(x: placement.arrowTip.x, y: placement.arrowTip.y - 9)
+                .allowsHitTesting(false)
         }
-        .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
 }

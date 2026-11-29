@@ -44,7 +44,7 @@ import com.ninotranslator.mobile.ui.components.StageCard
 import com.ninotranslator.mobile.ui.navigation.NinoNavigator
 import com.ninotranslator.mobile.ui.shell.AppSession
 import com.ninotranslator.mobile.ui.shell.TranslationStarter
-import com.ninotranslator.mobile.ui.theme.NinoColors
+import com.ninotranslator.mobile.ui.theme.ninoColors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -129,11 +129,11 @@ fun VideoSourceScreen(nav: NinoNavigator) {
                 VideoSource.XBOX -> R.string.source_xbox_body
                 VideoSource.CAPTURE_CARD -> R.string.source_card_body
             }),
-            style = TextStyle(fontSize = 15.sp, lineHeight = 21.sp, color = NinoColors.InkSecondary),
+            style = TextStyle(fontSize = 15.sp, lineHeight = 21.sp, color = ninoColors.InkSecondary),
         )
         if (isCard) {
             if (searched && card == null) NoteTile(stringResource(R.string.capture_not_found))
-            Text(stringResource(R.string.source_hdcp), style = TextStyle(fontSize = 13.sp, lineHeight = 18.sp, color = NinoColors.InkSecondary))
+            Text(stringResource(R.string.source_hdcp), style = TextStyle(fontSize = 13.sp, lineHeight = 18.sp, color = ninoColors.InkSecondary))
         }
     }
 }

@@ -42,6 +42,11 @@ export function retrySeconds(headers, body) {
 /** Model yok/kaldırılmış (404, 410) ya da istek hiç kabul edilmiyor (400): uzun süre atlanır. */
 class GoneError extends Error {}
 const GONE_PAUSE_SECONDS = 6 * 3600;
+/** Ödeme/yetki reddi (401, 402 kredi bitti, 403): servis her istekte yine reddeder; bir saat atlanır, sonra yeniden denenir. */
+class PaymentError extends Error {}
+export const PAYMENT_PAUSE_SECONDS = 3600;
+/** Zaman aşımı ya da 5xx: servis kısa süre atlanır ki her istek aynı bekleme süresini yemesin. */
+export const ERROR_PAUSE_SECONDS = 30;
 
 function timeoutMs(env) {
   const ms = Number(env?.FREE_TIMEOUT_MS);
@@ -67,9 +72,28 @@ export function freeEnabled(env) {
   return env?.TRANSLATE_ENGINE === "free" && freeChain(env).length > 0;
 }
 
-function prompt(lang, lines, context) {
+/** Ekran okumasından (OCR) gelen, süzgecin "anlamsız"/"büyük harf" saydığı satırlar için ek talimat: çöpse boş dön. */
+export const OCR_NOTE = "These lines were read from the game screen by OCR and are full of misread letters (\"Colomblan\" = Colombian, \"wartin tar\" = waiting for, \"thata gonda\" = that's gonna). "
+  + "Read each line as the intended English and translate it, even if it is badly misspelled, cut off or all capitals (menus, signs, item names). "
+  + "Return an empty string \"\" ONLY when no English word or meaning can be recognized at all (random letter soup like \"SS vente sae 7 tana; Nola s OLE\"), "
+  + "or the line is only names, codes or a non-English language.";
+
+/** Ücretsiz gözden geçirme: her satır "İngilizce ⟶ şimdiki çeviri"; son çeviri döner (iyiyse aynısı). */
+export const REVIEW_NOTE = "Each numbered line is: English original ⟶ current translation. Review the current translation against the English: "
+  + "if it is correct, natural and keeps the same tone and swearing strength, return it unchanged; otherwise return a corrected translation. "
+  + "Keep speaker labels (\"Jason:\"), names, numbers and placeholders like ⟦T1⟧ exactly. Return only the final translation text for each line.";
+
+function prompt(lang, lines, context, mode = "") {
+  if (mode === "review") {
+    return [
+      REVIEW_NOTE,
+      `Return JSON {"translations": [...]} with exactly ${lines.length} ${LANGUAGES[lang]} strings in the same order.`,
+      ...lines.map((line, i) => `${i + 1}. ${line}`),
+    ].join("\n");
+  }
   return [
     context.length ? `Context (do not translate):\n${context.map((c) => `- ${c}`).join("\n")}\n` : "",
+    mode === "ocr" ? OCR_NOTE : "",
     `Translate these ${lines.length} lines into ${LANGUAGES[lang]}. Return JSON {"translations": [...]} with exactly ${lines.length} strings in the same order.`,
     ...lines.map((line, i) => `${i + 1}. ${line}`),
   ].filter(Boolean).join("\n");
@@ -94,6 +118,7 @@ async function post(url, headers, body, timeoutMs, fetcher) {
     const text = await response.text();
     throw new QuotaError(`${response.status} ${text.slice(0, 3000)}`, response.status === 429 ? retrySeconds(response.headers, text) : null);
   }
+  if ([401, 402, 403].includes(response.status)) throw new PaymentError(`${response.status} ${(await response.text()).slice(0, 200)}`);
   if ([400, 404, 410].includes(response.status)) throw new GoneError(`${response.status} ${(await response.text()).slice(0, 200)}`);
   if (!response.ok) throw new Error(`${response.status} ${(await response.text()).slice(0, 200)}`);
   return response.json();
@@ -108,13 +133,13 @@ function geminiThinking(mode = "minimal") {
   return { thinkingConfig: { thinkingLevel: mode } };
 }
 
-async function askGemini(env, model, lang, lines, context, timeoutMs, fetcher) {
+async function askGemini(env, model, lang, lines, context, timeoutMs, fetcher, mode = "") {
   const data = await post(
     `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
     { "x-goog-api-key": env.GEMINI_API_KEY },
     {
       systemInstruction: { parts: [{ text: instructions(lang) }] },
-      contents: [{ role: "user", parts: [{ text: prompt(lang, lines, context) }] }],
+      contents: [{ role: "user", parts: [{ text: prompt(lang, lines, context, mode) }] }],
       safetySettings: SAFETY_OFF,
       generationConfig: {
         temperature: 0.3,
@@ -185,16 +210,18 @@ async function askWorkersAI(env, model, lang, lines, db, id, now) {
   return texts.every((t) => typeof t === "string" && t.trim()) ? texts : null;
 }
 
-async function askOpenAI(env, provider, model, lang, lines, context, timeoutMs, fetcher, meter = {}) {
+async function askOpenAI(env, provider, model, lang, lines, context, timeoutMs, fetcher, meter = {}, mode = "") {
   const { url, key } = OPENAI_COMPATIBLE[provider];
   const data = await post(url, { authorization: `Bearer ${env[key]}` }, {
     model,
     temperature: 0.3,
     response_format: { type: "json_object" },
     // Kısa talimat: bu servislerin sınırı dakikadaki jeton; uzun talimat hakkı birkaç istekte bitirir.
-    messages: [{ role: "system", content: compactInstructions(lang) }, { role: "user", content: prompt(lang, lines, context) }],
+    messages: [{ role: "system", content: compactInstructions(lang) }, { role: "user", content: prompt(lang, lines, context, mode) }],
     // OpenRouter: cevapla birlikte gerçek maliyet (usage.cost, dolar) gelir; ücretli modelde günlük dolar sınırı için.
-    ...(provider === "openrouter" ? { usage: { include: true }, reasoning: { effort: "low" } } : {}),
+    // max_tokens verilmezse OpenRouter modelin en büyük çıktısı (131 bin jeton) için kredi ayırmaya çalışır; bakiye azken
+    // her istek 402 döner (23 Kasım). Satır başına makul pay yeter.
+    ...(provider === "openrouter" ? { usage: { include: true }, reasoning: { effort: "low" }, max_tokens: Math.min(8192, 600 + lines.length * 200) } : {}),
   }, timeoutMs, fetcher);
   meter.cost = Number(data.usage?.cost) || 0;
   return parse(data.choices?.[0]?.message?.content, lines.length);
@@ -250,9 +277,16 @@ async function count(db, now, id, n) {
  * Zinciri sırayla dener. Dönüş { texts: string[]|null, cost: 0, model }. `db` hak dolduğunu öbür örneklere bildirmek için.
  */
 export async function askFree(env, lang, lines, context, {
-  db = env?.DB, now = Math.floor(Date.now() / 1000), fetcher = fetch, chain = freeChain(env), timeout = timeoutMs(env), partial = false,
+  db = env?.DB, now = Math.floor(Date.now() / 1000), fetcher = fetch, chain = freeChain(env), timeout = timeoutMs(env), partial = false, ocr = false, review = false, budget = 0, clock = () => Date.now(),
 } = {}) {
+  const mode = review ? "review" : ocr ? "ocr" : "";
+  // budget (ms): canlı çeviride bütün zincire verilen toplam süre; uygulama ~3 sn bekler, sonrası boşa gider.
+  const started = clock();
   for (const { provider, model, id } of chain) {
+    const left = budget > 0 ? budget - (clock() - started) : timeout;
+    if (left < 300) break;
+    // DeepL ve Workers AI özel talimat anlamaz ("çöpse boş dön", gözden geçirme): bu kiplerde atlanır.
+    if (mode && (provider === "deepl" || provider === "workersai")) continue;
     if (await isPaused(db, id, now)) continue;
     // Günlük satır sınırı (aylık hakkı olan servis, ör. DeepL, bir günde bitmesin): FREE_DAILY_LINES "deepl:free=600".
     const limit = dailyLimit(env, id);
@@ -264,23 +298,26 @@ export async function askFree(env, lang, lines, context, {
     const paidCap = Number(env?.FREE_PAID_DAILY_USD);
     if (isPaid(provider, model) && Number.isFinite(paidCap) && (await countToday(db, now, "usd:all")) >= paidCap) continue;
     const meter = { cost: 0 };
+    const wait = Math.min(timeout, left);
     try {
-      const texts = provider === "gemini" ? await askGemini(env, model, lang, lines, context, timeout, fetcher)
-        : provider === "deepl" ? await askDeepL(env, lang, lines, context, timeout, fetcher)
+      const texts = provider === "gemini" ? await askGemini(env, model, lang, lines, context, wait, fetcher, mode)
+        : provider === "deepl" ? await askDeepL(env, lang, lines, context, wait, fetcher)
           : provider === "workersai" ? await askWorkersAI(env, model, lang, lines, db, id, now)
-            : await askOpenAI(env, provider, model, lang, lines, context, timeout, fetcher, meter);
+            : await askOpenAI(env, provider, model, lang, lines, context, wait, fetcher, meter, mode);
       // Para giden her cevap sayılır (kullanılmasa da).
       if (meter.cost) await count(db, now, `usd:${id}`, meter.cost);
       if (meter.cost) await count(db, now, "usd:all", meter.cost);
-      if (texts && texts.every((t, i) => usable(lines[i], t))) {
+      // OCR kipinde boş cevap "çöp" demektir, geçerli sayılır.
+      const ok = (t, i) => (mode === "ocr" && typeof t === "string" && !t.trim()) || usable(lines[i], t);
+      if (texts && texts.every(ok)) {
         await count(db, now, `ok:${id}`, lines.length);
         return { texts, cost: 0, model: id };
       }
       // Toplu çeviride (50 satır) tek bozuk satır partiyi düşürmesin: kullanılamayan satır null döner.
       if (partial && texts) {
-        const kept = texts.map((t, i) => (usable(lines[i], t) ? t : null));
-        if (kept.filter(Boolean).length * 5 >= lines.length * 4) {
-          await count(db, now, `ok:${id}`, kept.filter(Boolean).length);
+        const kept = texts.map((t, i) => (ok(t, i) ? t : null));
+        if (kept.filter((t) => t !== null).length * 5 >= lines.length * 4) {
+          await count(db, now, `ok:${id}`, kept.filter((t) => t !== null).length);
           return { texts: kept, cost: 0, model: id };
         }
       }
@@ -291,6 +328,8 @@ export async function askFree(env, lang, lines, context, {
         await pause(db, id, now, error.retrySeconds ? Math.min(Math.max(Math.ceil(error.retrySeconds) + 1, 5), 86400) : PAUSE_SECONDS);
       }
       else if (error instanceof GoneError) await pause(db, id, now, GONE_PAUSE_SECONDS);
+      else if (error instanceof PaymentError) await pause(db, id, now, PAYMENT_PAUSE_SECONDS);
+      else await pause(db, id, now, ERROR_PAUSE_SECONDS);
       console.error("ücretsiz çeviri hatası", id, String(error?.message ?? error).slice(0, 200));
     }
   }

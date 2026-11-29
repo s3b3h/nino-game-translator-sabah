@@ -47,8 +47,9 @@ extension GameReading {
 
         /// Kayıtçının karelere çizdiği kendi yazısı (alt şerit) ve okuma kutusu kırıntıları.
         public static func isOwnOverlay(_ text: String) -> Bool {
+            // Şeridin solu okuma alanının dışında kalınca `AN: …`, `İRİ: …` gibi kesik okunur.
             let t = text.trimmingCharacters(in: .whitespaces).uppercased()
-            return ["OKUNAN", "ÇEVİRİ", "CEVIRI", "ÇEVIRI", "CEVİRİ"].contains { t.hasPrefix($0) }
+            return t.range(of: #"^(O?K?U?N?AN|Ç?C?E?V?[İI]R[İI]|[İI]R[İI]|R[İI])\s*:"#, options: .regularExpression) != nil
         }
 
         /// Diyalog satırı mı: harfli en az iki sözcük (ya da `OK.` gibi kısa cevap), küçük harf içerir (tamamı büyük
@@ -63,9 +64,18 @@ extension GameReading {
                       Text.hasLowercase(t), !Filters.isHint(t), !Filters.isItemLabel(t) else { return false }
             }
             if let b = box {
-                guard abs(b.midX - 0.5) <= 0.15, b.top >= 0.62 else { return false }
+                // Görev şeridi (0,93'ün altı: `Get in the car`) altyazı değildir; ekran öğesi sayılır.
+                guard abs(b.midX - 0.5) <= 0.15, b.top >= 0.62, b.top < 0.93 else { return false }
             }
             return true
+        }
+
+        /// Sayıma girecek aday: en az iki karede görüldü ya da tek karede temiz bir cümle (büyük harfle başlıyor,
+        /// cümle bitiriyor). Tek karelik OCR kırıntıları (`sortething Babe Look af`) sayılmaz.
+        public static func counts(_ c: Candidate) -> Bool {
+            if c.frames >= 2 { return true }
+            let t = c.text.trimmingCharacters(in: .whitespaces)
+            return Text.endsSentence(t) && (t.first?.isUppercase ?? false) && !Similarity.isBroken(t)
         }
 
         // MARK: Toplama
@@ -122,7 +132,7 @@ extension GameReading {
         public static func compare(_ candidates: [Candidate], reads: [LogEntry], notes: [LogEntry] = [],
                                    replayNotes: [LogEntry] = [], beforeMs: Int = 3_000, afterMs: Int = 4_000) -> Report {
             var r = Report()
-            for c in candidates {
+            for c in candidates where counts(c) {
                 r.dialogue.append(c)
                 let window = (c.firstMs - beforeMs)...(c.lastMs + afterMs)
                 if reads.contains(where: { window.contains($0.ms) && matches(c.text, read: $0.text) }) {
@@ -215,8 +225,9 @@ extension GameReading {
             var s = "# \(title)\n\n"
             let pct = String(format: "%.1f", r.rate * 100).replacingOccurrences(of: ".", with: ",")
             s += "- Diyalog satırı: \(r.dialogue.count), okunan: \(r.caught.count), kaçan: \(r.misses.count) (yakalama %\(pct))\n"
-            s += "- Diyalog: alt şeritte (üst ≥ 0,62), ortada (±0,15), küçük harf içeren, en az iki sözcüklü (ya da `OK.` gibi)\n"
-            s += "  satır; menü karelerindeki, tamamı büyük harfli (tabela/HUD), ipucu ve eşya etiketi yazıları sayılmaz.\n\n"
+            s += "- Diyalog: alt şeritte (üst 0,62–0,93), ortada (±0,15), küçük harf içeren, en az iki sözcüklü (ya da `OK.` gibi)\n"
+            s += "  satır; en az iki karede görülmüş ya da tek karede temiz cümle. Menü karelerindeki, telefonun üstündeki,\n"
+            s += "  görev şeridindeki (0,93 altı), tamamı büyük harfli (tabela/HUD), ipucu ve eşya etiketi yazıları sayılmaz.\n\n"
             if !r.misses.isEmpty {
                 s += "## Kaçanlar\n\n"
                 for m in r.misses {
@@ -310,6 +321,9 @@ extension GameReading.MissMeter {
                 previous = frame
             }
             lastMs = ms
+            // Telefon ekrandaysa üstündeki yazı (sohbet balonları) altyazı değil, telefon öğesidir.
+            let phone = frame.image.flatMap { GR.PhonePixels.from($0, width: GR.PhoneFinder.gridWidth, height: GR.PhoneFinder.gridHeight) }
+                .flatMap { GR.PhoneFinder.find($0) }?.box
             // Menü karesi sayılmaz.
             if let menu = try? await textReader.read(frame, area: GR.Corners.menuSearchBox, scale: 1) {
                 let texts = menu.map { GR.Filters.cleanJunk($0.text) }
@@ -329,7 +343,11 @@ extension GameReading.MissMeter {
                 }
                 for block in GR.Filters.blocks(mapped) {
                     let text = block.map(\.text).joined(separator: "\n")
-                    if let b = GR.Box.union(block.compactMap(\.box)), isElement(text, box: b) {
+                    guard let b = GR.Box.union(block.compactMap(\.box)) else { continue }
+                    if let p = phone, p.intersects(b) {
+                        // Telefon paneli: altyazı bandı kuralı uygulanmaz (alttaki balonlar ortaya yakın olabilir).
+                        if isElement(text, box: GR.Box(left: 0, top: 0, right: 0.1, bottom: 0.1)) { elements.add(text, at: ms, kind: "telefon") }
+                    } else if isElement(text, box: b) {
                         elements.add(text, at: ms, kind: elementPlace(b))
                     }
                 }
@@ -337,6 +355,7 @@ extension GameReading.MissMeter {
             guard let raw = try? await ocr.read(frame, area: region, deep: false) else { return }
             let lines = raw.filter { !isOwnOverlay($0.text) }
             for block in GR.Filters.blocks(lines.filter { $0.box != nil }) {
+                if let p = phone, let b = GR.Box.union(block.compactMap(\.box))?.mapped(into: region), p.intersects(b) { continue }
                 let chosen = GR.FilterChain.chain(block, area: region, labels: true)
                 guard !chosen.isEmpty else { continue }
                 let text = chosen.map(\.text).joined(separator: "\n")

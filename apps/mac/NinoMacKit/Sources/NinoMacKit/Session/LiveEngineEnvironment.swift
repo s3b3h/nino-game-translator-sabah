@@ -104,16 +104,20 @@ public struct LiveEngineEnvironment: Sendable {
                                                   pool?.absoluteString])
         let version = bundle.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.0"
         let clock = GameReading.SystemClock()
+        let readers = OCRFallback.makeReaders(clock: clock)
         var live = LiveEngineEnvironment(
             identity: identity, folder: resolved.folder, folderNotes: resolved.notes, settingsStore: store,
             vault: KeychainVault(identity: identity), ports: .standard, appVersion: version,
             poolBaseURL: pool, packsBaseURL: packs, poolTransport: URLSessionPoolTransport(session: .shared),
             providerTransport: URLSession.shared, deviceProvider: { makeOnDeviceTranslationProvider() },
-            textReader: OCRFallback.makeGuardedReader(clock: clock),
+            textReader: readers.subtitle,
             clock: clock, consoleDiscovery: RemotePlayDiscovery(), processEnvironment: env)
         let defaults = store.defaults
         live.network = URLSessionNetworkClient()
         live.phoneRectangles = GameReading.VisionRectangleDetector()
+        live.phoneTextReader = readers.phone
+        // Oyun tanıma da tek Vision sırasına girer; sıra doluysa kare atlanır (altyazı önce).
+        live.quickTextReader = GameReading.LaneTextReader(base: GameReading.QuickTextReader(), priority: .background)
         live.telemetryTransport = URLSessionTelemetryTransport()
         live.preventsSleep = true
         live.localNetworkProbe = { await LocalNetworkProbe.run() }

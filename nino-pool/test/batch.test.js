@@ -20,9 +20,9 @@ test("toplu çeviri: zincirdeki Gemini modelleri, BATCH_CHAIN ile değişir", ()
 
 test("toplu çeviri: çevrilmemiş satırlar partiyle çevrilir, çok oyunculu önce, çöp işaretlenir, izinsiz oyun alınmaz", async () => {
   const db = makeD1();
-  await addLine(db, "grand-theft-auto-vi", "Grab the bag, the cops are close.");
+  await addLine(db, "grand-theft-auto-vi", "Get in the car, we're leaving.");
   await addLine(db, "grand-theft-auto-vi", "Where did you park the boat?", 3);
-  await addLine(db, "grand-theft-auto-vi", "RESTORE ALL (A) RESTORE DEFAULT");
+  await addLine(db, "grand-theft-auto-vi", "Received: 2741607799 Dropped: 3343 Width: 2560");
   await addLine(db, "red-dead-redemption-2", "Howdy, partner.");
   const calls = [];
   const ask = async (_env, lang, lines, _ctx, opts) => {
@@ -31,16 +31,48 @@ test("toplu çeviri: çevrilmemiş satırlar partiyle çevrilir, çok oyunculu �
   };
   const result = await batchTranslate(db, { ...ENV, DB: db }, NOW, { ask });
   assert.equal(calls.length, 1);
-  assert.deepEqual(calls[0].lines, ["Where did you park the boat?", "Grab the bag, the cops are close."]);
+  assert.deepEqual(calls[0].lines, ["Where did you park the boat?", "Get in the car, we're leaving."]);
   assert.equal(calls[0].opts.partial, true);
+  assert.equal(calls[0].opts.ocr, undefined);
   assert.equal(calls[0].opts.timeout, BATCH_LIMITS.timeoutMs);
   assert.deepEqual(result, { translated: 1, junk: 1, chunks: 1, failed: 0 });
   const rows = db.raw.prepare("SELECT source, text, tier FROM translations ORDER BY source").all().map((r) => [r.source, r.text, r.tier]);
-  assert.deepEqual(rows, [["RESTORE ALL (A) RESTORE DEFAULT", "", 0], ["Where did you park the boat?", "TR Where did you park the boat?", 1]]);
+  assert.deepEqual(rows, [["Received: 2741607799 Dropped: 3343 Width: 2560", "", 0], ["Where did you park the boat?", "TR Where did you park the boat?", 1]]);
   // İkinci turda yalnız çevrilemeyen satır kalır.
   calls.length = 0;
   await batchTranslate(db, { ...ENV, DB: db }, NOW + 1800, { ask: async (_e, _l, lines) => ({ texts: lines.map((l) => `TR ${l}`) }) });
   assert.equal(db.raw.prepare("SELECT COUNT(*) n FROM translations WHERE text <> ''").get().n, 2);
+});
+
+test("toplu çeviri: süzgecin \"anlamsız\"/\"büyük harf\" dediği satırlar OCR kipinde modele gider; boş cevap çöp sayılır", async () => {
+  const db = makeD1();
+  await addLine(db, "grand-theft-auto-vi", "Get in the car, we're leaving.");
+  await addLine(db, "grand-theft-auto-vi", "Luaa Ths. tas place haS tDo Imarny dogrs, Man.", 2);
+  await addLine(db, "grand-theft-auto-vi", "RESTORE ALL (A) RESTORE DEFAULT");
+  await addLine(db, "grand-theft-auto-vi", "APDLLL FZZAYE QWRTX");
+  await addLine(db, "grand-theft-auto-vi", "ER2");
+  const calls = [];
+  const ask = async (_env, _lang, lines, _ctx, opts) => {
+    calls.push({ lines, ocr: opts.ocr === true });
+    return { texts: lines.map((l) => (l.startsWith("APDLLL") ? "" : `TR ${l}`)) };
+  };
+  const result = await batchTranslate(db, { ...ENV, DB: db }, NOW, { ask });
+  // Normal satırlar OCR'siz, kuşkulu satırlar ayrı partide OCR kipinde; kırıntı hiç gitmez.
+  assert.deepEqual(calls, [
+    { lines: ["Get in the car, we're leaving."], ocr: false },
+    { lines: ["Luaa Ths. tas place haS tDo Imarny dogrs, Man.", "RESTORE ALL (A) RESTORE DEFAULT", "APDLLL FZZAYE QWRTX"], ocr: true },
+  ]);
+  assert.deepEqual(result, { translated: 3, junk: 2, chunks: 2, failed: 0 });
+  const rows = Object.fromEntries(db.raw.prepare("SELECT source, text, tier FROM translations").all().map((r) => [r.source, [r.text, r.tier]]));
+  assert.deepEqual(rows["Luaa Ths. tas place haS tDo Imarny dogrs, Man."], ["TR Luaa Ths. tas place haS tDo Imarny dogrs, Man.", 1]);
+  assert.deepEqual(rows["RESTORE ALL (A) RESTORE DEFAULT"], ["TR RESTORE ALL (A) RESTORE DEFAULT", 1]);
+  assert.deepEqual(rows["APDLLL FZZAYE QWRTX"], ["", 0]);
+  assert.deepEqual(rows.ER2, ["", 0]);
+  // Normal satırda boş cevap çöp sayılmaz: yazılmaz, sonraki turda yeniden denenir.
+  const db2 = makeD1();
+  await addLine(db2, "grand-theft-auto-vi", "Get in the car, we're leaving.");
+  await batchTranslate(db2, { ...ENV, DB: db2 }, NOW, { ask: async (_e, _l, lines) => ({ texts: lines.map(() => "") }) });
+  assert.equal(db2.raw.prepare("SELECT COUNT(*) n FROM translations").get().n, 0);
 });
 
 test("toplu çeviri: servisler doluysa tur erken biter", async () => {

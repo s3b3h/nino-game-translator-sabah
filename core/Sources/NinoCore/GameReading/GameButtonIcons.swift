@@ -35,6 +35,7 @@ extension GameReading {
             public var text: String
             public var icons: [LinkIcon]
             public var ids: [String] { icons.map(\.id) }
+            public init(text: String, icons: [LinkIcon]) { self.text = text; self.icons = icons }
         }
 
         // MARK: Metinden tanınan tuşlar
@@ -288,29 +289,53 @@ extension GameReading {
             return "dpad"
         }
 
-        /// Yüz tuşu rengi: doygun piksellerin çoğu tek renkteyse.
+        /// Yüz tuşu: PS rozeti biçimi şart: dış halka **renksiz** (açık ya da koyu, doygun değil) ve doygun pikseller
+        /// ortadaki diskte (yarıçap < 0,42); onların ¾'ü tek renkse yeşil üçgen, kırmızı daire, mavi çarpı, pembe kare.
+        /// Biçim tutmazsa (renkli harita işareti, yazı) `nil`: kesilmiş görüntü gider (yanlış tuş çizilmesin).
         static func faceColor(_ px: [UInt8], n: Int) -> String? {
             var counts: [String: Int] = [:]
-            var saturated = 0
-            for i in 0..<(n * n) {
-                let r = Double(px[i * 4]) / 255, g = Double(px[i * 4 + 1]) / 255, b = Double(px[i * 4 + 2]) / 255
-                let mx = max(r, g, b), mn = min(r, g, b)
-                guard mx > 0.35, mx - mn > 0.3 * mx else { continue }
-                saturated += 1
-                var hue: Double
-                if mx == r { hue = (g - b) / (mx - mn) } else if mx == g { hue = 2 + (b - r) / (mx - mn) } else { hue = 4 + (r - g) / (mx - mn) }
-                hue = (hue * 60).truncatingRemainder(dividingBy: 360); if hue < 0 { hue += 360 }
-                let name: String
-                switch hue {
-                case 90..<170: name = "triangle"
-                case 190..<250: name = "cross"
-                case 290..<345: name = "square"
-                case 345..<360, 0..<20: name = "circle"
-                default: continue
-                }
-                counts[name, default: 0] += 1
+            var saturated = 0, outside = 0
+            let c = Double(n - 1) / 2
+            func rgb(_ i: Int) -> (Double, Double, Double) { (Double(px[i * 4]) / 255, Double(px[i * 4 + 1]) / 255, Double(px[i * 4 + 2]) / 255) }
+            func isSaturated(_ v: (Double, Double, Double)) -> Bool {
+                let mx = max(v.0, v.1, v.2), mn = min(v.0, v.1, v.2)
+                return mx > 0.35 && mx - mn > 0.3 * mx
             }
-            guard saturated >= n * n / 12, let top = counts.max(by: { $0.value < $1.value }), top.value >= saturated * 3 / 4 else { return nil }
+            for y in 0..<n {
+                for x in 0..<n {
+                    let v = rgb(y * n + x)
+                    guard isSaturated(v) else { continue }
+                    let r = ((Double(x) - c) * (Double(x) - c) + (Double(y) - c) * (Double(y) - c)).squareRoot() / Double(n)
+                    if r >= 0.42 { outside += 1; continue }
+                    saturated += 1
+                    let (rr, g, b) = v
+                    let mx = max(rr, g, b), mn = min(rr, g, b)
+                    var hue: Double
+                    if mx == rr { hue = (g - b) / (mx - mn) } else if mx == g { hue = 2 + (b - rr) / (mx - mn) } else { hue = 4 + (rr - g) / (mx - mn) }
+                    hue = (hue * 60).truncatingRemainder(dividingBy: 360); if hue < 0 { hue += 360 }
+                    let name: String
+                    switch hue {
+                    case 90..<170: name = "triangle"
+                    case 190..<250: name = "cross"
+                    case 290..<345: name = "square"
+                    case 345..<360, 0..<20: name = "circle"
+                    default: continue
+                    }
+                    counts[name, default: 0] += 1
+                }
+            }
+            guard saturated >= n * n / 16, outside * 8 <= saturated else { return nil }
+            // Dış halka: 16 noktanın en az 12'si renksiz ve zeminden (köşelerin ortalaması) belirgin farklı.
+            let corners = [0, n - 1, n * (n - 1), n * n - 1].map { i -> Double in let v = rgb(i); return (v.0 + v.1 + v.2) / 3 }
+            let bg = corners.reduce(0, +) / 4
+            var ring = 0
+            for k in 0..<16 {
+                let a = Double(k) / 16 * 2 * Double.pi, r = Double(n) * 0.44
+                let x = min(n - 1, max(0, Int((c + r * cos(a)).rounded()))), y = min(n - 1, max(0, Int((c + r * sin(a)).rounded())))
+                let v = rgb(y * n + x)
+                if !isSaturated(v), abs((v.0 + v.1 + v.2) / 3 - bg) > 0.2 { ring += 1 }
+            }
+            guard ring >= 12, let top = counts.max(by: { $0.value < $1.value }), top.value >= saturated * 3 / 4 else { return nil }
             return top.key
         }
 

@@ -4,6 +4,7 @@
 import AppKit
 import SwiftUI
 import Foundation
+import ImageIO
 import NinoCore
 
 // Uygulamanın motor dışındaki yardımcıları: güncelleme (Sparkle bağlantısı), genel kısayollar, ekranı çevir,
@@ -16,11 +17,17 @@ public enum AdminModeRules {
     /// kendiliğinden çeviri, hata ayıklama kaydı, debug kareleri ve TV uyandırma yok.
     public static var disabledByBundle: Bool { Bundle.main.object(forInfoDictionaryKey: "NinoAdminDisabled") as? Bool == true }
 
-    public static func isOn(flavor: AppIdentity.Flavor, flag: Bool, disabled: Bool = disabledByBundle) -> Bool {
+    /// "Nino Admin" kopyası: Info.plist'te NinoAdminForced (admin modu ayardan bağımsız hep açık; Sparkle yok).
+    public static var forcedByBundle: Bool { Bundle.main.object(forInfoDictionaryKey: "NinoAdminForced") as? Bool == true }
+    /// Pencere başlığı, Pencere menüsü ve menü çubuğunda görünen ad: Nino Admin kopyasında "Nino Admin".
+    public static var appName: String { forcedByBundle ? "Nino Admin" : "Nino" }
+
+    public static func isOn(flavor: AppIdentity.Flavor, flag: Bool, disabled: Bool = disabledByBundle,
+                            forced: Bool = forcedByBundle) -> Bool {
         if disabled { return false }
         switch flavor {
         case .development: return true
-        case .release: return flag
+        case .release: return flag || forced
         case .testing: return false
         }
     }
@@ -34,9 +41,14 @@ public enum AdminModeRules {
 
     /// Açılışta kendiliğinden çeviri: YALNIZ yayın kimliğinde, bayrakla ve kurulum bitmişse. Deneme kimliğinde asla.
     public static func autoStarts(flavor: AppIdentity.Flavor, flag: Bool, setupComplete: Bool,
-                                  translation: TranslationPhase, disabled: Bool = disabledByBundle) -> Bool {
-        !disabled && flavor == .release && flag && setupComplete && translation == .off
+                                  translation: TranslationPhase, disabled: Bool = disabledByBundle,
+                                  userUnplugged: Bool = false, forced: Bool = forcedByBundle) -> Bool {
+        !disabled && flavor == .release && (flag || forced) && setupComplete && translation == .off && !userUnplugged
     }
+
+    /// Kullanıcı fişi kendisi çıkardıysa (ör. PS5'i iPhone'a bıraktı) admin modu açılışta çeviriyi başlatmaz;
+    /// fişi yeniden takınca kalkar. UserDefaults.standard'da tutulur.
+    public static let userUnpluggedKey = "ninoAdminUserUnplugged"
 
     /// Başlatılabilir olmayı en çok bu kadar bekler.
     public static let startWait: TimeInterval = 10
@@ -101,8 +113,12 @@ public final class NinoAppSupport {
     /// `makeAutoUpdater` yalnız yayın kimliğinde çağrılır (deneme yapısında Sparkle hiç kurulmaz).
     public static func launch(makeAutoUpdater: (@MainActor () -> AutoUpdater)?) {
         if OCRHelperServer.isRequested() { OCRHelperServer.run() }
+        ignoreBrokenPipes()
+        // Nino ve Nino Admin aynı kimliği ve veriyi paylaşır: aynı anda yalnız biri çalışır.
+        SingleInstance.ensure()
         guard shared == nil, let engine = NinoAppModel.live.engine as? LiveEngine else { return }
-        let auto = engine.env.identity.flavor == .release ? makeAutoUpdater?() : nil
+        // Güncelleme yalnız Nino.app'te; Nino Admin kopyası Sparkle'ı başlatmaz.
+        let auto = engine.env.identity.flavor == .release && !AdminModeRules.forcedByBundle ? makeAutoUpdater?() : nil
         shared = NinoAppSupport(engine: engine, autoUpdater: auto)
         // Pencere hiç açılmadıysa açılış gösterisi bitmemiştir: ekran dışı çizimde ana ekran görünsün diye ayrı UI durumu
         // (ortak durum değişmez; pencere sonra açılınca gösteri yine oynar).
@@ -112,6 +128,12 @@ public final class NinoAppSupport {
         shared?.recording?.offscreenContent = {
             AnyView(MainWindowView(state: model.state, ui: model.ui.splashFinished ? model.ui : quiet))
         }
+    }
+
+    /// Kopmuş boruya yazmak süreci sessizce öldürmesin (SIGPIPE; çökme raporu da bırakmaz): takılan OCR yardımcısı
+    /// öldürülürken ona yarım kalan kare yazması, uygulamayı birkaç dakikada bir kapatıyordu. Yazma artık hata döner.
+    public nonisolated static func ignoreBrokenPipes() {
+        signal(SIGPIPE, SIG_IGN)
     }
 
     public init(engine: LiveEngine, autoUpdater: AutoUpdater?, globalHotKeys: Bool = true) {
@@ -149,6 +171,7 @@ public final class NinoAppSupport {
         recording = DebugRecording.makeIfEnabled(engine: engine, adminMode: adminMode)
         if adminMode, let frames { connectTVLayer(frames, engine: engine) }
         OCRFallback.setGiveUpHandler { Task { @MainActor in NinoAppSupport.shared?.ocrGaveUp() } }
+        OCRFallback.setReportHandler { r in Task { @MainActor in NinoAppSupport.shared?.ocrReported(r) } }
         startAdminMode()
     }
 
@@ -158,7 +181,13 @@ public final class NinoAppSupport {
         guard let engine else { return }
         let s = engine.state
         guard AdminModeRules.autoStarts(flavor: engine.env.identity.flavor, flag: engine.env.settingsStore.adminMode,
-                                        setupComplete: s.isSetupComplete, translation: s.translation) else { return }
+                                        setupComplete: s.isSetupComplete, translation: s.translation,
+                                        userUnplugged: UserDefaults.standard.bool(forKey: AdminModeRules.userUnpluggedKey)) else {
+            if UserDefaults.standard.bool(forKey: AdminModeRules.userUnpluggedKey) {
+                engine.subtitleLog.write("admin modu: fiş kullanıcı tarafından çıkarılmıştı, çeviri kendiliğinden açılmıyor")
+            }
+            return
+        }
         adminTask = Task { [weak self] in
             let deadline = Date().addingTimeInterval(AdminModeRules.startWait)
             while Date() < deadline, let e = self?.engine, !e.state.canStart {
@@ -256,6 +285,56 @@ public final class NinoAppSupport {
     }
 
     // MARK: OCR takılması: son çare
+
+    /// OCR bekçisi: takılma, yedeğe geçiş ve yedek sürecin yeniden açılması günlüğe ve otomatik teşhise yazılır.
+    func ocrReported(_ r: OCRFallback.Report) {
+        guard let engine else { return }
+        engine.subtitleLog.write(OCRFallback.logLine(r))
+        switch r {
+        case let .watchdog(e, reader):
+            switch e {
+            case let .primaryHung(_, _, read):
+                let a = read.area
+                let kind: String = {
+                    switch read.kind ?? reader { case "köşe": return "corner"; case "telefon": return "phone"; default: return "subtitle" }
+                }()
+                engine.diag.record(.ocrFallback(kind: kind, area: [a.left, a.top, a.right, a.bottom].map { Int(($0 * 1000).rounded()) },
+                                                width: read.pixelWidth, height: read.pixelHeight))
+                saveHungCrop(read, reader: reader)
+            case let .fallbackHung(_, read), let .cpuHung(_, read):
+                engine.diag.record(.ocrStuck)
+                saveHungCrop(read, reader: reader)
+            case .lateReturn: break
+            }
+        case .helperRestarted, .helperRecycled: engine.diag.record(.ocrStuck)
+        case let .recovered(r): engine.diag.record(.ocrRecovered(number: r.number, ms: r.ms))
+        case let .helperStall(read, _): saveHungCrop(read, reader: read.kind ?? "altyazı")
+        }
+    }
+
+    /// Takılan okumanın kesilmiş karesi (yalnız admin/deneme): `Logs/Nino/ocr-takilma/` içine PNG, yeniden üretmek için.
+    private func saveHungCrop(_ read: GameReading.GuardedTextReader.ReadInfo, reader: String) {
+        guard adminMode, let engine, let frame = read.frame, let crop = frame.crop(read.area, scale: read.scale) else { return }
+        let dir = engine.env.identity.logsFolder.appendingPathComponent("ocr-takilma", isDirectory: true)
+        let stamp = ISO8601DateFormatter().string(from: Date()).replacingOccurrences(of: ":", with: "-")
+        let a = read.area
+        let name = String(format: "%@-%@-%.3f-%.3f-%.3f-%.3f-%dx%d.png", stamp, read.kind ?? reader,
+                          a.left, a.top, a.right, a.bottom, read.pixelWidth, read.pixelHeight)
+        let full = frame.image
+        let log = engine.subtitleLog
+        DispatchQueue.global(qos: .utility).async {
+            try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+            let url = dir.appendingPathComponent(name)
+            if Self.writePNG(crop, to: url) { log.write("OCR takılma karesi kaydedildi: \(url.path)") }
+            if let full { _ = Self.writePNG(full, to: dir.appendingPathComponent(stamp + "-tam-kare.png")) }
+        }
+    }
+
+    private static func writePNG(_ image: CGImage, to url: URL) -> Bool {
+        guard let dest = CGImageDestinationCreateWithURL(url as CFURL, "public.png" as CFString, 1, nil) else { return false }
+        CGImageDestinationAddImage(dest, image, nil)
+        return CGImageDestinationFinalize(dest)
+    }
 
     func ocrGaveUp() {
         guard let engine, !relaunching else { return }

@@ -95,6 +95,35 @@ final class TVLegacyAppTests: XCTestCase {
         f.cleanUp()
     }
 
+    /// Fiş çıkıkken (çeviri kapalı, açık tutma durdu) Mac uyanınca TV uygulaması açılmaz: TV başka bir göndericiyle
+    /// (ör. telefondaki Nino) çalışıyor olabilir. Açık tutarken uyanınca açılır.
+    func testWakeWhileIdleDoesNotLaunchTVApp() async throws {
+        let f = TVFakes()
+        lgTV(f, installed: [TVApp.lgID])
+        let (state, c) = make(f)
+        c.pairTV(DiscoveredTV(name: "Salon", host: "192.168.0.50", brand: .lg))
+        await waitUntil { state.setup.tvConnect == .idle && state.pairedTV != nil }
+        try await Task.sleep(nanoseconds: 50_000_000)
+        f.server.connected = []
+        c.startKeepingAppOpen()
+        c.stopKeepingAppOpen()
+        XCTAssertFalse(c.isKeepingAppOpen)
+        try await Task.sleep(nanoseconds: 100_000_000)
+        let before = launchedIDs(f).count
+        c.systemDidWake()
+        try await Task.sleep(nanoseconds: 200_000_000)
+        XCTAssertEqual(launchedIDs(f).count, before, "boştayken uyanınca TV uygulaması açılmaz")
+
+        c.startKeepingAppOpen()
+        XCTAssertTrue(c.isKeepingAppOpen)
+        c.systemDidWake()
+        await waitUntil { self.launchedIDs(f).count > before }
+        XCTAssertGreaterThan(launchedIDs(f).count, before, "açık tutarken uyanınca açılır")
+        c.stopKeepingAppOpen()
+        c.shutdown()
+        f.cleanUp()
+    }
+
     func testLGPairReplacingAnotherTVKeepsLegacyState() async throws {
         let f = TVFakes()
         try f.records.setTV(TVRecord(name: "Eski", host: "192.168.0.60", brand: .lg))
@@ -221,6 +250,55 @@ final class TVLegacyAppTests: XCTestCase {
         try await f.clock.sleep(31)
         await c.samsungKeepAlive(tv)
         XCTAssertEqual(samsungLaunchedIDs(f), [TVApp.samsungID, TVApp.legacySamsungID])
+        c.shutdown()
+        f.cleanUp()
+    }
+
+    /// Eski Nino'dan taşınan TV uygulaması sürüm kaydı yeni kimliği kesinleştirmez: yeni uygulama bağlanmazsa
+    /// açık tutma eski uygulamayı açar (22 Kasım bildirimi: TV'de yalnız eski uygulama vardı, hiç bağlanmıyordu).
+    func testSamsungSavedVersionIsNotProofOfNewApp() async throws {
+        let f = TVFakes()
+        f.sockets.factory = { FakeSocket(url: $0, initial: [#"{"event":"ms.channel.connect","data":{"token":"T1"}}"#]) }
+        try f.records.setTV(TVRecord(name: "S", host: "192.168.0.7", brand: .samsung))
+        try f.records.setTVAppVersion("4.0.3")
+        let (_, c) = make(f)
+        let tv = try XCTUnwrap(c.savedTV())
+        await c.samsungKeepAlive(tv)
+        try await f.clock.sleep(31)
+        await c.samsungKeepAlive(tv)
+        try await f.clock.sleep(31)
+        await c.samsungKeepAlive(tv)
+        XCTAssertEqual(samsungLaunchedIDs(f), [TVApp.samsungID, TVApp.legacySamsungID, TVApp.samsungID])
+        c.shutdown()
+        f.cleanUp()
+    }
+
+    /// Kayıtlı sürüm varken TV iki uygulamayı da bildiriyorsa yeni uygulama kesinleşir; eskisi hiç açılmaz.
+    func testSamsungSavedVersionWithBothAppsNeverOpensLegacy() async throws {
+        let f = TVFakes()
+        samsungTV(f, new: 200, legacy: 200)
+        try f.records.setTV(TVRecord(name: "S", host: "192.168.0.7", brand: .samsung))
+        try f.records.setTVAppVersion("4.5.0")
+        let (_, c) = make(f)
+        let tv = try XCTUnwrap(c.savedTV())
+        for _ in 0..<3 {
+            await c.samsungKeepAlive(tv)
+            try await f.clock.sleep(31)
+        }
+        XCTAssertEqual(samsungLaunchedIDs(f), [TVApp.samsungID, TVApp.samsungID, TVApp.samsungID])
+        c.shutdown()
+        f.cleanUp()
+    }
+
+    /// Kayıtlı sürüm (eski uygulamanınki) varken TV yalnız eski uygulamayı bildiriyorsa ilk açılış eskisidir.
+    func testSamsungSavedVersionWithOnlyLegacyOpensLegacyFirst() async throws {
+        let f = TVFakes()
+        samsungTV(f, new: 404, legacy: 200)
+        try f.records.setTV(TVRecord(name: "S", host: "192.168.0.7", brand: .samsung))
+        try f.records.setTVAppVersion("4.0.3")
+        let (_, c) = make(f)
+        await c.samsungKeepAlive(try XCTUnwrap(c.savedTV()))
+        XCTAssertEqual(samsungLaunchedIDs(f), [TVApp.legacySamsungID])
         c.shutdown()
         f.cleanUp()
     }

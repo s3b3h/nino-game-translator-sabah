@@ -67,7 +67,9 @@ struct TVPackageStore: Sendable {
     let cache: URL
     var bundled: URL? = Bundle.main.resourceURL?.appendingPathComponent("tv", isDirectory: true)
     /// İndirme (testlerde değiştirilir). Hata atarsa önbellek kullanılır.
-    var fetch: @Sendable (URL) throws -> Data = { url in try BlockingHTTP.get(url, timeout: 40) }
+    var fetch: @Sendable (URL) throws -> Data = { url in
+        try BlockingHTTP.get(url, timeout: 40) { TVTransfer.shared.report(.download, done: $0, total: $1) }
+    }
 
     func package(_ kind: TVPackageKind, log: TVInstallLog?) throws -> TVPackage {
         var candidates: [TVPackage] = []

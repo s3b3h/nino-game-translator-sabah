@@ -72,6 +72,12 @@ public protocol SubtitleRoutingOutput: DisplayOutput {
     func setSubtitlesOnTV(_ on: Bool) async
 }
 
+/// Göndericinin durumunu (etkin / boşta) TV'lere bildiren çıkış (isteğe bağlı; TV'nin bağlandığı sunucular).
+/// Etkin: çeviri açık (`started` ile `stopped` arası) ve altyazı TV'ye gidiyor. Bkz. protokol.md "Gönderici durumu".
+public protocol SenderActivityOutput: DisplayOutput {
+    func setSenderActive(_ active: Bool) async
+}
+
 /// "Bütün TV'lere gönder": birden çok çıkışı tek çıkış gibi kullanır.
 ///
 /// Bir çıkış hata verirse ötekiler yine alır. En az bir çıkış varken hepsi hata
@@ -87,6 +93,8 @@ public actor DisplayHub: DisplayOutput {
     private var replay = DisplayReplay()
     /// `false`: "altyazı yalnız bilgisayarda".
     public private(set) var subtitlesOnTV = true
+    /// Gönderici bu TV'ler için etkin mi (çeviri açık ve altyazı TV'de). `SenderActivityOutput`'lara iletilir.
+    public private(set) var senderActive = false
 
     public init() {}
 
@@ -103,6 +111,17 @@ public actor DisplayHub: DisplayOutput {
         if subtitles, let s = replay.style { try? await output.send(.style(s)) }
         if replay.recentlyStarted() { try? await output.send(.started) }
         if subtitles, let p = replay.shown { try? await output.show(p) }
+        if let a = output as? any SenderActivityOutput { await a.setSenderActive(senderActive) }
+    }
+
+    /// Etkinlik değiştiyse durum bildiren çıkışlara iletir.
+    private func syncActivity() async {
+        let now = replay.startedAt != nil && subtitlesOnTV
+        guard now != senderActive else { return }
+        senderActive = now
+        for key in order {
+            if let a = outputs[key] as? any SenderActivityOutput { await a.setSenderActive(now) }
+        }
     }
 
     /// "Altyazı yalnız bilgisayarda" (`false`): altyazı olayları (`show`, `clear`, `style`, `screen`, `region`...)
@@ -122,11 +141,18 @@ public actor DisplayHub: DisplayOutput {
             try? await fanOut(tvOnly: true) { try await $0.send(.screenClear) }
             try? await fanOut(tvOnly: true) { try await $0.send(.regionClear) }
         }
+        await syncActivity()
     }
 
     public func remove(key: String) {
         outputs[key] = nil
         order.removeAll { $0 == key }
+    }
+
+    /// Anahtardaki çıkış hâlâ bu nesneyse kaldırır (bu arada yerine yenisi eklendiyse ona dokunmaz).
+    public func remove(key: String, only output: AnyObject) {
+        guard let current = outputs[key], (current as AnyObject) === output else { return }
+        remove(key: key)
     }
 
     public func output(for key: String) -> (any DisplayOutput)? { outputs[key] }
@@ -144,7 +170,13 @@ public actor DisplayHub: DisplayOutput {
 
     public func send(_ event: NinoEvent) async throws {
         replay.record(event)
-        try await fanOut(subtitle: event.isSubtitleEvent) { try await $0.send(event) }
+        do {
+            try await fanOut(subtitle: event.isSubtitleEvent) { try await $0.send(event) }
+        } catch {
+            await syncActivity()
+            throw error
+        }
+        await syncActivity()
     }
 
     /// `subtitle`: altyazı olayı (yalnız bilgisayarda iken TV çıkışlarına gitmez).

@@ -35,6 +35,11 @@ final class WebRTCXboxPeer: NSObject, XboxPeer, @unchecked Sendable {
     private let state = NSLock()
     private var lock: NSLock { state }
     private var connection: RTCPeerConnection?
+    /// Görüntü parçası bağlantı boyunca tutulur. `receiver.track` her çağrıda yeni bir sarmalayıcı verir ve sarmalayıcı
+    /// silinince eklenen alıcıyı söker: 4.5.4'te yalnız kurulumda yerel değişkendi, Xbox'tan ses gelse de hiç kare
+    /// gelmiyordu (iPhone'larda 28 Kasım'a kadar hiç "ilk kare" yok).
+    private var videoTrack: RTCVideoTrack?
+    private var transceivers: [RTCRtpTransceiver] = []
     private var openChannels = [String: RTCDataChannel]()
     private var channelWatchers: [ChannelWatcher] = []
     private var candidates: [XboxCandidate] = []
@@ -45,6 +50,10 @@ final class WebRTCXboxPeer: NSObject, XboxPeer, @unchecked Sendable {
     /// El sıkışmadan sonra gösterilen kareler onaylanır.
     private var ackQueue: [XboxChannelMessages.ShownFrame]?
     private var ackCounter: UInt32 = 0
+    /// Çözülüp gelen kare sayısı (anahtar kare isteği ve günlük için).
+    private var framesRendered = 0
+    /// Çözülen kare sayısı (resme çevrilsin ya da çevrilmesin).
+    var decodedFrames: Int { lock.withLock { framesRendered } }
     private var ackLoop: Task<Void, Never>?
 
     init(playAudio: Bool, lowResolution: Bool = false, log: @escaping @Sendable (String) -> Void = { _ in },
@@ -58,7 +67,7 @@ final class WebRTCXboxPeer: NSObject, XboxPeer, @unchecked Sendable {
         setup.iceServers = [RTCIceServer(urlStrings: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"])]
         setup.sdpSemantics = .unifiedPlan
         guard let pc = Self.factory.peerConnection(with: setup, constraints: Self.noConstraints, delegate: self) else {
-            throw XboxFailure(.unexpected, "WebRTC bağlantısı kurulamadı")
+            throw XboxFailure(.unexpected, "WebRTC connection could not be created")
         }
         connection = pc
         // Sıra Xbox'ın beklediği gibi: veri kanalları, sonra ses (gönder-al) ve görüntü (yalnız al).
@@ -67,7 +76,7 @@ final class WebRTCXboxPeer: NSObject, XboxPeer, @unchecked Sendable {
             c.isOrdered = true
             c.protocol = subprotocol
             guard let channel = pc.dataChannel(forLabel: label, configuration: c) else {
-                throw XboxFailure(.unexpected, "veri kanalı açılamadı: \(label)")
+                throw XboxFailure(.unexpected, "data channel could not open: \(label)")
             }
             let watcher = ChannelWatcher(label: label, peer: self)
             channel.delegate = watcher
@@ -84,21 +93,36 @@ final class WebRTCXboxPeer: NSObject, XboxPeer, @unchecked Sendable {
         sound?.receiver.track?.isEnabled = wantsSound
         Self.sound(wantsSound)
         guard let track = picture?.receiver.track as? RTCVideoTrack else {
-            throw XboxFailure(.unexpected, "görüntü alıcısı kurulamadı")
+            throw XboxFailure(.unexpected, "video receiver could not be created")
         }
         track.add(self)
+        videoTrack = track
+        transceivers = [sound, picture].compactMap { $0 }
     }
 
     private static let noConstraints = RTCMediaConstraints(mandatoryConstraints: nil, optionalConstraints: nil)
 
-    /// Oyun sesi: açıkken hoparlörden (ya da bağlı kulaklıktan) medya gibi çalar; görüşme kipi sesi ahizeye verirdi.
+    /// Oyun sesinin çıkışı: medya gibi (görüşme kipi değil); kablolu ve Bluetooth (A2DP) kulaklık, AirPlay seçilebilir,
+    /// başka çıkış yoksa hoparlör (ahize değil). Görüşme kalitesindeki Bluetooth (HFP) bilerek kapalı: ses kalitesini düşürür.
+    static let soundOptions: AVAudioSession.CategoryOptions = [.allowBluetoothA2DP, .allowAirPlay, .defaultToSpeaker]
+
+    /// Oyun sesini açar/kapatır. Ses birimi elle yönetildiği için WebRTC'nin varsayılan ayarı yetmez: oturum burada
+    /// açıkça kurulur ve etkinleştirilir (aksi hâlde ses kulaklık bağlıyken de hoparlöre gidebiliyordu).
     private static func sound(_ enabled: Bool) {
         let shared = RTCAudioSession.sharedInstance()
         if enabled {
             let preferred = RTCAudioSessionConfiguration.webRTC()
             (preferred.category, preferred.mode) = (AVAudioSession.Category.playAndRecord.rawValue, AVAudioSession.Mode.default.rawValue)
-            preferred.categoryOptions = [.allowBluetoothA2DP, .defaultToSpeaker]
+            preferred.categoryOptions = soundOptions
             RTCAudioSessionConfiguration.setWebRTC(preferred)
+            shared.lockForConfiguration()
+            do {
+                try shared.setConfiguration(preferred, active: true)
+            } catch {
+                XboxLog.write("ses oturumu kurulamadı: \(error)")
+            }
+            shared.unlockForConfiguration()
+            XboxLog.write("ses çıkışı: " + AVAudioSession.sharedInstance().currentRoute.outputs.map(\.portType.rawValue).joined(separator: ","))
         }
         shared.isAudioEnabled = enabled
     }
@@ -110,11 +134,11 @@ final class WebRTCXboxPeer: NSObject, XboxPeer, @unchecked Sendable {
     var closedReason: String? { lock.withLock { reason } }
 
     func makeOffer() async throws -> String {
-        guard let pc = lock.withLock({ connection }) else { throw XboxFailure(.offline, "bağlantı kapalı") }
+        guard let pc = lock.withLock({ connection }) else { throw XboxFailure(.offline, "connection closed") }
         let offer: RTCSessionDescription = try await withCheckedThrowingContinuation { cont in
             pc.offer(for: Self.noConstraints) { sdp, error in
                 if let sdp { cont.resume(returning: sdp) } else {
-                    cont.resume(throwing: XboxFailure(.unexpected, "Yerel SDP oluşturulamadı: \(error?.localizedDescription ?? "?")"))
+                    cont.resume(throwing: XboxFailure(.unexpected, "SDP teklifi: \(error?.localizedDescription ?? "?")"))
                 }
             }
         }
@@ -128,7 +152,9 @@ final class WebRTCXboxPeer: NSObject, XboxPeer, @unchecked Sendable {
     }
 
     func acceptAnswer(_ sdp: String) async throws {
-        guard let pc = lock.withLock({ connection }) else { throw XboxFailure(.offline, "bağlantı kapalı") }
+        guard let pc = lock.withLock({ connection }) else { throw XboxFailure(.offline, "connection closed") }
+        let codecs = XboxChannelMessages.videoCodecs(sdp).prefix(3).joined(separator: " | ")
+        log("Xbox görüntü kodeği: " + (codecs.isEmpty ? "yok" : codecs))
         try await withCheckedThrowingContinuation { (cont: CheckedContinuation<Void, Error>) in
             pc.setRemoteDescription(RTCSessionDescription(type: .answer, sdp: sdp)) { error in
                 if let error { cont.resume(throwing: XboxFailure(.unexpected, "Xbox SDP: \(error.localizedDescription)")) } else { cont.resume() }
@@ -161,11 +187,16 @@ final class WebRTCXboxPeer: NSObject, XboxPeer, @unchecked Sendable {
         ackLoop?.cancel()
         ackLoop = nil
         let pc: RTCPeerConnection? = lock.withLock {
-            reason = reason ?? "kapatıldı"
+            reason = reason ?? "closed"
             ackQueue = nil
             channelWatchers.removeAll()
             return connection.take()
         }
+        let track: RTCVideoTrack? = lock.withLock {
+            transceivers.removeAll()
+            return videoTrack.take()
+        }
+        track?.remove(self)
         let doomed: [RTCDataChannel] = lock.withLock {
             let list = Array(openChannels.values)
             openChannels.removeAll()
@@ -193,7 +224,7 @@ final class WebRTCXboxPeer: NSObject, XboxPeer, @unchecked Sendable {
         log("kanal \(label): \(state.rawValue)")
         switch (label, state) {
         case ("message", .open): send("message", text: XboxChannelMessages.handshake)
-        case ("input", .closed): lock.withLock { reason = reason ?? "görüntü kanalı kapandı" }
+        case ("input", .closed): lock.withLock { reason = reason ?? "video channel closed" }
         default: break
         }
     }
@@ -204,6 +235,9 @@ final class WebRTCXboxPeer: NSObject, XboxPeer, @unchecked Sendable {
         let message = String(decoding: buffer.data, as: UTF8.self)
         if label != "message" || !XboxChannelMessages.isHandshakeAck(message) {
             log("kanal \(label): \(message.prefix(200))")
+            if label == "message", let why = XboxChannelMessages.serverDisconnectReason(message) {
+                lock.withLock { reason = reason ?? "Xbox closed the stream: \(why)" }
+            }
             return
         }
         log("el sıkışma tamam")
@@ -212,6 +246,20 @@ final class WebRTCXboxPeer: NSObject, XboxPeer, @unchecked Sendable {
         let size = XboxChannelMessages.screenSize(lowResolution: lowResolution)
         for text in XboxChannelMessages.clientMessages(width: size.width, height: size.height) { send("message", text: text) }
         beginAcknowledging()
+        requestKeyframesUntilPicture()
+    }
+
+    /// El sıkışmadan 3 sn sonra hâlâ kare yoksa 3 sn'de bir (en çok 5 kez) anahtar kare istenir. Kullanıcılarda el
+    /// sıkışma ve veri kanalları tamamken 20 sn hiç kare gelmiyordu (iOS ve Android, 23 Kasım).
+    private func requestKeyframesUntilPicture() {
+        Task.detached { [weak self] in
+            for attempt in 1...5 {
+                try? await Task.sleep(for: .seconds(3))
+                guard let self, !Task.isCancelled, self.lock.withLock({ self.connection != nil && self.framesRendered == 0 }) else { return }
+                self.log("kare yok: anahtar kare isteniyor (\(attempt))")
+                self.send("control", text: XboxChannelMessages.keyframeRequest)
+            }
+        }
     }
 
     /// Her 16 ms'de bekleyen kare onaylarından bir paket gönderir.
@@ -257,6 +305,8 @@ extension WebRTCXboxPeer: RTCVideoRenderer {
     func renderFrame(_ frame: RTCVideoFrame?) {
         guard let frame else { return }
         let uptime = ProcessInfo.processInfo.systemUptime
+        let first = lock.withLock { framesRendered += 1; return framesRendered == 1 }
+        if first { log("ilk çözülen kare \(frame.width)x\(frame.height)") }
         let shown = XboxChannelMessages.ShownFrame(rtpTimestamp: UInt32(bitPattern: frame.timeStamp),
                                                    arrivedMs: (uptime - clockZero) * 1000,
                                                    decodedMs: (uptime - clockZero) * 1000)
@@ -320,7 +370,7 @@ extension WebRTCXboxPeer: RTCPeerConnectionDelegate {
     func peerConnection(_ peerConnection: RTCPeerConnection, didChange newState: RTCPeerConnectionState) {
         log("bağlantı durumu: \(newState.rawValue)")
         if newState == .failed || newState == .closed {
-            lock.withLock { if reason == nil { reason = "WebRTC bağlantısı kesildi" } }
+            lock.withLock { if reason == nil { reason = "WebRTC connection lost" } }
         }
     }
 }

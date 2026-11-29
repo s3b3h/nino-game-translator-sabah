@@ -5,6 +5,10 @@ package com.ninotranslator.mobile.ui.screens.home
 import com.ninotranslator.mobile.support.DownloadCounter
 import kotlinx.coroutines.delay
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import kotlinx.coroutines.launch
 import android.view.OrientationEventListener
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -17,6 +21,11 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -51,7 +60,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -64,25 +75,24 @@ import androidx.lifecycle.Lifecycle
 import com.ninotranslator.mobile.R
 import com.ninotranslator.mobile.data.HomeStyle
 import com.ninotranslator.mobile.data.Nino
-import com.ninotranslator.mobile.data.SubtitleTarget
 import com.ninotranslator.mobile.tv.TvAppVersions
 import com.ninotranslator.mobile.tv.install.TvInstallers
 import com.ninotranslator.mobile.tv.install.TvUpdateAction
 import com.ninotranslator.mobile.tv.install.TvUpdatePlan
 import com.ninotranslator.mobile.ui.screens.tvinstall.TvInstallSession
 import com.ninotranslator.mobile.ui.PhoneSubtitleActivity
-import com.ninotranslator.mobile.ui.components.NinoIconButton
-import com.ninotranslator.mobile.ui.components.NinoScreen
-import com.ninotranslator.mobile.ui.components.NinoTopBar
-import com.ninotranslator.mobile.ui.components.NoteTile
 import com.ninotranslator.mobile.ui.components.stageSurface
 import com.ninotranslator.mobile.ui.navigation.NinoNavigator
 import com.ninotranslator.mobile.ui.navigation.Routes
-import com.ninotranslator.mobile.ui.screens.setup.openUrl
 import com.ninotranslator.mobile.ui.shell.AppSession
+import com.ninotranslator.mobile.ui.shell.RobotLayout
+import com.ninotranslator.core.update.UpdateDecision
+import com.ninotranslator.mobile.update.AppUpdateActions
+import com.ninotranslator.mobile.update.AppUpdateFeed
+import com.ninotranslator.mobile.update.ApkUpdateState
 import com.ninotranslator.mobile.ui.shell.rememberTranslationStarter
 
-private enum class TourKey { START, OUTPUT, PACKS, PROFILE }
+private enum class TourKey { START, STATUS, TRANSLATION, PROFILE }
 
 /** Ana ekran (ekranlar-1 §7): ortak kabuk, Salon ya da kaydırmalı görünüm, güncelleme kartları, tur. */
 @Composable
@@ -98,18 +108,56 @@ fun HomeScreen(nav: NinoNavigator, splashRunning: Boolean) {
         val card = tvSession.card
         if (samsungSignIn != null && tvSession.running && card != null) nav.open(Routes.tvInstall(card.host))
     }
-    val dismissed by AppSession.dismissedAppUpdate.collectAsState()
     val cameraMissing by AppSession.cameraPermissionMissing.collectAsState()
-    // Bilinen son sürüm `app_update` dosyasından okunur (denetimi güncelleme denetleyicisi yapar).
-    val appOffer = remember(dismissed) { AppUpdates.offer(context, Nino.appUpdate.latest, dismissed) }
+    // Kart son bilinen duyurudan ve GitHub denetiminden hesaplanır (AppUpdateFeed); ağ yoksa son bilinen değer.
+    val appOffer by AppUpdateFeed.offer.collectAsState()
+    val tvRelease by AppUpdateFeed.tv.collectAsState()
+    val apkState by (AppUpdateActions.apk?.state ?: remember { kotlinx.coroutines.flow.MutableStateFlow<ApkUpdateState>(ApkUpdateState.Idle) }).collectAsState()
+    val playState by AppUpdateActions.play.state.collectAsState()
+    // Bildirimden açıldıysa güncelleme hemen başlar.
+    val pendingStart by AppSession.pendingUpdateStart.collectAsState()
+    LaunchedEffect(pendingStart, appOffer) {
+        val o = appOffer
+        if (pendingStart && o != null) { AppSession.pendingUpdateStart.value = false; AppUpdateActions.start(context, o) }
+    }
     val bounds = remember { mutableStateMapOf<TourKey, Rect>() }
 
+    val hint = rememberPlugHintState()
     fun toggle() = when {
         model.running -> starter.stop()
         model.paired -> starter.start()
         else -> nav.lockedTap()
     }
+    // Fişe her dokunuş/sürükleme balonu 2 sn gösterir (Mac `togglePlug`).
+    fun togglePlug() { hint.plugUsed(); toggle() }
     val openFull = { PhoneSubtitleActivity.open(context) }
+
+    // Ortadaki güncelleme durumu (Mac §6.3): elle yeniden bakma bu ekranda tutulur.
+    val scope = rememberCoroutineScope()
+    var checking by remember { mutableStateOf(false) }
+    var checkedNow by remember { mutableStateOf(false) }
+    val update = HomeStripText.updateCenter(
+        downloading = apkState is ApkUpdateState.Downloading,
+        newVersion = appOffer?.version,
+        tvOutdated = !model.running && (tvNotice ?: tvSession.card) != null,
+        checking = checking,
+        checked = checkedNow || Nino.appUpdate.release != null,
+        tvCurrent = model.live.connectedTvs > 0,
+    )
+    val updateActions = UpdateCenterActions(
+        onUpdate = { appOffer?.let { AppUpdateActions.start(context, it) } },
+        onTvUpdate = { (tvNotice ?: tvSession.card)?.let { nav.open(Routes.tvInstall(it.host)) } },
+        onCheck = {
+            if (!checking) scope.launch {
+                checking = true
+                val began = System.currentTimeMillis()
+                runCatching { AppUpdateFeed.fetch(context, force = true) }
+                delay((700 - (System.currentTimeMillis() - began)).coerceAtLeast(0))
+                checkedNow = true
+                checking = false
+            }
+        },
+    )
 
     RotateToFullScreen(enabled = model.running && model.phoneOutput, onOpen = openFull)
     // Toplam indirme sayısı: açılışta ve ana ekran açıkken en çok 10 dakikada bir.
@@ -117,59 +165,103 @@ fun HomeScreen(nav: NinoNavigator, splashRunning: Boolean) {
         while (true) { DownloadCounter.refresh(); delay(DownloadCounter.INTERVAL_MS) }
     }
 
-    Box(Modifier.fillMaxSize()) {
-        NinoScreen(
-            topBar = {
-                NinoTopBar(actions = {
-                    NinoIconButton(Icons.Filled.History, stringResource(R.string.history), { nav.open(Routes.HISTORY) })
-                    NinoIconButton(Icons.Filled.Settings, stringResource(R.string.settings), { nav.open(Routes.SETTINGS) })
-                    NinoIconButton(Icons.Filled.Person, stringResource(R.string.profile), { nav.open(Routes.PROFILE) },
+    LightSystemBarIcons()
+    val drift = rememberBackgroundDrift()
+    // Mac gibi koyu ana ekran: zemin kenardan kenara, içerik güvenli alanda; şerit altta sabit, ortası kayar.
+    Box(Modifier.fillMaxSize().homeBackground(drift)) {
+        BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding(), contentAlignment = Alignment.TopCenter) {
+            val side = HomeLayout.sidePadding(maxWidth.value).dp
+            Column(
+                Modifier.widthIn(max = HomeLayout.MAX_CONTENT_WIDTH.dp + side * 2).fillMaxSize()
+                    .padding(start = side, end = side, top = 8.dp, bottom = 4.dp),
+            ) {
+                HomeTopBar(actions = {
+                    HomeRoundButton(Icons.Filled.History, stringResource(R.string.history), { nav.open(Routes.HISTORY) })
+                    HomeRoundButton(Icons.Filled.Settings, stringResource(R.string.settings), { nav.open(Routes.SETTINGS) })
+                    HomeRoundButton(Icons.Filled.Person, stringResource(R.string.profile), { nav.open(Routes.PROFILE) },
                         Modifier.onGloballyPositioned { bounds[TourKey.PROFILE] = it.boundsInRoot() })
                 })
-            },
-        ) {
-            if (!model.running) {
-                (tvNotice ?: tvSession.card)?.let { n ->
-                    val phase = TvUpdatePlan.phase(n.host, tvSession.request?.address, tvSession.running, tvSession.step,
-                        tvSession.result, tvSession.error)
-                    TvUpdateCard(n, phase,
-                        onInstall = {
-                            when (val a = TvUpdatePlan.action(n, TvInstallers.current.hasLgKey(n.host))) {
-                                is TvUpdateAction.Direct -> TvInstallSession.start(a.request, card = n)
-                                is TvUpdateAction.OpenScreen -> nav.open(Routes.tvInstall(a.host))
+                Spacer(Modifier.height(8.dp))
+                BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
+                    val viewport = maxHeight
+                    val contentWidth = maxWidth
+                    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                        // Üstte kartlar, ortada sahne (kalan alanın ortasında), altta robota yer; sığmazsa kayar.
+                        Column(Modifier.fillMaxWidth().heightIn(min = viewport), verticalArrangement = Arrangement.SpaceBetween) {
+                            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                // Güncelleme kartları en üstte: önce TV (çeviri sürerken kurulum yok), sonra telefon.
+                                if (!model.running) {
+                                    (tvNotice ?: tvSession.card)?.let { n ->
+                                        val phase = TvUpdatePlan.phase(n.host, tvSession.request?.address, tvSession.running, tvSession.step,
+                                            tvSession.result, tvSession.error, tvSession.sent, tvSession.total)
+                                        TvUpdateCard(n, phase, important = UpdateDecision.tvImportant(n.tvVersion, tvRelease),
+                                            onInstall = {
+                                                when (val a = TvUpdatePlan.action(n, TvInstallers.current.hasLgKey(n.host))) {
+                                                    is TvUpdateAction.Direct -> TvInstallSession.start(a.request, card = n)
+                                                    is TvUpdateAction.OpenScreen -> nav.open(Routes.tvInstall(a.host))
+                                                }
+                                            },
+                                            onContinue = { nav.open(Routes.tvInstall(n.host)) },
+                                            onClose = { TvInstallSession.clearFinished() })
+                                    }
+                                }
+                                appOffer?.let { o ->
+                                    AppUpdateCard(o, apkState, playState, onUpdate = { AppUpdateActions.start(context, o) },
+                                        onDismiss = { AppUpdateFeed.dismiss(context) })
+                                }
                             }
-                        },
-                        onContinue = { nav.open(Routes.tvInstall(n.host)) },
-                        onClose = { TvInstallSession.clearFinished() })
+                            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                val startPlaced = Modifier.onGloballyPositioned { bounds[TourKey.START] = it.boundsInRoot() }
+                                if (model.style == HomeStyle.LIVING_ROOM) {
+                                    // Tablette sahne kalan yüksekliğe sığar, ortalanır.
+                                    val sceneWidth = HomeLayout.sceneWidth(contentWidth.value, viewport.value - 150f).dp
+                                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                                        LivingRoomHome(model, ::togglePlug, openFull, { starter.startDemo() }, !splashRunning, hint,
+                                            startPlaced, Modifier.width(sceneWidth))
+                                    }
+                                } else {
+                                    ToggleHome(model, nav, starter::start, starter::stop, openFull, { starter.startDemo() }, startPlaced)
+                                }
+                                val error = model.live.errorText ?: if (cameraMissing) stringResource(R.string.capture_no_permission) else null
+                                error?.let { HomeWarning(it) }
+                            }
+                            // Robot artık şeridin içinde; kayan içeriğin sonunda yalnız küçük bir boşluk.
+                            Spacer(Modifier.height(12.dp))
+                        }
+                    }
                 }
-                appOffer?.let { v ->
-                    AppUpdateCard(v, onDismiss = {
-                        AppSession.dismissedAppUpdate.value = v
-                        Nino.appUpdate.removeLegacyDismissed()
-                    }, onUpdate = { openUrl(context, context.getString(R.string.url_app_apk)) })
+                // Alt şerit (Mac §6): kaynak, TV, çeviri; ortada güncelleme durumu. Robot ölçülen yüksekliğin üstünde durur.
+                val density = LocalDensity.current
+                Box(Modifier.fillMaxWidth().onSizeChanged { AppSession.homeStripHeightDp.value = with(density) { it.height.toDp().value } }) {
+                    HomeStrip(
+                        model, update, updateActions,
+                        onRobot = { nav.open(Routes.ASK_NINO) },
+                        onSource = nav::openConsoleShortcut,
+                        onTv = { if (model.tvSetUp) nav.open(Routes.TARGET) else nav.open(Routes.tvInstall()) },
+                        onTranslation = { nav.open(Routes.SETTINGS) },
+                        onStatusPlaced = { bounds[TourKey.STATUS] = it.boundsInRoot() },
+                        onTranslationPlaced = { bounds[TourKey.TRANSLATION] = it.boundsInRoot() },
+                    )
                 }
             }
-            val outputPlaced = { c: androidx.compose.ui.layout.LayoutCoordinates -> bounds[TourKey.OUTPUT] = c.boundsInRoot() }
-            val packsPlaced = { c: androidx.compose.ui.layout.LayoutCoordinates -> bounds[TourKey.PACKS] = c.boundsInRoot() }
-            val startPlaced = Modifier.onGloballyPositioned { bounds[TourKey.START] = it.boundsInRoot() }
-            if (model.style == HomeStyle.LIVING_ROOM) {
-                LivingRoomHome(model, nav, ::toggle, openFull, { starter.startDemo() }, !splashRunning, startPlaced, outputPlaced, packsPlaced)
-            } else {
-                ToggleHome(model, nav, starter::start, starter::stop, openFull, { starter.startDemo() }, startPlaced, outputPlaced, packsPlaced)
-            }
-            val error = model.live.errorText ?: if (cameraMissing) stringResource(R.string.capture_no_permission) else null
-            error?.let { NoteTile(it) }
-            // Sağ alttaki robot son öğenin üstüne binmesin.
-            Spacer(Modifier.height(76.dp))
         }
 
-        if (!model.tourShown && !splashRunning) {
+        // Oyun odasının adı: ilk kurulumda ya da bu özelliği getiren güncellemeden sonra bir kez (TR ve Arapça bölgeler).
+        var askRoom by remember {
+            mutableStateOf(RoomSign.shouldAsk(Nino.settings.roomNameAsked, RoomSign.eligible(
+                java.util.Locale.getDefault().country, Nino.settings.uiLanguageTag, java.util.Locale.getDefault().language)))
+        }
+        if (askRoom && !splashRunning) RoomNameDialog(onDone = { askRoom = false })
+
+        if (!model.tourShown && !splashRunning && !askRoom) {
+            val living = model.style == HomeStyle.LIVING_ROOM
             val steps = listOf(
                 // 1. adım ekranda görünen başlatma denetimine göre: Salon'da fiş/priz, kaydırmalı düzende çubuk.
-                TourStep(bounds[TourKey.START], stringResource(R.string.tour1_title),
-                    stringResource(if (model.style == HomeStyle.LIVING_ROOM) R.string.tour1_body_plug else R.string.tour1_body)),
-                TourStep(bounds[TourKey.OUTPUT], stringResource(R.string.tour2_title), stringResource(R.string.tour2_body)),
-                TourStep(bounds[TourKey.PACKS], stringResource(R.string.tour3_title), stringResource(R.string.tour3_body)),
+                TourStep(bounds[TourKey.START], stringResource(if (living) R.string.tour_plug_title else R.string.tour1_title),
+                    stringResource(if (living) R.string.tour_plug_body else R.string.tour1_body)),
+                TourStep(bounds[TourKey.STATUS], stringResource(R.string.tour_strip_title), stringResource(R.string.tour_strip_body)),
+                TourStep(bounds[TourKey.TRANSLATION], stringResource(R.string.tour_translation_title),
+                    stringResource(R.string.tour_translation_body)),
                 TourStep(bounds[TourKey.PROFILE], stringResource(R.string.tour4_title), stringResource(R.string.tour4_body)),
             )
             TourOverlay(steps, onFinish = { Nino.settings.tourShown = true })
@@ -177,35 +269,26 @@ fun HomeScreen(nav: NinoNavigator, splashRunning: Boolean) {
     }
 }
 
-/** Salon görünümü (§7.2). */
+/** Salon görünümü (Mac §4.1): sahne, balon sahnenin içinde; telefona özgü tam ekran hapı, demo ve döndürme ipucu. */
 @Composable
 private fun LivingRoomHome(
     model: HomeModel,
-    nav: NinoNavigator,
     onToggle: () -> Unit,
     onFullScreen: () -> Unit,
     onDemo: () -> Unit,
     showReady: Boolean,
+    hint: PlugHintState,
     startPlaced: Modifier,
-    outputPlaced: (androidx.compose.ui.layout.LayoutCoordinates) -> Unit,
-    packsPlaced: (androidx.compose.ui.layout.LayoutCoordinates) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    Column(Modifier.fillMaxWidth()) {
-        HomeHeader(model)
-        Spacer(Modifier.height(14.dp))
-        LivingRoomScene(model, onToggle, showReady, startPlaced)
-        Spacer(Modifier.height(10.dp))
-        Row(Modifier.fillMaxWidth().heightIn(min = 36.dp), verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            val hint = when {
-                model.running -> stringResource(R.string.nino_unplug_to_stop)
-                model.paired -> stringResource(R.string.nino_plug_to_start,
-                    com.ninotranslator.mobile.ui.components.languageDisplayName(model.language))
-                else -> stringResource(R.string.nino_pair_first)
-            }
-            Text(hint, Modifier.weight(1f), style = TextStyle(fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.Medium,
-                color = com.ninotranslator.mobile.ui.theme.NinoColors.InkSecondary))
-            AnimatedVisibility(model.running, enter = fadeIn(), exit = fadeOut()) { FullScreenPill(onFullScreen) }
+    Column(modifier) {
+        if (model.roomName != null) {
+            RoomSignBar(model)
+            Spacer(Modifier.height(6.dp))
+        }
+        LivingRoomScene(model, onToggle, showReady, hint, startPlaced)
+        AnimatedVisibility(model.running, enter = fadeIn(), exit = fadeOut()) {
+            Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.End) { FullScreenPill(onFullScreen) }
         }
         if (!model.paired && !model.running) {
             Spacer(Modifier.height(14.dp))
@@ -215,18 +298,10 @@ private fun LivingRoomHome(
             Spacer(Modifier.height(14.dp))
             RotateHint()
         }
-        Spacer(Modifier.height(if (!model.paired && !model.running) 18.dp else 22.dp))
-        val output = when {
-            model.target == SubtitleTarget.PHONE -> stringResource(R.string.nino_phone)
-            model.live.connectedTvs > 0 -> stringResource(R.string.nino_tv_connected)
-            else -> stringResource(R.string.nino_tv)
-        }
-        Shortcuts(model, output, nav::openConsoleShortcut, { nav.open(Routes.TARGET) }, { nav.open(Routes.PACKS) },
-            outputPlaced, packsPlaced)
     }
 }
 
-/** Kaydırmalı ana ekran ("Cam düğme", §7.3). */
+/** Kaydırmalı ana ekran ("Cam düğme", Mac §5.1): sahne kartı, tuş, kapalıyken açıklama. */
 @Composable
 private fun ToggleHome(
     model: HomeModel,
@@ -236,26 +311,21 @@ private fun ToggleHome(
     onFullScreen: () -> Unit,
     onDemo: () -> Unit,
     startPlaced: Modifier,
-    outputPlaced: (androidx.compose.ui.layout.LayoutCoordinates) -> Unit,
-    packsPlaced: (androidx.compose.ui.layout.LayoutCoordinates) -> Unit,
 ) {
     Column(Modifier.fillMaxWidth()) {
-        HomeHeader(model)
-        Spacer(Modifier.height(20.dp))
         StageCardLive(model, onFullScreen)
         Spacer(Modifier.height(22.dp))
         SlideToggle(model, onLocked = nav::lockedTap, onStart = onStart, onStop = onStop, modifier = startPlaced)
+        AnimatedVisibility(!model.running, enter = fadeIn(), exit = fadeOut()) {
+            Column { Spacer(Modifier.height(16.dp)); SwitchDescription() }
+        }
         if (model.status == HomeStatus.NOT_PAIRED) {
             Spacer(Modifier.height(12.dp))
             DemoTryButton(onDemo)
         }
-        AnimatedVisibility(model.status == HomeStatus.LIVE && model.target != SubtitleTarget.TV, enter = fadeIn(), exit = fadeOut()) {
+        AnimatedVisibility(model.status == HomeStatus.LIVE && model.phoneOutput, enter = fadeIn(), exit = fadeOut()) {
             Column { Spacer(Modifier.height(14.dp)); RotateHint() }
         }
-        Spacer(Modifier.height(28.dp))
-        val output = stringResource(if (model.target == SubtitleTarget.TV) R.string.nino_tv else R.string.nino_phone)
-        Shortcuts(model, output, nav::openConsoleShortcut, { nav.open(Routes.TARGET) }, { nav.open(Routes.PACKS) },
-            outputPlaced, packsPlaced)
     }
 }
 
@@ -263,7 +333,7 @@ private fun ToggleHome(
 @Composable
 private fun StageCardLive(model: HomeModel, onFullScreen: () -> Unit) {
     val live = model.status == HomeStatus.LIVE
-    val tapToFull = live && model.target != SubtitleTarget.TV
+    val tapToFull = live && model.phoneOutput
     Box(
         Modifier.fillMaxWidth().heightIn(min = 196.dp).stageSurface()
             .let { if (tapToFull) it.clickable(role = Role.Button, onClick = onFullScreen) else it },

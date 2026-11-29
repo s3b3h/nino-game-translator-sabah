@@ -38,7 +38,7 @@ final class MapCardMosesTests: XCTestCase {
         t.asksPool = false
         t.device = { s in
             switch s {
-            case "Steal Vehicles For Moses": return "Moses için araç çal"
+            case "Steal Vehicles for Moses": return "Moses için araç çal"
             case "There's a Yosemite 1500 on Bastion St.": return "Bastion Caddesi'nde bir Yosemite 1500 var."
             case "There's a Karin Futo stored in a lockup in the Draper Island Docks.":
                 return "Draper Adası Rıhtımı'ndaki bir depoda bir Karin Futo saklanıyor."
@@ -161,6 +161,136 @@ final class MapCardLeftTests: XCTestCase {
         let menuOnly = lines.filter { ($0.box?.left ?? 1) < 0.30 || ($0.box?.left ?? 0) > 0.85 }
         XCTAssertTrue(menuOnly.contains { $0.text.contains("Declasse Yosemite") })
         XCTAssertNil(GR.MapCardFinder.find(menuOnly))
+    }
+}
+
+/// GTA 6 harita karesi (23 Kasım 01:50:51, 1280 genişlik): "SEARCH FOR THE SKUNK APE" kartı. Başlık İngilizce kalıyordu:
+/// çevirmene `Search For The Skunk Ape` gidiyor, her sözcüğü büyük başlık özel ad sanılıp olduğu gibi dönüyor ve
+/// önbellekte de öyle kalıyordu (translations-tr.json). Soldaki görev listesi menüdür, çevrilmez.
+final class MapCardTitleTests: XCTestCase {
+    func testUntranslatedTitleIsAskedAgainInSentenceCase() async throws {
+        let (lines, img) = try await MapCardMosesTests.read("skunk-ape-01-50-51")
+        let card = try XCTUnwrap(GR.MapCardFinder.find(lines))
+        XCTAssertEqual(card.title, "SEARCH FOR THE SKUNK APE")
+        XCTAssertFalse(card.fullText.contains("Save for the Future"), "soldaki görev listesi karta girmez")
+        let t = FakePhoneTranslator()
+        t.asksPool = false
+        t.knownTexts["Search For The Skunk Ape"] = "Search For The Skunk Ape"   // bozuk önbellek
+        t.device = { s in
+            switch s {
+            case "Search for the Skunk Ape": return "Skunk Ape'i ara"
+            case "Search For The Skunk Ape": return s
+            default: return "TR " + s
+            }
+        }
+        let w = GR.MapCardWatcher(translator: t, clock: GR.ManualClock(0))
+        _ = await w.setPhoneGame(true)
+        let changes = await w.observe(lines, image: img, menuOpen: true)
+        guard case let .set(e)? = changes.last else { return XCTFail("\(changes)") }
+        XCTAssertTrue(e.text.hasPrefix("SKUNK APE'İ ARA\n"), e.text)
+        XCTAssertTrue(t.deviceCalls.contains("Search for the Skunk Ape"), "başlık çeviriye gider: \(t.deviceCalls)")
+        XCTAssertFalse(t.deviceCalls.contains { $0.contains("Save for the Future") || $0.contains("Meet Bret") }, "menü çevrilmez")
+    }
+
+    func testSentenceCaseKeepsProperNames() {
+        XCTAssertEqual(GR.MapCardText.sentenceCase("Search For The Skunk Ape", context: ["A flyer from a man named Kirk asked about a skunk ape."]),
+                       "Search for the skunk ape")
+        XCTAssertEqual(GR.MapCardText.sentenceCase("Check Out The Mud Club", context: ["Get your hands dirty at the Mud Club."]),
+                       "Check out the Mud Club")
+        XCTAssertEqual(GR.MapCardText.sentenceCase("Meet Kirk", context: ["A man named Kirk."]), "Meet Kirk")
+    }
+
+    /// iPhone geri bildirimi (23 Kasım): "ROB VICKI'S BOSS" → "ROB VİCKİ'NİN PATRONU" (Rob ad sanıldı, Vicki Türkçe
+    /// büyük harfle bozuldu). Emirle başlayan başlık cümle düzeninde gider, özel ad kaynaktaki yazımıyla büyür.
+    func testCommandTitleIsImperativeAndKeepsName() async throws {
+        let (lines, img) = try await MapCardMosesTests.read("rob-vicki-02-07-19")
+        let card = try XCTUnwrap(GR.MapCardFinder.find(lines))
+        XCTAssertEqual(card.title, "ROB VICKI'S BOSS")
+        let t = FakePhoneTranslator()
+        t.asksPool = false
+        t.device = { s in s == "Rob Vicki's boss" ? "Vicki'nin patronunu soy." : "TR " + s }
+        let w = GR.MapCardWatcher(translator: t, clock: GR.ManualClock(0))
+        _ = await w.setPhoneGame(true)
+        let changes = await w.observe(lines, image: img, menuOpen: true)
+        guard case let .set(e)? = changes.last else { return XCTFail("\(changes)") }
+        XCTAssertTrue(e.text.hasPrefix("VICKI'NİN PATRONUNU SOY\n"), e.text)
+        XCTAssertTrue(t.deviceCalls.contains("Rob Vicki's boss"), "\(t.deviceCalls)")
+        XCTAssertFalse(t.deviceCalls.contains("Rob Vicki's Boss"))
+    }
+
+    /// "△ OPEN BUCKME" (kartın altındaki komut satırı; Vision simgeyi `>`/`A` okur): simge `⟦T1⟧` ile korunur, komut emir
+    /// kipiyle çevrilir; "Bucked Dry'sınız" düzeltilir.
+    func testCommandLineKeepsButtonIcon() async throws {
+        let (lines, img) = try await MapCardMosesTests.read("save-future-01-49-54")
+        let card = try XCTUnwrap(GR.MapCardFinder.find(lines))
+        XCTAssertEqual(card.stats.map(\.label).last, "OPEN BUCKME")
+        let t = FakePhoneTranslator()
+        t.asksPool = false
+        t.device = { s in
+            switch s {
+            case "Open BuckMe": return "BuckMe'yi aç"
+            case "Save for the Future": return "Gelecek için biriktir"
+            default: return s.hasPrefix("Family Savings") ? "Family Savings faiz kazanacak. Bucked Dry'sınız. Eklemeye devam edin." : "TR " + s
+            }
+        }
+        let w = GR.MapCardWatcher(translator: t, clock: GR.ManualClock(0))
+        _ = await w.setPhoneGame(true)
+        let changes = await w.observe(lines, image: img, menuOpen: true)
+        guard case let .set(e)? = changes.last else { return XCTFail("\(changes)") }
+        XCTAssertTrue(e.text.hasPrefix("GELECEK İÇİN BİRİKTİR\n"), e.text)
+        XCTAssertTrue(e.text.contains("Bucked Dry seviyesindesiniz."), e.text)
+        XCTAssertTrue(e.text.hasSuffix("⟦T1⟧ BUCKME'Yİ AÇ"), e.text)
+        XCTAssertEqual(e.icons.map(\.id), ["T1"])
+        // Bu karede Vision simgeyi `>` okudu ve simge tanıyıcısı (küçük, 960 kare) bulamadı: simge kesilip görüntü
+        // olarak gider. `A`/`△` okunduğunda adıyla (`triangle`).
+        XCTAssertTrue(e.icons.first?.name == "triangle" || e.icons.first?.png != nil, "\(e.icons)")
+        var a = card
+        a.stats[a.stats.count - 1].crumb = "A"
+        XCTAssertEqual(GR.MapCardFinder.find([GR.Line("A OPEN BUCKME", confidence: 1, box: GR.Box(left: 0.55, top: 0.675, right: 0.64, bottom: 0.70))]
+            + lines.filter { !$0.text.contains("OPEN BUCKME") })?.stats.last?.crumb, "A")
+    }
+
+    func testUpperKeepsProperNames() {
+        let names = GR.MapCardText.properNames(title: "ROB VICKI'S BOSS", context: ["Vicki wants to rob her boss. Meet her at Delights."])
+        XCTAssertTrue(names.contains("vicki"))
+        XCTAssertEqual(GR.MapCardText.upper("Vicki'nin patronunu soy", names: names), "VICKI'NİN PATRONUNU SOY")
+        XCTAssertEqual(GR.MapCardText.upper("BuckMe'yi aç", names: ["buckme"]), "BUCKME'Yİ AÇ")
+        XCTAssertEqual(GR.MapCardText.sentenceCase("OPEN BUCKME", context: []), "Open BuckMe")
+        XCTAssertEqual(GR.MapCardText.sentenceCase("ROB VICKI'S BOSS", context: ["Vicki wants to rob her boss."]), "Rob Vicki's boss")
+        XCTAssertTrue(GR.MapCardText.isCommand("CHECK OUT THE MUD CLUB"))
+        XCTAssertFalse(GR.MapCardText.isCommand("UNCLE JACK'S LIQUOR - PORT GELLHORN"))
+        XCTAssertEqual(GR.MapCardText.fixTerms("Bucked Dry'sın."), "Bucked Dry seviyesindesin.")
+    }
+
+    /// iPhone geri bildirimi: kesme işareti kayboluyordu ("Skunk apei", "BUCKMEYE"). Çevirmen `'`, `’` ya da hiç kesme
+    /// koymadan dönse de çıktıda ad + kesme + ek olur.
+    func testApostrophesSurvive() async throws {
+        let (skunkLines, skunkImg) = try await MapCardMosesTests.read("skunk-ape-01-50-51")
+        let (saveLines, saveImg) = try await MapCardMosesTests.read("save-future-01-49-54")
+        for (mark, expect) in [("'", "'"), ("’", "’"), ("", "'")] {
+            let t = FakePhoneTranslator()
+            t.asksPool = false
+            t.device = { s in
+                switch s {
+                case "Search for the Skunk Ape": return "Skunk Ape\(mark)i ara"
+                case "Open BuckMe": return "BuckMe\(mark)yi aç"
+                case "Save for the Future": return "Gelecek için biriktir"
+                default: return "TR " + s
+                }
+            }
+            let w = GR.MapCardWatcher(translator: t, clock: GR.ManualClock(0))
+            _ = await w.setPhoneGame(true)
+            guard case let .set(e1)? = await w.observe(skunkLines, image: skunkImg, menuOpen: true).last else { return XCTFail(mark) }
+            XCTAssertTrue(e1.text.hasPrefix("SKUNK APE\(expect)İ ARA\n"), "[\(mark)] \(e1.text)")
+            let w2 = GR.MapCardWatcher(translator: t, clock: GR.ManualClock(0))
+            _ = await w2.setPhoneGame(true)
+            guard case let .set(e2)? = await w2.observe(saveLines, image: saveImg, menuOpen: true).last else { return XCTFail(mark) }
+            XCTAssertTrue(e2.text.hasSuffix("⟦T1⟧ BUCKME\(expect)Yİ AÇ"), "[\(mark)] \(e2.text)")
+        }
+        XCTAssertEqual(GR.MapCardText.restoreApostrophes("Bastion Caddesi'nde Vickinin patronu", source: "Rob Vicki's boss"),
+                       "Bastion Caddesi'nde Vicki'nin patronu")
+        XCTAssertEqual(GR.MapCardText.restoreApostrophes("Robotu al", source: "Rob the bank"), "Robotu al", "sözcüğün kendisi ad değil")
+        XCTAssertEqual(GR.PhoneText.clean("Skunk Ape’i ara"), "Skunk Ape’i ara")
     }
 }
 #endif

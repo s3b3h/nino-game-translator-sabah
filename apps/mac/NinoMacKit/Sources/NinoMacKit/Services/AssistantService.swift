@@ -18,9 +18,12 @@ public struct AssistantMessage: Equatable, Sendable, Identifiable {
     public var localError: AssistantError?
     /// Robot cevabıyla ekibe bildirim açtı ("Bildirim gönderildi").
     public var reportSent: Bool
+    /// Teşhis sorusunun seçenekleri (yalnız arayüzde düğme olur; sunucuya gönderilmez).
+    public var options: [String]
 
     public init(id: UUID = UUID(), role: Role, text: String, photos: [PhotoAttachment] = [],
-                failed: AssistantError? = nil, localError: AssistantError? = nil, reportSent: Bool = false) {
+                failed: AssistantError? = nil, localError: AssistantError? = nil, reportSent: Bool = false,
+                options: [String] = []) {
         self.id = id
         self.role = role
         self.text = text
@@ -28,6 +31,7 @@ public struct AssistantMessage: Equatable, Sendable, Identifiable {
         self.failed = failed
         self.localError = localError
         self.reportSent = reportSent
+        self.options = options
     }
 }
 
@@ -49,6 +53,9 @@ public enum AssistantError: String, Error, Equatable, Sendable {
 public struct AssistantReply: Equatable, Sendable {
     public var text: String
     public var reportID: String?
+    /// Teşhis ağacının sorusundaki seçenekler (`options`); alan yoksa boş. `text` aynı seçenekleri
+    /// numaralı liste olarak zaten içerir ve olduğu gibi kalır.
+    public var options: [String] = []
 }
 
 /// İstek bağlamı: her mesajda yeniden toplanır (TV sonradan bağlanmış olabilir).
@@ -57,12 +64,15 @@ public struct AssistantContext: Equatable, Sendable {
     public var app: String
     public var language: String
     public var device: String
+    /// Uygulama kayıtlarının sonu: modele gitmez, yalnız yardımcı bir bildirim açarsa ona eklenir (gizlilik metninde yazılı).
+    public var log: String
 
-    public init(install: String, app: String, language: String, device: String) {
+    public init(install: String, app: String, language: String, device: String, log: String = "") {
         self.install = install
         self.app = app
         self.language = language
         self.device = device
+        self.log = log
     }
 }
 
@@ -138,6 +148,7 @@ public enum AssistantContract {
             },
         ]
         if !context.device.isEmpty { body["device"] = context.device }
+        if !context.log.isEmpty { body["log"] = String(context.log.suffix(60_000)) }
         return body
     }
 
@@ -156,6 +167,16 @@ public enum AssistantContract {
         return data
     }
 
+    /// `options` dizisindeki boş olmayan yazılar, sunucunun verdiği biçimiyle. Alan yoksa ya da dizi değilse boş.
+    static func options(_ value: Any?) -> [String] {
+        guard let list = value as? [Any] else { return [] }
+        return list.compactMap { item in
+            guard let label = item as? String,
+                  !label.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
+            return label
+        }
+    }
+
     /// Cevap ve durum kodu eşlemesi (§4 "Cevap").
     public static func interpret(status: Int, data: Data) -> Result<AssistantReply, AssistantError> {
         let json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
@@ -165,7 +186,7 @@ public enum AssistantContract {
                   let reply = (json?["reply"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines),
                   !reply.isEmpty else { return .failure(.serverError) }
             let report = (json?["report"] as? String).flatMap { $0.isEmpty ? nil : $0 }
-            return .success(AssistantReply(text: reply, reportID: report))
+            return .success(AssistantReply(text: reply, reportID: report, options: options(json?["options"])))
         case 400: return .failure(.rejected)
         case 413: return .failure(.tooLarge)
         case 429: return .failure(json?["error"] as? String == "busy" ? .busy : .dailyLimit)

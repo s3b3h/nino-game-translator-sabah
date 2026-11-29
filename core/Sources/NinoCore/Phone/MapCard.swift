@@ -67,7 +67,17 @@ extension GameReading {
         public struct Stat: Equatable, Sendable {
             public var label: String
             public var value: String?
-            public init(label: String, value: String? = nil) { self.label = label; self.value = value }
+            /// Satırın kutusu (kare oranı; baştaki tuş simgesi görüntüden aranır).
+            public var box: Box?
+            /// Satır başındaki kumanda simgesi (`△ OPEN BUCKME`; kimliği gösterirken verilir).
+            public var icon: LinkIcon?
+            /// Satırın başında simge yerine okunan kırıntı (`>`, `A`, `△`): orada bir tuş simgesi vardır.
+            public var crumb: String?
+            public init(label: String, value: String? = nil, box: Box? = nil, icon: LinkIcon? = nil, crumb: String? = nil) {
+                self.label = label; self.value = value; self.box = box; self.icon = icon; self.crumb = crumb
+            }
+            /// Karşılaştırma yalnız metinle (kutu okumadan okumaya oynar, simge bazen bulunmaz).
+            public static func == (a: Stat, b: Stat) -> Bool { a.label == b.label && a.value == b.value }
         }
 
         public init(title: String?, sentences: [String], box: Box, lineHeight: Double, left: Double, stats: [Stat] = [],
@@ -278,7 +288,18 @@ extension GameReading {
                     return (t, lb)
                 }.min { $0.1.left < $1.1.left }
                 if let v = value { b = b.union(v.1) }
-                stats.append(MapCard.Stat(label: Text.squeeze(r.text), value: value?.0))
+                // Simge Vision'da harf okunur (`A OPEN BUCKME`, △): emirden önceki tek harf atılır.
+                var words = Text.words(r.text)
+                var crumb: String?
+                if words.count >= 2, words[0].count == 1, MapCardText.missionVerbs.contains(words[1].lowercased()) {
+                    crumb = words.removeFirst()
+                }
+                if crumb == nil, MapCardText.isCommand(r.text), let raw = lines.first(where: { l in
+                    l.box.map { abs($0.top - r.box.top) < 0.004 && abs($0.bottom - r.box.bottom) < 0.004 } ?? false
+                }), let f = Text.words(raw.text).first, f.count <= 2, !f.contains(where: \.isLetter) {
+                    crumb = f
+                }
+                stats.append(MapCard.Stat(label: words.joined(separator: " "), value: value?.0, box: r.box, crumb: crumb))
                 union = union.map { $0.union(b) } ?? b
                 lastBottom = r.box.bottom
                 if stats.count >= 6 { break }
@@ -303,7 +324,100 @@ extension GameReading {
         public static func fixTerms(_ text: String) -> String {
             var t = text
             for (wrong, right) in terms { t = t.replacingOccurrences(of: wrong, with: right) }
+            // BuckMe birikim seviyesinin adı (`You are Bucked Dry.`): çevirmen adı yüklem yapıyordu ("Bucked Dry'sınız").
+            t = t.replacingOccurrences(of: #"Bucked Dry['’]s[ıi]n[ıi]z"#, with: "Bucked Dry seviyesindesiniz", options: .regularExpression)
+            t = t.replacingOccurrences(of: #"Bucked Dry['’]s[ıi]n\b"#, with: "Bucked Dry seviyesindesin", options: .regularExpression)
             return t
+        }
+
+        // MARK: Görev başlığı emir kipidir
+
+        /// Görev başlıklarının ve kısa komut satırlarının baştaki İngilizce fiilleri (`ROB VICKI'S BOSS`, `OPEN BUCKME`).
+        public static let missionVerbs: Set<String> = [
+            "rob", "hit", "meet", "check", "search", "save", "find", "steal", "buy", "sell", "go", "get", "take", "kill",
+            "follow", "chase", "deliver", "drive", "collect", "visit", "help", "escape", "call", "talk", "return", "pick",
+            "join", "open", "use", "head", "bring", "investigate", "explore", "win", "complete", "start", "play", "look",
+            "track", "protect", "defend", "destroy", "clear", "hunt", "catch", "rescue", "break", "stop", "lose", "hide",
+            "prepare", "plan", "scope", "earn", "pay", "eat", "work", "train", "fix", "enter", "leave", "reach", "retrieve",
+            "recover", "ride", "race", "wait", "watch", "text", "answer", "invite", "shop", "hold", "press", "prep",
+            "case", "grab", "ditch", "evade", "lure", "kidnap", "hack", "dig", "fish", "learn", "set", "keep", "give",
+        ]
+
+        /// Başlık emirle mi başlıyor (`Rob`, `Check out`, `Search for`)?
+        public static func isCommand(_ title: String) -> Bool {
+            guard let f = Text.words(title).first else { return false }
+            return missionVerbs.contains(f.lowercased().trimmingCharacters(in: .punctuationCharacters))
+        }
+
+        /// Büyük harfle yazılmış bilinen adların doğru yazımı (`BUCKME` → `BuckMe`).
+        static let knownNames: [String: String] = ["buckme": "BuckMe", "rydeme": "RydeMe", "lifeinvader": "LifeInvader"]
+
+        /// Kartın özel adları: cümle ortasında büyük harfle geçenler, başlıkta iyelikli olanlar (`VICKI'S`), cümle
+        /// başında geçip başlıkta da bulunanlar (`Vicki wants…`) ve bilinen adlar. Küçük harfle döner.
+        public static func properNames(title: String, context: [String]) -> Set<String> {
+            var proper = Set<String>()
+            let titleWords = Set(Text.words(title).map { bare($0) })
+            for s in context {
+                let ws = Text.words(s)
+                for (i, w) in ws.enumerated() where w.first?.isUppercase == true {
+                    let b = bare(w)
+                    if i > 0, !Text.endsSentence(ws[i - 1]) { proper.insert(b) }
+                    else if titleWords.contains(b), !missionVerbs.contains(b) { proper.insert(b) }
+                }
+            }
+            for w in Text.words(title) {
+                let l = w.lowercased()
+                if l.hasSuffix("'s") || l.hasSuffix("’s") { proper.insert(bare(String(l.dropLast(2)))) }
+                if knownNames[bare(l)] != nil { proper.insert(bare(l)) }
+            }
+            proper.remove("")
+            return proper
+        }
+
+        static func bare(_ w: String) -> String {
+            var t = w.lowercased()
+            if t.hasSuffix("'s") || t.hasSuffix("’s") { t.removeLast(2) }
+            return t.trimmingCharacters(in: .punctuationCharacters)
+        }
+
+        /// Turkish büyük harf; özel adlar kaynaktaki yazımıyla (`Vicki'nin patronunu soy` → `VICKI'NİN PATRONUNU SOY`,
+        /// `VİCKİ` değil): adın gövdesi İngilizce kuralla, eki Türkçe kuralla büyür.
+        public static func upper(_ text: String, names: Set<String>) -> String {
+            let en = Locale(identifier: "en_US")
+            return text.split(separator: " ", omittingEmptySubsequences: false).map { raw -> String in
+                let w = String(raw)
+                let lowEn = w.lowercased(with: en)
+                if let n = names.sorted(by: { $0.count > $1.count }).first(where: { lowEn.hasPrefix($0) && $0.count >= 2 }) {
+                    let head = String(w.prefix(n.count)), tail = String(w.dropFirst(n.count))
+                    return head.uppercased(with: en) + turkishUpper(tail)
+                }
+                return turkishUpper(w)
+            }.joined(separator: " ")
+        }
+
+        /// Türkçe ek (kesmesiz yazılmış ad + ek: `apei`, `buckmeye`, `vickinin`).
+        static let suffixPattern = #"^(?:y?[ıiuü]|y?[ae]|n?[ıiuü]n|[dt][ae]n?|y?l[ae]|n[ae]|n[ıiuü]|y?[ıiuü]n[ıiuü]n|s[ıiuü]|s[ıiuü]n[ıiuü]n|[dt][ae]ki|y?[ıiuü]m|y?[ıiuü]z)$"#
+
+        /// Çevirmen İngilizce adı olduğu gibi bırakıp eki kesmesiz yapıştırdıysa (`Skunk apei`, `BuckMeye`) kesme
+        /// geri konur (`Skunk ape'i`, `BuckMe'ye`). Ad: kaynaktaki en az 3 harfli sözcükler (bağlaçlar hariç).
+        /// Çevirmenin `’` işareti olduğu gibi kalır.
+        public static func restoreApostrophes(_ text: String, source: String) -> String {
+            let en = Locale(identifier: "en_US")
+            let words = Set(Text.words(source).map { bare($0) }.filter { $0.count >= 3 && !functionWords.contains($0) })
+            guard !words.isEmpty else { return text }
+            return text.split(separator: " ", omittingEmptySubsequences: false).map { raw -> String in
+                let w = String(raw)
+                guard !w.contains("'"), !w.contains("’") else { return w }
+                let trail = String(w.reversed().prefix { !$0.isLetter }.reversed())
+                let core = String(w.dropLast(trail.count))
+                let low = core.lowercased(with: en)
+                guard let n = words.sorted(by: { $0.count > $1.count }).first(where: { low.hasPrefix($0) && low.count > $0.count })
+                else { return w }
+                let tail = String(core.dropFirst(n.count))
+                guard tail.lowercased(with: Locale(identifier: "tr_TR")).range(of: suffixPattern, options: .regularExpression) != nil
+                else { return w }
+                return String(core.prefix(n.count)) + "'" + tail + trail
+            }.joined(separator: " ")
         }
 
         static let businessWords: Set<String> = [
@@ -333,6 +447,30 @@ extension GameReading {
                 return String(f).uppercased() + w.dropFirst().lowercased()
             }.joined(separator: " ")
         }
+
+        /// `SEARCH FOR THE SKUNK APE` → `Search for the skunk ape`: ilk sözcük büyük, öteki sözcükler küçük; kartın
+        /// cümlelerinde cümle ortasında büyük harfle geçen sözcükler (özel ad: `Kirk`, `Pelican`) büyük kalır.
+        /// Her sözcüğü büyük başlık çevirmenlere özel ad gibi gelir, olduğu gibi dönüyordu (23 Kasım 01:50).
+        public static func sentenceCase(_ title: String, context: [String]) -> String {
+            let proper = properNames(title: title, context: context)
+            // Kartta küçük harfle geçen sözcükler (`skunk ape`, `boss`) sıradan sözcüktür; kartta hiç geçmeyenler
+            // (`Moses`) ad olabilir, büyük kalır; bağlaç ve edatlar küçük.
+            var lower = Set<String>()
+            for c in context { for w in Text.words(c) where w.first?.isLowercase == true { lower.insert(bare(w)) } }
+            return Text.words(title).enumerated().map { i, w in
+                let low = w.lowercased()
+                guard let f = low.first else { return w }
+                let b = bare(low)
+                if let known = knownNames[b] { return known + String(low.dropFirst(b.count)) }
+                let small = functionWords.contains(b) || (lower.contains(b) && !proper.contains(b))
+                return i == 0 || !small ? String(f).uppercased() + low.dropFirst() : low
+            }.joined(separator: " ")
+        }
+
+        static let functionWords: Set<String> = [
+            "a", "an", "the", "for", "of", "to", "in", "on", "at", "with", "and", "or", "from", "by", "up", "out", "into",
+            "off", "over", "down", "around", "about", "your", "my", "her", "his", "their", "our", "some", "all", "back",
+        ]
 
         /// Alt satır değeri çevrilir mi? Rakam ya da para içermeyen, harfli değerler (`LOW`).
         public static func translatableValue(_ v: String) -> Bool {

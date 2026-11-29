@@ -136,5 +136,38 @@ final class GTA6NotificationTests: XCTestCase {
         // Para ve tuş satırları bildirim değildir.
         XCTAssertNil(GR.Corners.topRightNotice([GR.Line("$9,335 b", confidence: 1, box: GR.Box(left: 0.91, top: 0.12, right: 0.98, bottom: 0.15))]))
     }
+
+    /// Dre'Quan mesaj kartı (23 Kasım 03:43, sağ alt, 4 satır): adda kesme ve iki büyük harf olduğundan kart sayılmıyor,
+    /// satırlar "sağ alt köşe (kart tanınmadı)" diye atılıyordu. Bret Vogel kartı (00:48, PS5 kaydından) da aynı yoldan.
+    func testApostropheNameMessageCards() async throws {
+        for (names, name, starts, ends) in [
+            ([(58_079, "dq-03-43-58"), (62_096, "dq-03-44-02")], "Dre'Quan", "Yo might have something. Don't wanna promise", "Hold..."),
+            ([(38_000, "bret-00-48-38")], "Bret Vogel", "Duval, Killtelligence Provisions is officially up", "Swing b..."),
+        ] {
+            let events = try await Self.replay(names)
+            var presenter = GR.CardPresenter()
+            var asked: [String] = []
+            var seen: GR.Cards.Card?
+            for (t, e) in events {
+                guard case let .messageCard(card) = e else { continue }
+                seen = card
+                if case let .translate(body) = presenter.observe(card, phoneSeenRecently: false, now: t) {
+                    asked.append(body)
+                    presenter.translated(name: card.name, message: card.body, translation: "TR " + body)
+                }
+            }
+            let card = try XCTUnwrap(seen, "\(name): kart tanınmadı; \(events.map { String(describing: $0.1).prefix(120) })")
+            XCTAssertEqual(card.name, name)
+            XCTAssertTrue(card.body.hasPrefix(starts), card.body)
+            XCTAssertTrue(card.body.hasSuffix(ends), card.body)
+            XCTAssertEqual(asked.count, 1, "\(asked)")
+            let el = try XCTUnwrap(GR.Cards.layout(card, translation: "TR " + card.body))
+            XCTAssertTrue(el.text.hasPrefix(name + ": TR "), el.text)
+        }
+        XCTAssertTrue(GR.Cards.isApostropheName("Dre'Quan"))
+        XCTAssertTrue(GR.Cards.isApostropheName("D’Andre Jones"))
+        XCTAssertFalse(GR.Cards.isApostropheName("I'm here"))
+        XCTAssertFalse(GR.Cards.isApostropheName("DON'T"))
+    }
 }
 #endif

@@ -13,6 +13,7 @@ import com.ninotranslator.mobile.data.HealthIssue
 import com.ninotranslator.mobile.data.HealthIssueKind
 import com.ninotranslator.mobile.data.Nino
 import com.ninotranslator.mobile.support.AutoReport
+import com.ninotranslator.mobile.support.CaptionWatch
 import com.ninotranslator.mobile.support.DeviceSummary
 import com.ninotranslator.mobile.support.Findings
 import com.ninotranslator.mobile.support.HealthEval
@@ -34,7 +35,9 @@ import kotlinx.coroutines.launch
 /**
  * Sorun kayıt kuralları (servis.md 6.1). Saf; [tick] düzenli çağrılır. PS5 kuralları yalnız PS5 Remote Play'de.
  * PS5 kopunca kayıt; 180 sn geri gelmezse "dakikalardır geri gelmiyor" + hemen otomatik bildirim; TV'ye altyazı
- * giderken bağlı TV sıfıra iner ve 20 sn geri gelmezse kayıt; ağ çevrimdışına geçince (ardışıklar bir kez) kayıt.
+ * giderken bağlı TV sıfıra iner ve 60 sn geri gelmezse kayıt (o arada PS5 de koptuysa ya da telefon çevrimdışıysa
+ * sayılmaz: oyun bitip PS5 ile TV birlikte kapanmıştır; 4.5.1'deki TV bildirimlerinin çoğu buydu); ağ çevrimdışına
+ * geçince (ardışıklar bir kez) kayıt.
  */
 class IssueRules(private val ps5Rules: Boolean) {
     sealed interface Out {
@@ -44,6 +47,7 @@ class IssueRules(private val ps5Rules: Boolean) {
     }
 
     private var dropAt: Long? = null
+    private var lastDropAt: Long? = null
     private var tvZeroAt: Long? = null
     private var tvCount = 0
     private var offline = false
@@ -52,6 +56,7 @@ class IssueRules(private val ps5Rules: Boolean) {
     fun onDrop(reason: String?, nowMs: Long): List<Out> {
         if (!ps5Rules) return emptyList()
         dropAt = nowMs
+        lastDropAt = nowMs
         issues++
         return listOf(Out.Issue(HealthIssueKind.PS5_DROPPED, reason))
     }
@@ -80,15 +85,18 @@ class IssueRules(private val ps5Rules: Boolean) {
         }
         val t = tvZeroAt
         if (t != null && nowMs - t >= TV_GONE_MS) {
-            tvZeroAt = null; issues++
-            out += Out.Issue(HealthIssueKind.TV_DROPPED); out += Out.TvDropped
+            tvZeroAt = null
+            val ps5Nearby = dropAt != null || lastDropAt?.let { kotlin.math.abs(it - t) <= TV_WITH_PS5_MS } == true
+            if (!ps5Nearby && !offline) { issues++; out += Out.Issue(HealthIssueKind.TV_DROPPED); out += Out.TvDropped }
         }
         return out
     }
 
     companion object {
         const val PS5_GONE_MS = 180_000L
-        const val TV_GONE_MS = 20_000L
+        const val TV_GONE_MS = 60_000L
+        /** TV'nin kopmasıyla PS5'in kopması bu kadar yakınsa oturum sonu sayılır (TV sorunu değil). */
+        const val TV_WITH_PS5_MS = 60_000L
     }
 }
 
@@ -158,6 +166,7 @@ object HealthWatch {
 
     fun sessionStarted(k: SourceKind, gameName: () -> String?, subtitlesToTv: () -> Boolean) {
         AppDiag.sessionStarted(k, gameName)
+        if (k != SourceKind.DEBUG_FRAMES) CaptionWatch.sessionStarted()
         if (k == SourceKind.DEBUG_FRAMES) { kind = null; rules = null; return }
         kind = k; game = gameName; toTv = subtitlesToTv
         reportedThisSession = false

@@ -54,17 +54,17 @@ object Findings {
 
     fun causeName(c: HealthCause): String = when (c) {
         HealthCause.OFFLINE -> "Bu telefonun ağ bağlantısı yok"
-        HealthCause.PS5_AFTER_NETWORK -> "Telefon ağdan düşünce PS5 de koptu"
-        HealthCause.PS5_ASLEEP -> "PS5 kapatıldı veya dinlenme moduna girdi"
-        HealthCause.PS5_IN_USE -> "Remote Play'i başka bir cihaz devraldı"
-        HealthCause.PS5_LOST -> "PS5 koptu, bir daha bağlanamadı"
+        HealthCause.PS5_AFTER_NETWORK -> "Bu telefonun ağı gidince PS5 bağlantısı koptu"
+        HealthCause.PS5_ASLEEP -> "PS5 kapandı ya da dinlenme moduna geçti"
+        HealthCause.PS5_IN_USE -> "Remote Play başka bir cihazda açıldı"
+        HealthCause.PS5_LOST -> "PS5 bağlantısı koptu ve geri gelmedi"
         HealthCause.PS5_NEVER -> "Nino PS5'e bağlanamadı"
-        HealthCause.NETWORK_DROPPED -> "Oyun sırasında telefon ağdan düştü"
-        HealthCause.PICTURE_WIFI -> "PS5 görüntüsü Wi-Fi üzerinde kayboluyor"
+        HealthCause.NETWORK_DROPPED -> "Oynarken bu telefonun ağ bağlantısı gitti"
+        HealthCause.PICTURE_WIFI -> "Wi-Fi bağlantısı PS5 görüntüsünü kaybediyor"
         HealthCause.PICTURE -> "PS5 görüntüsü ağda veri kaybediyor"
         HealthCause.DROPS -> "PS5 bağlantısı sık kopuyor"
         HealthCause.SLOW -> "Çeviri yavaş"
-        HealthCause.TV -> "TV uygulaması bu telefondan ayrıldı"
+        HealthCause.TV -> "TV uygulamasının bu telefonla bağlantısı koptu"
     }
 
     fun supportLine(i: HealthIssue, zone: ZoneId = ZoneId.systemDefault()): String {
@@ -84,16 +84,31 @@ object Findings {
     fun recent(newestFirst: List<HealthIssue>, nowMs: Long): List<HealthIssue> = newestFirst.filter { nowMs - it.dateMs <= THREE_DAYS_MS }
 
     /** Bildirim metninin altına eklenen bölüm (elle ve otomatik bildirim aynısını kullanır). */
-    fun section(input: HealthInput, nowMs: Long, newestFirst: List<HealthIssue> = Nino.health.newestFirst()): String = buildString {
+    fun section(input: HealthInput, nowMs: Long, newestFirst: List<HealthIssue> = Nino.health.newestFirst(), tv: String? = tvLines(),
+                crashes: String? = runCatching { com.ninotranslator.mobile.telemetry.CrashLog.section() }.getOrNull(),
+                caption: String? = CaptionWatch.line()): String = buildString {
         append("— Nino'nun tespitleri —\n")
         val causes = HealthEval.causes(input)
         if (causes.isNotEmpty()) append("Muhtemel sebep: ").append(causes.joinToString("; ") { causeName(it) }).append('\n')
+        // Çöküş ayrıntısı üstte: metin 4000 karakterde kırpılır.
+        crashes?.let { append(it).append('\n') }
         val issues = recent(newestFirst, nowMs).take(12)
         if (issues.isNotEmpty()) {
             append("Son sorunlar:\n")
             issues.forEach { append("• ").append(supportLine(it)).append('\n') }
         }
         append(HealthEval.summaryLine(input))
+        caption?.let { append('\n').append(it) }
+        tv?.let { append('\n').append(it) }
+    }
+
+    /** Bağlanan TV'ler + kurulum kaydı (yeni TV uygulamasının markası ve sürümü). */
+    fun tvLines(): String? {
+        val installed = runCatching { Nino.settings.installedTv }.getOrNull()?.let { t ->
+            "${t.brand.name.lowercase()} ${t.version ?: "sürüm bilinmiyor"}" +
+                if (t.brand == com.ninotranslator.mobile.data.TvBrand.ANDROID_TV) " (com.ninotranslator.tv)" else ""
+        }
+        return TvSeen.lines(installed)
     }
 }
 
@@ -102,7 +117,7 @@ object ReportSender {
     const val MAX_TEXT = 4000
     const val MAX_CONTACT = 200
     const val MAX_BODY = 4 * 1024 * 1024
-    const val NO_TEXT = "[Hataları gönder] Açıklama alanı boş bırakıldı; ayrıntılar aşağıdaki bölümde."
+    const val NO_TEXT = "[Hataları gönder] Kullanıcı açıklama yazmadı; Nino'nun tespitleri aşağıda."
 
     enum class Result { SENT, INVALID, TOO_LARGE, RATE_LIMITED, FAILED }
 
@@ -139,7 +154,7 @@ object ReportSender {
 
 /** Otomatik sorun bildirimi (servis.md 6.2): elle bildirimle aynı gövde ve tespitler, `kind: auto`. */
 object AutoReport {
-    const val HEAD = "[Otomatik] Bu bildirimi Nino kendisi gönderdi, kullanıcı metni yok."
+    const val HEAD = "[Otomatik] Nino bir sorun fark etti; kullanıcı bir şey yazmadı."
 
     fun text(findings: String): String = DeviceSummary.clip("$HEAD\n\n$findings", ReportSender.MAX_TEXT)
 

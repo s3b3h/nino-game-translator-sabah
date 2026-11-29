@@ -33,7 +33,8 @@ enum ScreenChannel {
                           angle: abs(s.angle) >= 0.3 ? s.angle : nil,
                           alpha: s.opacity < 1 ? s.opacity : nil,
                           side: s.bubble ? true : nil, frost: s.frosted ? true : nil,
-                          backdrop: s.backdrop ? true : nil, card: s.card ? true : nil)
+                          backdrop: s.backdrop ? true : nil, card: s.card ? true : nil,
+                          icons: e.icons.isEmpty ? nil : e.icons)
     }
 }
 
@@ -58,6 +59,9 @@ actor ScreenLayer {
     private let onEvent: @Sendable (ScreenLayerEvent) -> Void
 
     private var board = GameReading.ElementsBoard()
+    /// Altyazının ikinci kez ekran öğesi olarak çizilmemesi için: öğelerin İngilizce kaynağı ve son altyazılar.
+    private var echo = SubtitleEcho()
+    private var elementSources: [String: String] = [:]
     /// TV'ye giden liste (NinoCore `ScreenItemSender`, oyun-okuma.md "Ekran öğesi gönderici").
     private var sender = GameReading.ScreenItemSender()
     private var topLeft: GameReading.CornerTracker
@@ -119,9 +123,18 @@ actor ScreenLayer {
         var hintLines: [GameReading.Line] = []
         var card: GameReading.Cards.Card?
         var call: GameReading.Cards.Call?
+        var subtitleSeen = false
         for e in events {
             switch e {
-            case let .hints(lines): hintLines += lines
+            case let .subtitleStarted(s), let .subtitleUpdated(s), let .subtitleCorrected(s), let .subtitleRestored(s):
+                echo.note(s.text, at: now)
+                subtitleSeen = true
+            default: break
+            }
+        }
+        for e in events {
+            switch e {
+            case let .hints(lines): hintLines += lines.filter { !echo.echoes($0.text, now: now) }
             case let .messageCard(c): card = c
             case let .callCard(c): call = c
             case .menuOpened: await phone?.noteMenu(at: now)
@@ -130,7 +143,8 @@ actor ScreenLayer {
         }
         let menuOpen = await reader.menuOpen
         let questLine = await reader.questLine
-        var changed = false
+        var changed = subtitleSeen && dropEchoes(now: now)
+        if let c = card, echo.echoes(c.body, now: now) { card = nil }
 
         let (next, removed) = hints.observe(hintLines, questLine: questLine, menuOpen: menuOpen)
         for k in removed { board.remove(kind: .hint, id: "hint:" + k); changed = true }
@@ -238,9 +252,10 @@ actor ScreenLayer {
         case .remove:
             board.remove(kind: kind, id: id)
             return true
-        case let .show(_, translation):
-            guard let e = Self.cornerElement(place, lines: lines, translation: translation) else { return false }
-            board.set(e)
+        case let .show(source, translation):
+            guard !echo.echoes(source, now: now),
+                  let e = Self.cornerElement(place, lines: lines, translation: translation) else { return false }
+            setElement(e, source: source)
             return true
         case let .translate(source):
             let gen = generation
@@ -264,8 +279,9 @@ actor ScreenLayer {
             quest.translated(source: source, translation: translation)
             guard quest.shownSource == source else { return }
         }
-        guard let e = Self.cornerElement(place, lines: lines, translation: translation) else { return }
-        board.set(e)
+        guard !echo.echoes(source, now: clock.nowMs),
+              let e = Self.cornerElement(place, lines: lines, translation: translation) else { return }
+        setElement(e, source: source)
         await publish()
     }
 
@@ -298,7 +314,8 @@ actor ScreenLayer {
             hints.failed(line)
             return
         }
-        board.set(e)
+        guard !echo.echoes(line.text, now: clock.nowMs) else { return }
+        setElement(e, source: line.text)
         await publish()
     }
 
@@ -316,9 +333,32 @@ actor ScreenLayer {
         cardTranslating = false
         guard gen == generation, let translation, !translation.isEmpty else { return }
         cards.translated(name: card.name, message: body, translation: translation)
-        guard let e = GameReading.Cards.layout(card, translation: translation) else { return }
-        board.set(e)
+        guard !echo.echoes(body, now: clock.nowMs), let e = GameReading.Cards.layout(card, translation: translation) else { return }
+        setElement(e, source: body)
         await publish()
+    }
+
+    // MARK: Altyazı yankısı
+
+    /// Okunan yazıdan gelen öğe (köşe, görev şeridi, ipucu, mesaj kartı) kaynağıyla birlikte konur.
+    private func setElement(_ e: GameReading.ScreenElement, source: String) {
+        board.set(e)
+        elementSources["\(e.kind.rawValue):\(e.id)"] = source
+    }
+
+    /// Altyazının aynısını taşıyan öğeler kalkar (öğe altyazıdan önce okunup çevrilmiş olabilir: GTA'da altyazı
+    /// satırı ortada ikinci kez, kart kutusunda çiziliyordu; 24 Kasım Android bildirimleri f4da6dcb, e2022065).
+    private func dropEchoes(now: Int) -> Bool {
+        let live = Set(board.list.map { "\($0.kind.rawValue):\($0.id)" })
+        elementSources = elementSources.filter { live.contains($0.key) }
+        var dropped = false
+        for (key, source) in elementSources where echo.echoes(source, now: now) {
+            guard let e = board.list.first(where: { "\($0.kind.rawValue):\($0.id)" == key }) else { continue }
+            board.remove(kind: e.kind, id: e.id)
+            elementSources[key] = nil
+            dropped = true
+        }
+        return dropped
     }
 
     // MARK: Telefon ve harita
@@ -392,6 +432,8 @@ actor ScreenLayer {
         phoneRunning = false
         cardTranslating = false
         board.clear()
+        echo = SubtitleEcho()
+        elementSources = [:]
         topLeft = GameReading.CornerTracker(place: .topLeft, isTargetLanguage: options.isTargetLanguage)
         quest = GameReading.CornerTracker(place: .questStrip, isTargetLanguage: options.isTargetLanguage)
         hints = GameReading.Hints()

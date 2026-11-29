@@ -48,6 +48,8 @@ class SharedPool(
     @Volatile var config: PoolConfig = PoolConfig()
         private set
     @Volatile private var configAt: Long = Long.MIN_VALUE / 2
+    /** Her başarılı `/v1/config` okumasından sonra (ör. sürüm duyurusunu kaydetmek için). Hatası yutulur. */
+    @Volatile var onConfig: ((PoolConfig) -> Unit)? = null
     @Volatile var language: String = "tr"
         set(v) { if (field != v) { field = v; generation++ } }
     @Volatile private var generation = 0
@@ -73,7 +75,10 @@ class SharedPool(
     suspend fun refreshConfig(force: Boolean = false): PoolConfig {
         if (!force && now() - configAt < CONFIG_TTL_MS) return config
         val r = runCatching { io { get("/v1/config") } }.getOrNull()
-        if (r != null && r.ok) runCatching { Json.parseObject(r.text) }.getOrNull()?.let { config = PoolConfig.parse(it); configAt = now() }
+        if (r != null && r.ok) runCatching { Json.parseObject(r.text) }.getOrNull()?.let {
+            config = PoolConfig.parse(it); configAt = now()
+            runCatching { onConfig?.invoke(config) }
+        }
         return config
     }
 

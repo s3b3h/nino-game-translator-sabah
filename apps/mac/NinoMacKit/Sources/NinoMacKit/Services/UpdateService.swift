@@ -183,6 +183,17 @@ public final class DownloadCounterService {
         return count
     }
 
+    /// Ana ekran açık kaldıkça: hemen bir kez, sonra her `interval`'da bir yeniler (ağa çıkma sınırı `refresh`'te).
+    public static func keepFresh(sleep: @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) },
+                                 refresh: () -> Void) async {
+        refresh()
+        while !Task.isCancelled {
+            do { try await sleep(.seconds(interval)) } catch { return }
+            if Task.isCancelled { return }
+            refresh()
+        }
+    }
+
     static func parse(_ data: Data) -> Int? {
         guard let o = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
               let n = DataFiles.number(o["downloads"]) else { return nil }

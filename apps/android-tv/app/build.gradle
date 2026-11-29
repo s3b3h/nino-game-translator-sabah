@@ -40,9 +40,9 @@ android {
         applicationId 'com.ninotranslator.tv'
         minSdk 24
         targetSdk 35
-        // Kullanıcının kararı: 4.5.0. Kurulu 4.0.3'ün (40) üstüne güncelleme olarak kurulur.
-        versionCode 45
-        versionName '4.5.0'
+        // 4.5.3 (48): ekran kipi (çözünürlük/yoğunluk) değişince sayfa yeniden ölçeklenir; 4.5.2'nin (47) üstüne kurulur.
+        versionCode 49
+        versionName '4.6.0'
     }
 
     buildFeatures { buildConfig true }

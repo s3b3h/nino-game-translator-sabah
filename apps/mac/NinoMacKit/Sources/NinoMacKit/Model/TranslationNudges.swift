@@ -18,10 +18,13 @@ public final class TranslationNudges {
     public private(set) var dismissedKeyGames: Set<String> = []
     /// Dil paketi indirme önerisi gösterildi mi (bir kez).
     public private(set) var languagePackOffered = false
+    /// Apple'ın dil paketi indirme penceresi açtırıldı mı (macOS 26; eski öneriden ayrı, bir kez).
+    public private(set) var languagePackDownloadAsked = false
     @ObservationIgnored private var defaults: UserDefaults?
 
     static let dismissedKey = "ninoKeySuggestionDismissed"
     static let packOfferedKey = "ninoLanguagePackOffered"
+    static let packDownloadAskedKey = "ninoLanguagePackDownloadAsked"
 
     public init() {}
 
@@ -29,6 +32,7 @@ public final class TranslationNudges {
         self.defaults = defaults
         dismissedKeyGames = Set(defaults.stringArray(forKey: Self.dismissedKey) ?? [])
         languagePackOffered = defaults.bool(forKey: Self.packOfferedKey)
+        languagePackDownloadAsked = defaults.bool(forKey: Self.packDownloadAskedKey)
     }
 
     public func dismissKeySuggestion(gameID: String) {
@@ -39,6 +43,11 @@ public final class TranslationNudges {
     public func markLanguagePackOffered() {
         languagePackOffered = true
         defaults?.set(true, forKey: Self.packOfferedKey)
+    }
+
+    public func markLanguagePackDownloadAsked() {
+        languagePackDownloadAsked = true
+        defaults?.set(true, forKey: Self.packDownloadAskedKey)
     }
 }
 
@@ -134,6 +143,7 @@ public extension AppState {
 
     var offersLanguagePack: Bool {
         TranslationNudgeRules.offersLanguagePack(readiness: translator, setupComplete: isSetupComplete,
-                                                 offered: nudges.languagePackOffered)
+                                                 offered: LanguagePackDownload.isAvailable ? nudges.languagePackDownloadAsked
+                                                     : nudges.languagePackOffered)
     }
 }

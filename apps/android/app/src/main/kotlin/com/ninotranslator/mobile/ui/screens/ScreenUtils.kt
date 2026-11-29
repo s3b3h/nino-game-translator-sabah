@@ -22,7 +22,7 @@ import androidx.compose.ui.unit.dp
 import com.ninotranslator.mobile.R
 import com.ninotranslator.mobile.data.TvBrand
 import com.ninotranslator.mobile.support.HealthLevel
-import com.ninotranslator.mobile.ui.theme.NinoColors
+import com.ninotranslator.mobile.ui.theme.ninoColors
 import com.ninotranslator.mobile.ui.theme.NinoType
 
 /** Ekranların ortak küçük işleri: tarayıcı, pano, paylaşım, kısa bildirim. */
@@ -94,17 +94,17 @@ fun ConfirmDialog(
 ) {
     AlertDialog(
         onDismissRequest = { if (enabled) onDismiss() },
-        containerColor = NinoColors.Surface2,
+        containerColor = ninoColors.Surface2,
         title = { Text(title, style = NinoType.Headline) },
-        text = { Text(body, style = NinoType.Body, color = NinoColors.InkSecondary) },
+        text = { Text(body, style = NinoType.Body, color = ninoColors.InkSecondary) },
         confirmButton = {
             TextButton(onClick = onConfirm, enabled = enabled) {
-                Text(confirm, style = NinoType.Headline, color = if (destructive) NinoColors.Danger else NinoColors.AccentText)
+                Text(confirm, style = NinoType.Headline, color = if (destructive) ninoColors.Danger else ninoColors.AccentText)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss, enabled = enabled) {
-                Text(stringResource(R.string.cancel), style = NinoType.Headline, color = NinoColors.AccentText)
+                Text(stringResource(R.string.cancel), style = NinoType.Headline, color = ninoColors.AccentText)
             }
         },
     )
@@ -112,7 +112,7 @@ fun ConfirmDialog(
 
 /** Küçük ikincil yazı (13 sp). */
 @Composable
-fun SmallNote(text: String, modifier: Modifier = Modifier, color: Color = NinoColors.InkSecondary) {
+fun SmallNote(text: String, modifier: Modifier = Modifier, color: Color = ninoColors.InkSecondary) {
     Text(text, modifier, style = NinoType.Caption.copy(fontWeight = null), color = color)
 }
 

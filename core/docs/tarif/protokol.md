@@ -223,6 +223,20 @@ kez ve değişince yollar; TV son `style`'ı saklar.
 `{"app":"nino","type":"started"}`: çeviri başladı (balon + rozet).
 `stopped`: rozet, altyazı, ekran ve bölge kutuları hemen kalkar.
 
+### `state` — gönderici durumu (etkin / boşta)
+
+`{"app":"nino","type":"state","active":false}`. **Etkin**: gönderici şu an bu TV için çeviri yapıyor (çeviri
+açık, `started` ile `stopped` arası, ve altyazı TV'ye gidiyor; "altyazı yalnız bilgisayarda" iken boştadır).
+Göndericide dinleyen iki sunucu (giriş 47800, eski 8787) bunu TV bağlanınca bir kez ve her değişimde yollar;
+ayrıca `/nino/info` ve girişin `hello`'su, eski sunucuda `/hello` aynı `active` alanını taşır. Alan yoksa
+(eski gönderici) gönderici etkin sayılır. Bilmeyen TV mesajı yok sayar.
+
+Kural: TV **etkin** göndericide kalır. Boştaki gönderici bağlantıyı kapatmaz ve geri çevirmez (TV kurulumu ve
+deneme altyazısı boştayken de çalışır); yalnız boşta olduğunu söyler. TV etkin bir gönderici bulursa ona geçer.
+Göndericinin kendisi boştayken TV'ye giden bağlantı açmaz, TV uygulamasını açık tutmaz/öne getirmez (Mac:
+`DisplayLinks`, `TVSetupController`); giden bağlantı yalnız çeviri sürerken vardır, bu yüzden giden `hello`'da
+alan yoktur. Kod: `DisplayHub.senderActive`, `SenderActivityOutput`, `NinoLink.senderStateMessage`.
+
 ### `screen` / `screen-clear` — ekran örtüleri
 
 ```json
@@ -262,7 +276,7 @@ bağlantıyı açan değişir.
 
 | Yol | Ne yapar |
 |---|---|
-| `GET /nino/info` | `info` + `role:"sender"`; `Access-Control-Allow-Origin: *` |
+| `GET /nino/info` | `info` + `role:"sender"` + `active`; `Access-Control-Allow-Origin: *` |
 | `OPTIONS *` | 204, CORS başlıkları |
 | `GET /nino/ws` | WebSocket |
 
@@ -270,8 +284,8 @@ bağlantıyı açan değişir.
 2. **Gönderici** ilk mesaj olarak `hello` yollar; TV `welcome` (ya da `error`)
    döner. 5 sn içinde `welcome` yoksa gönderici kapatır.
 3. Hazır olunca gönderici son `style`'ı, çeviri son 20 sn içinde başladıysa
-   `started`'ı (TV her `started`'da balon gösterir) ve hâlâ ekranda olması
-   gereken son `show`'u yollar. Aynısı giden bağlantı yeniden kurulunca da
+   `started`'ı (TV her `started`'da balon gösterir), hâlâ ekranda olması
+   gereken son `show`'u ve `state`'i yollar (`hello` da `active` taşır). Aynısı giden bağlantı yeniden kurulunca da
    yapılır.
 4. Gönderici 5 sn'de bir `ping` yollar; 15 sn TV'den hiçbir şey gelmezse
    bağlantıyı kapatır (TV kendisi yeniden bağlanır: 1, 2, 4, 8 sn).
@@ -305,11 +319,13 @@ temizlenir, açınca son style ve altyazı yollanır.
 Eski TV uygulamaları için `LegacyEventServer` (`Link/Legacy/`). Ayrıntılı eski
 biçim Mac tarifindedir (veri uyumu §5). Özet:
 
-- `GET /hello` → `{"app":"nino"}`; `GET /events` → SSE (`model`, `app`,
+- `GET /hello` → `{"app":"nino","active":…}` (eski ad alt dizgesi korunur; eski TV taramada ona bakar);
+  `GET /events` → SSE (`model`, `app`,
   `viewer=obs` sorguları); `GET /obs` → OBS tarayıcı kaynağı sayfası;
   `OPTIONS` → 204; diğerleri 404. Her cevapta `Access-Control-Allow-Origin: *`.
 - SSE `retry: 2000` ile başlar; bağlanınca son `style` ve (son 20 sn içinde
-  başladıysa, OBS değilse) `started`. 15 sn'de bir `: ping` + `event: ping`.
+  başladıysa, OBS değilse) `started`, sonra `event: state` (`{"active":…}`; değişince de; eski TV'ler
+  bilmediği olayı yok sayar, "yalnız bilgisayarda" iken de gider). 15 sn'de bir `: ping` + `event: ping`.
 - Çeviri: `show` → `subtitle` (`text` — `speaker` varsa `"Ad: text"`, `⟦T1⟧` okunur `[→]` —, `duration` ms, `at`, `box`, `replace`,
   `light`, `cover`); `durationMs: 0` → `duration` = 15000 (eski varsayılan;
   ayarlanabilir). `clear` → `clear` (kimlik verilmişse yalnız son altyazı

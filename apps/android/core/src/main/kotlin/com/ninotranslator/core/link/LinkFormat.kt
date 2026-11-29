@@ -64,7 +64,7 @@ object LinkFormat {
             "light" -> round(d.coerceIn(0.0, 1.0), 2)
             "alpha" -> round(d.coerceIn(0.0, 1.0), 2)
             "line" -> round(d.coerceIn(0.0, 1.0), 4)
-            "angle" -> if (kotlin.math.abs(d) > 0.3) round(d, 1) else null
+            "angle" -> if (kotlin.math.abs(d) >= 0.3) round(d, 1) else null
             else -> round(d, 4)
         }
     }
@@ -86,6 +86,19 @@ object LinkFormat {
         val o = TreeMap<String, Any?>(fields)
         o["app"] = "nino"; o["type"] = type
         return Json.write(o)
+    }
+
+    /** Konuşan adının en uzun boyu (karakter); uzunu kırpılır. */
+    const val SPEAKER_MAX_LENGTH = 60
+
+    /** `show.speaker`: kırpılmış, boşsa null. */
+    fun cleanSpeaker(s: String?): String? = s?.trim()?.takeIf { it.isNotEmpty() }?.take(SPEAKER_MAX_LENGTH)
+
+    /** Adı bilmeyen gösterici için tek metin: `"Ad: text"` (metin zaten adla başlıyorsa olduğu gibi). */
+    fun textWithSpeaker(text: String, speaker: String?): String {
+        val name = cleanSpeaker(speaker) ?: return text
+        if (text.startsWith("$name:") || text.startsWith("$name：")) return text
+        return "$name: $text"
     }
 
     fun bytes(s: String) = s.toByteArray(Charsets.UTF_8).size

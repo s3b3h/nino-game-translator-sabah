@@ -12,7 +12,7 @@ import Network
 ///
 /// Bonjour yayını yoktur: `_nino._tcp` TV'lerindir; web TV göndericiyi açılış parametresiyle
 /// ya da `/nino/info` (`role:"sender"`) taramasıyla bulur. Bkz. docs/tarif/protokol.md.
-public final class NinoSenderIngress: DisplayOutput, @unchecked Sendable {
+public final class NinoSenderIngress: SenderActivityOutput, @unchecked Sendable {
     public struct Options: Sendable {
         /// `info` ve TV'ye görünen gönderici adı.
         public var name: String
@@ -95,6 +95,8 @@ public final class NinoSenderIngress: DisplayOutput, @unchecked Sendable {
     private var listener: NWListener?
     private var peers: [ObjectIdentifier: Peer] = [:]
     private var replay = DisplayReplay()
+    /// Gönderici etkin mi (hub bildirir; `info`, `hello`, bağlanana ve değişince `state`).
+    private var _active = false
     private var pingTimer: DispatchSourceTimer?
     private var pingCounter: Int64 = 0
 
@@ -196,6 +198,17 @@ public final class NinoSenderIngress: DisplayOutput, @unchecked Sendable {
         }
     }
 
+    /// Gönderici etkin mi. Boştayken TV'ler yine bağlanabilir; yalnız durum bildirilir.
+    public var senderActive: Bool { queue.sync { _active } }
+
+    public func setSenderActive(_ active: Bool) async {
+        queue.async {
+            guard active != self._active else { return }
+            self._active = active
+            self.broadcast(NinoLink.senderStateMessage(active: active))
+        }
+    }
+
     // MARK: İç
 
     private func broadcast(_ text: String) {
@@ -266,6 +279,7 @@ public final class NinoSenderIngress: DisplayOutput, @unchecked Sendable {
             }
         }
         for text in replay.messages() { peer.send(text) }
+        peer.send(NinoLink.senderStateMessage(active: _active))
         if let d = peer.display {
             _onLinkEvent?(.connected(.ingress, host: d.host, id: d.id, model: d.model, appVersion: d.appVersion,
                                      at: peer.readyAt ?? Date()))
@@ -302,8 +316,12 @@ public final class NinoSenderIngress: DisplayOutput, @unchecked Sendable {
         }
     }
 
+    /// Sunucu kuyruğunda okunur.
+    fileprivate var activeOnQueue: Bool { _active }
+
     fileprivate var infoBody: Data {
-        NinoInfo(name: options.name, id: options.id, appVersion: options.appVersion, role: NinoLink.senderRole).encoded()
+        NinoInfo(name: options.name, id: options.id, appVersion: options.appVersion, role: NinoLink.senderRole,
+                 active: _active).encoded()
     }
 
     fileprivate static let corsHeaders = [
@@ -438,7 +456,10 @@ public final class NinoSenderIngress: DisplayOutput, @unchecked Sendable {
 
         private func sendHello(version: Int) {
             triedVersions.insert(version)
-            send(NinoMessage.hello(version: version, device: ingress.options.device, client: ingress.options.client).jsonString)
+            // `active` isteğe bağlı ek alan (gönderici durumu); bilmeyen TV yok sayar.
+            var o = NinoMessage.hello(version: version, device: ingress.options.device, client: ingress.options.client).jsonObject()
+            o["active"] = ingress.activeOnQueue
+            send(String(decoding: LinkNumber.encode(o), as: UTF8.self))
         }
 
         private func handle(_ frame: WebSocketFrame) {

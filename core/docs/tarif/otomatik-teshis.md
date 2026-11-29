@@ -108,7 +108,9 @@ Her kural: tetik (varsayılan eşikler), bağlam (`state` anahtarları), sebep s
 - **Tetik:** yazı tanıma isteği `ocrStallSec` (10 sn) içinde dönmedi (5 dk'da 3 kez) ya da PS5 bağlıyken 30 sn hiç
   kare gelmedi.
 - **Bağlam:** `ocrMs` (son), `queue` (bekleyen kare), `fps` `memMB` `cpu`.
-- **Sebep:** `ocr_hang` · `frames_stopped` · `decoder`.
+- **Sebep:** `ocr_hang` · `frames_stopped` · `reader_stalled` · `vision_hang` · `decoder`.
+  `frames_stopped` yalnız gerçekten kare gelmiyorsa; kareler gelirken okuma hattı durmuşsa `reader_stalled`
+  (kare hızı okuma hattından ölçülür). `vision_hang`: süreç içi Vision süresinde dönmedi, okumalar yedek sürece geçti (hemen bildirilir).
 - **Önem:** `error`.
 
 ### `tr.slow`: çeviri gecikmesi yüksek
@@ -173,6 +175,8 @@ Uygulamanın kendi ekranında ve panelde aynı anlamla gösterilir (her dil kend
 | ocr.silent | no_text | Uzun süredir ekranda okunacak yazı bulunamadı. |
 | ocr.stalled | ocr_hang | Yazı tanıma yanıt vermiyor. |
 | ocr.stalled | frames_stopped | PS5'ten görüntü karesi gelmiyor. |
+| ocr.stalled | reader_stalled | Kareler geliyor ama okuma hattı bir kareyi bitiremiyor. |
+| ocr.stalled | vision_hang | Yazı tanıma (Vision) takıldı; okumalar yedek sürece geçti. |
 | ocr.stalled | decoder | Görüntü çözücü takıldı. |
 | tr.slow | provider_slow | Seçilen çeviri hizmeti yavaş yanıt veriyor. |
 | tr.slow | pool_slow | Nino çeviri havuzu yavaş yanıt veriyor. |

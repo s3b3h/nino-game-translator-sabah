@@ -8,7 +8,7 @@ import Network
 ///
 /// Kurulu eski TV uygulamaları yalnız bunu konuşur (bkz. docs/tarif/protokol.md "Eski uyumluluk").
 /// `DisplayHub`'a bir çıkış olarak eklenir; protokol mesajları eski olaylara çevrilir.
-public final class LegacyEventServer: SubtitleRoutingOutput, @unchecked Sendable {
+public final class LegacyEventServer: SubtitleRoutingOutput, SenderActivityOutput, @unchecked Sendable {
     public static let defaultPort: UInt16 = 8787
 
     public struct Options: Sendable {
@@ -76,6 +76,11 @@ public final class LegacyEventServer: SubtitleRoutingOutput, @unchecked Sendable
     private var startedAt: Date?
     private var pingTimer: DispatchSourceTimer?
     private var _subtitlesOnTV = true
+    /// Gönderici etkin mi (hub bildirir; `/hello`, bağlanana ve değişince `state` olayı).
+    private var _active = false
+    /// Bu adreslerdeki TV akışlarına yalnız zararsız olaylar (`style`, `state`, `ping`) gider: aynı TV yeni yoldan
+    /// (47800) da bağlıyken altyazı iki yoldan gidip iki kez çizilmesin. Akış açık kalır.
+    private var _mutedHosts: Set<String> = []
     private var _onViewersChange: (@Sendable ([Viewer]) -> Void)?
     private var _onLinkEvent: DisplayLinkEventHandler?
     private var serial = 0
@@ -97,6 +102,49 @@ public final class LegacyEventServer: SubtitleRoutingOutput, @unchecked Sendable
     }
 
     public func setSubtitlesOnTV(_ on: Bool) async { subtitlesOnTV = on }
+
+    /// Gönderici etkin mi. Boştayken akış ve `/hello` açık kalır (TV kurulumu, deneme altyazısı); yalnız durum bildirilir.
+    public var senderActive: Bool { queue.sync { _active } }
+
+    /// Yeni yoldan (47800, giden ya da gelen) bağlı TV'lerin adresleri. Bu adreslerden gelen eski akışlara altyazı,
+    /// ekran, bölge, `started`/`stopped` gitmez (OBS'ye gider). Adres listeden çıkınca son `style` ve durum yollanır.
+    public func setMutedHosts(_ hosts: Set<String>) {
+        let normalized = Set(hosts.map(Self.normalizeHost))
+        queue.async {
+            guard normalized != self._mutedHosts else { return }
+            let released = self._mutedHosts.subtracting(normalized)
+            self._mutedHosts = normalized
+            for c in self.connections.values where c.isViewer && c.viewer?.isOBS == false && released.contains(c.host) {
+                var out = Data()
+                if let s = self.lastStyle, self._subtitlesOnTV { out.append(s.frame) }
+                out.append(LegacyEvent.state(active: self._active).frame)
+                c.send(out)
+            }
+        }
+    }
+
+    public var mutedHosts: Set<String> { queue.sync { _mutedHosts } }
+
+    /// `::ffff:` öneki ve kapsam (`%en0`) atılır.
+    static func normalizeHost(_ h: String) -> String {
+        var h = h.lowercased()
+        if h.hasPrefix("::ffff:") { h.removeFirst(7) }
+        if let p = h.firstIndex(of: "%") { h = String(h[..<p]) }
+        return h
+    }
+
+    /// Aynı TV yeni yoldan da bağlıyken eski akışa giden olay mı?
+    static func passesMuted(_ name: String) -> Bool {
+        [LegacyEvent.Name.style, LegacyEvent.Name.state, LegacyEvent.Name.ping].contains(name)
+    }
+
+    public func setSenderActive(_ active: Bool) async {
+        queue.async {
+            guard active != self._active else { return }
+            self._active = active
+            self.broadcast(LegacyEvent.state(active: active))
+        }
+    }
 
     /// İzleyici listesi değişince (sunucu kuyruğunda). Kuyruk dışından kurun.
     public var onViewersChange: (@Sendable ([Viewer]) -> Void)? {
@@ -255,8 +303,12 @@ public final class LegacyEventServer: SubtitleRoutingOutput, @unchecked Sendable
     private func broadcast(_ e: LegacyEvent) {
         let frame = e.frame
         let toTV = _subtitlesOnTV || !e.isSubtitleEvent
+        let passesMuted = Self.passesMuted(e.name)
         for c in connections.values where c.isViewer {
-            if c.viewer?.isOBS == true || toTV { c.send(frame) }
+            if c.viewer?.isOBS == true { c.send(frame); continue }
+            guard toTV else { continue }
+            if !passesMuted, _mutedHosts.contains(Self.normalizeHost(c.host)) { continue }
+            c.send(frame)
         }
     }
 
@@ -299,7 +351,7 @@ public final class LegacyEventServer: SubtitleRoutingOutput, @unchecked Sendable
         }
     }
 
-    /// Yeni izleyici: retry, son style, (yakında başladıysa ve OBS değilse) started.
+    /// Yeni izleyici: retry, son style, (yakında başladıysa ve OBS değilse) started, gönderici durumu.
     fileprivate func opened(_ c: Connection) {
         var out = LegacyEvent.retryFrame
         let isOBS = c.viewer?.isOBS == true
@@ -324,9 +376,11 @@ public final class LegacyEventServer: SubtitleRoutingOutput, @unchecked Sendable
             }
         }
         if let lastStyle, _subtitlesOnTV || isOBS { out.append(lastStyle.frame) }
-        if !isOBS, let startedAt, Date().timeIntervalSince(startedAt) <= options.startedReplayWindow {
+        let muted = !isOBS && _mutedHosts.contains(Self.normalizeHost(c.host))
+        if !isOBS, !muted, let startedAt, Date().timeIntervalSince(startedAt) <= options.startedReplayWindow {
             out.append(LegacyEvent(name: LegacyEvent.Name.started, body: [:]).frame)
         }
+        out.append(LegacyEvent.state(active: _active).frame)
         c.send(out)
         _onViewersChange?(currentViewers())
     }
@@ -338,6 +392,9 @@ public final class LegacyEventServer: SubtitleRoutingOutput, @unchecked Sendable
     }
 
     fileprivate func isTracked(_ c: Connection) -> Bool { connections[ObjectIdentifier(c)] != nil }
+
+    /// Sunucu kuyruğunda okunur.
+    fileprivate var activeOnQueue: Bool { _active }
 
     /// Yalnız harf, rakam, boşluk ve `.-_()`; en çok 60 karakter.
     public static func sanitizeModel(_ raw: String) -> String {
@@ -410,7 +467,7 @@ public final class LegacyEventServer: SubtitleRoutingOutput, @unchecked Sendable
             case ("OPTIONS", _):
                 respond(204, "No Content", type: nil, body: Data())
             case ("GET", "/hello"):
-                respond(200, "OK", type: "application/json; charset=utf-8", body: LegacyCompatName.helloBody)
+                respond(200, "OK", type: "application/json; charset=utf-8", body: LegacyCompatName.helloBody(active: server.activeOnQueue))
             case ("GET", "/events"):
                 let q = r.queryItems
                 let model = q["model"].map(LegacyEventServer.sanitizeModel).flatMap { $0.isEmpty ? nil : $0 }

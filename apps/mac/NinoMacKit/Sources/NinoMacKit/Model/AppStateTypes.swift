@@ -246,9 +246,9 @@ public struct TVDropNote: Sendable, Equatable {
 
 // MARK: - Ana ekranın eklediği türler (UI/Home)
 
-/// Uygulamanın sürümü: başlıktaki hap ("V4.1") ve ipucundaki tam sürüm ("V4.1 (4.1.0)").
+/// Uygulamanın sürümü: başlıktaki hap tam sürümdür ("V4.5.4"; önceden "V4.5" diye kısalıyordu).
 public struct AppVersionInfo: Equatable, Sendable {
-    /// Kısa ad, ör. "V4.1".
+    /// Görünen ad, ör. "V4.5.4" (tam sürüm, kısaltılmaz).
     public var short: String
     /// Tam sürüm, ör. "4.1.0".
     public var full: String
@@ -257,12 +257,15 @@ public struct AppVersionInfo: Equatable, Sendable {
         self.full = full
     }
 
-    /// Uygulama paketinin bilgi dosyasından: "4.1.0" → "V4.1".
+    /// Uygulama paketinin bilgi dosyasından: "4.5.4" → "V4.5.4".
     public static func from(bundle: Bundle) -> AppVersionInfo {
-        let full = bundle.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.0"
-        let parts = full.split(separator: ".")
-        let short = "V" + parts.prefix(2).joined(separator: ".")
-        return AppVersionInfo(short: short, full: full)
+        from(shortVersionString: bundle.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String)
+    }
+
+    public static func from(shortVersionString: String?) -> AppVersionInfo {
+        let trimmed = shortVersionString?.trimmingCharacters(in: .whitespaces) ?? ""
+        let full = trimmed.isEmpty ? "0.0" : trimmed
+        return AppVersionInfo(short: "V" + full, full: full)
     }
 }
 

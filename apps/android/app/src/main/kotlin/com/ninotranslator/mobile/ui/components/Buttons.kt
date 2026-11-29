@@ -29,7 +29,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.ninotranslator.mobile.ui.theme.NinoColors
+import com.ninotranslator.mobile.ui.theme.ninoColors
 import com.ninotranslator.mobile.ui.theme.NinoDimens
 import com.ninotranslator.mobile.ui.theme.NinoType
 import com.ninotranslator.mobile.ui.theme.pressScale
@@ -48,9 +48,9 @@ fun NinoIconButton(
     modifier: Modifier = Modifier,
     size: androidx.compose.ui.unit.Dp = NinoDimens.IconButton,
     iconSize: androidx.compose.ui.unit.Dp = 20.dp,
-    tint: Color = NinoColors.Ink,
-    background: Color = NinoColors.Raised,
-    border: Color? = NinoColors.BorderStrong,
+    tint: Color = ninoColors.Ink,
+    background: Color = ninoColors.Raised,
+    border: Color? = ninoColors.BorderStrong,
 ) {
     Box(
         modifier
@@ -77,19 +77,20 @@ fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifi
         .height(NinoDimens.ButtonHeight)
         .pressScale(interaction, enabled)
     val styled = if (enabled) {
-        base.shadow(18.dp, Pill, ambientColor = NinoColors.Ink.copy(alpha = 0.5f), spotColor = NinoColors.Ink.copy(alpha = 0.6f))
+        base.shadow(18.dp, Pill, ambientColor = ninoColors.PrimaryBottom.copy(alpha = 0.5f),
+            spotColor = ninoColors.PrimaryBottom.copy(alpha = 0.6f))
             .clip(Pill)
-            .background(Brush.verticalGradient(listOf(NinoColors.PrimaryTop, NinoColors.Ink)))
+            .background(Brush.verticalGradient(listOf(ninoColors.PrimaryTop, ninoColors.PrimaryBottom)))
             .border(1.dp, Color.White.copy(alpha = 0.14f), Pill)
     } else {
-        base.clip(Pill).background(NinoColors.Surface2).border(1.dp, NinoColors.BorderStrong, Pill)
+        base.clip(Pill).background(ninoColors.Surface2).border(1.dp, ninoColors.BorderStrong, Pill)
     }
     Box(
         styled.clickable(interaction, indication = null, enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = 20.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, style = NinoType.Headline, color = if (enabled) Color.White else NinoColors.InkSecondary,
+        Text(text, style = NinoType.Headline, color = if (enabled) Color.White else ninoColors.InkSecondary,
             maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
     }
 }
@@ -102,13 +103,13 @@ fun SecondaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modi
             .fillMaxWidth()
             .height(NinoDimens.ButtonHeight)
             .clip(Pill)
-            .background(NinoColors.Raised)
-            .border(1.dp, NinoColors.BorderStrong, Pill)
+            .background(ninoColors.Raised)
+            .border(1.dp, ninoColors.BorderStrong, Pill)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = 20.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, style = NinoType.Headline, color = if (enabled) NinoColors.Ink else NinoColors.InkSecondary,
+        Text(text, style = NinoType.Headline, color = if (enabled) ninoColors.Ink else ninoColors.InkSecondary,
             maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
@@ -119,7 +120,7 @@ fun GhostButton(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    color: Color = NinoColors.AccentText,
+    color: Color = ninoColors.AccentText,
     enabled: Boolean = true,
 ) {
     Box(
@@ -130,7 +131,7 @@ fun GhostButton(
             .padding(horizontal = 12.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, style = NinoType.Headline, color = if (enabled) color else NinoColors.InkSecondary,
+        Text(text, style = NinoType.Headline, color = if (enabled) color else ninoColors.InkSecondary,
             textAlign = TextAlign.Center)
     }
 }
@@ -143,11 +144,11 @@ fun DangerButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifie
             .fillMaxWidth()
             .height(52.dp)
             .clip(NinoDimens.ControlShape)
-            .background(NinoColors.DangerBackground)
+            .background(ninoColors.DangerBackground)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, style = NinoType.Headline, color = NinoColors.Danger)
+        Text(text, style = NinoType.Headline, color = ninoColors.Danger)
     }
 }
 
@@ -158,7 +159,7 @@ fun IconTextButton(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    color: Color = NinoColors.AccentText,
+    color: Color = ninoColors.AccentText,
 ) {
     androidx.compose.foundation.layout.Row(
         modifier

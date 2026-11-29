@@ -249,4 +249,37 @@ class LiveTranslationQueueTest {
         settle()
         assertTrue(r.shows.isEmpty())
     }
+
+    /**
+     * Çift altyazı (4.5.4, d8bc47f3/f6439ab9): aynı cümlenin biraz farklı (daha temiz) ikinci okuması yeniden çevrilir.
+     * Yeni satır diye giderse TV "eski satırları yukarıda tut" ile ilk çeviriyi %80 boyda yukarı iter: aynı cümle iki
+     * kez, farklı boylarda alt alta. İkinci çeviri öncekinin yerine geçmeli.
+     */
+    @Test fun cleanerRereadOfShownLineReplacesInsteadOfStacking() = run {
+        val r = Rig(this)
+        r.q.submit("Get in the car n0w, Lucia.")
+        r.clock.now = 800; r.q.tick(); settle()
+        assertEquals(1, r.shows.size)
+        assertEquals(false, r.shows[0].replacesPrevious)
+        r.clock.now = 1200
+        r.q.onReading("Get in the car now, Lucia.")
+        r.q.submit("Get in the car now, Lucia.")
+        settle()
+        assertEquals(listOf("Get in the car n0w, Lucia.", "Get in the car now, Lucia."), r.calls)
+        assertEquals(2, r.shows.size)
+        assertTrue("ikinci okuma yerine geçmeli", r.shows[1].replacesPrevious)
+    }
+
+    /** Başka bir cümle yine yeni satırdır (yığma bozulmaz). */
+    @Test fun differentLineAfterShownLineStillStacks() = run {
+        val r = Rig(this)
+        r.q.submit("We ride at dawn.")
+        settle()
+        r.clock.now = 1200
+        r.q.onReading("Bring the horses.")
+        r.q.submit("Bring the horses.")
+        settle()
+        assertEquals(2, r.shows.size)
+        assertEquals(false, r.shows[1].replacesPrevious)
+    }
 }

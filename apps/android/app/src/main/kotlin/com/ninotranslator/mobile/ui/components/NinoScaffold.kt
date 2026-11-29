@@ -22,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import com.ninotranslator.mobile.ui.theme.NinoDimens
+import com.ninotranslator.mobile.ui.theme.ninoColors
 import com.ninotranslator.mobile.ui.theme.ninoScreenBackground
 
 /**
@@ -42,7 +43,7 @@ fun NinoScreen(
     contentSpacing: Dp = NinoDimens.TileGap,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Box(modifier.fillMaxSize().ninoScreenBackground()) {
+    Box(modifier.fillMaxSize().ninoScreenBackground(ninoColors)) {
       Box(Modifier.fillMaxSize().safeDrawingPadding().imePadding(), contentAlignment = Alignment.TopCenter) {
         Column(
             Modifier

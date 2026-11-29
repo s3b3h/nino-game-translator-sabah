@@ -67,6 +67,9 @@ public class MainActivity extends Activity implements SubtitlePage.Host, GameScr
         }
         if (plan == showing) return;
         show(plan);
+        // Eski uygulama da kuruluysa altyazı iki kez çizilebilir: kumandayla açılışta kaldırılması sorulur. Masaüstünün
+        // sessiz açılışında (kullanıcı oyundayken) sorulmaz.
+        if (Intent.ACTION_MAIN.equals(intent.getAction())) OldApp.offerRemoval(this);
     }
 
     private void show(Startup.Plan plan) {

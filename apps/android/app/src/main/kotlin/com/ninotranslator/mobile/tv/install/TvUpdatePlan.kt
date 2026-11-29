@@ -22,7 +22,8 @@ sealed interface TvUpdateAction {
 /** Kartın o anki görünümü. */
 sealed interface TvUpdateCardPhase {
     data object Offer : TvUpdateCardPhase
-    data class Running(val step: TvInstallStep?) : TvUpdateCardPhase
+    /** [sent] / [total]: paketin TV'ye giden baytları (bilinmiyorsa 0). */
+    data class Running(val step: TvInstallStep?, val sent: Long = 0, val total: Long = 0) : TvUpdateCardPhase
     data class Done(val version: String, val alreadyInstalled: Boolean) : TvUpdateCardPhase
     /** [needsScreen]: kullanıcıdan bilgi gerekiyor, devamı kurulum ekranında. */
     data class Failed(val error: TvInstallException, val needsScreen: Boolean) : TvUpdateCardPhase
@@ -111,10 +112,10 @@ object TvUpdatePlan {
 
     /** Kartın görünümü; kurulum bu kartın TV'si için değilse [TvUpdateCardPhase.Offer]. */
     fun phase(cardHost: String, requestAddress: String?, running: Boolean, step: TvInstallStep?, result: TvInstallResult?,
-              error: TvInstallException?): TvUpdateCardPhase {
+              error: TvInstallException?, sent: Long = 0, total: Long = 0): TvUpdateCardPhase {
         if (requestAddress == null || hostOf(requestAddress) != cardHost) return TvUpdateCardPhase.Offer
         return when {
-            running -> TvUpdateCardPhase.Running(step)
+            running -> TvUpdateCardPhase.Running(step, sent, total)
             result != null -> TvUpdateCardPhase.Done(result.version, result.alreadyInstalled)
             error != null -> TvUpdateCardPhase.Failed(error, needsScreen(error))
             else -> TvUpdateCardPhase.Offer

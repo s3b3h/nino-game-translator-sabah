@@ -14,4 +14,6 @@ enum LegacyNames {
     static let folder = decode("Q291Y2hTdWJz")
     /// Eski iPhone/iPad uygulamasının Anahtar Zinciri hizmet adı.
     static let keychainService = decode("Y29tLmNvdWNoc3Vicy5pb3M=")
+    /// Eski Android TV uygulamasının paket kimliği (yenisi kurulunca TV'den kaldırılır; ikisi birden altyazı çiziyordu).
+    static let androidTVPackage = decode("Y29tLmNvdWNoc3Vicy50dg==")
 }

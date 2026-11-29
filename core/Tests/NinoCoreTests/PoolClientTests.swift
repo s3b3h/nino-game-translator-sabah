@@ -253,6 +253,32 @@ final class PackUpdaterTests: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: packs.appendingPathComponent("oyun.json.gz").path))
     }
 
+    func testLanguageAsksServerWithLangAndSkipsOtherLanguages() async throws {
+        let ar = TestGzip.make(libraryJSON(["format": 1, "id": "oyun", "lang": "ar",
+                                            "entries": [libraryKey("Stay low!"): "انخفض!"]]))
+        let tr = packData("Eğil!")
+        let lock = NSLock()
+        nonisolated(unsafe) var asked: [String] = []
+        let t = FakePoolTransport { r in
+            lock.lock(); asked.append(r.url!.absoluteString); lock.unlock()
+            let lang = URLComponents(url: r.url!, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "lang" }?.value
+            if r.url!.path == "/v1/packs" {
+                return (200, poolJSON(["packs": [
+                    ["id": "oyun", "title": "Oyun", "version": 1, "lang": lang ?? "tr",
+                     "sha256": PackUpdater.sha256(lang == "ar" ? ar : tr)],
+                    ["id": "baska", "title": "Başka", "version": 1, "lang": "tr", "sha256": PackUpdater.sha256(tr)]]]), [:])
+            }
+            return (200, lang == "ar" ? ar : tr, [:])
+        }
+        let u = PackUpdater(packsDirectory: packs, statusFile: status,
+                            configuration: PoolConfiguration(baseURL: poolTestServer, appVersion: "1.0"), transport: t,
+                            environment: clock.environment, language: "ar")
+        let r = await u.check()
+        XCTAssertEqual(r.downloaded, ["oyun"]) // Türkçe "baska" alınmaz
+        XCTAssertTrue(asked.allSatisfy { $0.contains("lang=ar") }, "\(asked)")
+        XCTAssertEqual(LegacyLibrary(directories: [packs]).exact("Stay low!")?.text, "انخفض!")
+    }
+
     func testBadChecksumKeepsOldAndRetries() async throws {
         let server = Server()
         let v1 = packData("Bir"), v2 = packData("İki")

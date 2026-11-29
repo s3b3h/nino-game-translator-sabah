@@ -275,6 +275,7 @@ final class FakeADBDevice: @unchecked Sendable {
             return "Packages:\r\n  Package [\(legacy)] (abc):\r\n    versionName=\(v)\r\n"
         }
         if cmd == "pidof \(legacy)" { return legacyRunning ? "999\n" : "" }
+        if cmd == "pm uninstall \(legacy)" { legacyVersion = nil; legacyRunning = false; return "Success\n" }
         if cmd.hasPrefix("monkey -p \(legacy)") { legacyRunning = true; return "Events injected: 1\n" }
         if cmd.hasPrefix("dumpsys package") {
             guard let v = installedVersion else { return "" }
@@ -555,6 +556,7 @@ final class TVHelperADBTests: XCTestCase {
             "shell:dumpsys package com.ninotranslator.tv",
             "exec:cmd package install -r -S 20000",
             "shell:appops set com.ninotranslator.tv SYSTEM_ALERT_WINDOW allow",
+            "shell:pm list packages \(TVApp.legacyAndroidPackage)",
             "shell:am start -n com.ninotranslator.tv/.MainActivity",
         ])
         // İkinci kez: anahtar dosyadan, TV onay sormaz; sürüm güncel → kurulmaz, uygulama zaten çalışıyor.
@@ -566,43 +568,42 @@ final class TVHelperADBTests: XCTestCase {
 
     // MARK: Sahadaki eski TV uygulaması
 
-    func testOnlyLegacyInstalledOpensLegacyWithoutInstalling() async throws {
+    /// Yalnız eski uygulama varken de yenisi kurulur, eskisi kaldırılır (çift altyazı / hiç kurulmama, 23 Kasım).
+    func testOnlyLegacyInstalledInstallsNewAndRemovesLegacy() async throws {
         let device = FakeADBDevice()
         device.legacyVersion = "0.5.1"
-        let (apk, _) = try writeAPK()
+        device.legacyRunning = true
+        let (apk, bytes) = try writeAPK()
         let legacy = TVApp.legacyAndroidPackage
         let (code, lines) = await runHelper(device, apk: apk, keepLegacy: true)
         XCTAssertEqual(code, 0)
-        XCTAssertEqual(parse(lines), [.approve, .legacy(version: "0.5.1")])
-        XCTAssertTrue(device.receivedAPK.isEmpty, "eski uygulama varken yenisi kendiliğinden kurulmaz")
+        XCTAssertEqual(parse(lines).last, .done(version: "0.7.0", installed: true))
+        XCTAssertEqual(device.receivedAPK, bytes)
         XCTAssertEqual(device.commandList, [
             "shell:dumpsys package com.ninotranslator.tv",
+            "exec:cmd package install -r -S 10000",
+            "shell:appops set com.ninotranslator.tv SYSTEM_ALERT_WINDOW allow",
             "shell:pm list packages \(legacy)",
             "shell:dumpsys package \(legacy)",
-            "shell:appops set \(legacy) SYSTEM_ALERT_WINDOW allow",
-            "shell:pidof \(legacy)",
-            "shell:monkey -p \(legacy) -c android.intent.category.LEANBACK_LAUNCHER 1",
+            "shell:pm uninstall \(legacy)",
+            "shell:am start -n com.ninotranslator.tv/.MainActivity",
         ])
-        XCTAssertTrue(device.legacyRunning)
-        XCTAssertFalse(device.commandList.contains { $0.contains("uninstall") })
-
-        // Kullanıcı yenisini istedi: eskinin yanına kurulur, eski kaldırılmaz, açılan yenisidir.
-        let (_, upgrade) = await runHelper(device, apk: apk, keepLegacy: false)
-        XCTAssertEqual(parse(upgrade).last, .done(version: "0.7.0", installed: true))
-        XCTAssertEqual(device.commandList.last, "shell:am start -n com.ninotranslator.tv/.MainActivity")
-        XCTAssertFalse(device.commandList.contains { $0.contains("uninstall") })
-        XCTAssertEqual(device.legacyVersion, "0.5.1")
+        XCTAssertNil(device.legacyVersion)
+        XCTAssertFalse(device.legacyRunning)
     }
 
-    func testBothInstalledOpensNew() async throws {
+    /// İkisi de kurulu ve yeni güncel: kurulmaz, eskisi kaldırılır, yenisi açılır.
+    func testBothInstalledRemovesLegacyAndOpensNew() async throws {
         let device = FakeADBDevice()
         device.installedVersion = "0.7.0"
         device.legacyVersion = "0.5.1"
         let (apk, _) = try writeAPK()
         let (_, lines) = await runHelper(device, apk: apk, keepLegacy: true)
         XCTAssertEqual(parse(lines).last, .done(version: "0.7.0", installed: false))
+        XCTAssertTrue(device.commandList.contains("shell:pm uninstall \(TVApp.legacyAndroidPackage)"))
+        XCTAssertNil(device.legacyVersion)
+        XCTAssertEqual(device.installedVersion, "0.7.0", "yeni uygulama kaldırılmaz")
         XCTAssertEqual(device.commandList.last, "shell:am start -n com.ninotranslator.tv/.MainActivity")
-        XCTAssertFalse(device.commandList.contains { $0.contains(TVApp.legacyAndroidPackage) })
     }
 
     func testNeitherInstalledInstallsNew() async throws {
@@ -611,6 +612,7 @@ final class TVHelperADBTests: XCTestCase {
         let (_, lines) = await runHelper(device, apk: apk, keepLegacy: true)
         XCTAssertEqual(parse(lines).last, .done(version: "0.7.0", installed: true))
         XCTAssertTrue(device.commandList.contains("shell:pm list packages \(TVApp.legacyAndroidPackage)"))
+        XCTAssertFalse(device.commandList.contains { $0.contains("uninstall") })
         XCTAssertFalse(device.commandList.contains { $0.hasPrefix("shell:monkey") })
     }
 
@@ -642,6 +644,7 @@ final class TVHelperADBTests: XCTestCase {
         XCTAssertEqual(device.commandList, [
             "shell:dumpsys package com.ninotranslator.tv",
             "shell:appops set com.ninotranslator.tv SYSTEM_ALERT_WINDOW allow",
+            "shell:pm list packages \(TVApp.legacyAndroidPackage)",
             "shell:pidof com.ninotranslator.tv",
             "shell:am start -n com.ninotranslator.tv/.MainActivity",
         ])

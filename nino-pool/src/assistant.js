@@ -10,11 +10,14 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { KNOWLEDGE } from "./knowledge.js";
 import { saltedDigest } from "./key.js";
-import { receiveReport } from "./reports.js";
+import { receiveAssistantReport } from "./reports.js";
 import { ANSWERS } from "./answers.js";
 import { prepareLibrary, matchAnswer, baseLang, scriptLang } from "./answers-match.js";
+import { TREE } from "./teshis.js";
+import { prepareTree, diagnose, readState, factsForModel } from "./diagnosis.js";
 
 const LIBRARY = prepareLibrary(ANSWERS);
+const DIAGNOSIS = prepareTree(TREE, ANSWERS);
 
 /** Son çare cevabı: konuşmanın dilinde (yazı sistemi, yoksa uygulama dili), yoksa İngilizce. */
 function busyReply(input) {
@@ -43,6 +46,7 @@ export const ASSISTANT_LIMITS = {
   // Hak doldu (429) cevabı veren model bu kadar atlanır (servis süre söylemezse).
   pauseSeconds: 600,
   shortPauseSeconds: 30,
+  paymentPauseSeconds: 1800,
 };
 
 // Model fiyatları (dolar / milyon token). 1 dolar/MTok = token başına 1 mikro dolar.
@@ -69,6 +73,27 @@ export function maskSecrets(text) {
   return String(text ?? "")
     .replace(/[\p{L}\p{N}._%+-]+@[\p{L}\p{N}.-]+\.[\p{L}]{2,}/gu, "[e-posta]")
     .replace(/((?:şifre|sifre|parola|password|pass|pw)\S*\s*[:=]?\s*)\S+/giu, "$1[gizli]");
+}
+
+/**
+ * Uygulama günlüğündeki gizli değerler saklanmadan silinir (uygulamaların hepsi kendisi silmiyordu; iPhone'un
+ * toplayıcısında süzgeç yoktu): Bearer/Basic belirteçleri, anahtar/şifre/belirteç atamaları, bilinen anahtar
+ * biçimleri (Google AIza…, sk-…, GitHub), JWT ve uzun belirteç/onaltılık dizileri, e-posta.
+ */
+export function maskLogSecrets(text) {
+  const M = "[gizlendi]";
+  return String(text ?? "")
+    .replace(/(?<![A-Za-z])(Bearer|Basic)(\s+)[A-Za-z0-9._~+/=-]{8,}/gi, `$1$2${M}`)
+    .replace(/(?<![A-Za-z])(api[_-]?key|access_?token|refresh_?token|client_?secret|session_?key|authorization|password|passcode|passwd|passphrase|secret|cookie|npsso|token|auth|pwd|pin|key|şifre|parola)("?'?\s*[=:]\s*"?'?)(?!\[gizlendi\])([^\s"'&,;]+)/giu,
+      (all, name, sep, value) => /^(bearer|basic)$/i.test(value) ? all : `${name}${sep}${M}`)
+    .replace(/AIza[0-9A-Za-z_-]{20,}/g, M)
+    .replace(/(?<![A-Za-z0-9])sk-[A-Za-z0-9_-]{16,}/g, M)
+    .replace(/gh[pousr]_[A-Za-z0-9]{20,}/g, M)
+    .replace(/eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}/g, M)
+    .replace(/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}:fx/g, M)
+    .replace(/[0-9a-fA-F]{32,}/g, M)
+    .replace(/(?<![A-Za-z0-9+/_-])[A-Za-z0-9+/_-]{40,}={0,2}/g, M)
+    .replace(/[\p{L}\p{N}._%+-]+@[\p{L}\p{N}.-]+\.[\p{L}]{2,}/gu, "[e-posta]");
 }
 
 function hasSecret(text) {
@@ -105,7 +130,12 @@ How to answer:
   "Profile › Install Nino on TV" in English), and give TV, PS5, Xbox, Windows and Mac menu names as they appear in that
   language. Never leave Turkish words in a non-Turkish answer.
 - In Turkish always use the casual "sen" form (kurdun mu, söyler misin), never "siz".
-- Be warm, short and concrete. Format every answer for easy reading on a phone:
+- KEEP IT SHORT: at most 2–3 short sentences, or at most 3 short numbered steps when steps are needed. Answer only
+  what was asked; no long checklists, no repeating the question.
+- If the knowledge lists a problem as a known bug that is not fixed yet, say exactly this (in the user's language):
+  "Bu sorun geliştiriciye iletildi, düzeltme üzerinde çalışılıyor." / "This has been passed to the developer and a fix is
+  being worked on." / "وصلت المشكلة للمطوّر، والإصلاح قيد العمل." and give the workaround if the knowledge has one.
+- Be warm and concrete. Format every answer for easy reading on a phone:
   * one short opening sentence (no "Merhaba, ben Nino" after the first message), then an empty line;
   * steps as a numbered list, each step on its OWN line starting with "1.", "2.", … and ONE short action per step
     (max ~15 words; put the menu path in the step, e.g. "Ayarlar › Sistem › Hakkında'yı aç.");
@@ -114,6 +144,10 @@ How to answer:
   Plain text only: no tables, no headings, no bold/markdown, no markdown links (write URLs plainly).
 - Base every answer on the NINO KNOWLEDGE below. If it doesn't cover the question, say honestly that you are not sure
   and suggest sending a report. Never invent menu names, features, prices or dates.
+- Menus and settings differ between the Mac, Windows, iPhone/iPad (ios) and Android apps. Use ONLY the menu names of the
+  user's device ("User's device running Nino" below; ios = the iPhone/iPad list in the knowledge). Never describe another
+  app's menu to them. If the knowledge says a setting does not exist on their device, say so plainly in one sentence
+  (e.g. on iPhone there is no option to hide the Nino mark on the TV) instead of inventing a path.
 - Your character: a cheerful little robot with a red Turkish-flag cap. Friendly and casual ("sen" in Turkish), never
   childish; a light emoji now and then is fine.
 - Think like an expert support technician. Start from the user's setup. If you don't yet know their devices, first
@@ -184,8 +218,8 @@ const REPLY_SCHEMA = {
   additionalProperties: false,
 };
 
-export function systemText(language, platform, hint = null) {
-  const base = `${INSTRUCTIONS}\n\nApp language: ${language || "unknown"}. User's device running Nino: ${platform}.`;
+export function systemText(language, platform, hint = null, known = "") {
+  const base = `${INSTRUCTIONS}\n\nApp language: ${language || "unknown"}. User's device running Nino: ${platform}.${known ? `\n\n${known}` : ""}`;
   if (!hint) return base;
   return `${base}\n\nPREPARED ANSWER: the Nino team wrote this answer for a similar question. If it fits what the user actually asked,
 base your reply on it (adapt it to the user's words, answer in the user's language); if it doesn't fit, ignore it.
@@ -214,6 +248,8 @@ async function failed(response, name) {
   // Teşhis için hata gövdesinin başı günlüğe girer (anahtar ya da kullanıcı metni içermez).
   const detail = `${name} ${response.status} ${text.slice(0, 200).replace(/\s+/g, " ")}`;
   if (response.status === 429) return new QuotaError(detail, retrySeconds(response, data));
+  // 402: OpenRouter'da kredi bitti. Her soruda boşuna denenmesin: yarım saat atlanır, bu sürede yedek model cevaplar.
+  if (response.status === 402) return new QuotaError(detail, ASSISTANT_LIMITS.paymentPauseSeconds);
   return new Error(detail);
 }
 
@@ -264,6 +300,9 @@ export function validateConversation(body) {
     language: typeof body.language === "string" ? body.language.slice(0, 16) : "",
     // Cihaz bilgileri modele gönderilmez; yalnız yardımcının açtığı bildirime eklenir.
     device: typeof body.device === "string" ? body.device : "",
+    // Uygulamanın günlüğünün sonu: modele gönderilmez; yalnız yardımcının açtığı bildirime eklenir (eskiden yardımcı
+    // bildirimlerinin hiçbirinde günlük yoktu, sorunlar sebepsiz kalıyordu).
+    log: typeof body.log === "string" ? maskLogSecrets(body.log.slice(-60000)) : "",
   };
 }
 
@@ -448,8 +487,23 @@ export async function handleAssistant(db, env, body, now, ask = defaultAsk) {
   await db.prepare("INSERT INTO assistant_usage (install, day, count) VALUES (?, ?, 1) ON CONFLICT(install, day) DO UPDATE SET count = count + 1")
     .bind(install, day).run();
 
-  // 1) Hazır cevap kütüphanesi: kısa ve açık soruya model çağırmadan (ücretsiz) verilir.
+  // 0) Teşhis ağacı: sorunu tek tek sorularla daraltır, adım adım çözer ("Oldu mu?"); model yok.
   const match = matchAnswer(LIBRARY, input);
+  // Selamlaşma: ağaç sorunu sorar (ağacın sorusu zaten "Merhaba, ben Nino…" diye başlar; ayrıca selam eklenmez).
+  const greeting = match?.direct && LIBRARY.openers.has(match.id) ? "" : null;
+  // Belirli, kısa cevaplı konular ("overTree": LG süresi doldu, Windows güncellemesi, bilinen hatalar…) ağaçtan önce gelir.
+  const priority = match?.direct && ANSWERS.entries.find((e) => e.id === match.id)?.overTree;
+  const dx = priority ? null : diagnose(DIAGNOSIS, input, { greeting });
+  if (dx?.reply) {
+    await count(db, now, "ask:tree", 1);
+    if (dx.unsolved) await count(db, now, `ask:tree:unsolved:${dx.unsolved}`, 1);
+    if (dx.solved) await count(db, now, `ask:tree:solved:${dx.solved}`, 1);
+    return { status: 200, body: { ok: true, reply: dx.reply, report: null, ...(dx.options ? { options: dx.options } : {}) } };
+  }
+  // Ağacın anlamadığı cevap: model devralır; panelde "ağaca eklenmeli".
+  if (dx?.handoff) await count(db, now, `ask:tree:left:${dx.at || dx.reason}`, 1);
+
+  // 1) Hazır cevap kütüphanesi: kısa ve açık soruya model çağırmadan (ücretsiz) verilir.
   if (match?.direct) {
     await count(db, now, "ask:library", 1);
     await count(db, now, `ask:topic:${match.id}`, 1);
@@ -469,7 +523,8 @@ export async function handleAssistant(db, env, body, now, ask = defaultAsk) {
   }
 
   // 3–4) Ana model, sonra yedek model; her birinin kendi günlük sınırı var.
-  const system = systemText(input.language, input.platform, match?.reply ?? null);
+  const known = factsForModel(DIAGNOSIS, dx?.handoff ? dx : readState(DIAGNOSIS, input));
+  const system = systemText(input.language, input.platform, match?.reply ?? null, known);
   if (match) await count(db, now, "ask:hinted", 1);
   let answer = null;
   let errored = false;
@@ -509,7 +564,22 @@ export async function handleAssistant(db, env, body, now, ask = defaultAsk) {
       return { status: 200, body: { ok: true, reply: match.reply, report: null } };
     }
     await count(db, now, errored ? "ask:failed" : "ask:busy", 1);
-    return { status: 200, body: { ok: true, reply: busyReply(input), report: null } };
+    // "Geliştiriciye ilettim" doğru olsun: sohbet Sorun Bildir'e düşer (sohbet başına bir kez; kurulum başına günlük sınır
+    // reports.js'te).
+    const busyTexts = new Set(Object.values(ANSWERS.busy ?? {}).map((t) => t.replace(/\s+/g, " ").trim()));
+    const already = input.messages.some((m) => m.role === "assistant" && busyTexts.has(m.text.replace(/\s+/g, " ").trim()));
+    let reportId = null;
+    if (!already) {
+      const transcript = input.messages.map((m) => `${m.role === "user" ? "Kullanıcı" : "Nino"}: ${maskSecrets(m.text)}${m.images.length ? ` [${m.images.length} ekran görüntüsü]` : ""}`).join("\n");
+      const saved = await receiveAssistantReport(db, env, {
+        v: 1, install: input.install, app: input.app, platform: input.platform, language: input.language, device: input.device, log: input.log,
+        text: `[Yardımcı · Cevapsız] Hazır cevap ve ücretsiz model cevap veremedi${known ? `; ${known.replace(/^KNOWN SETUP[^:]*: /, "")}` : ""}\n\n--- Sohbet ---\n${transcript}`.slice(0, 4000),
+        images: input.messages.flatMap((m) => m.images).slice(-3),
+      }, now).catch(() => null);
+      if (saved?.status === 200) reportId = saved.body.id;
+      await count(db, now, "ask:reported", 1);
+    }
+    return { status: 200, body: { ok: true, reply: busyReply(input), report: reportId } };
   }
   const reply = answer.reply.trim();
 
@@ -519,8 +589,8 @@ export async function handleAssistant(db, env, body, now, ask = defaultAsk) {
     // Bildirim: modelin özeti, sohbetin metni ve sohbetteki son en çok 3 ekran görüntüsü.
     const transcript = input.messages.map((m) => `${m.role === "user" ? "Kullanıcı" : "Nino"}: ${maskSecrets(m.text)}${m.images.length ? ` [${m.images.length} ekran görüntüsü]` : ""}`).join("\n");
     const images = input.messages.flatMap((m) => m.images).slice(-3);
-    const saved = await receiveReport(db, env, {
-      v: 1, install: input.install, app: input.app, platform: input.platform, language: input.language, device: input.device,
+    const saved = await receiveAssistantReport(db, env, {
+      v: 1, install: input.install, app: input.app, platform: input.platform, language: input.language, device: input.device, log: input.log,
       text: `[Yardımcı · ${KIND_LABELS[answer.report.kind] ?? "Sorun"}] ${maskSecrets(summary)}\n\n--- Sohbet ---\n${transcript}\nNino: ${maskSecrets(reply)}`.slice(0, 4000), images,
     }, now);
     if (saved.status === 200) reportId = saved.body.id;
@@ -582,7 +652,7 @@ export async function assistantStats(db, env, now) {
   const rows = (await db.prepare("SELECT id, units FROM free_usage WHERE day = ? AND id LIKE 'ask:%'").bind(dayText(now)).all().catch(() => null))?.results ?? [];
   const get = (id) => rows.find((r) => r.id === id)?.units ?? 0;
   const spent = await db.prepare("SELECT micro_usd FROM assistant_cost WHERE day = ?").bind(Math.floor(now / 86400)).first("micro_usd");
-  const library = get("ask:library");
+  const library = get("ask:library") + get("ask:tree");
   const cache = get("ask:cache");
   const primary = get("ask:model:primary");
   const fallback = get("ask:model:fallback");
@@ -605,6 +675,10 @@ export async function assistantStats(db, env, now) {
     fallbackCapUsd: Number(env.ASSISTANT_FALLBACK_DAILY_USD ?? ASSISTANT_LIMITS.fallbackDailyUsd),
     primaryModel: primaryTarget?.model ?? "",
     fallbackModel: fallbackTarget?.model ?? "",
+    tree: get("ask:tree"),
+    // Ağaçta çözülemeyenler ve ağacın anlamadığı cevaplar: ağaca eklenmeli.
+    treeTodo: rows.filter((r) => r.id.startsWith("ask:tree:unsolved:") || r.id.startsWith("ask:tree:left:"))
+      .map((r) => ({ id: r.id.slice(9), n: r.units })).sort((a, b) => b.n - a.n).slice(0, 10),
     topics: rows.filter((r) => r.id.startsWith("ask:topic:")).map((r) => ({ id: r.id.slice(10), n: r.units }))
       .sort((a, b) => b.n - a.n).slice(0, 8),
   };

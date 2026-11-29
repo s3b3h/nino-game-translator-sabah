@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Gelen parçanın biçim ve boyut denetimi. Tek bir bozuk satır parçanın geri kalanını düşürmez: satırlar tek tek
 // kabul ya da ret edilir; yalnız parçanın kendisi bozuksa (kimlik yok, çok büyük) bütün istek reddedilir.
-import { canonicalGame } from "./games.js";
 
 export const LIMITS = Object.freeze({
   maxBodyBytes: 512 * 1024,
@@ -57,7 +56,7 @@ export function checkLine(line, now) {
     if (typeof line.game !== "string" || line.game.length > LIMITS.maxGameLength || !GAME.test(line.game)) {
       return { reject: "bad_game" };
     }
-    game = canonicalGame(line.game);
+    game = line.game;
   }
 
   let session = null;

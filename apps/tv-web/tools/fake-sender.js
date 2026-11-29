@@ -60,6 +60,8 @@ function start(port, options = {}) {
   const streams = new Set();
   const received = [];
   const name = options.name || 'Sahte Mac';
+  // Gönderici durumu (protokol "Gönderici durumu"): etkin = bu TV için çeviri yapıyor. setActive() ile değişir.
+  let active = options.active !== false;
 
   function sendAll(message) {
     const text = JSON.stringify(Object.assign({ app: 'nino' }, message));
@@ -76,12 +78,13 @@ function start(port, options = {}) {
     res.setHeader('Access-Control-Allow-Origin', '*');
     if (url.pathname === '/nino/info') {
       res.setHeader('Content-Type', 'application/json');
-      return res.end(JSON.stringify({ app: 'nino', type: 'info', version: 1, versions: [1], name, id: 'sahte', role: 'sender' }));
+      return res.end(JSON.stringify({ app: 'nino', type: 'info', version: 1, versions: [1], name, id: 'sahte', role: 'sender', active }));
     }
-    if (url.pathname === '/hello') return res.end('nino');
+    if (url.pathname === '/hello') return res.end(JSON.stringify({ app: 'nino', active }));
     if (url.pathname === '/events') {
       res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive' });
       res.write(': merhaba\n\n');
+      if (!active) res.write('event: state\ndata: ' + JSON.stringify({ active: false }) + '\n\n');
       streams.add(res);
       connections++;
       const ping = setInterval(() => { if (!res.muted) res.write('event: ping\ndata: {}\n\n'); }, options.legacyPingMs || 15000);
@@ -108,7 +111,10 @@ function start(port, options = {}) {
     socket.on('data', reader((text) => {
       const msg = JSON.parse(text);
       received.push(msg);
-      if (msg.type === 'welcome') socket.ready = true;
+      if (msg.type === 'welcome') {
+        socket.ready = true;
+        if (!active) socket.write(frame(JSON.stringify({ app: 'nino', type: 'state', active: false })));
+      }
     }, () => socket.end()));
     socket.on('close', () => sockets.delete(socket));
     socket.on('error', () => sockets.delete(socket));
@@ -120,7 +126,7 @@ function start(port, options = {}) {
       socket.on('close', () => clearInterval(timer));
     }
     if (options.noHello) return;
-    socket.write(frame(JSON.stringify({ app: 'nino', type: 'hello', version: options.version || 1, device: 'Mac', client: 'nino-sahte/1' })));
+    socket.write(frame(JSON.stringify({ app: 'nino', type: 'hello', version: options.version || 1, device: 'Mac', client: 'nino-sahte/1', active })));
   });
 
   return new Promise((resolve, reject) => { server.once('error', reject); server.listen(port, () => resolve({
@@ -129,6 +135,7 @@ function start(port, options = {}) {
     received,
     clients: () => sockets.size + streams.size,
     connections: () => connections,
+    setActive: (yes) => { active = yes; sendAll({ type: 'state', active: yes }); },
     mute: () => { for (const x of sockets) x.muted = true; for (const x of streams) x.muted = true; },
     close: () => new Promise((r) => {
       for (const s of sockets) s.destroy();

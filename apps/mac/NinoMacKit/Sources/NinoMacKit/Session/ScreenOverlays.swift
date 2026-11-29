@@ -46,6 +46,8 @@ public actor ScreenOverlays {
     private let onEvent: @Sendable (OverlayEvent) -> Void
 
     private var board = GameReading.ElementsBoard()
+    /// Altyazının ikinci kez ekran öğesi olarak çizilmemesi için son altyazılar ve öğelerin İngilizce kaynağı.
+    private var echoGuard = EchoGuard()
     /// TV'ye giden liste (NinoCore `ScreenItemSender`): değişince gönderir, ekranda duran listeyi `layerDurationMs`
     /// dolmadan yeniler, harita kartını tek kaçırmada kaldırmaz (oyun-okuma.md "Ekran öğesi gönderici").
     private var sender = GameReading.ScreenItemSender()
@@ -90,7 +92,7 @@ public actor ScreenOverlays {
         self.options = options
         self.onEvent = onEvent
         self.map = GameReading.MapCardWatcher(translator: translator, clock: clock)
-        self.extra = GameReading.ExtraAreaReader(ocr: GameReading.OCR(reader: textReader),
+        self.extra = GameReading.ExtraAreaReader(ocr: GameReading.OCR(reader: GameReading.LabeledTextReader(base: textReader, label: "köşe")),
                                                  translator: translator, clock: clock)
         self.topLeft = GameReading.CornerTracker(place: .topLeft, isTargetLanguage: options.isTargetLanguage)
         self.quest = GameReading.CornerTracker(place: .questStrip, isTargetLanguage: options.isTargetLanguage)
@@ -154,9 +156,10 @@ public actor ScreenOverlays {
         var hintLines: [GameReading.Line] = []
         var card: GameReading.Cards.Card?
         var call: GameReading.Cards.Call?
+        let subtitleSeen = echoGuard.noteSubtitles(events, now: now)
         for e in events {
             switch e {
-            case let .hints(lines): hintLines += lines
+            case let .hints(lines): hintLines += lines.filter { !echoGuard.echoes($0.text, now: now) }
             case let .messageCard(c): card = c
             case let .callCard(c): call = c
             case .menuOpened: await phone?.noteMenu(at: now)
@@ -165,7 +168,9 @@ public actor ScreenOverlays {
         }
         let menuOpen = await reader.menuOpen
         let questLine = await reader.questLine
-        var changed = false
+        // Öğe altyazıdan önce okunup çevrilmiş olabilir: altyazı gelince yankısı kalkar.
+        var changed = subtitleSeen && dropEchoes(now: now)
+        if let c = card, echoGuard.echoes(c.body, now: now) { card = nil }
 
         // Tuş ipuçları (§13).
         let (next, removed) = hints.observe(hintLines, questLine: questLine, menuOpen: menuOpen)
@@ -303,11 +308,12 @@ public actor ScreenOverlays {
             board.remove(kind: kind, id: id)
             if place == .questStrip { questShown = nil }
             return true
-        case let .show(_, remembered):
+        case let .show(source, remembered):
             let translation = withIcons(remembered, icons: icons)
             if place == .questStrip { return setQuest(lines: lines, translation: translation, icons: icons) }
-            guard let e = Self.cornerElement(place, lines: lines, translation: translation, icons: icons) else { return false }
-            board.set(e)
+            guard !echoGuard.echoes(source, now: now),
+                  let e = Self.cornerElement(place, lines: lines, translation: translation, icons: icons) else { return false }
+            setElement(e, source: source)
             return true
         case let .translate(source):
             let gen = generation
@@ -342,8 +348,9 @@ public actor ScreenOverlays {
             if setQuest(lines: lines, translation: translation, icons: icons) { await publish() }
             return
         }
-        guard let e = Self.cornerElement(place, lines: lines, translation: translation, icons: icons) else { return }
-        board.set(e)
+        guard !echoGuard.echoes(source, now: clock.nowMs),
+              let e = Self.cornerElement(place, lines: lines, translation: translation, icons: icons) else { return }
+        setElement(e, source: source)
         await publish()
     }
 
@@ -360,8 +367,10 @@ public actor ScreenOverlays {
                 translateAccent(phrase)
             }
         }
-        guard let e = Self.cornerElement(.questStrip, lines: lines, translation: text, icons: icons) else { return false }
-        board.set(e)
+        let source = lines.map(\.text).joined(separator: "\n")
+        guard !echoGuard.echoes(source, now: clock.nowMs),
+              let e = Self.cornerElement(.questStrip, lines: lines, translation: text, icons: icons) else { return false }
+        setElement(e, source: source)
         return true
     }
 
@@ -424,7 +433,8 @@ public actor ScreenOverlays {
         }
         let used = Set(IconPlaceholders.ids(in: e.text))
         e.icons = icons.filter { used.contains($0.id) }
-        board.set(e)
+        guard !echoGuard.echoes(line.text, now: clock.nowMs) else { return }
+        setElement(e, source: line.text)
         await publish()
     }
 
@@ -442,9 +452,25 @@ public actor ScreenOverlays {
         cardTranslating = false
         guard gen == generation, let translation, !translation.isEmpty else { return }
         cards.translated(name: card.name, message: body, translation: translation)
-        guard let e = GameReading.Cards.layout(card, translation: translation) else { return }
-        board.set(e)
+        guard !echoGuard.echoes(body, now: clock.nowMs),
+              let e = GameReading.Cards.layout(card, translation: translation) else { return }
+        setElement(e, source: body)
         await publish()
+    }
+
+    // MARK: Altyazı yankısı
+
+    /// Okunan yazıdan gelen öğe (köşe, görev şeridi, ipucu, mesaj kartı, bildirim) kaynağıyla birlikte konur.
+    private func setElement(_ e: GameReading.ScreenElement, source: String) {
+        board.set(e)
+        echoGuard.record(e, source: source)
+    }
+
+    /// Altyazının aynısını taşıyan öğeler kalkar; değişiklik olduysa `true`.
+    private func dropEchoes(now: Int) -> Bool {
+        let gone = echoGuard.echoed(in: board.list, now: now)
+        for e in gone { board.remove(kind: e.kind, id: e.id) }
+        return !gone.isEmpty
     }
 
     // MARK: Telefon ve harita
@@ -474,16 +500,23 @@ public actor ScreenOverlays {
 
     /// Sağ üst bildirimi çevirir ve yazının üstüne koyar; menü açıkken (menü çevrilmez) ya da bildirim gidince kalkar.
     private func observeNotice(_ lines: [GameReading.Line], menuOpen: Bool, now: Int) async {
-        let notice = menuOpen ? nil : GameReading.Corners.topRightNotice(lines)
+        var lines = lines
+        // Telefonun içindeki mesaj balonu bildirim sayılmaz (29 Kasım 03:31: "Never been." balonu "Hiç olmamış." diye
+        // telefonun üstüne ayrıca basıldı). Telefon panelde gösteriliyorsa sağ üstte bildirim aranmaz.
+        if let box = await phone?.phoneBox(withinMs: 3_000) {
+            lines = lines.filter { l in l.box.map { !box.contains(x: $0.midX, y: ($0.top + $0.bottom) / 2) } ?? true }
+        }
+        let phoneShown = board.elements.values.contains { $0.kind == .phone }
+        let notice = menuOpen || phoneShown ? nil : GameReading.Corners.topRightNotice(lines)
         // `menuOpen: true`: iki okuma arası ~4,5 sn; bildirim tek görülüşte çevrilir, bir ıskada kalkar.
         switch topRight.observe(notice?.text, menuOpen: true, now: now) {
         case .none: return
         case .remove:
             board.remove(kind: .corner, id: "top-right")
             await publish()
-        case let .show(_, translation):
-            guard let box = notice?.box else { return }
-            board.set(GameReading.Corners.topRightElement(box: box, translation: translation))
+        case let .show(source, translation):
+            guard let box = notice?.box, !echoGuard.echoes(source, now: now) else { return }
+            setElement(GameReading.Corners.topRightElement(box: box, translation: translation), source: source)
             await publish()
         case let .translate(source):
             guard let box = notice?.box else { return }
@@ -498,8 +531,8 @@ public actor ScreenOverlays {
     private func noticeTranslated(source: String, box: GameReading.Box, translation: String?, generation gen: Int) async {
         guard gen == generation, let translation, !translation.isEmpty else { return }
         topRight.translated(source: source, translation: translation)
-        guard topRight.shownSource == source, !(await reader.menuOpen) else { return }
-        board.set(GameReading.Corners.topRightElement(box: box, translation: translation))
+        guard topRight.shownSource == source, !(await reader.menuOpen), !echoGuard.echoes(source, now: clock.nowMs) else { return }
+        setElement(GameReading.Corners.topRightElement(box: box, translation: translation), source: source)
         await publish()
     }
 
@@ -618,6 +651,7 @@ public actor ScreenOverlays {
         let hadElements = sender.reset() != nil
         let hadRegions = !regions.isEmpty
         board.clear()
+        echoGuard = EchoGuard()
         topLeft = GameReading.CornerTracker(place: .topLeft, isTargetLanguage: options.isTargetLanguage)
         quest = GameReading.CornerTracker(place: .questStrip, isTargetLanguage: options.isTargetLanguage)
         topRight = GameReading.CornerTracker(place: .menuSearch, isTargetLanguage: options.isTargetLanguage)

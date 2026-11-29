@@ -82,6 +82,17 @@ public class WireBasicsTest {
         assertEquals("{\"type\":\"screen\",\"items\":[{\"text\":\"⟦T1⟧ Aç\",\"icons\":" + icons + "}]}", Json.write(screen.fields()));
     }
 
+    @Test
+    public void apostrophesSurviveTheTripToThePage() throws Exception {
+        // Kesme işaretleri (düz ve kıvrık) uygulamadan sayfaya giden JSON'da aynen kalır ("Ape'i" "apei" olmamalı).
+        String text = "Ape'i al, Lucia’nın \\\"evi\\\" orada";
+        Wire.Subtitle s = Wire.Subtitle.from(Wire.decode("{\"app\":\"nino\",\"type\":\"show\",\"id\":1,\"text\":\"" + text + "\"}"));
+        assertEquals("Ape'i al, Lucia’nın \"evi\" orada", s.text);
+        String json = Json.write(s.toMap());
+        assertTrue(json.contains("Ape'i al, Lucia’nın \\\"evi\\\" orada"));
+        assertEquals(s.text, ((java.util.Map<?, ?>) Json.parse(json)).get("text"));
+    }
+
     @Test(expected = Wire.Malformed.class)
     public void otherAppsAreRefused() throws Exception {
         Wire.decode("{\"app\":\"other\",\"type\":\"show\"}");

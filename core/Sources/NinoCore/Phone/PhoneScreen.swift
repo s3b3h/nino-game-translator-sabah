@@ -154,7 +154,8 @@ extension GameReading {
                 let b = l.box!
                 guard b.top < strip || b.top <= minTop + 0.002 else { continue }
                 let t = l.text.trimmingCharacters(in: .whitespaces)
-                guard isHeaderName(t), !isNavButton(t) else { continue }
+                // Sistem satırı (`🔒 Messages encrypted`, kilit `&` okunur) başlık değildir (23 Kasım 01:07).
+                guard isHeaderName(t), !isNavButton(t), !isStatus(t) else { continue }
                 guard abs(b.midX - phone.mid(at: b.midY)) < phone.screenWidth * 0.12 else { continue }
                 let indent = phone.indent(b)
                 let hasPreview = ls.contains { o in

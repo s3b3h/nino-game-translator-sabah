@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Nino paneli (GET /panel). Sayfa veri içermez; anahtarla /v1/stats'tan çeker, 15 saniyede bir yeniler.
+// Nino paneli (GET /panel). Sayfa veri içermez; anahtarla /v1/stats'tan çeker, dakikada bir yeniler (sekme görünmüyorken yenilemez).
 // "Sağlık" bölümü (ölçüm: hata ve hız) /v1/events/stats'tan dakikada bir çekilir.
 // Dikkat: sayfa bir şablon dizgisinin içinde durur; içinde ters eğik çizgi, ters tırnak ya da dolar-süslü parantez
 // kullanma. Grafikler elle çizilen satır içi SVG'dir (CSP dışarıdan hiçbir şey yüklemeye izin vermez).
@@ -141,7 +141,7 @@ header .grow{flex:1;min-width:0}
 <div class="msg" id="gateMsg" role="alert"></div><button id="go" class="btn primary" type="button">Aç</button></div></div>
 
 <main id="app" hidden>
-<header><div class="logo" aria-hidden="true">N</div><div class="grow"><h1>Nino Panel</h1><div class="sub" id="when">Canlı · 15 saniyede bir yenilenir</div></div>
+<header><div class="logo" aria-hidden="true">N</div><div class="grow"><h1>Nino Panel</h1><div class="sub" id="when">Canlı · dakikada bir yenilenir</div></div>
 <button id="out" class="btn" type="button">Çıkış</button></header>
 
 <h2 class="sec">Canlı</h2>
@@ -218,7 +218,7 @@ header .grow{flex:1;min-width:0}
 <h2 class="sec">Destek</h2>
 <section class="cols">
  <div class="card"><div class="k">Sorun bildirimi</div><div class="v" id="rep">–</div><div class="s" id="repNew"></div><a class="btn" href="/reports">Bildirimleri aç</a></div>
- <div class="card"><div class="k">Nino'ya Sor (bugün)</div><div class="v" id="ask">–</div><div class="s" id="askCost"></div><div class="s" id="askMix"></div><div class="s" id="askModels"></div><div class="s" id="askSpend"></div></div>
+ <div class="card"><div class="k">Nino'ya Sor (bugün)</div><div class="v" id="ask">–</div><div class="s" id="askCost"></div><div class="s" id="askMix"></div><div class="s" id="askModels"></div><div class="s" id="askSpend"></div><div class="s" id="askTree"></div></div>
 </section>
 <h2 class="sec">Sağlık <span class="seg" role="group" aria-label="Zaman aralığı"><button type="button" data-days="1" aria-pressed="false">Bugün</button><button type="button" data-days="7" aria-pressed="true">7 gün</button><button type="button" data-days="30" aria-pressed="false">30 gün</button></span></h2>
 <section class="stack" id="health">
@@ -428,7 +428,7 @@ function renderLive(p){
  var plats=arr(p.byPlatform);
  $('nowPlat').innerHTML=plats.length?plats.map(function(x){return '<span class="chip">'+platName(x.platform)+' · '+fmt(x.n)+'</span>'}).join(''):'<span class="chip">Şu an kimse oynamıyor</span>';
  var games=arr(p.games);
- $('games').innerHTML=games.length?games.map(function(g){return '<div><span>'+esc(g.name||g.game||'Oyun bilinmiyor')+'</span><b>'+fmt(g.n)+'</b></div>'}).join(''):'<div><span>Şu an oynanan oyun yok</span></div>';
+ $('games').innerHTML=games.length?games.map(function(g){return '<div><span>'+esc(g.game||'Oyun bilinmiyor')+'</span><b>'+fmt(g.n)+'</b></div>'}).join(''):'<div><span>Şu an oynanan oyun yok</span></div>';
  var pk=p.peak;
  if(!pk||typeof pk!=='object'){set('pkToday','–');set('pkWeek','–');set('pkAll','–');set('pkWhen','Geçmiş kaydı henüz yok.');set('pkSince','');return}
  set('pkToday',fmt(pk.today));set('pkWeek',fmt(pk.week));set('pkAll',fmt(pk.allTime));
@@ -503,6 +503,7 @@ function renderSupport(d,s){
  var a=obj(d.assistant);set('ask',fmt(a.questionsToday)+' soru');set('askCost','Harcama '+usd(s.assistantToday));
  set('askMix','Hazır cevap: %'+Math.round(num(a.readyRate)*100)+' ('+fmt(num(a.library))+' kütüphane, '+fmt(num(a.cache))+' kayıtlı'+(num(a.busyLibrary)?', '+fmt(num(a.busyLibrary))+' yoğunken':'')+')');
  set('askModels','Model çağrısı: '+fmt(num(a.primary))+' ana'+(a.primaryModel?' ('+a.primaryModel+')':'')+' · '+fmt(num(a.fallback))+' yedek'+(a.fallbackModel?' ('+a.fallbackModel+')':'')+(num(a.busy)?' · '+fmt(num(a.busy))+' "yoğunum"':''));
+ set('askTree','Teşhis ağacı: '+fmt(num(a.tree))+' cevap'+(arr(a.treeTodo).length?' · Ağaca eklenmeli: '+arr(a.treeTodo).map(function(t){return t.id+' ('+fmt(num(t.n))+')'}).join(', '):''));
  set('askSpend','Ana: '+usd(num(a.primaryUsd))+' / '+usd(num(a.primaryCapUsd))+' (sayılan) · Yedek: '+usd(num(a.fallbackUsd))+' / '+usd(num(a.fallbackCapUsd))+' (gerçek)')}
 
 function renderTvs(t){
@@ -586,7 +587,7 @@ function renderHealth(h){
  function rateRow(name){return function(r){return name(r.key)+'<em>'+pct(r.rate)+'</em>'}}
  barList('hTvBrands',arr(h.tvBrands),rateRow(function(k){return esc(BRANDS[k]||k)}),function(r){return num(r.ok)+num(r.fail)},'deneme','Henüz TV bağlantısı yok');
  barList('hVia',arr(h.ps5Via),rateRow(function(k){return esc(VIAS[k]||k)}),function(r){return num(r.ok)+num(r.fail)},'deneme','Henüz PS5 bağlantısı yok');
- barList('hGames',arr(h.games),function(g){return esc(g.name||g.game||'Oyun bilinmiyor')+'<em>'+fmt(g.minutes)+' dk</em>'},function(g){return g.sessions},'oturum','Henüz oyun yok');
+ barList('hGames',arr(h.games),function(g){return esc(g.game)+'<em>'+fmt(g.minutes)+' dk</em>'},function(g){return g.sessions},'oturum','Henüz oyun yok');
 
  var rec=arr(h.recent);
  $('hRecent').innerHTML=rec.length?rec.map(function(r){r=obj(r);
@@ -647,5 +648,5 @@ async function load(){
  var d=null;if(r.ok){try{d=await r.json()}catch(e){d=null}}
  if(!d){if(first)gate(true,'Sunucu şu an yanıt vermiyor ('+r.status+'). Biraz sonra yeniden dene.');else status('Sunucu yanıt vermedi; yeniden deneniyor',true);return}
  gate(false);render(d);if(Date.now()-hLast>60000)loadHealth()}
-load();setInterval(load,15000);
+load();setInterval(function(){if(!document.hidden)load()},60000);document.addEventListener('visibilitychange',function(){if(!document.hidden)load()});
 </script></body></html>`;

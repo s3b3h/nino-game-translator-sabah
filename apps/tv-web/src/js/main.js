@@ -6,7 +6,7 @@
 (function (root) {
   'use strict';
 
-  var VERSION = '4.5.0';
+  var VERSION = '4.6.0';
   var LABEL = 'V4.5';
 
   var doc = root.document;
@@ -552,7 +552,7 @@
     useServer(p.link || p.server);
   }
 
-  // --- Samsung: Anynet+ girişi kendisi HDMI'ya çevirdi ---
+  // --- Samsung: TV kendiliğinden HDMI'ya geçti ---
 
   var visibleSince = now();
   var hiddenAt = [];
@@ -568,7 +568,7 @@
     if (t - visibleSince < 10000 || hiddenAt.length >= 3) store.set('sourceSwitch', t);
   }
 
-  // Not metni platforma göre: Samsung'da Anynet+'ın girişi kendisi değiştirdiğini söyleyen not, LG'de "girişi Nino'dan seçin".
+  // Not metni platforma göre: Samsung'da "TV kendiliğinden HDMI'ya geçti" (Anynet+), LG'de "girişi Nino'dan seçin".
   function tipTexts() {
     var prefix = platform.tipKeys || 'autoInput';
     tip.querySelector('b').textContent = say(prefix + 'Title');

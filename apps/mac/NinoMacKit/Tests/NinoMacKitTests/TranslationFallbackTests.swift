@@ -140,10 +140,16 @@ final class TranslationFallbackTests: XCTestCase {
         again.nudges.attach(defaults: defaults)
         XCTAssertTrue(again.nudges.dismissedKeyGames.contains("hollow-knight-silksong"))
 
-        // Dil paketi önerisi bir kez.
+        // Dil paketi önerisi bir kez (macOS 26'da Apple'ın indirme penceresi, eski öneriden ayrı sayılır).
         state.translator = .languagePackMissing(source: "en", target: "tr")
         XCTAssertTrue(state.offersLanguagePack)
-        state.nudges.markLanguagePackOffered()
+        if LanguagePackDownload.isAvailable {
+            state.nudges.markLanguagePackOffered() // eski öneri gösterilmiş olsa da indirme bir kez istenir
+            XCTAssertTrue(state.offersLanguagePack)
+            state.nudges.markLanguagePackDownloadAsked()
+        } else {
+            state.nudges.markLanguagePackOffered()
+        }
         XCTAssertFalse(state.offersLanguagePack)
         let third = AppState()
         third.nudges.attach(defaults: defaults)

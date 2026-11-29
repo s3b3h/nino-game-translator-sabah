@@ -98,7 +98,7 @@ test("günlük harcama sınırı aşılınca yoğun der", async () => {
   // Tavan dolu: model çağrılmaz, hata yerine "şu an yoğunum" hazır cevabı (robot takılmaz).
   const res = await post(chat([{ role: "user", text: "üç" }]));
   assert.equal(res.status, 200);
-  assert.match((await res.json()).reply, /çok soru geliyor/);
+  assert.match((await res.json()).reply, /geliştiriciye ilettim/);
   // Hazır cevap sınır aşılsa da verilir (ücretsiz).
   assert.equal((await post(chat([{ role: "user", text: "bir" }]))).status, 200);
 });

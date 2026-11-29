@@ -53,7 +53,10 @@ object DownloadCounter {
         val r = http.send(HttpRequest(url, headers = mapOf("User-Agent" to PoolEndpoint.userAgent(BuildConfig.VERSION_NAME)),
             connectTimeoutMs = TIMEOUT_MS, readTimeoutMs = TIMEOUT_MS))
         if (!r.ok) return null
-        return PoolConfig.parse(Json.parseObject(r.text)).downloads
+        val config = PoolConfig.parse(Json.parseObject(r.text))
+        // Aynı cevaptaki sürüm duyurusu da kaydedilir.
+        runCatching { com.ninotranslator.mobile.update.AppUpdateFeed.record(Nino.appContext, config.update) }
+        return config.downloads
     }
 
     /** Pozitif sayı kalıcı yazılır (ana ekran ayar değişikliğiyle yeniden çizilir). */

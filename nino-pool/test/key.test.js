@@ -4,9 +4,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { canon, lineKey } from "../src/key.js";
 
-// Deneme verisi Android çekirdeğininkinin kopyası (apps/android/core/src/test/resources/packs/key-vectors.json); sunucu anahtarı uygulamalarla birebir aynı olmalı.
+// Uygulamaların ortak deneme verisi: sunucu anahtarı Mac/Windows/Android ile birebir aynı hesaplamalı.
 const vectors = JSON.parse(
-  readFileSync(new URL("./key-vectors.json", import.meta.url), "utf8"),
+  readFileSync(new URL("../../core/Tests/NinoAppCoreTests/Fixtures/golden-vectors.json", import.meta.url), "utf8"),
 );
 
 test("anahtar uygulamalardaki PackKey ile aynı", async () => {

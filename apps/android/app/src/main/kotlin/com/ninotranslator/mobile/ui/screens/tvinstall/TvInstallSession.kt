@@ -12,6 +12,7 @@ import com.ninotranslator.mobile.tv.install.TvInstallRequest
 import com.ninotranslator.mobile.tv.install.TvInstallResult
 import com.ninotranslator.mobile.tv.install.TvInstallStep
 import com.ninotranslator.mobile.tv.install.TvInstallers
+import com.ninotranslator.mobile.tv.install.TvTransferMeter
 import com.ninotranslator.mobile.tv.install.TvUpdatePlan
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -32,6 +33,9 @@ object TvInstallSession {
         val request: TvInstallRequest? = null,
         /** Ana ekrandaki güncelleme kartından başlatıldıysa o kartın verisi (kart sonucu gösterene dek kalır). */
         val card: TvUpdateNotice? = null,
+        /** Paket gönderiminin baytları (gönderim başlamadıysa 0 / 0). */
+        val sent: Long = 0,
+        val total: Long = 0,
     )
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -41,6 +45,7 @@ object TvInstallSession {
     fun start(request: TvInstallRequest, card: TvUpdateNotice? = null) {
         if (_state.value.running) return
         _state.value = State(running = true, request = request, card = card)
+        TvTransferMeter.listener = { sent, total -> _state.update { it.copy(sent = sent, total = total) } }
         scope.launch {
             try {
                 val r = TvInstallers.current.install(request) { step -> _state.update { it.copy(step = step) } }
@@ -52,6 +57,8 @@ object TvInstallSession {
             } catch (e: Exception) {
                 Nino.tvInstallLog.append("hata: ${e.javaClass.simpleName} ${e.message.orEmpty()}")
                 _state.update { it.copy(running = false, error = TvInstallException(TvInstallError.FAILED, techDetail(e), note = e.message), step = null) }
+            } finally {
+                TvTransferMeter.listener = null
             }
         }
     }

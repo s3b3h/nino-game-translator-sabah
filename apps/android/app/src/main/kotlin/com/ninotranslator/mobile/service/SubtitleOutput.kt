@@ -78,21 +78,26 @@ class SubtitleRouter(
     private val tv: TvOutput,
     private val wallClock: () -> Long,
     private val monoClock: () -> Long,
+    /** Altyazının yeri (Mac: bölge üstteyse `top`; [TvShow.position]). */
+    private val position: () -> SubtitlePosition = { SubtitlePosition.BOTTOM },
+    /** "Konuşanın adı" ayarı: kapalıysa `speaker` gitmez. */
+    private val showSpeakerNames: () -> Boolean = { true },
+    /** Buzlu zemin (`show.cover`): kutunun arkasının base64 JPEG'i ([FrostShots.cover]); yoksa null. */
+    private val cover: (com.ninotranslator.core.reading.live.LiveBox) -> String? = { null },
     private val onPhone: (PhoneLines.State, Int) -> Unit,
 ) {
     val phone = PhoneLines()
     private var phoneId = 0
 
+    /** Okunan bölgenin aydınlığı 0–1 (`show.light`); kare geldikçe [SceneLight] ile güncellenir. */
+    @Volatile var light: Double? = null
+
     fun show(line: ShownLine) {
-        val extras = LinkedHashMap<String, Any?>()
-        line.box?.let { b -> extras["box"] = mapOf("left" to b.left, "top" to b.top, "right" to b.right, "bottom" to b.bottom) }
-        if (line.replacesPrevious) extras["replace"] = true
-        extras["at"] = wallClock()
-        val payload = ShowPayload(
-            id = line.id, text = line.text, source = line.source, position = SubtitlePosition.BOTTOM,
-            durationMs = line.durationMs.toInt(), extras = extras,
-        )
+        // Mac: her gösterilen satırda, kutusu biliniyorsa son kareden (TV'ye altyazı gitmiyorsa hesaplanmaz).
+        val c = line.box?.takeIf { tv.subtitlesToTv }?.let { b -> runCatching { cover(b) }.getOrNull() }
+        val payload = TvShow.payload(line, position(), showSpeakerNames(), light, c)
         scope.launch { runCatching { tv.show(payload) } }
+        // Telefon ekranı adı metinde görür (sarı çizer).
         val st = phone.show(line.source, line.text, line.replacesPrevious, line.durationMs, monoClock())
         onPhone(st, ++phoneId)
     }
@@ -104,4 +109,55 @@ class SubtitleRouter(
 
     /** Düzenli çağrılır: telefondaki satırın süresi doldu mu. */
     fun tick() { phone.expire(monoClock())?.let { onPhone(it, ++phoneId) } }
+}
+
+/**
+ * TV'ye giden `show` (Mac `SubtitleSession.show` ile alan alan aynı): `text` konuşan adı olmadan, ad ayrı `speaker`;
+ * `box`, `paragraphs` (adsız metinde satır sonu varsa), `replace`, `light`, `cover` (buzlu zemin), `icons` (yalnız metinde kalan yer
+ * tutucular). `at` yalnız eski 8787 olayında vardır (LegacyEventServer koyar).
+ */
+object TvShow {
+    private const val RLM = '\u200F'
+
+    /** Mac kuralı: hazır bölge "üst" ya da bölgenin altı ekranın yarısından yukarıdaysa `top`. */
+    fun position(preset: com.ninotranslator.mobile.data.AreaPreset, regionBottom: Double): SubtitlePosition =
+        if (preset == com.ninotranslator.mobile.data.AreaPreset.TOP || regionBottom < 0.5) SubtitlePosition.TOP else SubtitlePosition.BOTTOM
+
+    fun payload(line: ShownLine, position: SubtitlePosition, showSpeakerNames: Boolean, light: Double?, cover: String? = null): ShowPayload {
+        val (text, speaker) = splitSpeaker(line.tvText, line.source, showSpeakerNames)
+        val used = com.ninotranslator.core.link.IconPlaceholders.ids(text).toSet()
+        val icons = line.icons.filter { it.id in used }
+        val extras = LinkedHashMap<String, Any?>()
+        line.box?.let { b -> extras["box"] = mapOf("left" to b.left, "top" to b.top, "right" to b.right, "bottom" to b.bottom) }
+        if ('\n' in text) extras["paragraphs"] = true
+        if (line.replacesPrevious) extras["replace"] = true
+        light?.let { extras["light"] = it }
+        cover?.let { extras["cover"] = it }
+        speaker?.let { extras["speaker"] = it }
+        com.ninotranslator.core.link.LinkIcon.encode(icons)?.let { extras["icons"] = it }
+        return ShowPayload(
+            id = line.id, text = text, source = line.source, position = position,
+            durationMs = line.durationMs.toInt(), extras = extras,
+        )
+    }
+
+    /**
+     * Mac `SubtitleSession.splitSpeaker`: yalnız kaynakta tek bir baştaki etiket (`AD: …`) varsa ve çeviri o adla
+     * başlıyorsa ad ayrılır; çok konuşanlı satırda adlar metinde kalır. Ayar kapalıysa ad hiç gönderilmez.
+     * Sağdan sola işareti (U+200F) baştaysa gövdenin başında korunur.
+     */
+    fun splitSpeaker(text: String, source: String?, showSpeakerNames: Boolean): Pair<String, String?> {
+        val lines = (source ?: "").split('\n').map { it.trim() }.filter { it.isNotEmpty() }
+        if (!showSpeakerNames) return text to null
+        val name = lines.firstOrNull()?.let { com.ninotranslator.core.reading.live.SpeakerPrefix.parse(it)?.name } ?: return text to null
+        if (lines.count { com.ninotranslator.core.reading.live.SpeakerPrefix.parse(it) != null } != 1) return text to null
+        val mark = text.startsWith(RLM)
+        val t = if (mark) text.substring(1) else text
+        for (sep in listOf(":", "：")) {
+            if (!t.startsWith(name + sep)) continue
+            val body = t.substring(name.length + sep.length).trim()
+            return if (body.any { it.isLetter() }) (if (mark) "$RLM$body" else body) to name else text to null
+        }
+        return text to null
+    }
 }

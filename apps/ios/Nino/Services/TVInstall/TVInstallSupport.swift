@@ -2,6 +2,7 @@
 // Copyright (C) 2026 Nino contributors
 
 import Foundation
+import UIKit
 
 /// Kurulum sırasında ekranda yazan adım.
 enum InstallStage: Equatable, Sendable {
@@ -89,11 +90,40 @@ final class TVInstallLog: @unchecked Sendable {
 }
 
 /// Bloklayan kurulum kodunu arka planda çalıştırır; adımlar ana iş parçacığına iletilir.
+@MainActor
 func runOffMain<T: Sendable>(_ work: @escaping @Sendable (@escaping @Sendable (InstallStage) -> Void) throws -> T,
                              stage: @escaping @MainActor (InstallStage) -> Void) async throws -> T {
-    try await Task.detached(priority: .userInitiated) {
+    // Kurulum sürerken kullanıcı başka uygulamaya geçebilir (TV'deki kodu okumak, parolayı kopyalamak). iOS'tan ek süre
+    // istenir; yoksa uygulama askıya alınıp kurulum yarıda, günlüğe hiçbir şey yazılmadan kalıyordu (LG bildirimleri).
+    let grace = UIApplication.shared.beginBackgroundTask(withName: "nino.tvinstall")
+    defer { if grace != .invalid { UIApplication.shared.endBackgroundTask(grace) } }
+    return try await Task.detached(priority: .userInitiated) {
         try work { s in Task { @MainActor in stage(s) } }
     }.value
+}
+
+/// TV paketinin aktarım ilerlemesi (indirme ve TV'ye gönderim); kurulum ekranı yüzde ve MB olarak gösterir.
+final class TVTransfer: @unchecked Sendable {
+    enum Kind: Equatable, Sendable { case download, upload }
+    struct State: Equatable, Sendable {
+        var kind: Kind
+        var done: Int64
+        var total: Int64
+        var fraction: Double { total > 0 ? min(1, Double(done) / Double(total)) : 0 }
+    }
+
+    static let shared = TVTransfer()
+    private let lock = NSLock()
+    private var state: State?
+
+    var current: State? { lock.withLock { state } }
+
+    func report(_ kind: Kind, done: Int64, total: Int64) {
+        guard total > 0 else { return }
+        lock.withLock { state = State(kind: kind, done: max(0, min(done, total)), total: total) }
+    }
+
+    func clear() { lock.withLock { state = nil } }
 }
 
 /// Bloklayan HTTP isteği (kurulum iş parçacığından). 2xx değilse ya da yanıt yoksa hata.
@@ -105,15 +135,25 @@ enum BlockingHTTP {
         var description: String { status == 0 ? reason : "HTTP \(status): \(String(decoding: body.prefix(300), as: UTF8.self))" }
     }
 
-    static func send(_ request: URLRequest, session: URLSession = .shared) throws -> Data {
+    static func send(_ request: URLRequest, session: URLSession = .shared,
+                     progress: ((_ received: Int64, _ total: Int64) -> Void)? = nil) throws -> Data {
         let done = DispatchSemaphore(value: 0)
         let box = LockedValue<(Data?, URLResponse?, Error?)>((nil, nil, nil))
-        session.dataTask(with: request) { data, response, error in
+        let task = session.dataTask(with: request) { data, response, error in
             box.set((data, response, error))
             done.signal()
-        }.resume()
-        if done.wait(timeout: .now() + request.timeoutInterval + 5) == .timedOut {
-            throw Failure(status: 0, body: Data(), reason: "no answer")
+        }
+        task.resume()
+        let deadline = DispatchTime.now() + request.timeoutInterval + 5
+        // İlerleme isteniyorsa beklerken dörtte bir saniyede bir okunur.
+        while true {
+            let step = min(deadline, DispatchTime.now() + (progress == nil ? request.timeoutInterval + 5 : 0.25))
+            if done.wait(timeout: step) == .success { break }
+            if DispatchTime.now() >= deadline {
+                task.cancel()
+                throw Failure(status: 0, body: Data(), reason: "no answer")
+            }
+            progress?(task.countOfBytesReceived, task.countOfBytesExpectedToReceive)
         }
         let (data, response, error) = box.get()
         if let error { throw Failure(status: 0, body: Data(), reason: error.localizedDescription) }
@@ -122,9 +162,9 @@ enum BlockingHTTP {
         return data ?? Data()
     }
 
-    static func get(_ url: URL, timeout: TimeInterval) throws -> Data {
+    static func get(_ url: URL, timeout: TimeInterval, progress: ((Int64, Int64) -> Void)? = nil) throws -> Data {
         var r = URLRequest(url: url)
         r.timeoutInterval = timeout
-        return try send(r)
+        return try send(r, progress: progress)
     }
 }

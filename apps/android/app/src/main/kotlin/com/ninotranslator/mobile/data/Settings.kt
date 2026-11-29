@@ -38,11 +38,33 @@ class Settings(prefs: SharedPreferences, private val deviceLanguage: () -> Strin
     var setupSkipped by bool(K.SETUP_SKIPPED, false)
     var onboarded by bool(K.ONBOARDED, false)
     var videoSource by enumPref(K.VIDEO_SOURCE, VideoSource.REMOTE_PLAY)
-    var target by enumPref(K.TARGET, SubtitleTarget.TV)
+    /**
+     * Gösterim. Anahtar yoksa: kurulumu bitmiş eski kurulum TV (eskiden öntanımlıydı), yeni kurulum BOTH.
+     * Kayıtlı TV/PHONE olduğu gibi okunur.
+     */
+    var target: SubtitleTarget
+        get() = parseEnum<SubtitleTarget>(store.string(K.TARGET)) ?: if (onboarded) SubtitleTarget.TV else SubtitleTarget.BOTH
+        set(value) = store.putString(K.TARGET, value.name)
+
+    /** Sağlık uyarıları TV bekler mi: TV hedefi ya da TV kurulu iken BOTH. */
+    val expectsTv: Boolean
+        get() = when (target) {
+            SubtitleTarget.TV -> true
+            SubtitleTarget.PHONE -> false
+            SubtitleTarget.BOTH -> installedTv != null || tvName != null
+        }
     var tvName by nullableString(K.TV_NAME)
 
     /** `homeStyleV4`. Eski `homeStyle` anahtarı bilerek okunmaz. */
     var homeStyle by enumPref(K.HOME_STYLE_V4, HomeStyle.LIVING_ROOM)
+
+    // --- Oyun odası tabelası (ana ekranda TV'nin üstü) ---
+    /** Tabela açık mı. Ad sorusu atlanırsa kapalı kalır. */
+    var roomSignOn by bool(K.ROOM_SIGN_ON, false)
+    /** Oda adı (en çok 16 karakter, `RoomSign.clean`). */
+    var roomName by nullableString(K.ROOM_NAME)
+    /** Ad bir kez soruldu (kaydet ya da atla). */
+    var roomNameAsked by bool(K.ROOM_NAME_ASKED, false)
 
     /** `platform` anahtarı var mı (değeri okunmaz, §5.1). */
     val hasPlatformKey: Boolean get() = store.has(K.PLATFORM)
@@ -82,9 +104,11 @@ class Settings(prefs: SharedPreferences, private val deviceLanguage: () -> Strin
 
     /** Telefondan TV uygulaması kuruldu: `tvApp.*`, hedef TV, kurulum bitti. */
     fun recordTvInstall(tv: InstalledTv) {
+        // BOTH korunur (telefon da göstermeye devam eder); diğerleri TV olur.
+        val next = if (target == SubtitleTarget.BOTH) SubtitleTarget.BOTH else SubtitleTarget.TV
         store.edit(K.TV_APP_KEYS + listOf(K.TARGET, K.ONBOARDED)) {
             writeTv(tv)
-            putString(K.TARGET, SubtitleTarget.TV.name)
+            putString(K.TARGET, next.name)
             putBoolean(K.ONBOARDED, true)
         }
     }
@@ -114,8 +138,13 @@ class Settings(prefs: SharedPreferences, private val deviceLanguage: () -> Strin
         get() = store.stringSet(K.DISABLED_PACKS)
         set(value) = store.edit(K.DISABLED_PACKS) { putStringSet(K.DISABLED_PACKS, value.toSet()) }
     var sharePool by bool(K.SHARE_POOL, true)
+    /** Arayüzde yok (Mac'le aynı); kayıtlı değer okunur, yoksa açık. */
     var askGame by bool(K.ASK_GAME, true)
     var showSpeakerNames by bool(K.SHOW_SPEAKER_NAMES, true)
+    /** GTA 6'da oyun telefonu, harita kartı ve görevler de çevrilir (kapalıysa yalnız altyazı). */
+    var gtaScreenItems by bool(K.GTA_SCREEN_ITEMS, true)
+    /** Oyunun altyazısı çevrilir (kapalıysa yalnız telefon, harita ve görevler). */
+    var translateSubtitles by bool(K.TRANSLATE_SUBTITLES, true)
     var fastSubtitleDetection by bool(K.FAST_SUBTITLE_DETECTION, false)
     var lastGamePoolFirst by bool(K.LAST_GAME_POOL_FIRST, false)
 
@@ -153,10 +182,11 @@ class Settings(prefs: SharedPreferences, private val deviceLanguage: () -> Strin
         get() = SubtitleFont.parse(store.string(K.SUBTITLE_FONT))
         set(value) = store.putString(K.SUBTITLE_FONT, value.wire)
     var tvBackground: Int
-        get() = store.int(K.TV_BACKGROUND, 72).coerceIn(0, 100)
+        get() = store.int(K.TV_BACKGROUND, 100).coerceIn(0, 100)
         set(value) = store.putInt(K.TV_BACKGROUND, value.coerceIn(0, 100))
     var tvBackgroundShape by enumPref(K.TV_BACKGROUND_SHAPE, TvBackgroundShape.FIT)
     var stackPrevious by bool(K.STACK_PREVIOUS, true)
+    // Nino işareti ve yerleşim (tvPlacement, tvBottomPercent) arayüzde yok (Mac'le aynı); kayıtlı değer okunur.
     var tvWatermark by bool(K.TV_WATERMARK, true)
     var tvDisplayMode by enumPref(K.TV_DISPLAY_MODE, TvDisplayMode.IN_APP)
     var tvPlacement by enumPref(K.TV_PLACEMENT, TvPlacement.COVER)
@@ -313,6 +343,9 @@ class Settings(prefs: SharedPreferences, private val deviceLanguage: () -> Strin
         const val TARGET = "target"
         const val TV_NAME = "tvName"
         const val HOME_STYLE_V4 = "homeStyleV4"
+        const val ROOM_SIGN_ON = "roomSign.enabled"
+        const val ROOM_NAME = "roomSign.name"
+        const val ROOM_NAME_ASKED = "roomSign.asked"
         const val TARGET_LANGUAGE = "targetLanguage"
         const val ENGINE = "engine"
         const val AI_MODEL = "aiModel"
@@ -321,6 +354,8 @@ class Settings(prefs: SharedPreferences, private val deviceLanguage: () -> Strin
         const val SHARE_POOL = "sharePool"
         const val ASK_GAME = "askGame"
         const val SHOW_SPEAKER_NAMES = "showSpeakerNames"
+        const val GTA_SCREEN_ITEMS = "gtaScreenItems"
+        const val TRANSLATE_SUBTITLES = "translateSubtitles"
         const val FAST_SUBTITLE_DETECTION = "fastSubtitleDetection"
         const val LAST_GAME_PREFIX = "lastGame."
         const val LAST_GAME_POOL_FIRST = "ninoLastGamePoolFirst"

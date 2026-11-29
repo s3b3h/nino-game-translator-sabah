@@ -517,7 +517,7 @@
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nino ส่งสถิติข้อผิดพลาดและความเร็วโดยไม่ระบุว่าเป็นใคร เพื่อให้แก้ปัญหาและทำให้เร็วขึ้น โดยไม่ส่งคำบรรยาย ภาพหน้าจอ ชื่อ หรือที่อยู่ใดๆ เลย"
+            "value": "เพื่อช่วยให้ Nino ดีขึ้นและเร็วขึ้น แอปจะส่งข้อมูลข้อผิดพลาดและประสิทธิภาพแบบนิรนาม ข้อมูลนี้ไม่มีคำบรรยาย ภาพหน้าจอ ชื่อ หรือที่อยู่ของคุณ"
           }
         },
         "tr": {
@@ -754,7 +754,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Şu an çok soru geliyor. Bana bir dakika ver, sonra tekrar sor."
+            "value": "Şu an çok soru geliyor. Bana bir dakika veriniz, sonra tekrar sorunuz."
           }
         },
         "ur": {
@@ -908,7 +908,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Çok az kaldı! Bu arada sorunu Hata Bildir'den ilet, ekip yanıtlasın."
+            "value": "Çok az kaldı! Bu arada sorunu Hata Bildir'den iletiniz, ekip yanıtlasın."
           }
         },
         "ur": {
@@ -985,7 +985,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sunucuya ulaşamadım. İnternetine bakıp yeniden dene."
+            "value": "Sunucuya ulaşamadım. İnternetinize bakıp yeniden deneyiniz."
           }
         },
         "ur": {
@@ -1062,7 +1062,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu mesajı anlayamadım. Başka türlü yazabilir misin?"
+            "value": "Bu mesajı anlayamadım. Başka türlü yazabilir misiniz?"
           }
         },
         "ur": {
@@ -1139,7 +1139,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu bana çok büyük geldi. Fotoğraflardan birini çıkarıp tekrar gönder."
+            "value": "Bu bana çok büyük geldi. Fotoğraflardan birini çıkarıp tekrar gönderiniz."
           }
         },
         "ur": {
@@ -1216,7 +1216,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Selam, ben Nino 👋 Kurulumun her adımında yardımcı olabilirim. Başlamak için elindekileri söyle: PS5 mi Xbox mu, TV mi monitör mü, telefon mu bilgisayar mı? Nino hangisinde çalışsın?"
+            "value": "Selam, ben Nino 👋 Kurulumun her adımında yardımcı olabilirim. Başlamak için elinizdekileri söyleyiniz: PS5 mi Xbox mu, TV mi monitör mü, telefon mu bilgisayar mı? Nino hangisinde çalışsın?"
           }
         },
         "ur": {
@@ -3295,7 +3295,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5 görüntüsünün bir kısmı yolda kayboluyor. Modemden bu Mac'e bir Ethernet kablosu çekin (USB-C'den Ethernet'e bir adaptör de yeter). Olmuyorsa modemin yanına geçip 5 GHz Wi-Fi seçin."
+            "value": "PS5 görüntüsünün bir kısmı yolda kayboluyor. Modemden bu Mac'e bir Ethernet kablosu çekiniz (USB-C'den Ethernet'e bir adaptör de yeter). Olmuyorsa modemin yanına geçip 5 GHz Wi-Fi seçiniz."
           }
         },
         "ur": {
@@ -3372,7 +3372,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu Mac çevrimdışı. PS5'in bağlı olduğu ağa bağlanın."
+            "value": "Bu Mac çevrimdışı. PS5'in bağlı olduğu ağa bağlanınız."
           }
         },
         "ur": {
@@ -3449,7 +3449,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Çeviriler uzun sürüyor. Ayarlar › Çeviri bölümünden Nino Game Translator Havuzu'na (ücretsiz) geçmeyi deneyin."
+            "value": "Çeviriler uzun sürüyor. Ayarlar › Çeviri bölümünden Nino Game Translator Havuzu'na (ücretsiz) geçmeyi deneyiniz."
           }
         },
         "ur": {
@@ -3526,7 +3526,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Çeviriler uzun sürüyor. Bu Mac'te yoğun çalışan diğer uygulamaları kapatıp bir daha deneyin."
+            "value": "Çeviriler uzun sürüyor. Bu Mac'te yoğun çalışan diğer uygulamaları kapatıp bir daha deneyiniz."
           }
         },
         "ur": {
@@ -3603,7 +3603,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nino'nun TV uygulamasıyla bağlantı yok. TV'de Nino açık kalsın; TV ile bu Mac aynı ağı kullanmalı."
+            "value": "Nino'nun TV uygulamasıyla bağlantı yok. TV'de Nino açık kalmalıdır; TV ile bu Mac aynı ağı kullanmalı."
           }
         },
         "ur": {
@@ -3680,7 +3680,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Görüntü takıldığında Nino altyazıları göremez. Modemden hem PS5'e hem bu Mac'e Ethernet kablosu çekin."
+            "value": "Görüntü takıldığında Nino altyazıları göremez. Modemden hem PS5'e hem bu Mac'e Ethernet kablosu çekiniz."
           }
         },
         "ur": {
@@ -3988,7 +3988,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mac'in kablosuz bağlantısı kısa bir an kesildi ve PS5 bağlantısı toparlanamadı. Modemden bu Mac'e bir Ethernet kablosu çekin ya da modemin yanına geçip 5 GHz Wi-Fi seçin."
+            "value": "Mac'in kablosuz bağlantısı kısa bir an kesildi ve PS5 bağlantısı toparlanamadı. Modemden bu Mac'e bir Ethernet kablosu çekiniz ya da modemin yanına geçip 5 GHz Wi-Fi seçiniz."
           }
         },
         "ur": {
@@ -4142,7 +4142,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5'i açın. Nino'nun dinlenme modunda da konsola ulaşabilmesi için PS5'in güç tasarrufu seçeneklerinde şu ayarı etkinleştirin: “İnternete bağlı kal”."
+            "value": "PS5'i açınız. Nino'nun dinlenme modunda da konsola ulaşabilmesi için PS5'in güç tasarrufu seçeneklerinde şu ayarı etkinleştiriniz: “İnternete bağlı kal”."
           }
         },
         "ur": {
@@ -4296,7 +4296,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5 açık mı ve bu Mac'in ağına bağlı mı, kontrol edin; ardından bir kez daha başlatın."
+            "value": "PS5 açık mı ve bu Mac'in ağına bağlı mı, kontrol ediniz; ardından bir kez daha başlatınız."
           }
         },
         "ur": {
@@ -4450,7 +4450,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5 ağda sessiz kaldı. Konsolun ve bu Mac'in tek bir modemi paylaştığından emin olun. Yine olursa modemi kapatıp açın veya konsola Ethernet kablosu takın. Nino kendi kendine denemeye devam eder."
+            "value": "PS5 ağda sessiz kaldı. Konsolun ve bu Mac'in tek bir modemi paylaştığından emin olunuz. Yine olursa modemi kapatıp açınız veya konsola Ethernet kablosu takınız. Nino kendi kendine denemeye devam eder."
           }
         },
         "ur": {
@@ -4604,7 +4604,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Uzaktan Oynatma'yı açık tutan diğer telefon, tablet veya bilgisayarda oturumu sonlandırın. Nino bağlantıyı kendisi yeniden kurar."
+            "value": "Uzaktan Oynatma'yı açık tutan diğer telefon, tablet veya bilgisayarda oturumu sonlandırınız. Nino bağlantıyı kendisi yeniden kurar."
           }
         },
         "ur": {
@@ -4758,7 +4758,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bağlantı %d kez kesildi. Modemden hem PS5'e hem bu Mac'e Ethernet kablosu çekin."
+            "value": "Bağlantı %d kez kesildi. Modemden hem PS5'e hem bu Mac'e Ethernet kablosu çekiniz."
           }
         },
         "ur": {
@@ -4912,7 +4912,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu Mac %d kez ağdan düştü. Mac'i modeme Ethernet kablosuyla takın ya da modemin yanına taşıyın."
+            "value": "Bu Mac %d kez ağdan düştü. Mac'i modeme Ethernet kablosuyla takınız ya da modemin yanına taşıyınız."
           }
         },
         "ur": {
@@ -5066,7 +5066,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu Mac'i konsolun bağlı olduğu ağa bağlayın. Nino bağlantıyı kendisi yeniden kurar."
+            "value": "Bu Mac'i konsolun bağlı olduğu ağa bağlayınız. Nino bağlantıyı kendisi yeniden kurar."
           }
         },
         "ur": {
@@ -5220,7 +5220,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mac'in kablosuz bağlantısı paket kaybediyor; görüntü donuyor ve Nino bazı altyazıları kaçırıyor. Modemden bu Mac'e bir Ethernet kablosu çekin (USB-C'den Ethernet'e bir adaptör de yeter) ya da modemin yanına geçip 5 GHz Wi-Fi seçin."
+            "value": "Mac'in kablosuz bağlantısı paket kaybediyor; görüntü donuyor ve Nino bazı altyazıları kaçırıyor. Modemden bu Mac'e bir Ethernet kablosu çekiniz (USB-C'den Ethernet'e bir adaptör de yeter) ya da modemin yanına geçip 5 GHz Wi-Fi seçiniz."
           }
         },
         "ur": {
@@ -5374,7 +5374,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Modemden PS5'e de Ethernet kablosu çekin; zaten takılıysa modemi kapatıp açın."
+            "value": "Modemden PS5'e de Ethernet kablosu çekiniz; zaten takılıysa modemi kapatıp açınız."
           }
         },
         "ur": {
@@ -5528,7 +5528,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Her satırın çevrilmesi %@ sn alıyor. Çevrimiçi olduğunuzdan emin olun; her şey yolundaysa Ayarlar › Çeviri bölümünden Nino Game Translator Havuzu'na (ücretsiz) geçin."
+            "value": "Her satırın çevrilmesi %@ sn alıyor. Çevrimiçi olduğunuzdan emin olunuz; her şey yolundaysa Ayarlar › Çeviri bölümünden Nino Game Translator Havuzu'na (ücretsiz) geçiniz."
           }
         },
         "ur": {
@@ -5682,7 +5682,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "TV'nin bağlantısı %d kez kesildi. TV'de Nino açık kalsın; TV ile bu Mac aynı ağı kullanmalı."
+            "value": "TV'nin bağlantısı %d kez kesildi. TV'de Nino açık kalmalıdır; TV ile bu Mac aynı ağı kullanmalı."
           }
         },
         "ur": {
@@ -5913,7 +5913,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Çeviriye başlayın ve bir iki dakika oynayın. Nino oyun sırasında bağlantıyı denetler."
+            "value": "Çeviriye başlayınız ve bir iki dakika oynayınız. Nino oyun sırasında bağlantıyı denetler."
           }
         },
         "ur": {
@@ -5990,7 +5990,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5 kapalı veya dinlenmede. Konsolu açın; dilerseniz dinlenme modu seçeneklerinde şu ayarı da açın: “İnternete bağlı kal”."
+            "value": "PS5 kapalı veya dinlenmede. Konsolu açınız; dilerseniz dinlenme modu seçeneklerinde şu ayarı da açınız: “İnternete bağlı kal”."
           }
         },
         "ur": {
@@ -6067,7 +6067,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Başka bir cihaz Uzaktan Oynatma'yı kullanıyor. O cihazda sonlandırın."
+            "value": "Başka bir cihaz Uzaktan Oynatma'yı kullanıyor. O cihazda sonlandırınız."
           }
         },
         "ur": {
@@ -6144,7 +6144,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5 ağdan yanıt vermiyor. Konsol açık mı (dinlenme modu da olur) ve bu Mac'in ağına bağlı mı, kontrol edin."
+            "value": "PS5 ağdan yanıt vermiyor. Konsol açık mı (dinlenme modu da olur) ve bu Mac'in ağına bağlı mı, kontrol ediniz."
           }
         },
         "ur": {
@@ -6221,7 +6221,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5 bağlantısı sürekli kesiliyor. Modemden hem PS5'e hem bu Mac'e Ethernet kablosu çekin."
+            "value": "PS5 bağlantısı sürekli kesiliyor. Modemden hem PS5'e hem bu Mac'e Ethernet kablosu çekiniz."
           }
         },
         "ur": {
@@ -6298,7 +6298,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5 eşleştirmeyi kabul etmiyor. Ayarlar › Sıfırla bölümünden eşleştirmeyi baştan yapın."
+            "value": "PS5 eşleştirmeyi kabul etmiyor. Ayarlar › Sıfırla bölümünden eşleştirmeyi baştan yapınız."
           }
         },
         "ur": {
@@ -6375,7 +6375,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "İkinci hesap PS5'te açılış şifresiyle korunuyor. Bu şifreyi PS5'ten kaldırın."
+            "value": "İkinci hesap PS5'te açılış şifresiyle korunuyor. Bu şifreyi PS5'ten kaldırınız."
           }
         },
         "ur": {
@@ -6452,7 +6452,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Uzaktan Oynatma PS5'te kapalı. Ayarlar › Sistem › Uzaktan Oynatma bölümünde Uzaktan Oynatmayı Etkinleştir'i açın, ardından bir kez daha başlatın."
+            "value": "Uzaktan Oynatma PS5'te kapalı. Ayarlar › Sistem › Uzaktan Oynatma bölümünde Uzaktan Oynatmayı Etkinleştir'i açınız, ardından bir kez daha başlatınız."
           }
         },
         "ur": {
@@ -6991,7 +6991,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nino'nun yerel ağ erişimi kapalı olabilir. Şuradan Nino'yu açın: Sistem Ayarları › Gizlilik ve Güvenlik › Yerel Ağ. Ardından Nino'yu kapatıp yeniden başlatın."
+            "value": "Nino'nun yerel ağ erişimi kapalı olabilir. Şuradan Nino'yu açınız: Sistem Ayarları › Gizlilik ve Güvenlik › Yerel Ağ. Ardından Nino'yu kapatıp yeniden başlatınız."
           }
         },
         "ur": {
@@ -8993,7 +8993,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "TV'de bir onay penceresi açılmış olmalı. Önce “Bu bilgisayardan her zaman izin ver” seçeneğine tik koyun, ardından İzin ver'e basın."
+            "value": "TV'de bir onay penceresi açılmış olmalı. Önce “Bu bilgisayardan her zaman izin ver” seçeneğine tik koyunuz, ardından İzin ver'e basınız."
           }
         },
         "ur": {
@@ -9224,7 +9224,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Host PC IP alanında farklı bir adres var (%1$@); TV bu nedenle bu bilgisayara izin vermiyor. Adresi %2$@ olarak değiştirin."
+            "value": "Host PC IP alanında farklı bir adres var (%1$@); TV bu nedenle bu bilgisayara izin vermiyor. Adresi %2$@ olarak değiştiriniz."
           }
         },
         "ur": {
@@ -10610,7 +10610,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sorun mu var? Bu zip'i size yardımcı olan kişiyle paylaşın. Kayıtlarda Nino'nun gördüğü altyazılar, konsolun adı ve ev ağı adresi bulunur; parolalar, anahtarlar ve hesap bilgileri bulunmaz."
+            "value": "Sorun mu var? Bu zip'i size yardımcı olan kişiyle paylaşınız. Kayıtlarda Nino'nun gördüğü altyazılar, konsolun adı ve ev ağı adresi bulunur; parolalar, anahtarlar ve hesap bilgileri bulunmaz."
           }
         },
         "ur": {
@@ -11611,7 +11611,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bugünlük epey bildirim gönderdiniz. Yarın tekrar deneyin."
+            "value": "Bugünlük epey bildirim gönderdiniz. Yarın tekrar deneyiniz."
           }
         },
         "ur": {
@@ -11688,7 +11688,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bildirim gitmedi. İnternetinizin çalıştığından emin olup tekrar gönderin."
+            "value": "Bildirim gitmedi. İnternetinizin çalıştığından emin olup tekrar gönderiniz."
           }
         },
         "ur": {
@@ -11765,7 +11765,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bildirim gönderilemedi. Lütfen biraz sonra yeniden deneyin."
+            "value": "Bildirim gönderilemedi. Lütfen biraz sonra yeniden deneyiniz."
           }
         },
         "ur": {
@@ -11842,7 +11842,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bildirim fazla büyük. Bir dosyayı çıkarıp yeniden gönderin."
+            "value": "Bildirim fazla büyük. Bir dosyayı çıkarıp yeniden gönderiniz."
           }
         },
         "ur": {
@@ -11990,7 +11990,7 @@
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "เล่าให้ฟังว่าเกิดอะไรขึ้น: เกมไหน และคุณคาดว่าจะเห็นอะไร"
+            "value": "เกมอะไร ปัญหาเกิดตรงไหน และควรเป็นอย่างไร"
           }
         },
         "tr": {
@@ -12997,7 +12997,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ → %2$@ paketini Sistem Ayarları › Genel › Dil ve Bölge › Çeviri Dilleri'nden indirin. Ayarlar › Çeviri'den bir anahtar da ekleyebilirsiniz."
+            "value": "%1$@ → %2$@ paketini Sistem Ayarları › Genel › Dil ve Bölge › Çeviri Dilleri'nden indiriniz. Ayarlar › Çeviri'den bir anahtar da ekleyebilirsiniz."
           }
         },
         "ur": {
@@ -13074,7 +13074,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ayarlar › Çeviri'den bir anahtar ekleyin ya da ortak havuzu açın."
+            "value": "Ayarlar › Çeviri'den bir anahtar ekleyiniz ya da ortak havuzu açınız."
           }
         },
         "ur": {
@@ -13328,73 +13328,73 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Yeni sürüm hazır: %@"
+            "value": "Nino %@ çıktı"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "New version ready: %@"
+            "value": "Nino %@ is out"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "إصدار جديد جاهز: %@"
+            "value": "صدر Nino %@"
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "নতুন সংস্করণ এসেছে: %@"
+            "value": "Nino %@ এসে গেছে"
           }
         },
         "fil": {
           "stringUnit": {
             "state": "translated",
-            "value": "May bagong bersyon: %@"
+            "value": "Labas na ang Nino %@"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "नया संस्करण तैयार: %@"
+            "value": "Nino %@ आ गया है"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Versi baru siap: %@"
+            "value": "Nino %@ sudah rilis"
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Versi baharu sedia: %@"
+            "value": "Nino %@ sudah keluar"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nieuwe versie klaar: %@"
+            "value": "Nino %@ is uit"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "มีเวอร์ชันใหม่: %@"
+            "value": "Nino %@ ออกแล้ว"
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "نیا ورژن تیار ہے: %@"
+            "value": "Nino %@ آ گیا ہے"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Có phiên bản mới: %@"
+            "value": "Đã có Nino %@"
           }
         }
       }
@@ -13713,7 +13713,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nino güncelleme sunucusuna ulaşamadı. Biraz sonra yeniden deneyin."
+            "value": "Nino güncelleme sunucusuna ulaşamadı. Biraz sonra yeniden deneyiniz."
           }
         },
         "en": {
@@ -13867,7 +13867,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Buraya sürükleyin ya da seçmek için tıklayın · en çok 5 dosya"
+            "value": "Buraya sürükleyiniz ya da seçmek için tıklayınız · en çok 5 dosya"
           }
         },
         "en": {
@@ -13944,7 +13944,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu dosya açılamadı. Resim ya da .txt dosyası ekleyin."
+            "value": "Bu dosya açılamadı. Resim ya da .txt dosyası ekleyiniz."
           }
         },
         "en": {
@@ -14165,6 +14165,776 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bỏ tệp"
+          }
+        }
+      }
+    },
+    "sheets.about.update.allUpToDate": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Her şey güncel."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Everything is up to date."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كل شيء محدَّث."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "সবকিছু হালনাগাদ আছে।"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Updated na ang lahat."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सब कुछ अपडेटेड है।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semuanya sudah terbaru."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semuanya sudah terkini."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles is bijgewerkt."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ทุกอย่างเป็นเวอร์ชันล่าสุดแล้ว"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سب کچھ تازہ ترین ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mọi thứ đều đã mới nhất."
+          }
+        }
+      }
+    },
+    "sheets.about.tv.checking": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TV'ye bakılıyor…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Asking the TV…"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يجري سؤال التلفاز…"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "টিভিতে দেখা হচ্ছে…"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tinatanong ang TV…"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "टीवी से पूछा जा रहा…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menanyakan ke TV…"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bertanya kepada TV…"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tv wordt nagevraagd…"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "กำลังถามทีวี…"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ٹی وی سے پوچھا جا رہا…"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang hỏi TV…"
+          }
+        }
+      }
+    },
+    "sheets.about.tv.upToDate %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TV'deki Nino güncel (%@)."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TV app is current (%@)."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nino على التلفاز محدَّث (%@)."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "টিভির Nino হালনাগাদ আছে (%@)।"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pinakabago na ang Nino ng TV (%@)."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "टीवी पर Nino अपडेटेड है (%@)।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nino di TV sudah terbaru (%@)."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nino di TV sudah terkini (%@)."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tv-app is actueel (%@)."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "แอปบนทีวีใหม่ล่าสุดแล้ว (%@)"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ٹی وی ایپ تازہ ترین ہے (%@)۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nino trên TV đã mới nhất (%@)."
+          }
+        }
+      }
+    },
+    "sheets.about.tv.outdated": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TV'deki Nino güncel değil"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TV app needs updating"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nino على التلفاز قديم"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "টিভির Nino পুরোনো"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Luma na ang Nino ng TV"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "टीवी पर Nino पुराना है"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nino di TV sudah usang"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nino di TV sudah lapuk"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tv-app moet worden bijgewerkt"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nino บนทีวีเป็นเวอร์ชันเก่า"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ٹی وی ایپ پرانی ہے"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nino trên TV đã cũ"
+          }
+        }
+      }
+    },
+    "sheets.about.tv.install": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yeni Sürümü Kur"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Install New Version"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تثبيت الإصدار الجديد"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "নতুন সংস্করণ বসান"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I-install ang bago"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "नया संस्करण लगाएँ"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pasang Versi Baru"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pasang Versi Baharu"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nieuwe versie installeren"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ติดตั้งเวอร์ชันใหม่"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نیا ورژن لگائیں"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cài bản mới"
+          }
+        }
+      }
+    },
+    "sheets.about.tv.off": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TV açık değil, açınca yeniden denetleyiniz."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The TV isn't on. Switch it on, then check again."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التلفاز ليس مشغّلًا. شغّله ثم تحقّق مجددًا."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "টিভি চালু নেই। চালু করে আবার দেখুন।"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hindi bukas ang TV. Buksan ito, saka suriin muli."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "टीवी चालू नहीं है। चालू करके फिर से जाँचें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TV tidak menyala. Nyalakan, lalu periksa lagi."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TV tidak dihidupkan. Hidupkan, kemudian semak semula."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De tv staat niet aan. Zet hem aan en kijk daarna opnieuw."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ทีวียังปิดอยู่ เปิดทีวีแล้วตรวจอีกครั้ง"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ٹی وی آن نہیں ہے۔ آن کر کے پھر سے دیکھیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TV chưa bật. Bật TV rồi kiểm tra lại."
+          }
+        }
+      }
+    },
+    "sheets.about.tv.appClosed": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TV'de Nino açık değil; açınca yeniden denetleyiniz."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nino is closed on your TV. Open it, then check again."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nino غير مفتوح على التلفاز. افتحه ثم تحقّق مجددًا."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "টিভিতে Nino খোলা নেই। খুলে আবার দেখুন।"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sarado ang TV app ng Nino. Buksan ito, saka suriin muli."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "टीवी पर Nino खुला नहीं है। खोलकर फिर से जाँचें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nino belum dibuka di TV. Buka, lalu periksa lagi."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nino tidak dibuka di TV. Bukanya, kemudian semak semula."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De tv-app van Nino is dicht. Open hem en kijk daarna opnieuw."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "แอป Nino บนทีวียังปิดอยู่ เปิดแล้วตรวจอีกครั้ง"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ٹی وی ایپ Nino بند ہے۔ کھول کر پھر سے دیکھیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nino chưa mở trên TV. Mở rồi kiểm tra lại."
+          }
+        }
+      }
+    },
+    "sheets.about.tv.installing": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TV'ye kuruluyor…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TV install in progress…"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يجري وضعه على التلفاز…"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "টিভিতে বসানো হচ্ছে…"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inilalagay sa TV…"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "टीवी पर लगाया जा रहा…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sedang dipasang di TV…"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sedang dipasang di TV…"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wordt op de tv gezet…"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "กำลังลงในทีวี…"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ٹی وی پر لگایا جا رہا…"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang đưa lên TV…"
+          }
+        }
+      }
+    },
+    "sheets.about.tv.continue": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurulum TV ayarlarında sürüyor."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finish the setup in TV settings."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يتواصل الإعداد في إعدادات التلفاز."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "বাকি কাজ টিভির সেটিংসে চলছে।"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tapusin ang setup sa TV settings."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बाकी काम टीवी सेटिंग में जारी है।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Penyiapan berlanjut di pengaturan TV."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Persediaan bersambung dalam tetapan TV."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De installatie gaat verder bij de tv-instellingen."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ขั้นต่อไปอยู่ในการตั้งค่าทีวี"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "باقی کام ٹی وی سیٹنگز میں جاری ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hãy hoàn tất việc cài trong mục TV."
+          }
+        }
+      }
+    },
+    "sheets.about.tv.openSettings": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TV Ayarları"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TV Settings"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إعدادات التلفاز"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "টিভি সেটিংস"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TV Settings"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "टीवी सेटिंग"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pengaturan TV"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tetapan TV"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tv-instellingen"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "การตั้งค่าทีวี"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ٹی وی سیٹنگز"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cài đặt TV"
           }
         }
       }

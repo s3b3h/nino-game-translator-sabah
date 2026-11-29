@@ -25,6 +25,10 @@ public enum SessionEvent: Sendable {
     case trace(LineTrace)
     /// Son saniyede işlenen kare sayısı (saniyede bir; otomatik teşhis).
     case fps(Int)
+    /// Kareler gelmeye devam ederken okuma hattı bir kareyi `ms`'dir bitiremiyor (bir kez bildirilir).
+    case readerStalled(ms: Int)
+    /// Takılan kare sonunda bitti; hat yeniden akıyor (`ms`: toplam takılma).
+    case readerResumed(ms: Int)
 }
 
 /// Bir altyazı satırının okunmadan kalkana dek adımları; hepsi aynı satır numarasıyla (`id`) günlüğe yazılır.
@@ -73,6 +77,10 @@ public actor SubtitleSession {
         public var targetLanguage = "tr"
         /// "Zaten hedef dilde" denetimi.
         public var isTargetLanguage: @Sendable (String) -> Bool = GameReading.TranslationQueue.looksTurkish
+        /// Bir kare bundan uzun sürerse (kareler gelirken) `readerStalled` bildirilir.
+        public var stallReportMs = 3_000
+        /// Altyazı çevirisi (Ayarlar › Çeviri); kapalıyken altyazı çevrilmez, yalnız telefon/harita/görevler.
+        public var translateSubtitles = true
         public init() {}
     }
 
@@ -122,9 +130,15 @@ public actor SubtitleSession {
 
     public func setTranslator(_ t: SubtitleTranslating) { translator = t }
 
-    public func setOptions(_ o: Options) {
+    public func setOptions(_ o: Options) async {
+        let turnedOff = options.translateSubtitles && !o.translateSubtitles
         options = o
         queue.isTargetLanguage = o.isTargetLanguage
+        if turnedOff, let id = shownID {
+            shownID = nil
+            try? await output.clear(id: id)
+            onEvent(.cleared(id: id))
+        }
     }
 
     public var currentTranslator: SubtitleTranslating { translator }
@@ -132,10 +146,69 @@ public actor SubtitleSession {
     // MARK: Kareler
 
     /// Akış bitene ya da görev iptal edilene kadar kareleri işler.
+    ///
+    /// Kareler ayrı bir görevle alınır: okuma hattı bir karede takılsa da kare gelişi sayılır, böylece "kare gelmiyor"
+    /// ile "okuyucu durdu" ayrılır (`readerStalled`).
     public func run(_ frames: AsyncStream<Frame>) async {
-        for await frame in frames {
+        let pulse = RunPulse()
+        let (inner, feed) = AsyncStream<Frame>.makeStream(bufferingPolicy: .bufferingNewest(1))
+        let pump = Task.detached {
+            for await f in frames {
+                pulse.arrived()
+                feed.yield(f)
+            }
+            feed.finish()
+        }
+        let onEvent = self.onEvent
+        let limit = options.stallReportMs
+        let watch = Task.detached {
+            while !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: 250_000_000)
+                if let ms = pulse.stalled(limitMs: limit) { onEvent(.readerStalled(ms: ms)) }
+            }
+        }
+        defer {
+            pump.cancel()
+            watch.cancel()
+            feed.finish()
+        }
+        for await frame in inner {
             if Task.isCancelled { break }
+            pulse.begin()
             await process(frame.image)
+            if let ms = pulse.end() { onEvent(.readerResumed(ms: ms)) }
+        }
+    }
+
+    /// Kare gelişi ve işlenen karenin süresi (gerçek saat; okuma hattı takılırken de ilerler).
+    final class RunPulse: @unchecked Sendable {
+        private let lock = NSLock()
+        private var lastArrival: UInt64 = 0
+        private var busySince: UInt64?
+        private var reported = false
+
+        private static func now() -> UInt64 { DispatchTime.now().uptimeNanoseconds / 1_000_000 }
+
+        func arrived() { lock.withLock { lastArrival = Self.now() } }
+        func begin() { lock.withLock { busySince = Self.now(); reported = false } }
+
+        /// Takılma sona erdiyse toplam süre.
+        func end() -> Int? {
+            lock.withLock {
+                defer { busySince = nil; reported = false }
+                guard reported, let b = busySince else { return nil }
+                return Int(Self.now() - b)
+            }
+        }
+
+        /// Kare `limitMs`'den uzun sürüyor ve kareler hâlâ geliyorsa (son 2 sn) süre; bir kez.
+        func stalled(limitMs: Int) -> Int? {
+            lock.withLock {
+                let t = Self.now()
+                guard !reported, let b = busySince, t - b >= UInt64(max(0, limitMs)), t - lastArrival <= 2_000 else { return nil }
+                reported = true
+                return Int(t - b)
+            }
         }
     }
 
@@ -208,6 +281,12 @@ public actor SubtitleSession {
 
     private func handle(_ e: GameReading.Event) async {
         let now = clock.nowMs
+        if !options.translateSubtitles {
+            switch e {
+            case .subtitleStarted, .subtitleUpdated, .subtitleCorrected, .subtitleRestored, .subtitleEnded: return
+            default: break
+            }
+        }
         switch e {
         case let .subtitleStarted(s), let .subtitleUpdated(s), let .subtitleCorrected(s):
             let kind: LineTrace.ReadKind = {
@@ -362,8 +441,10 @@ public actor SubtitleSession {
                           image: CGImage? = nil, language: String = "tr",
                           onVote: @Sendable (String) -> Void) async -> SessionTranslation? {
         // Satırda tuş simgesi varsa (`Hold [D-pad] to …`) satır yer tutucuyla tek parça çevrilir: `Hold ⟦T1⟧ to …`.
-        // Önbellek/havuz anahtarı yer tutuculu metindir; simge ayrı taşınır.
-        let prep = GameReading.ButtonIcons.prepare(iconLines(sub), image: image)
+        // Önbellek/havuz anahtarı yer tutuculu metindir; simge ayrı taşınır. Konuşan etiketli satırda (diyalog) aranmaz:
+        // parça parça çeviri ve etiket kuralları bozulmasın.
+        let prep = sub.speaker == nil ? GameReading.ButtonIcons.prepare(iconLines(sub), image: image)
+            : GameReading.ButtonIcons.Prepared(text: sub.text, icons: [])
         if !prep.icons.isEmpty {
             if Task.isCancelled { return nil }
             let t = await translator.translate(prep.text)

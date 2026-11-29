@@ -154,7 +154,36 @@ class SamsungTest {
         assertNull(SamsungCertificates.parseCertificate("""{"code":"401","message":"invalid token"}""".toByteArray()))
         val chain = SamsungCertificates.chain(leaf, listOf(impostor, ca))
         assertEquals(2, chain.size); assertArrayEquals(ca, chain[1])
-        assertEquals(1, SamsungCertificates.chain(leaf, listOf(impostor)).size)
+        assertEquals("imza", SamsungCertificates.chainChoice(leaf, listOf(impostor, ca)).second)
+        // İmza hiçbirinde tutmazsa adı tutan ara sertifika yine eklenir (yalnız yaprakla TV zinciri kuramaz).
+        val byName = SamsungCertificates.chainChoice(leaf, listOf(impostor))
+        assertEquals(2, byName.first.size); assertArrayEquals(impostor, byName.first[1]); assertEquals("ad", byName.second)
+        val root = cert("CN=VD DEVELOPER Public CA Class", "CN=VD DEVELOPER Public CA Class", caKey, caKey) // kendini vermiş
+        assertEquals(1, SamsungCertificates.chain(leaf, listOf(root)).size)
+        assertEquals(1, SamsungCertificates.chain(leaf, listOf(cert("CN=Başka", "CN=Root", caKey, caKey))).size)
+    }
+
+    /**
+     * Yeni imzalayıcının imza dosyaları, Samsung TV'lerin kabul ettiği eski Android imzalayıcısınınkiyle bayt bayt
+     * aynıdır (aynı anahtar, aynı sertifikalar, aynı dosyalar; RSA PKCS#1 v1.5 belirlenimlidir).
+     */
+    @Test fun signatureFilesMatchLegacySignerByteForByte() {
+        val caKey = AdbKey.generate()
+        val author = cert("CN=Nino", "CN=Author CA", caKey, key); val authorCa = cert("CN=Author CA", "CN=Root", caKey, caKey)
+        val dist = cert("CN=TizenSDK", "CN=Dist CA", caKey, key); val distCa = cert("CN=Dist CA", "CN=Root", caKey, caKey)
+        val out = ByteArrayOutputStream()
+        ZipOutputStream(out).use { z ->
+            fun put(n: String, s: String) { z.putNextEntry(ZipEntry(n)); z.write(s.toByteArray()); z.closeEntry() }
+            put("config.xml", "<widget version=\"4.5.0\"/>"); put("index.html", "<html></html>"); put("js/main.js", "1"); put("img/logo.png", "png")
+        }
+        val pkg = out.toByteArray()
+        val cf = java.security.cert.CertificateFactory.getInstance("X.509")
+        fun x(b: ByteArray) = cf.generateCertificate(ByteArrayInputStream(b)) as java.security.cert.X509Certificate
+        val legacy = unzip(LegacyWgtSigner.sign(pkg, LegacyWgtSigner.Signer(key.privateKey, listOf(x(author), x(authorCa))),
+            LegacyWgtSigner.Signer(key.privateKey, listOf(x(dist), x(distCa)))))
+        val now = unzip(WidgetSigner.sign(pkg, AdbTls.privateParams(key), listOf(author, authorCa), listOf(dist, distCa)))
+        assertEquals(legacy.keys.toList(), now.keys.toList())
+        for (name in listOf("author-signature.xml", "signature1.xml")) assertEquals(name, String(legacy[name]!!), String(now[name]!!))
     }
 
     /** Uygulamayla gelen dört Samsung ara sertifikası okunur. */
@@ -237,7 +266,9 @@ class SamsungTest {
         for ((name, expectRefs) in listOf("author-signature.xml" to 5, "signature1.xml" to 6)) {
             val xml = files[name]!!
             assertFalse(String(xml).startsWith("<?xml"))
-            assertFalse(String(xml).contains("\n"))
+            // Sertifikalar eski imzalayıcılar gibi satırlara bölünür; SignedInfo ve nesne tek satırdır.
+            assertTrue(String(xml).contains("<X509Certificate>\n"))
+            assertFalse(String(xml).substringBefore("<KeyInfo>").contains("\n"))
             assertEquals("$name", "OK $expectRefs", jdkVerify(files, name))
 
             // BouncyCastle: kanonik SignedInfo'nun RSA-SHA512 imzası ve dosya özetleri.
@@ -256,7 +287,7 @@ class SamsungTest {
         assertTrue(String(files["author-signature.xml"]!!).contains("#role-author"))
         assertTrue(String(files["author-signature.xml"]!!).contains("URI=\"fonts/Bir%20Yaz%C4%B1.ttf\""))
         // KeyInfo: yaprak, sonra ara sertifika.
-        val certs = Regex("<X509Certificate>([^<]+)</X509Certificate>").findAll(String(files["author-signature.xml"]!!)).map { it.groupValues[1] }.toList()
+        val certs = Regex("<X509Certificate>([^<]+)</X509Certificate>").findAll(String(files["author-signature.xml"]!!)).map { it.groupValues[1].replace("\n", "") }.toList()
         assertEquals(listOf(Base64.getEncoder().encodeToString(author), Base64.getEncoder().encodeToString(authorCa)), certs)
     }
 }

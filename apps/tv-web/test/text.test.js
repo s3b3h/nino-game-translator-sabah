@@ -112,3 +112,21 @@ test('yer tutucu satır bölmede tek sözcük gibi kalır', () => {
   assert.strictEqual(w.text.split('\n').length, 2);
   assert.ok(w.text.includes('⟦T1⟧'));
 });
+
+test('kesme işaretleri (\' ve ’) hiçbir adımda silinmez', () => {
+  for (const text of ["KIRK: Skunk ape'i aktif olarak takip ediyorum.", 'Yakındaki ATM’leri bulmak için BuckMe’yi kullan', "BUCKME'YE PARA YATIR"]) {
+    const shown = T.parts(T.wrap(text).text).map((p) => p.text || '').join('').replace(/\n/g, ' ');
+    assert.strictEqual(shown, text);
+  }
+  const who = T.speakerOf("KIRK: Skunk ape'i aktif");
+  assert.strictEqual(who.rest, " Skunk ape'i aktif");
+});
+
+test('vurgu sözcükleri simge sanılmaz; ⟦ ⟧ işaretleri görünmez (görev şeridi örnekleri)', () => {
+  for (const [text, word, rest] of [['⟦Vicki⟧ ile buluş', 'Vicki', ' ile buluş'], ['⟦Arabaya⟧ bin.', 'Arabaya', ' bin.'], ["⟦Lucia'yla⟧ buluş", "Lucia'yla", ' buluş']]) {
+    const p = T.parts(T.wrap(text).text, [{ id: 'T1', name: 'cross' }]);
+    assert.deepStrictEqual(p, [{ text: word, accent: true }, { text: rest }]);
+  }
+  // Yalnız ⟦T+sayı⟧ ve icons'ta karşılığı olan simge olur; "T" ile başlayan sözcük vurgudur.
+  assert.deepStrictEqual(T.parts('⟦Tom⟧ geldi', [{ id: 'T1', name: 'cross' }]), [{ text: 'Tom', accent: true }, { text: ' geldi' }]);
+});

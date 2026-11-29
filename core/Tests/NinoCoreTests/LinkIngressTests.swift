@@ -8,6 +8,8 @@ import XCTest
 /// Web TV gibi davranan deneme istemcisi: göndericiye bağlanır, `hello`'ya `welcome` döner.
 final class FakeWebTV: @unchecked Sendable {
     let task: URLSessionWebSocketTask
+    /// Gelen gönderici durumları (`state.active`), sırayla; `next()` bunları atlar.
+    let states = Recorder<Bool>()
 
     init(port: UInt16) {
         task = URLSession.shared.webSocketTask(with: URL(string: "ws://127.0.0.1:\(port)/nino/ws")!)
@@ -31,12 +33,17 @@ final class FakeWebTV: @unchecked Sendable {
 
     func sendText(_ s: String) async throws { try await task.send(.string(s)) }
 
-    /// Sıradaki ping olmayan mesaj.
+    /// Sıradaki ping ve gönderici durumu (`state`) olmayan mesaj.
     func next() async throws -> String {
         while true {
             let s = try await receiveText()
             if case let .ping(t)? = try? NinoMessage(string: s) {
                 try await sendText(NinoMessage.pong(t: t).jsonString)
+                continue
+            }
+            if let o = try? JSONSerialization.jsonObject(with: Data(s.utf8)) as? [String: Any],
+               o["type"] as? String == NinoLink.ExtensionType.state {
+                if let a = o["active"] as? Bool { states.append(a) }
                 continue
             }
             return s
@@ -66,7 +73,7 @@ final class LinkIngressTests: XCTestCase {
         XCTAssertEqual(http.statusCode, 200)
         XCTAssertEqual(http.value(forHTTPHeaderField: "Access-Control-Allow-Origin"), "*")
         let info = try NinoInfo(data: data)
-        XCTAssertEqual(info, NinoInfo(name: "Mac", id: "mac-1", appVersion: "4.0.0", role: "sender"))
+        XCTAssertEqual(info, NinoInfo(name: "Mac", id: "mac-1", appVersion: "4.0.0", role: "sender", active: false))
         let fetched = try await NinoInfo.fetch(host: "127.0.0.1", port: port)
         XCTAssertTrue(fetched.isSender)
 
@@ -230,7 +237,8 @@ final class LinkIngressTests: XCTestCase {
         var sawPing = false
         var sawPong = false
         while !(sawPing && sawPong) {
-            let m = try NinoMessage(string: try await tv.receiveText())
+            // `state` gibi uzantılar NinoMessage değildir: atlanır.
+            guard let m = try? NinoMessage(string: try await tv.receiveText()) else { continue }
             if case .ping = m { sawPing = true }
             if m == .pong(t: 77) { sawPong = true }
         }
@@ -351,5 +359,53 @@ final class LinkIngressTests: XCTestCase {
         try await DisplayHub().show(p) // çıkış yok: sessiz
         web.close()
         await sender.disconnect()
+    }
+}
+
+/// Gönderici durumu (protokol.md "Gönderici durumu"): boştaki gönderici `active:false` der, çeviri başlayınca `true`.
+final class SenderStateIngressTests: XCTestCase {
+    func testIdleThenActiveThroughHub() async throws {
+        let ingress = NinoSenderIngress(options: .init(name: "Mac", id: "mac-1", port: 0, handshakeTimeout: 0.5))
+        let port = try await ingress.start()
+        defer { ingress.stop() }
+        let hub = DisplayHub()
+        await hub.add(ingress, key: "ingress")
+
+        let tv = FakeWebTV(port: port)
+        defer { tv.close() }
+        let helloText = try await tv.receiveText()
+        let hello = try XCTUnwrap(try JSONSerialization.jsonObject(with: Data(helloText.utf8)) as? [String: Any])
+        XCTAssertEqual(hello["active"] as? Bool, false, "hello: boşta")
+        XCTAssertEqual(try NinoMessage(string: helloText), .hello(version: 1, device: nil, client: nil), "ek alan el sıkışmayı bozmaz")
+        try await tv.sendText(#"{"app":"nino","type":"welcome","version":1,"name":"Salon"}"#)
+        try await waitUntil { ingress.displays.count == 1 }
+        let p = ShowPayload(id: 1, text: "deneme")
+        try await ingress.show(p) // `next()` durumu toplarken bekleyecek bir mesaj
+        _ = try await tv.next()
+        XCTAssertEqual(tv.states.values, [false], "bağlanınca boşta bildirildi")
+        var info = try await NinoInfo.fetch(host: "127.0.0.1", port: port)
+        XCTAssertEqual(info.active, false)
+
+        try await hub.send(.started)
+        _ = try await tv.next() // started
+        try await ingress.show(p)
+        _ = try await tv.next()
+        XCTAssertEqual(tv.states.values, [false, true], "çeviri başlayınca etkin")
+        info = try await NinoInfo.fetch(host: "127.0.0.1", port: port)
+        XCTAssertEqual(info.active, true)
+        let late = FakeWebTV(port: port)
+        defer { late.close() }
+        let lateText = try await late.receiveText()
+        let lateHello = try XCTUnwrap(try JSONSerialization.jsonObject(with: Data(lateText.utf8)) as? [String: Any])
+        XCTAssertEqual(lateHello["active"] as? Bool, true)
+
+        await hub.setSubtitlesOnTV(false)
+        try await waitUntil { await !hub.senderActive }
+        await hub.setSubtitlesOnTV(true)
+        try await hub.send(.stopped)
+        try await ingress.show(p)
+        while try await tv.next() != NinoMessage.show(p).jsonString {}
+        XCTAssertEqual(tv.states.values, [false, true, false, true, false],
+                       "altyazı yalnız bilgisayardayken ve durunca boşta")
     }
 }

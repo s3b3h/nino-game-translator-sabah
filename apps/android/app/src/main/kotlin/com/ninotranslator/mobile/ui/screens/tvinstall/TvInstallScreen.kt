@@ -59,7 +59,7 @@ import com.ninotranslator.mobile.ui.components.TileLabel
 import com.ninotranslator.mobile.ui.navigation.NinoNavigator
 import com.ninotranslator.mobile.ui.screens.Screens
 import com.ninotranslator.mobile.ui.screens.SmallNote
-import com.ninotranslator.mobile.ui.theme.NinoColors
+import com.ninotranslator.mobile.ui.theme.ninoColors
 import com.ninotranslator.mobile.ui.theme.NinoType
 
 private val BRANDS = listOf(TvBrand.SAMSUNG, TvBrand.LG, TvBrand.ANDROID_TV)
@@ -98,6 +98,9 @@ fun installErrorText(context: Context, e: TvInstallException, brand: TvBrand, ph
         TvInstallError.SAMSUNG_REJECTED -> s(R.string.tvinstall_err_rejected)
         TvInstallError.SAMSUNG_CLOCK -> s(R.string.tvinstall_err_clock)
         TvInstallError.SAMSUNG_BLOCKED -> s(R.string.tvinstall_err_blocked)
+        TvInstallError.SAMSUNG_DEV_OFF -> s(R.string.tvinstall_err_samsung_dev_off)
+        TvInstallError.SAMSUNG_IS_ANDROID_TV -> s(R.string.tvinstall_err_samsung_is_android_tv)
+        TvInstallError.SAMSUNG_OTHER_IP -> s(R.string.tvinstall_err_samsung_other_ip, e.hostIp ?: "?", phoneIp)
         TvInstallError.LG_UNREACHABLE -> s(R.string.tvinstall_lg_err_unreachable)
         TvInstallError.LG_KEY_SERVER -> s(R.string.tvinstall_lg_err_key_server)
         TvInstallError.LG_PASSPHRASE -> s(R.string.tvinstall_lg_err_passphrase)
@@ -294,7 +297,7 @@ private fun BrandInstall(nav: NinoNavigator, brand: TvBrand, host: String?, onBr
                     TvBrand.SAMSUNG -> R.string.tvinstall_none
                     TvBrand.LG -> R.string.tvinstall_lg_none
                     TvBrand.ANDROID_TV -> R.string.tvinstall_android_none
-                }), style = NinoType.Body, color = NinoColors.InkSecondary)
+                }), style = NinoType.Body, color = ninoColors.InkSecondary)
             }
         }
         candidates.forEach { tv -> CandidateTile(tv, tv.address == address?.substringBefore(':')) {
@@ -340,7 +343,7 @@ private fun BrandInstall(nav: NinoNavigator, brand: TvBrand, host: String?, onBr
                     Text(stringResource(R.string.tvinstall_step2), style = NinoType.Body)
                     Text(stringResource(R.string.tvinstall_step3), style = NinoType.Body)
                     Text(phoneIp ?: stringResource(R.string.tvinstall_phone_ip_unknown),
-                        fontSize = if (phoneIp != null) 28.sp else 15.sp, color = NinoColors.Accent, style = NinoType.Title)
+                        fontSize = if (phoneIp != null) 28.sp else 15.sp, color = ninoColors.Accent, style = NinoType.Title)
                     Text(stringResource(R.string.tvinstall_step4), style = NinoType.Body)
                 }
                 TvBrand.LG -> {
@@ -370,7 +373,7 @@ private fun BrandInstall(nav: NinoNavigator, brand: TvBrand, host: String?, onBr
             }
             result != null -> NinoTile(selected = true) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Icon(Icons.Filled.CheckCircle, null, Modifier.size(24.dp), tint = NinoColors.Success)
+                    Icon(Icons.Filled.CheckCircle, null, Modifier.size(24.dp), tint = ninoColors.Success)
                     Text(stringResource(if (result.alreadyInstalled) R.string.tvinstall_up_to_date else R.string.tvinstall_done, result.version),
                         Modifier.weight(1f), style = NinoType.Headline)
                 }
@@ -396,7 +399,7 @@ private fun CandidateTile(tv: TvCandidate, selected: Boolean, onClick: () -> Uni
     NinoTile(selected = selected, onClick = onClick) {
         Box(Modifier.fillMaxWidth()) {
             Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Icon(Icons.Filled.Home, null, Modifier.size(24.dp), tint = NinoColors.AccentText)
+                Icon(Icons.Filled.Home, null, Modifier.size(24.dp), tint = ninoColors.AccentText)
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(tv.name, style = NinoType.Headline)
                     SmallNote(if (tv.brand == TvBrand.SAMSUNG && tv.model != null) "${tv.model} · ${tv.address}" else tv.address)

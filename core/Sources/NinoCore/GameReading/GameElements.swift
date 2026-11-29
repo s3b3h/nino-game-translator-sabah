@@ -173,6 +173,21 @@ extension GameReading {
             return t.dropFirst().filter(\.isUppercase).count <= 2
         }
 
+        /// Kesmeli ad (`Dre'Quan`, `O'Neil`): 1–3 sözcük; her sözcük kesmeyle ayrılmış, büyük harfle başlayan ve içinde
+        /// başka büyük harf olmayan parçalardan oluşur (23 Kasım 03:43: `Dre'Quan` kart sayılmıyordu). Yalnız mesaj
+        /// kartının başlığında kabul edilir.
+        public static func isApostropheName(_ s: String) -> Bool {
+            let t = s.trimmingCharacters(in: .whitespaces)
+            let words = Text.words(t)
+            guard (3...30).contains(t.count), (1...3).contains(words.count), t.contains(where: { $0 == "'" || $0 == "’" }) else { return false }
+            return words.allSatisfy { w in
+                let parts = w.split(whereSeparator: { $0 == "'" || $0 == "’" })
+                return (1...2).contains(parts.count) && parts.allSatisfy { p in
+                    p.allSatisfy(\.isLetter) && p.first?.isUppercase == true && p.dropFirst().allSatisfy(\.isLowercase)
+                }
+            } && Text.hasLowercase(t)
+        }
+
         public struct Card: Equatable, Sendable {
             public var name: String
             public var body: String
@@ -218,9 +233,16 @@ extension GameReading {
             let lines = tidy(raw)
             // Gönderen adı ya da uygulama adı (`BuckMe` bildirimi, 23 Kasım 00:29: adda iki büyük harf olduğundan kart
             // sayılmıyordu, satırlar sessizce atılıyordu). Başlık çevrilmez.
-            guard !isList(lines), lines.count >= 2, isName(lines[0].text) || isAppName(lines[0].text) else { return nil }
+            guard !isList(lines), lines.count >= 2, isName(lines[0].text) || isAppName(lines[0].text) || isApostropheName(lines[0].text)
+            else { return nil }
             let body = lines.dropFirst().map(\.text).joined(separator: " ")
             if let nb = lines[0].box, let bb = lines[1].box, nb.bottom > bb.top + 0.01 { return nil }
+            // Kartta ad metnin hemen üstünde ve aynı soldan başlar. Uzaktaki ya da kaymış bir kırıntı ad sayılırsa
+            // ortadaki altyazı kart sanılıp atılıyordu (29 Kasım 03:32 "And until then, we keep cool…", yanıp söndü).
+            if let nb = lines[0].box, let bb = lines[1].box {
+                let gap = bb.top - nb.bottom
+                if abs(nb.left - bb.left) > max(0.04, bb.height * 1.5) || gap > max(bb.height, nb.height) * 1.6 { return nil }
+            }
             let words = Text.words(body)
             if words.count >= 3 {
                 guard Text.hasLowercase(body) else { return nil }

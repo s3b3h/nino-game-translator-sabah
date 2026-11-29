@@ -11,10 +11,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.platform.LocalView
+import com.ninotranslator.mobile.ui.theme.NinoDarkScope
+import com.ninotranslator.mobile.ui.theme.setSystemBarIcons
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.ninotranslator.mobile.support.HealthFeed
 import com.ninotranslator.mobile.update.AppUpdateChecker
+import com.ninotranslator.mobile.update.AppUpdateFeed
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -71,41 +77,65 @@ fun NinoApp() {
     val scope = rememberCoroutineScope()
     // Sağlık ölçümü süreç boyunca bir kez kurulur; uygulama her öne gelişte güncelleme denetlenir (en çok 3 saatte bir).
     LaunchedEffect(Unit) { HealthFeed.ensureStarted(context) }
-    LifecycleEventEffect(Lifecycle.Event.ON_START) { scope.launch { AppUpdateChecker.check(context, force = false) } }
+    LifecycleEventEffect(Lifecycle.Event.ON_START) {
+        scope.launch {
+            // Sürüm duyurusu (Play ve APK) ve GitHub denetimi (yalnız APK); ağ yoksa son bilinen değer kalır.
+            AppUpdateFeed.fetch(context)
+            AppUpdateChecker.check(context, force = false)
+        }
+    }
+
+    // Durum çubuğu simgeleri: geçiş bitince (eski ekran kapandıktan sonra) yerleşen ekrana göre. Ana ekran kendi ayarlar.
+    val view = LocalView.current
+    val visible by controller.visibleEntries.collectAsState()
+    val settled = visible.singleOrNull()?.destination?.route
+    LaunchedEffect(settled) {
+        when {
+            settled == null || settled == Routes.HOME -> Unit
+            else -> setSystemBarIcons(view, lightIcons = settled !in Routes.DARK)
+        }
+    }
 
     Box(Modifier.fillMaxSize()) {
         NavHost(controller, startDestination = start) {
-            composable(Routes.WELCOME) { WelcomeScreen(nav) }
-            composable(Routes.CONSOLE_TYPE) { ConsoleTypeScreen(nav) }
-            composable(Routes.MICROSOFT_SIGN_IN) { MicrosoftSignInScreen(nav) }
-            composable(Routes.XBOX_PICK) { XboxPickScreen(nav) }
-            composable(Routes.PSN_SIGN_IN) { PsnSignInScreen(nav) }
-            composable(Routes.PS5_PAIR) { Ps5PairScreen(nav) }
-            composable(Routes.TARGET) { TargetScreen(nav) }
+            // Kurulum akışı Mac kurulumu gibi koyu.
+            composable(Routes.WELCOME) { NinoDarkScope { WelcomeScreen(nav) } }
+            composable(Routes.CONSOLE_TYPE) { NinoDarkScope { ConsoleTypeScreen(nav) } }
+            composable(Routes.MICROSOFT_SIGN_IN) { NinoDarkScope { MicrosoftSignInScreen(nav) } }
+            composable(Routes.XBOX_PICK) { NinoDarkScope { XboxPickScreen(nav) } }
+            composable(Routes.PSN_SIGN_IN) { NinoDarkScope { PsnSignInScreen(nav) } }
+            composable(Routes.PS5_PAIR) { NinoDarkScope { Ps5PairScreen(nav) } }
+            composable(Routes.TARGET) { NinoDarkScope { TargetScreen(nav) } }
             composable(Routes.HOME) { HomeScreen(nav, splashRunning = splash) }
-            composable(Routes.VIDEO_SOURCE) { VideoSourceScreen(nav) }
+            composable(Routes.VIDEO_SOURCE) { NinoDarkScope { VideoSourceScreen(nav) } }
             composable(Routes.PACKS) { PacksScreen(nav) }
             // Paket içe aktarma Oyun paketleri ekranının bir bölümü.
             composable(Routes.PACK_IMPORT) { PacksScreen(nav) }
             composable(Routes.PROFILE) { ProfileScreen(nav) }
-            composable(Routes.SETTINGS) { SettingsScreen(nav) }
+            composable(Routes.SETTINGS) { NinoDarkScope { SettingsScreen(nav) } }
             composable(Routes.HISTORY) { HistoryScreen(nav) }
-            composable(Routes.HEALTH) { HealthScreen(nav) }
-            composable(Routes.REPORT) { ReportScreen(nav) }
-            composable(Routes.ASK_NINO) { AskNinoScreen(nav) }
+            // Ayarlar ve oradan açılan sayfalar Mac gibi koyu.
+            composable(Routes.HEALTH) { NinoDarkScope { HealthScreen(nav) } }
+            composable(Routes.REPORT) { NinoDarkScope { ReportScreen(nav) } }
+            composable(Routes.ASK_NINO) { NinoDarkScope { AskNinoScreen(nav) } }
             composable(
                 Routes.TV_INSTALL,
                 arguments = listOf(navArgument(Routes.TV_INSTALL_ARG_HOST) { type = NavType.StringType; nullable = true; defaultValue = null }),
-            ) { e -> TvInstallScreen(nav, e.arguments?.getString(Routes.TV_INSTALL_ARG_HOST)) }
+            ) { e -> NinoDarkScope { TvInstallScreen(nav, e.arguments?.getString(Routes.TV_INSTALL_ARG_HOST)) } }
         }
 
         val suppressed by AppSession.robotSuppressed.collectAsState()
-        val robotVisible = !splash && route in Routes.WITH_ROBOT && !suppressed
-        val robotBottom = if (route == Routes.HOME) 96.dp else 92.dp
+        // Ana ekranda robot alt şeridin içinde, durumların yanında (HomeStrip); yüzen robot kurulum ekranlarında, bitiş kenarında.
+        val home = route == Routes.HOME
+        val robotVisible = !splash && route in Routes.WITH_ROBOT && !suppressed && !home
+        val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+        val stripHeight by AppSession.homeStripHeightDp.collectAsState()
+        val robotBottom = RobotLayout.bottom(home, stripHeight).dp
         if (robotVisible) {
-            FloatingRobot(onClick = { if (route != Routes.ASK_NINO) nav.open(Routes.ASK_NINO) }, bottomOffset = robotBottom)
+            FloatingRobot(onClick = { if (route != Routes.ASK_NINO) nav.open(Routes.ASK_NINO) },
+                onLeft = RobotLayout.onLeft(home, rtl), bottomOffset = robotBottom)
         }
-        if (!splash) TranslationStartedBubble(startedAt, robotVisible, robotBottom)
+        if (!splash) TranslationStartedBubble(startedAt, robotVisible, RobotLayout.bubbleOnRight(home, rtl), robotBottom)
 
         AnimatedVisibility(splash, enter = fadeIn(), exit = fadeOut()) {
             SplashAnimation(languageDisplayName(language), onFinished = {

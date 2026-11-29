@@ -7,7 +7,7 @@
 
   // Menü adları (Samsung ayarları, PS5 ayarları) cihazın kendi menü adlarıdır.
   var TR = {
-    step1: 'Nino\'yu Mac\'te, Windows\'ta Ya Da Android Telefonda Başlatın',
+    step1: 'Nino\'yu Mac\'te, Windows\'ta Ya Da Android Telefonda Başlatınız',
     step2: 'Cihazlar Aynı Wi-Fi Ağına Bağlı Olsun',
     step3: 'Kalanını Nino Yapar',
     awaiting: 'Bağlanmayı Bekliyor',
@@ -15,7 +15,7 @@
     searching: 'Nino ağda aranıyor…',
     pointer: 'Oyunda Altyazı Böyle Görünür',
     previewTag: 'TANITIM',
-    previewNote: 'Oyunun İngilizce konuşmaları burada Türkçe çıkar. Kapatmak için Geri tuşuna basın.',
+    previewNote: 'Oyunun İngilizce konuşmaları burada Türkçe çıkar. Kapatmak için Geri tuşuna basınız.',
     brandName: 'Nino',
     stateOk: 'Çeviriye hazır',
     stateWait: 'Nino\'yu bekliyor',
@@ -29,20 +29,20 @@
     inputUnsupported: 'bu giriş desteklenmiyor',
     pictureLost: 'görüntü yeniden alınıyor',
     lgInputTitle: 'PS5 görüntüsü Nino\'nun içinde.',
-    lgInputHow: 'TV\'nin kaynak (giriş) menüsünden HDMI\'ya geçmeyin: Nino kapanır, altyazı gelmez. PS5\'in girişini Nino\'nun içinden seçin: kumandada 1–4 tuşları ya da Tamam ile açılan panelde ◀▶.',
+    lgInputHow: 'TV\'nin kaynak (giriş) menüsünden HDMI\'ya geçmeyiniz: Nino kapanır, altyazı gelmez. PS5\'in girişini Nino\'nun içinden seçiniz: kumandada 1–4 tuşları ya da Tamam ile açılan panelde ◀▶.',
     auto: 'otomatik',
     noConsole: 'PS5 görünmüyor',
     testLine: 'Deneme yazısı: bunu oyunun üstünde görebiliyor musunuz?',
     placeHint: 'Altyazılar burada çıkacak',
     startedNote: 'Nino: Altyazılar Çevriliyor. İyi Oyunlar!',
     autoInputTitle: 'TV kendiliğinden HDMI girişine geçti.',
-    autoInputHow: 'Bunu önlemek için Ayarlar › Tüm Ayarlar › Bağlantı › Harici Cihaz Yöneticisi bölümünde Anynet+ (HDMI-CEC) ile Otomatik Kaynak Değiştirme\'yi kapatın.',
+    autoInputHow: 'Bunu önlemek için Ayarlar › Tüm Ayarlar › Bağlantı › Harici Cihaz Yöneticisi bölümünde Anynet+ (HDMI-CEC) ile Otomatik Kaynak Değiştirme\'yi kapatınız.',
     autoInputClose: 'Tamam ya da Geri tuşu bu notu kapatır.',
     signalTitle: 'HDMI görüntüsü gelmiyor',
     signalMissing: 'HDMI %1 girişinde görüntü yok.',
     signalFailed: 'Bu uygulama HDMI %1 girişini açamadı.',
-    signalPick: 'PS5 başka bir girişteyse onu aşağıdan seçin (◀▶ ve Tamam ya da 1–4 tuşları).',
-    signalHelp: 'Doğru girişte de ekran siyahsa PS5\'te HDR\'yi kapatın (Ayarlar › Ekran ve Video › Video Çıkışı › HDR: Kapalı); Uzaktan Oynatma sırasında HDR görüntüyü karartabilir. Düzelmezse TV, HDMI görüntüsünü uygulamalara vermiyor ya da HDCP engel oluyor olabilir: PS5\'te Ayarlar › Sistem › HDMI › HDCP\'yi Etkinleştir seçeneğini kapatıp yeniden deneyin. Yine olmazsa Nino\'yu kapatın, TV\'yi kumandayla PS5\'in girişine alın ve altyazıları telefonda ya da bilgisayarda izleyin.',
+    signalPick: 'PS5 başka bir girişteyse onu aşağıdan seçiniz (◀▶ ve Tamam ya da 1–4 tuşları).',
+    signalHelp: 'Doğru girişte de ekran siyahsa PS5\'te HDR\'yi kapatınız (Ayarlar › Ekran ve Video › Video Çıkışı › HDR: Kapalı); Uzaktan Oynatma sırasında HDR görüntüyü karartabilir. Düzelmezse TV, HDMI görüntüsünü uygulamalara vermiyor ya da HDCP engel oluyor olabilir: PS5\'te Ayarlar › Sistem › HDMI › HDCP\'yi Etkinleştir seçeneğini kapatıp yeniden deneyiniz. Yine olmazsa Nino\'yu kapatınız, TV\'yi kumandayla PS5\'in girişine alınız ve altyazıları telefonda ya da bilgisayarda izleyiniz.',
     signalLeave: 'Kapat ve TV girişine geç',
     signalDismiss: 'Vazgeç'
   };

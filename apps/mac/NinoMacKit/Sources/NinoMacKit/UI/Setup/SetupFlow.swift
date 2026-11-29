@@ -74,6 +74,12 @@ public enum SetupFlow {
         }
     }
 
+    /// Tek adım için açılmış sihirbazda adımın altında "Bitti" (ana ekrana döner).
+    /// Son adımda yok: orada Devam / Şimdilik Geç zaten bitirir.
+    public static func showsDone(_ state: AppState) -> Bool {
+        state.setupIsSingleStep && state.setupStep != .betterTranslation
+    }
+
     /// İlerleme koşulu (§12).
     public static func canContinue(_ state: AppState) -> Bool {
         if state.setup.continueAlwaysEnabled { return true }

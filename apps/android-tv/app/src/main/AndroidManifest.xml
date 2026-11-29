@@ -5,6 +5,14 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Göndericiler (telefon, bilgisayar) TV'ye ev ağından 47800'den bağlanır. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Eski TV uygulaması kuruluysa kaldırmayı önermek için (Android'in kendi onay ekranı açılır; bkz. OldApp). -->
+    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+        </intent>
+    </queries>
     <uses-feature android:name="android.software.leanback" android:required="true" />
     <uses-feature android:name="android.software.live_tv" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />

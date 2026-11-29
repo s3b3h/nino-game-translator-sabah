@@ -82,6 +82,14 @@ object WidgetSigner {
         return sb.toString()
     }
 
+    /**
+     * Sertifikanın imza dosyasındaki metni: başta ve sonda satır sonu, arada 76 karakterlik base64 satırları. TV'lerin
+     * kabul ettiği imzalayıcıların hepsi (eski Android, iOS, Mac, tizen-sdb) böyle yazar. 4.5.1'in tek satırlık
+     * base64'ü "Check certificate error [118, -12]" bildirimlerinin en güçlü adayı (TV'de doğrulanmadı). İmzalanan
+     * SignedInfo bu metni içermez.
+     */
+    fun certificateText(der: ByteArray): String = "\n" + Base64.getEncoder().encodeToString(der).chunked(76).joinToString("\n") + "\n"
+
     /** Tek imza dosyası. [chain] yaprak sertifika ve onu veren ara sertifika (DER). */
     fun signatureXml(id: String, role: String, refs: List<Pair<String, ByteArray>>, key: AsymmetricKeyParameter, chain: List<ByteArray>): String {
         val propDigest = digest(propObject(id, role, withNs = true).toByteArray(Charsets.UTF_8))
@@ -90,7 +98,7 @@ object WidgetSigner {
         signer.init(true, key)
         signer.update(canonical, 0, canonical.size)
         val sig = Base64.getEncoder().encodeToString(signer.generateSignature())
-        val certs = chain.joinToString("") { "<X509Certificate>" + Base64.getEncoder().encodeToString(it) + "</X509Certificate>" }
+        val certs = chain.joinToString("") { "<X509Certificate>" + certificateText(it) + "</X509Certificate>" }
         return "<Signature xmlns=\"$DSIG\" Id=\"$id\">" + signedInfo(refs, propDigest, withNs = false) +
             "<SignatureValue>$sig</SignatureValue><KeyInfo><X509Data>$certs</X509Data></KeyInfo>" +
             propObject(id, role, withNs = false) + "</Signature>"

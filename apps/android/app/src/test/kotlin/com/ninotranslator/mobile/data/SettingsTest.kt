@@ -22,7 +22,7 @@ class SettingsTest {
     @Test fun defaults() {
         assertFalse(s.welcomeSeen)
         assertEquals(VideoSource.REMOTE_PLAY, s.videoSource)
-        assertEquals(SubtitleTarget.TV, s.target)
+        assertEquals(SubtitleTarget.BOTH, s.target)
         assertEquals(HomeStyle.LIVING_ROOM, s.homeStyle)
         assertEquals(Engine.FREE, s.engine)
         assertTrue(s.packsEnabled && s.sharePool && s.askGame && s.showSpeakerNames)
@@ -33,7 +33,7 @@ class SettingsTest {
         assertEquals(34, s.phoneTextSize)
         assertEquals(TextColor.WHITE, s.textColor)
         assertEquals(SubtitleFont.CONDENSED, s.subtitleFont)
-        assertEquals(72, s.tvBackground)
+        assertEquals(100, s.tvBackground) // Mac varsayılanı
         assertEquals(TvBackgroundShape.FIT, s.tvBackgroundShape)
         assertTrue(s.stackPrevious && s.tvWatermark && s.keepScreenOn)
         assertEquals(TvDisplayMode.IN_APP, s.tvDisplayMode)
@@ -181,7 +181,8 @@ class SettingsTest {
         s.recordTvInstall(InstalledTv(TvBrand.LG, "10.0.0.5", 0, null))
         assertEquals(InstalledTv(TvBrand.LG, "10.0.0.5", 0, null), s.installedTv)
         assertTrue(s.onboarded)
-        assertEquals(SubtitleTarget.TV, s.target)
+        // Yeni kurulumda Gösterim İkisi de: TV kurulunca da korunur.
+        assertEquals(SubtitleTarget.BOTH, s.target)
         s.installedTv = null
         assertTrue(Settings.K.TV_APP_KEYS.none { prefs.contains(it) })
         prefs.edit().putString("tvApp.brand", "SAMSUNG").putString("tvApp.host", " ").apply()
@@ -237,12 +238,59 @@ class SettingsTest {
         }
         s.tvBackground = 30
         job.join()
-        assertEquals(listOf(72, 30), seen)
+        assertEquals(listOf(100, 30), seen) // Mac varsayılanı 100
     }
 
     @Test fun platformValueNeverRead() {
         prefs.edit().putString("platform", "").apply()
         assertTrue(s.hasPlatformKey)
         assertEquals(ConsoleKind.PLAYSTATION, s.consoleKind)
+    }
+
+    @Test fun targetBothDefaultsAndLegacyValues() {
+        // Kurulumu bitmiş eski kurulumda anahtar yoksa TV (eskiden öntanımlıydı).
+        prefs.edit().putBoolean("onboarded", true).apply()
+        assertEquals(SubtitleTarget.TV, s.target)
+        prefs.edit().putString("target", "PHONE").apply()
+        assertEquals(SubtitleTarget.PHONE, s.target)
+        s.recordTvInstall(InstalledTv(TvBrand.LG, "10.0.0.5"))
+        assertEquals(SubtitleTarget.TV, s.target)
+        s.target = SubtitleTarget.BOTH
+        assertEquals("BOTH", prefs.raw()["target"])
+        assertEquals(SubtitleTarget.BOTH, Settings(prefs) { "en" }.target)
+        s.recordTvInstall(InstalledTv(TvBrand.LG, "10.0.0.6"))
+        assertEquals(SubtitleTarget.BOTH, s.target)
+        prefs.edit().putString("target", "both").apply()
+        assertEquals(SubtitleTarget.BOTH, s.target)
+    }
+
+    @Test fun targetRouting() {
+        assertTrue(SubtitleTarget.TV.showsOnTv && !SubtitleTarget.TV.showsOnPhone)
+        assertTrue(!SubtitleTarget.PHONE.showsOnTv && SubtitleTarget.PHONE.showsOnPhone)
+        assertTrue(SubtitleTarget.BOTH.showsOnTv && SubtitleTarget.BOTH.showsOnPhone)
+        // İkisi de ama TV kurulmamış: sağlık uyarıları TV beklemez.
+        s.target = SubtitleTarget.BOTH
+        assertFalse(s.expectsTv)
+        s.installedTv = InstalledTv(TvBrand.ANDROID_TV, "10.0.0.7")
+        assertTrue(s.expectsTv)
+        s.target = SubtitleTarget.PHONE
+        assertFalse(s.expectsTv)
+        s.target = SubtitleTarget.TV
+        assertTrue(s.expectsTv)
+    }
+
+    @Test fun removedSettingsKeepWorkingWithDefaults() {
+        // Arayüzden kalkan ayarlar (Oyunu sor, Nino işareti, yerleşim): öntanımlıyla çalışır, kayıtlı değer okunur.
+        assertTrue(s.askGame)
+        assertTrue(s.tvWatermark)
+        assertEquals(TvPlacement.COVER, s.tvPlacement)
+        assertEquals(7, s.tvBottomPercent)
+        assertEquals(100, s.effectiveTvBackground)
+        prefs.edit().putBoolean("askGame", false).putBoolean("tvWatermark", false).putString("tvPlacement", "FIXED")
+            .putInt("tvBottomPercent", 20).apply()
+        assertFalse(s.askGame)
+        assertFalse(s.tvWatermark)
+        assertEquals(TvPlacement.FIXED, s.tvPlacement)
+        assertEquals(20, s.tvBottomPercent)
     }
 }

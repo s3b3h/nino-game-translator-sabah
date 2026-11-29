@@ -64,14 +64,19 @@ class LineTranslator(
     /** Sonradan gelen havuz çevirisi: satır hâlâ ekrandaysa yerine konmalı. */
     var onUpgrade: (LineResult) -> Unit = {},
 ) {
+    /** [packs] kütüphanesinin dili (Türkçe ya da Arapça paketler); başka hedefte paketlere bakılmaz. */
+    @Volatile var packLanguage: TargetLanguage = TargetLanguage.TR
+
     /** Son çevirmen hatası (ana ekrandaki "çeviri hatası"). */
     @Volatile var lastFailure: Throwable? = null
         private set
 
     private fun packLookup(text: String, s: TranslationSettings): LegacyPackLibrary.Match? {
-        if (!s.target.isTurkish || !s.packsEnabled) return null
+        if (!s.target.hasPacks || s.target != packLanguage || !s.packsEnabled) return null
         return packs?.find(text, s.manualGame, s.showSpeakerNames)
     }
+
+    private fun isPoolPack(id: String) = id.startsWith(LegacyPackLibrary.POOL_PREFIX)
 
     private fun poolLookup(text: String, s: TranslationSettings): String? {
         val key = PackKey.of(text) ?: return null
@@ -84,8 +89,9 @@ class LineTranslator(
         // 1. Zaten hedef dilde.
         if (s.target.isAlreadyInTarget(text)) return LineResult(text, text, LineResult.Origin.SAME_LANGUAGE)
         val poolFirst = pool?.isPoolFirst(s.game, s.target.code) == true
-        // 2. Oyun paketi (havuz öncelikli oyunda değil).
-        if (!poolFirst) packLookup(text, s)?.let { return shown(s, LineResult(text, it.text, LineResult.Origin.PACK, it.packId)) }
+        // 2. Oyun paketi. Havuz öncelikli oyunda yalnız havuzun ürettiği paket (`pool-*`): o da havuzun çevirisidir.
+        packLookup(text, s)?.takeIf { !poolFirst || isPoolPack(it.packId) }
+            ?.let { return shown(s, LineResult(text, it.text, LineResult.Origin.PACK, it.packId)) }
         if (s.target.isTurkish && s.sharePool && !s.fromClip && !s.sideText) pool?.offer(text, s.game)
         // 3. Havuz belleği.
         poolLookup(text, s)?.let { return shown(s, LineResult(text, it, LineResult.Origin.POOL)) }
@@ -94,7 +100,8 @@ class LineTranslator(
         if (poolFirst && pool != null) {
             // İstek arka plan kapsamında sürer: bekleme dolsa da geç gelen cevap belleğe yazılır.
             val job = scope.async { safeAsk { pool.ask(text, s.target.code, s.game, context, force = true) } }
-            val answer = kotlinx.coroutines.withTimeoutOrNull(pool.poolFirstDeadlineMs) { job.await() }
+            // En çok 1,5 sn beklenir (sunucu daha kısa verebilir); gelmezse cihaz çevirisi hemen gösterilir.
+            val answer = kotlinx.coroutines.withTimeoutOrNull(minOf(pool.poolFirstDeadlineMs, MAX_POOL_WAIT_MS)) { job.await() }
             if (!answer.isNullOrBlank()) return shown(s, LineResult(text, answer, LineResult.Origin.POOL))
             val local = onDeviceOrNull(text, s) ?: return null
             upgradeLater(text, local) { job.await() }
@@ -138,4 +145,8 @@ class LineTranslator(
 
     private fun shown(s: TranslationSettings, r: LineResult): LineResult { if (!s.sideText) recent.record(r.source, r.text); return r }
 
+    companion object {
+        /** Havuz öncelikli oyunda sunucu cevabının en uzun beklenme süresi; sonra cihaz çevirisi. */
+        const val MAX_POOL_WAIT_MS = 1_500L
+    }
 }

@@ -170,3 +170,56 @@ test("ücretli servislerin toplamı günlük sınırı aşmaz; ücretsiz modelle
   for (let i = 0; i < 3; i++) got.push((await askFree(env, "tr", ["Okay."], [], { now: NOW + 50000 + i * 1000, fetcher }))?.model ?? null);
   assert.deepEqual(got, ["openrouter:b", "openrouter:b", "openrouter:c:free"]);
 });
+
+test("OCR kipi: talimata çöp notu eklenir, boş cevap geçerli sayılır; DeepL atlanır", async () => {
+  const { OCR_NOTE } = await import("../src/free.js");
+  const bodies = [];
+  const fetcher = async (url, init) => {
+    bodies.push({ url, body: JSON.parse(init.body) });
+    return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify({ translations: ["", "Arabaya bin."] }) }] } }] }), { status: 200 });
+  };
+  const env = { FREE_CHAIN: "deepl:free,gemini:g1", DEEPL_API_KEY: "d", GEMINI_API_KEY: "g", DB: makeD1() };
+  const lines = ["APDLLL FZZAYE QWRTX", "Gel inn tha car."];
+  const answer = await askFree(env, "tr", lines, [], { now: NOW + 9000, fetcher, partial: true, ocr: true });
+  assert.deepEqual(answer.texts, ["", "Arabaya bin."]);
+  assert.equal(bodies.length, 1);
+  assert.match(bodies[0].url, /generativelanguage/);
+  assert.ok(bodies[0].body.contents[0].parts[0].text.includes(OCR_NOTE));
+  // OCR kipi kapalıyken aynı boş cevap kullanılamaz.
+  const plain = await askFree({ ...env, FREE_CHAIN: "gemini:g1", DB: makeD1() }, "tr", lines, [], { now: NOW + 9000, fetcher });
+  assert.equal(plain.texts, null);
+});
+
+test("kredi bitti (402) servis bir saat atlanır, her istek boşuna denemez", async () => {
+  const env = { FREE_CHAIN: "openrouter:paid-402,groq:ok-402", OPENROUTER_API_KEY: "o", GROQ_API_KEY: "q", DB: makeD1() };
+  let paid = 0;
+  const fetcher = async (url) => (url.includes("openrouter") ? (paid++, json(402, { error: "Insufficient credits" })) : openai(["Tamam."]));
+  let answer = await askFree(env, "tr", ["Okay."], [], { now: NOW + 40000, fetcher });
+  assert.deepEqual(answer.texts, ["Tamam."]);
+  answer = await askFree(env, "tr", ["Okay."], [], { now: NOW + 40000 + 1800, fetcher });
+  assert.deepEqual(answer.texts, ["Tamam."]);
+  assert.equal(paid, 1);
+  await askFree(env, "tr", ["Okay."], [], { now: NOW + 40000 + 3700, fetcher });
+  assert.equal(paid, 2);
+});
+
+test("zaman aşımı ya da 5xx: servis kısa süre atlanır", async () => {
+  const env = { FREE_CHAIN: "nvidia:slow-5xx,groq:ok-5xx", NVIDIA_API_KEY: "n", GROQ_API_KEY: "q", DB: makeD1() };
+  let slow = 0;
+  const fetcher = async (url) => (url.includes("nvidia") ? (slow++, json(503, {})) : openai(["Tamam."]));
+  await askFree(env, "tr", ["Okay."], [], { now: NOW + 50000, fetcher });
+  await askFree(env, "tr", ["Okay."], [], { now: NOW + 50010, fetcher });
+  assert.equal(slow, 1);
+  await askFree(env, "tr", ["Okay."], [], { now: NOW + 50060, fetcher });
+  assert.equal(slow, 2);
+});
+
+test("canlı süre bütçesi: süre dolunca zincirin kalanı denenmez", async () => {
+  const env = { FREE_CHAIN: "groq:budget-a,groq:budget-b", GROQ_API_KEY: "q", DB: makeD1() };
+  let t = 0, asked = 0;
+  const clock = () => t;
+  const fetcher = async () => { asked++; t += 2900; return json(429, {}); };
+  const answer = await askFree(env, "tr", ["Okay."], [], { now: NOW + 60000, fetcher, budget: 3000, clock });
+  assert.equal(answer.texts, null);
+  assert.equal(asked, 1);
+});

@@ -27,6 +27,8 @@ actor ReadingSession {
         /// Paketteki hazır çeviri (eşzamanlı). `nil`: paket araması kapalı.
         var packLookup: (@Sendable (String) -> String?)?
         var isTargetLanguage: @Sendable (String) -> Bool = GameReading.TranslationQueue.looksTurkish
+        /// Hedef dil (tuş yer tutucusu kaybolursa yerini dil kuralıyla bulmak için).
+        var language = "tr"
     }
 
     let reader: GameReading.Reader
@@ -39,9 +41,18 @@ actor ReadingSession {
 
     private var queue: GameReading.TranslationQueue
     private var subtitles: [Int: GameReading.Subtitle] = [:]
-    private var results: [Int: (text: String, fromPack: Bool)] = [:]
+    private var results: [Int: Result] = [:]
+
+    /// Bir satırın çevirisi; tuş simgeleri `⟦Tn⟧` yer tutucusuyla metinde, simgeler ayrı (Mac ile aynı).
+    struct Result: Sendable {
+        var text: String
+        var fromPack: Bool
+        var icons: [LinkIcon] = []
+    }
     private var tasks: [Int: Task<Void, Never>] = [:]
     private var shownID: Int?
+    /// Altyazı çevirisi açık (Ayarlar › Çeviri › "Altyazı çevirisi"); kapalıyken yalnız telefon, harita ve görevler.
+    private var subtitlesOn = true
     private var light: Double?
     private var lastImage: CGImage?
 
@@ -107,10 +118,33 @@ actor ReadingSession {
         await layer?.reset()
     }
 
+    /// Altyazı çevirisini açar/kapatır; kapanınca bekleyen çeviriler bırakılır ve ekrandaki satır kalkar.
+    func setSubtitles(_ on: Bool) async {
+        guard on != subtitlesOn else { return }
+        subtitlesOn = on
+        guard !on else { return }
+        for (_, t) in tasks { t.cancel() }
+        tasks = [:]
+        _ = queue.reset()
+        subtitles = [:]
+        results = [:]
+        if let id = shownID {
+            shownID = nil
+            try? await output.clear(id: id)
+            onEvent(.cleared(id: id))
+        }
+    }
+
     // MARK: Okuma olayları
 
     private func handle(_ e: GameReading.Event) async {
         let now = clock.nowMs
+        if !subtitlesOn {
+            switch e {
+            case .subtitleStarted, .subtitleUpdated, .subtitleCorrected, .subtitleRestored, .subtitleEnded: return
+            default: break
+            }
+        }
         switch e {
         case let .subtitleStarted(s), let .subtitleUpdated(s), let .subtitleCorrected(s):
             onEvent(.read(id: s.id, text: s.text))
@@ -145,8 +179,10 @@ actor ReadingSession {
                 }
                 let translator = self.translator
                 let names = options.showSpeakerNames
+                let image = lastImage
+                let language = options.language
                 tasks[r.id] = Task { [weak self] in
-                    let result = await Self.translate(sub, with: translator, showSpeakerNames: names)
+                    let result = await Self.translate(sub, with: translator, showSpeakerNames: names, image: image, language: language)
                     guard !Task.isCancelled else { return }
                     await self?.finished(id: r.id, result: result)
                 }
@@ -166,7 +202,7 @@ actor ReadingSession {
         }
     }
 
-    private func finished(id: Int, result: (text: String, fromPack: Bool)?) async {
+    private func finished(id: Int, result: Result?) async {
         tasks[id] = nil
         if let result { results[id] = result }
         await perform(queue.finished(id: id, translation: result?.text, now: clock.nowMs))
@@ -176,14 +212,20 @@ actor ReadingSession {
         let sub = subtitles[id]
         // Buzlu zemin: altyazının arkasının bulanık hâli, yalnız kutusu bilinen satırda.
         let cover: String? = sub?.box.flatMap { box in lastImage.flatMap { GameReading.Frost.background($0, box: box) } }
-        let payload = ShowPayload(id: id, text: text, source: sub?.text, position: options.position, durationMs: durationMs,
+        // Mac ile aynı: konuşan adı ayrı (`speaker`, TV adı ayrı çizer), tuş simgeleri yalnız metinde yer tutucusu
+        // kalanlar (`icons`).
+        let split = Self.splitSpeaker(text, source: sub?.text, showSpeakerNames: options.showSpeakerNames)
+        let used = Set(IconPlaceholders.ids(in: split.text))
+        let icons = (results[id]?.icons ?? []).filter { used.contains($0.id) }
+        let payload = ShowPayload(id: id, text: split.text, source: sub?.text, position: options.position, durationMs: durationMs,
                                   box: sub?.box.map { NinoBox(left: $0.left, top: $0.top, right: $0.right, bottom: $0.bottom) },
-                                  paragraphs: text.contains("\n") ? true : nil, replace: replace ? true : nil,
-                                  light: light, cover: cover)
+                                  paragraphs: split.text.contains("\n") ? true : nil, replace: replace ? true : nil,
+                                  light: light, cover: cover, speaker: split.speaker, icons: icons.isEmpty ? nil : icons)
         shownID = id
         try? await output.show(payload)
         let latency = sub.map { max(0, clock.nowMs - $0.startedAt) }
-        onEvent(.shown(id: id, text: text, source: sub?.text ?? "", fromPack: fromPack, latencyMs: latency))
+        // Telefon ve geçmiş okunur biçimi görür (`[→]`; ad metnin başında).
+        onEvent(.shown(id: id, text: IconPlaceholders.readable(text, icons: icons), source: sub?.text ?? "", fromPack: fromPack, latencyMs: latency))
     }
 
     private func trim() {
@@ -197,8 +239,18 @@ actor ReadingSession {
     // MARK: Parça parça çeviri
 
     /// Konuşan etiketi ve tireler çevrilmez; cümleler ayrı çevrilir (oyun-okuma.md §10). Hiçbiri çevrilemezse nil.
-    static func translate(_ sub: GameReading.Subtitle, with translator: Translator,
-                          showSpeakerNames: Bool) async -> (text: String, fromPack: Bool)? {
+    static func translate(_ sub: GameReading.Subtitle, with translator: Translator, showSpeakerNames: Bool,
+                          image: CGImage? = nil, language: String = "tr") async -> Result? {
+        // Satırda tuş simgesi varsa (`Hold [D-pad] to …`) satır yer tutucuyla tek parça çevrilir (Mac ile aynı).
+        let prep = sub.speaker == nil ? GameReading.ButtonIcons.prepare(iconLines(sub), image: image)
+            : GameReading.ButtonIcons.Prepared(text: sub.text, icons: [])
+        if !prep.icons.isEmpty {
+            if Task.isCancelled { return nil }
+            let t = await translator.translate(prep.text)
+            guard !t.failed else { return nil }
+            let text = IconPlaceholders.ensure(t.text.trimmingCharacters(in: .whitespaces), ids: prep.ids, language: language)
+            return Result(text: text, fromPack: t.origin == .pack, icons: prep.icons)
+        }
         var out = ""
         var translated = false
         var allPack = true
@@ -219,7 +271,31 @@ actor ReadingSession {
             }
         }
         guard translated else { return nil }
-        return (out.trimmingCharacters(in: .whitespaces), allPack)
+        return Result(text: out.trimmingCharacters(in: .whitespaces), fromPack: allPack)
+    }
+
+    /// Gösterilecek çeviriden konuşan adını ayırır (Mac `SubtitleSession.splitSpeaker` ile aynı kural): yalnız kaynakta
+    /// tek bir baştaki etiket varsa ve çeviri o etiketle başlıyorsa. Ayar kapalıysa ad hiç gönderilmez.
+    static func splitSpeaker(_ text: String, source: String?, showSpeakerNames: Bool) -> (text: String, speaker: String?) {
+        let lines = (source ?? "").split(separator: "\n").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        guard showSpeakerNames, let name = lines.first.flatMap({ GameReading.Speaker.split($0)?.name }),
+              lines.filter({ GameReading.Speaker.split($0) != nil }).count == 1 else { return (text, nil) }
+        for sep in [":", "："] where text.hasPrefix(name + sep) {
+            let body = text.dropFirst(name.count + sep.count).trimmingCharacters(in: .whitespaces)
+            return body.contains(where: \.isLetter) ? (body, name) : (text, nil)
+        }
+        return (text, nil)
+    }
+
+    /// Altyazının satırları kutularıyla (kutu satır sayısına eşit bölünür; simge araması için).
+    static func iconLines(_ sub: GameReading.Subtitle) -> [GameReading.Line] {
+        let texts = sub.lines.isEmpty ? [sub.text] : sub.lines
+        guard let b = sub.box, !texts.isEmpty else { return texts.map { GameReading.Line($0) } }
+        let step = b.height / Double(texts.count)
+        return texts.enumerated().map { i, t in
+            GameReading.Line(t, box: GameReading.Box(left: b.left, top: b.top + Double(i) * step, right: b.right,
+                                                     bottom: b.top + Double(i + 1) * step))
+        }
     }
 
     static func isSpeakerTag(_ text: String) -> Bool {

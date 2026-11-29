@@ -14,11 +14,17 @@ final class AndroidTVInstallTests: XCTestCase {
         identity = try AdbIdentity.stored(in: dir)
     }
 
-    private func makeDevice(installed: LockedValue<String?>, installOutput: String = "Success") -> FakeWireDevice {
+    private func makeDevice(installed: LockedValue<String?>, installOutput: String = "Success",
+                            oldApp: LockedValue<Bool> = LockedValue(false)) -> FakeWireDevice {
         let device = FakeWireDevice(verifySum: false, banner: "device::ro.product.name=tv;")
         device.requireAuth = true
         device.expectedKeyLine = identity.publicKeyLine
+        let old = LegacyNames.androidTVPackage
         device.services = [
+            .init(prefix: "shell:dumpsys package \(old)") { _, _ in
+                oldApp.get() ? "Packages:\n  Package [\(old)]\n    versionName=3.5.0\n" : "Unable to find package: \(old)\n"
+            },
+            .init(prefix: "shell:pm uninstall \(old)") { _, _ in oldApp.set(false); return "Success\n" },
             .init(prefix: "shell:dumpsys package") { _, _ in
                 installed.get().map { "Packages:\n  Package [com.ninotranslator.tv]\n    versionName=\($0)\n" }
                     ?? "Unable to find package: com.ninotranslator.tv\n"
@@ -64,6 +70,31 @@ final class AndroidTVInstallTests: XCTestCase {
         XCTAssertTrue(services.contains("shell:am start -n com.ninotranslator.tv/.MainActivity"))
         let log = try String(contentsOf: dir.appendingPathComponent("tvinstall.log"), encoding: .utf8)
         XCTAssertTrue(log.contains("Installed 4.0.5."), log)
+    }
+
+    /// Eski adlı TV uygulaması da kuruluysa yenisi kurulunca kaldırılır (ikisi birden altyazı çiziyordu); yeni zaten
+    /// güncelse de kaldırılır. Eski yoksa kaldırma komutu gitmez.
+    func testOldTVAppIsRemovedOnceNewIsThere() throws {
+        for upToDate in [false, true] {
+            let installed = LockedValue<String?>(upToDate ? "4.0.5" : nil)
+            let oldApp = LockedValue(true)
+            let device = makeDevice(installed: installed, oldApp: oldApp)
+            device.trustedKey.set(identity.key.publicRef)
+            let server = try LoopbackServer { device.serve($0) }
+            defer { server.stop() }
+            let stages = LockedValue<[InstallStage]>([])
+            _ = try installer(port: server.port, stages: stages).install(package: { TVPackage(bytes: [1, 2, 3], version: "4.0.5", origin: "t") })
+            XCTAssertFalse(oldApp.get(), "eski uygulama kalmamalı (güncel: \(upToDate))")
+            XCTAssertTrue(device.seenServices.get().contains("shell:pm uninstall \(LegacyNames.androidTVPackage)"))
+            XCTAssertNotNil(installed.get(), "yeni uygulama kalmalı")
+        }
+        let installed = LockedValue<String?>("4.0.5")
+        let device = makeDevice(installed: installed)
+        device.trustedKey.set(identity.key.publicRef)
+        let server = try LoopbackServer { device.serve($0) }
+        defer { server.stop() }
+        _ = try installer(port: server.port, stages: LockedValue([])).install(package: { TVPackage(bytes: [], version: "4.0.5", origin: "t") })
+        XCTAssertFalse(device.seenServices.get().contains { $0.hasPrefix("shell:pm uninstall") })
     }
 
     func testUpToDateTVOnlyLaunches() throws {

@@ -29,7 +29,7 @@ public struct MainWindowView: View {
     public var body: some View {
         ZStack {
             NinoWindowBackground()
-            if state.isSetupComplete {
+            if state.showsHome {
                 if ui.splashFinished {
                     HomeView(state: state, ui: ui)
                         .transition(.opacity)
@@ -56,6 +56,14 @@ public struct MainWindowView: View {
         .environment(\.locale, Locale(identifier: language))
         .environment(\.layoutDirection, NinoL10n.isRightToLeft(languageCode: language) ? .rightToLeft : .leftToRight)
         .preferredColorScheme(colorScheme)
+        .background(CloseKeyShortcut {
+            guard ui.splashFinished else { return false }
+            if ui.roomQuestionOpen, state.activeSheet == nil {
+                ui.skipRoomQuestion()
+                return true
+            }
+            return state.handleCloseKey() != .ignored
+        })
         .sheet(item: Binding(get: { state.activeSheet }, set: { state.activeSheet = $0 })) { sheet in
             SheetHost(state: state, sheet: sheet)
                 .environment(\.locale, Locale(identifier: language))
@@ -87,7 +95,7 @@ public struct MainWindowView: View {
 
     /// Robot: ana ekranda sol alt (24, 60), kurulumda sağ alt (24, 96).
     private var robot: some View {
-        let home = state.isSetupComplete
+        let home = state.showsHome
         // Ana ekranda sahne hiç aynalanmadığı için robot sağdan sola dilde de solda kalır (sağda fiş var).
         return AskNinoButton(state: state, showBubble: home && ui.startedBubbleVisible)
             .padding(home ? .leading : .trailing, 24)
@@ -99,7 +107,7 @@ public struct MainWindowView: View {
 
     /// "Başladı" balonu: çeviri başlayınca 7 sn; durunca hemen söner.
     private func updateBubble(old: TranslationPhase, new: TranslationPhase) {
-        if new == .on, old != .on, state.isSetupComplete {
+        if new == .on, old != .on, state.showsHome {
             ui.startedBubbleVisible = true
             Task { @MainActor in
                 try? await Task.sleep(for: .seconds(7))

@@ -135,6 +135,10 @@ extension GameReading {
         private var reuseSince: Int?
         private var cornerRound = 0
         private var lastCornerRound = Int.min / 2
+        /// Son turda köşede okunan yazı (yer başına). Yeni yazı iki turda aynı okunmadan çevrilmez; yeni yazı görülünce
+        /// sonraki tur `Corners.confirmIntervalMs` sonra yapılır (29 Kasım: sol üst ipuçları 1,5–3 sn geç çevriliyordu).
+        private var lastCornerText: [Corners.Place: String] = [:]
+        private var cornerConfirmPending = false
         private var cornersRunning = false
         /// Son menü aramasının satırları (kare oranında; oyun tanıma ve harita kartı için).
         public private(set) var lastMenuSearchLines: [Line] = []
@@ -201,9 +205,10 @@ extension GameReading {
             defer { gate.exit(ticket: ticket) }
 
             let phoneContext = await phone?.context(for: input, now: start) ?? .none
-            let frame: Frame = phoneContext.maskBox.map { MaskedFrame(input, mask: $0) } ?? input
             let area = readingArea
-            let fp = frame.fingerprint(of: area)
+            // Telefon maskesi altyazı satırını yarısından kesmez (23 Kasım 03:40 "gonna take off" → "yura cane eif").
+            let frame: Frame = PhoneMaskClip.mask(phoneContext, area: area).map { MaskedFrame(input, mask: $0) } ?? input
+            let fp = TickingClock.fingerprintFrame(frame, lastLines: lastLines, area: area).fingerprint(of: area) // sayaç tetiklemez
 
             var lines: [Line]
             var delayedSince: Int?
@@ -366,13 +371,27 @@ extension GameReading {
         /// Köşe turu (§12.1). Aralık dolmadıysa ya da önceki tur sürüyorsa boş döner.
         public func readCorners(_ frame: Frame) async -> [Event] {
             let now = clock.nowMs
-            guard !cornersRunning, now - lastCornerRound >= Corners.intervalMs(menuOpen: menuOpen) else { return [] }
+            let interval = cornerConfirmPending ? Corners.confirmIntervalMs : Corners.intervalMs(menuOpen: menuOpen)
+            guard !cornersRunning, now - lastCornerRound >= interval else { return [] }
             cornersRunning = true
             lastCornerRound = now
-            defer { cornersRunning = false; cornerRound += 1 }
             var events: [Event] = []
+            defer {
+                cornersRunning = false; cornerRound += 1
+                var pending = false
+                for case let .corner(place, lines) in events where place != .menuSearch {
+                    let key = Text.key(lines.map(\.text).joined(separator: " "))
+                    if !key.isEmpty, lastCornerText[place] != key { pending = true }
+                    lastCornerText[place] = key
+                }
+                cornerConfirmPending = pending
+            }
             let places = Corners.places(round: cornerRound, questLine: questLine, menuSeenRecently: now - menuSeenAt <= 10_000)
+            // Menü açıkken köşeler okunmaz (menü çevrilmez; Android'deki gibi): yalnız menü araması yapılır, köşeler boş
+            // bildirilir. Menü kapanınca (bayrak ıskayla kalkar) sonraki turda köşeler yeniden okunur.
+            let inMenu = menuOpen
             for (place, box) in places {
+                if inMenu, place != .menuSearch { events.append(.corner(place, [])); continue }
                 let scale = place == .menuSearch ? Corners.menuScale(pixelWidth: frame.pixelWidth) : 1
                 guard let raw = try? await ocr.read(frame, area: box, deep: false, scale: scale) else { continue }
                 let lines = raw.map { l in Line(Filters.cleanJunk(l.text), confidence: l.confidence, box: l.box?.mapped(into: box)) }

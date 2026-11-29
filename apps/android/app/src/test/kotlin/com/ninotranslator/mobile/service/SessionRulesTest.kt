@@ -127,7 +127,7 @@ class SessionRulesTest {
         assertEquals("yellow", m["textColor"])
         assertEquals(58, m["fontSize"])
         assertEquals(setOf("autoSize", "background", "backgroundShape", "bold", "bottomPercent", "displayMode", "font", "fontSize",
-            "placement", "stackPrevious", "textColor", "watermark"), m.keys)
+            "placement", "stackPrevious", "textColor", "theme", "watermark"), m.keys)
     }
 
     @Test fun modelRetrySchedule() {
@@ -172,5 +172,19 @@ class SessionRulesTest {
         assertEquals("daha iyi", s.recent.first().translation)
         assertEquals(TranslationOrigin.POOL, s.recent.first().origin)
         assertEquals(20, s.recent.size)
+    }
+
+    /** c85c0979: Arapçada GTA 6 telefon mesajları okunmuyordu (karar havuzun dil listesine bağlıydı). */
+    @Test fun gtaSideReadersRunInEveryLanguage() {
+        // Arapçada havuz öncelikli değil (sunucu: langs ["tr"]) ama oyun GTA 6: okuyucular çalışır.
+        assertTrue(GtaGate.active(poolFirst = false, game = "pool-grand-theft-auto-vi", unknownOrGuessed = false))
+        assertTrue(GtaGate.active(poolFirst = false, game = "gta-6", unknownOrGuessed = false))
+        // Oyun tanınmadı: Türkçedeki gibi her dilde aranır.
+        assertTrue(GtaGate.active(poolFirst = false, game = null, unknownOrGuessed = true))
+        // Başka bir oyun: çalışmaz.
+        assertFalse(GtaGate.active(poolFirst = false, game = "pool-red-dead-redemption-2", unknownOrGuessed = false))
+        assertTrue(GtaGate.active(poolFirst = true, game = "pool-red-dead-redemption-2", unknownOrGuessed = false))
+        assertFalse(com.ninotranslator.core.pool.PoolConfig().isPoolFirst("gta-6", "ar"))
+        assertTrue(com.ninotranslator.core.pool.PoolConfig().isPoolFirstGame("gta-6"))
     }
 }

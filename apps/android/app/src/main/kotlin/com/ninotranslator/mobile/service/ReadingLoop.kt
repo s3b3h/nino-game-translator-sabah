@@ -2,7 +2,11 @@
 // Copyright (C) 2026 Nino contributors
 package com.ninotranslator.mobile.service
 
+import com.ninotranslator.core.link.IconPlaceholders
+import com.ninotranslator.core.link.LinkIcon
+import com.ninotranslator.core.reading.live.ChromaCrop
 import com.ninotranslator.core.reading.live.FrameTrace
+import com.ninotranslator.core.reading.live.IconPixels
 import com.ninotranslator.core.reading.live.LiveBox
 import com.ninotranslator.core.reading.live.LiveClock
 import com.ninotranslator.core.reading.live.LiveDecision
@@ -20,6 +24,8 @@ import com.ninotranslator.core.reading.live.LumaPlane
 import com.ninotranslator.core.reading.live.ReadThrottle
 import com.ninotranslator.core.reading.live.SpeakerPrefix
 import com.ninotranslator.core.reading.live.SubtitleBand
+import com.ninotranslator.core.reading.live.SubtitleIcons
+import com.ninotranslator.core.reading.live.of
 import com.ninotranslator.core.reading.live.TaskStripLine
 import com.ninotranslator.core.reading.live.UnchangedRegionGate
 import com.ninotranslator.core.translation.LineResult
@@ -63,7 +69,10 @@ data class LoopConfig(
 data class ShownLine(
     val id: Int,
     val source: String,
-    /** Gösterilecek çeviri (konuşan adı ayarı ve sağdan sola işaretleri uygulanmış). */
+    /**
+     * Gösterilecek çeviri (konuşan adı ayarı ve sağdan sola işaretleri uygulanmış). Tuş simgeleri okunur biçimde
+     * (`[→]`): telefon ekranı, geçmiş ve durum bunu görür.
+     */
     val text: String,
     val durationMs: Long,
     val replacesPrevious: Boolean,
@@ -77,6 +86,10 @@ data class ShownLine(
     val latencyMs: Long?,
     /** Çeviri süresi (ms); paket ve geri getirilen satırda null. */
     val translateMs: Long?,
+    /** TV'ye giden metin: tuş simgeleri `⟦T1⟧` yer tutucusuyla ([icons]); simgesizse [text]. */
+    val tvText: String = text,
+    /** [tvText]teki yer tutucuların simgeleri (protokol `icons`). */
+    val icons: List<LinkIcon> = emptyList(),
 )
 
 /**
@@ -125,9 +138,13 @@ class ReadingLoop(
     @Volatile private var stopped = false
 
     private class Pending(val box: LiveBox?, val frameAt: Long)
-    private class Done(val result: LineResult, val ms: Long)
+    private class Done(val result: LineResult, val ms: Long, val icons: List<LinkIcon> = emptyList())
     private val pending = Lru<String, Pending>(32)
     private val results = Lru<String, Done>(32)
+    /** Son çevir/geri getir kararının görüntüsü (tuş simgesi araması; yalnız en sonuncusu tutulur). */
+    private var shot: SubtitleIcons.Shot? = null
+    /** Yer tutuculu metnin anahtarı → okunan satır (havuz yükseltmesi yer tutuculu kaynakla gelir). */
+    private val placeholderSources = Lru<String, String>(32)
 
     /** Okumalar (tanı/test). */
     @Volatile var readings = 0; private set
@@ -157,9 +174,11 @@ class ReadingLoop(
             synchronized(throttle) { throttle.finish() }
             return false
         }
+        // Tuş simgesinin rengi için yarım çözünürlüklü renk düzlemleri (kaynak vermiyorsa gri kırpma yeter).
+        val chroma = frame.chroma?.let { c -> runCatching { copyChroma(c, rect.left, rect.top, rect.width, rect.height) }.getOrNull() }
         val at = frame.timestampMs
         scope.launch {
-            try { process(crop, region, cfg, at) } finally { synchronized(throttle) { throttle.finish() } }
+            try { process(crop, region, cfg, at, chroma) } finally { synchronized(throttle) { throttle.finish() } }
         }
         return true
     }
@@ -168,8 +187,13 @@ class ReadingLoop(
     fun improve(result: LineResult) {
         scope.launch {
             if (stopped) return@launch
-            results.put(LiveText.key(result.source), Done(result, 0))
-            queue.improve(result.source, result.text)
+            // Simgeli satırın yükseltmesi yer tutuculu kaynakla gelir: okunan satıra döner, yer tutucular korunur.
+            val raw = placeholderSources.get(LiveText.key(result.source))
+            val old = raw?.let { results.get(LiveText.key(it)) }
+            val source = raw ?: result.source
+            val text = if (old != null && old.icons.isNotEmpty()) IconPlaceholders.ensure(result.text.trim(), old.icons.map { it.id }, config.target.code) else result.text
+            results.put(LiveText.key(source), Done(result.copy(source = source, text = text), 0, old?.icons.orEmpty()))
+            queue.improve(source, text)
         }
     }
 
@@ -186,7 +210,7 @@ class ReadingLoop(
         gateFast = fast
     }
 
-    private suspend fun process(crop: LumaPlane, region: LiveRegion, cfg: LoopConfig, frameAt: Long) {
+    private suspend fun process(crop: LumaPlane, region: LiveRegion, cfg: LoopConfig, frameAt: Long, chroma: ChromaCrop? = null) {
         if (stopped) return
         if (gateFast != cfg.fastDetection) resetGate()
         val coarse = FrameTrace.coarse(crop)
@@ -212,16 +236,22 @@ class ReadingLoop(
         val kept = if (drop == null) lines else lines.filterNot { l -> runCatching { drop(l.text, l.box?.let(region::toFrame)) }.getOrDefault(false) }
         // Süzgeç her okumada çalışır (eskiyen satır saati harita açıkken de ilerler); bastırılınca sonuç atılır.
         val filtered = filter.filter(kept, region, now, cfg.taskLine)
-        val reading = if (cfg.subtitlesSuppressed) LiveReading.EMPTY else filtered
+        val base = if (cfg.subtitlesSuppressed) LiveReading.EMPTY else filtered
+        // Ekrandaki satırın kenarında simge kırıntısıyla okunuşu (`OC Hold to …`) aynı altyazıdır.
+        val onScreen = stabilizer.shownText
+        val reading = if (onScreen != null && SubtitleIcons.sameIgnoringCrumbs(base.text, onScreen))
+            LiveReading(base.lines.map { it.copy(text = SubtitleIcons.withoutEdgeCrumbs(it.text)) }) else base
         listener.onReading(lines, reading, region)
         queue.onReading(reading.text)
         when (val d = stabilizer.onReading(reading, now, grid)) {
             is LiveDecision.Translate -> {
                 pending.put(LiveText.key(d.text), Pending(reading.box?.let(region::toFrame), frameAt))
+                shot = shotOf(reading, region, crop, chroma)
                 queue.submit(d.text, d.replacesPrevious)
             }
             is LiveDecision.Restore -> {
                 pending.put(LiveText.key(d.text), Pending(reading.box?.let(region::toFrame), frameAt))
+                shot = shotOf(reading, region, crop, chroma)
                 if (!queue.restore(d.text)) queue.submit(d.text, false)
             }
             LiveDecision.Clear -> lastShownId?.let { id -> lastShownId = null; listener.onClear(id) }
@@ -229,11 +259,25 @@ class ReadingLoop(
         }
     }
 
+    private fun shotOf(reading: LiveReading, region: LiveRegion, crop: LumaPlane, chroma: ChromaCrop?) =
+        SubtitleIcons.Shot(reading.text, reading.lines.map { l -> l.copy(box = l.box?.let(region::toFrame)) }, IconPixels.of(crop, region, chroma))
+
+    /**
+     * Satırda tuş simgesi varsa (Mac `SubtitleSession`) satır `⟦T1⟧` yer tutucusuyla tek parça çevrilir; önbellek ve
+     * havuz anahtarı yer tutuculu metindir. Sıranın ve sabitleyicinin metni okunan satır olarak kalır.
+     */
     private suspend fun translateOne(text: String): LiveTranslation? {
         val started = clock.nowMs()
-        val r = try { translate(text) } catch (e: CancellationException) { throw e } catch (e: Exception) { null } ?: return null
-        results.put(LiveText.key(text), Done(r, clock.nowMs() - started))
-        return LiveTranslation(r.text, fromPack = r.origin == LineResult.Origin.PACK)
+        val s = shot?.takeIf { LiveText.key(it.text) == LiveText.key(text) || LiveStabilizer.isSameSubtitle(text, it.text) }
+        val prep = runCatching { SubtitleIcons.prepare(text, s) }.getOrNull()
+        val asked = prep?.text ?: text
+        val r = try { translate(asked) } catch (e: CancellationException) { throw e } catch (e: Exception) { null } ?: return null
+        val out = if (prep == null) r else {
+            placeholderSources.put(LiveText.key(asked), text)
+            r.copy(source = text, text = SubtitleIcons.finish(r.text, prep, config.target.code))
+        }
+        results.put(LiveText.key(text), Done(out, clock.nowMs() - started, prep?.icons.orEmpty()))
+        return LiveTranslation(out.text, fromPack = out.origin == LineResult.Origin.PACK)
     }
 
     private fun onQueueShow(show: LiveShow) {
@@ -248,10 +292,13 @@ class ReadingLoop(
         val id = ++nextId
         lastShownId = id
         val fresh = show.kind == LiveShowKind.NEW
+        // Tuş simgeleri: yalnız metinde yer tutucusu kalanlar; telefon/geçmiş okunur biçimi (`[→]`) görür.
+        val icons = SubtitleIcons.used(text, done?.icons.orEmpty())
+        val readable = IconPlaceholders.readable(text, icons)
         listener.onShow(ShownLine(
             id = id,
             source = show.source,
-            text = text,
+            text = readable,
             durationMs = show.durationMs,
             replacesPrevious = show.replacesPrevious,
             kind = show.kind,
@@ -261,6 +308,8 @@ class ReadingLoop(
             box = p?.box,
             latencyMs = if (fresh && p != null) (clock.nowMs() - p.frameAt).coerceAtLeast(0) else null,
             translateMs = if (fresh && !show.fromPack) done?.ms else null,
+            tvText = if (icons.isEmpty()) readable else text,
+            icons = icons,
         ))
     }
 
@@ -290,6 +339,19 @@ class ReadingLoop(
                 val y1 = (((b.bottom - region.top) / region.height) * crop.height).toInt().coerceIn(0, crop.height)
                 for (y in y0 until y1) java.util.Arrays.fill(crop.data, y * crop.rowStride + x0, y * crop.rowStride + x1, 0)
             }
+        }
+
+        /** Bölgenin yarım çözünürlüklü U ve V düzlemleri ([left] ve [top] çift). */
+        fun copyChroma(c: ChromaPlanes, left: Int, top: Int, width: Int, height: Int): ChromaCrop {
+            val cw = (width + 1) / 2; val ch = (height + 1) / 2
+            val u = ByteArray(cw * ch); val v = ByteArray(cw * ch)
+            val us = c.u.duplicate(); val vs = c.v.duplicate()
+            for (y in 0 until ch) for (x in 0 until cw) {
+                val i = (top / 2 + y) * c.rowStride + (left / 2 + x) * c.pixelStride
+                u[y * cw + x] = if (i < us.limit()) us.get(i) else 128.toByte()
+                v[y * cw + x] = if (i < vs.limit()) vs.get(i) else 128.toByte()
+            }
+            return ChromaCrop(u, v, cw, ch)
         }
 
         /** Bölgeyi satır satır kopyalar (satır aralığına uyar). */

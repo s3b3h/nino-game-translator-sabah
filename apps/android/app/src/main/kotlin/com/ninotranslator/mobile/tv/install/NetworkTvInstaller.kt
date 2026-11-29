@@ -54,12 +54,40 @@ class NetworkTvInstaller(private val env: TvInstallEnv) : TvInstaller {
         val r = when (request.brand) {
             TvBrand.ANDROID_TV -> android.install(request, onStep)
             TvBrand.LG -> lg.install(request, onStep)
-            TvBrand.SAMSUNG -> samsung.install(request, onStep)
+            TvBrand.SAMSUNG -> try {
+                samsung.install(request, onStep)
+            } catch (e: TvInstallException) {
+                throw explainSamsungRefusal(e, request.address)
+            }
         }
         env.log("kurulum bitti: ${r.version}${if (r.alreadyInstalled) " (zaten kuruluydu)" else ""}")
         // Güncellendi: ana ekran kartı kalkar.
         com.ninotranslator.mobile.tv.TvAppVersions.notice.value?.takeIf { it.host == r.host }?.let { com.ninotranslator.mobile.tv.TvAppVersions.notice.value = null }
         r
+    }
+
+    /**
+     * sdb bağlanamadıysa TV'nin kendi bilgisine (8001/api/v2) bakılır: geliştirici modu kapalıysa ya da Host PC IP başka
+     * bir adresse bunu söyleyen hata döner. Kullanıcılar genel "izin vermedi" iletisinde neyi değiştireceğini bilemiyordu
+     * (27–28 Kasım: "connection refused" ve el sıkışmada "connection reset", aynı kişi art arda 8 bildirim).
+     */
+    private fun explainSamsungRefusal(e: TvInstallException, address: String): TvInstallException {
+        if (e.error != TvInstallError.SAMSUNG_UNREACHABLE) return e
+        val info = samsungInfo(address, 1_500, 2)
+        if (info == null) {
+            // Samsung bilgisi yok ama ADB (5555) açık: adreste Android TV var, yanlış marka seçilmiş.
+            if (!portOpen(address, 5555, 1_500)) return e
+            env.log("Samsung kurulumu: $address bir Android TV (5555 açık); Android TV kurulumu önerildi")
+            return TvInstallException(TvInstallError.SAMSUNG_IS_ANDROID_TV, e.detail, note = e.note)
+        }
+        val phone = NetworkAddresses.pickLocalAddress(NetworkAddresses.systemInterfaces())
+        val status = samsungStatus(info, phone)
+        env.log("Samsung TV bilgisi: geliştirici modu ${info.developerMode}, Host PC IP ${info.developerIp ?: "?"}, bu telefon ${phone ?: "?"}")
+        return when (status) {
+            TvCandidateStatus.DevOff -> TvInstallException(TvInstallError.SAMSUNG_DEV_OFF, e.detail, note = e.note)
+            is TvCandidateStatus.DevOtherIp -> TvInstallException(TvInstallError.SAMSUNG_OTHER_IP, e.detail, note = e.note, hostIp = status.ip)
+            else -> e
+        }
     }
 
     // --- Arama ---

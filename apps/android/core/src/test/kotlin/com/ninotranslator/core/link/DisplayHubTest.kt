@@ -282,7 +282,7 @@ class DisplayHubTest {
             assertEquals("subtitle", name)
             val o = Json.parseObject(data)
             assertEquals(15_000L, o["duration"])
-            assertEquals(listOf("at", "box", "duration", "paragraphs", "replace", "text"), o.keys.toList())
+            assertEquals(listOf("at", "box", "duration", "replace", "text"), o.keys.toList()) // paragraphs eski olayda yok (Mac)
             assertTrue(data, data.contains(""""box":{"bottom":1,"left":0.1235,"right":0.9,"top":0.8}"""))
             assertTrue(data, data.contains(""""text":"Çabuk ol!\nŞimdi.""""))
             for (k in listOf("app", "type", "id", "source", "position", "durationMs")) assertFalse(k, o.containsKey(k))
@@ -290,7 +290,11 @@ class DisplayHubTest {
             hub.clear(10) // eski kimlik: gitmez
             hub.show(ShowPayload(12, "Kısa.", durationMs = 4_000))
             assertEquals(4_000L, Json.parseObject(tv.next().second)["duration"])
-            hub.clear(12)
+            // Konuşan adı eski TV'de metne önek olarak katılır (Mac LegacyTranslator).
+            hub.show(ShowPayload(13, "Kapıyı tut.", durationMs = 2_500, extras = mapOf("speaker" to "BRENNA")))
+            val sp = Json.parseObject(tv.next().second)
+            assertEquals("BRENNA: Kapıyı tut.", sp["text"]); assertFalse(sp.containsKey("speaker"))
+            hub.clear(13)
             assertEquals("clear" to "{}", tv.next())
             hub.screen(listOf(mapOf("text" to "Harita", "card" to true)), 2_500, overlay = false)
             val (sn, sd) = tv.next()
@@ -300,6 +304,26 @@ class DisplayHubTest {
             assertEquals("region" to """{"box":{"bottom":0.15,"left":0,"right":0.3,"top":0.1},"id":"quest","line":0.05,"text":"Görev"}""", tv.next())
             hub.regionClearAll()
             assertEquals("region-clear" to "{}", tv.next())
+        }
+        hub.close()
+    }
+
+    /** Buzlu zemin eski 8787 olayında da gider (Mac LegacyEventServer); 512 KB'ı aşan show'dan atılır. */
+    @Test fun legacyCarriesCoverAndDropsOversized() = runBlocking {
+        val hub = DisplayHub(config(legacy = true))
+        hub.start()
+        Sse(hub.legacyLocalPort, "").use { tv ->
+            waitUntil { hub.displays.value.isNotEmpty() }
+            val cover = "Q".repeat(100_000)
+            hub.show(ShowPayload(21, "Buzlu.", durationMs = 2_000, extras = mapOf("cover" to cover, "light" to 0.4)))
+            var ev = tv.next()
+            while (ev.first != "subtitle") ev = tv.next()
+            assertEquals(cover, Json.parseObject(ev.second)["cover"])
+            hub.show(ShowPayload(22, "Büyük.", durationMs = 2_000, extras = mapOf("cover" to "A".repeat(LinkFormat.MAX_COVER_MESSAGE_BYTES))))
+            ev = tv.next()
+            while (ev.first != "subtitle") ev = tv.next()
+            val o = Json.parseObject(ev.second)
+            assertEquals("Büyük.", o["text"]); assertFalse(o.containsKey("cover"))
         }
         hub.close()
     }

@@ -51,7 +51,7 @@ import com.ninotranslator.mobile.remoteplay.PsnLogin
 import com.ninotranslator.mobile.ui.components.GhostButton
 import com.ninotranslator.mobile.ui.components.NinoTopBar
 import com.ninotranslator.mobile.ui.components.PrimaryButton
-import com.ninotranslator.mobile.ui.theme.NinoColors
+import com.ninotranslator.mobile.ui.theme.ninoColors
 import com.ninotranslator.mobile.ui.theme.NinoType
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.delay
@@ -140,13 +140,13 @@ fun PsnWebLogin(
         onDispose { com.ninotranslator.mobile.ui.shell.AppSession.robotSuppressed.value = false }
     }
 
-    Column(Modifier.fillMaxSize().background(NinoColors.Background).safeDrawingPadding()) {
+    Column(Modifier.fillMaxSize().background(ninoColors.Background).safeDrawingPadding()) {
         Box(Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) {
             NinoTopBar(title = stringResource(R.string.psn_open), onClose = onClose)
         }
         if (progress < 100 && error == null) {
             LinearProgressIndicator(progress = { progress / 100f }, Modifier.fillMaxWidth().height(2.dp),
-                color = NinoColors.Accent, trackColor = NinoColors.BorderStrong)
+                color = ninoColors.Accent, trackColor = ninoColors.BorderStrong)
         }
         Box(Modifier.weight(1f).fillMaxWidth()) {
             key(attempt) { AndroidView(
@@ -225,12 +225,12 @@ fun PsnWebLogin(
             if (err != null) {
                 PageError(err, onRetry = { attempt++ ; PsnWebCleanup.start() }, onBrowser = onBrowser)
             } else if (!ready || completing || captured) {
-                Column(Modifier.fillMaxSize().background(NinoColors.Background).padding(24.dp),
+                Column(Modifier.fillMaxSize().background(ninoColors.Background).padding(24.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
                     horizontalAlignment = Alignment.CenterHorizontally) {
-                    CircularProgressIndicator(color = NinoColors.Accent)
+                    CircularProgressIndicator(color = ninoColors.Accent)
                     Text(stringResource(R.string.psn_loading), style = NinoType.Headline)
-                    Text(stringResource(R.string.psn_loading_hint), style = NinoType.Body, color = NinoColors.InkSecondary, textAlign = TextAlign.Center)
+                    Text(stringResource(R.string.psn_loading_hint), style = NinoType.Body, color = ninoColors.InkSecondary, textAlign = TextAlign.Center)
                 }
             }
         }
@@ -238,7 +238,7 @@ fun PsnWebLogin(
             Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 GhostButton(stringResource(R.string.psn_browser), onBrowser)
                 Spacer(Modifier.weight(1f))
-                GhostButton(stringResource(R.string.close), onClose, color = NinoColors.InkSecondary)
+                GhostButton(stringResource(R.string.close), onClose, color = ninoColors.InkSecondary)
             }
         }
     }
@@ -255,12 +255,12 @@ private fun PageError(err: PsnPageError, onRetry: () -> Unit, onBrowser: () -> U
         PsnPageProblem.CRASHED -> R.string.psn_problem_crashed
         PsnPageProblem.OTHER -> R.string.psn_problem_other
     })
-    Column(Modifier.fillMaxSize().background(NinoColors.Background).padding(24.dp),
+    Column(Modifier.fillMaxSize().background(ninoColors.Background).padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally) {
         Text(stringResource(R.string.psn_page_failed), style = NinoType.Title, textAlign = TextAlign.Center)
         Text("$body (${err.detail})", style = NinoType.Body, textAlign = TextAlign.Center)
-        Text(stringResource(R.string.psn_page_failed_hint), style = NinoType.Body, color = NinoColors.InkSecondary, textAlign = TextAlign.Center)
+        Text(stringResource(R.string.psn_page_failed_hint), style = NinoType.Body, color = ninoColors.InkSecondary, textAlign = TextAlign.Center)
         PrimaryButton(stringResource(R.string.psn_retry), onRetry)
         GhostButton(stringResource(R.string.psn_browser), onBrowser)
     }

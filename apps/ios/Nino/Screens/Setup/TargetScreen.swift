@@ -19,48 +19,60 @@ struct TargetScreen: View {
     @State private var showInstall = false
 
     var body: some View {
-        NinoScreen {
+        SetupScreen {
             if setup {
                 SetupHeader(step: 3, onBack: onBack)
             } else {
-                BackHeader(L("settings.target"), onBack: { onBack?() })
+                SetupBackHeader(L("settings.target"), onBack: { onBack?() })
             }
         } content: {
-            HeroTitle(step: setup ? L("setup.step", 3) : nil, title: L("target.title"), lead: L("target.body"))
-            tvTile
-            BentoGrid {
-                Button { model.useOutput(.computer) } label: {
-                    InfoTile(symbol: "iphone", title: L("target.phone"), detail: L("tv.none"),
-                             selected: model.settings.output.showsOnPhone)
-                }
-                .buttonStyle(.plain)
-                Button { showManual = true } label: {
-                    InfoTile(symbol: "questionmark.circle", title: L("tv.notlisted"), detail: L("tv.supported"))
-                }
-                .buttonStyle(.plain)
+            SetupTitle(step: setup ? L("setup.step", 3) : nil, title: L("target.title"), lead: L("target.body"))
+            // Nerede gösterilsin: TV · Bu telefon · İkisi de (varsayılan).
+            VStack(alignment: .leading, spacing: 8) {
+                SettingsSegment(options: [(SubtitleOutputTarget.tv, L("output.tv")), (.computer, L("output.phone")), (.both, L("output.both"))],
+                              selection: Binding(get: { model.settings.output }, set: { model.useOutput($0) }))
+                Text(outputDetail).font(DS.Font.caption).foregroundStyle(SettingsStyle.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .foregroundStyle(DS.Palette.text)
-            Button { showInstall = true } label: {
-                InfoTile(symbol: "arrow.down.app", title: L("tv.install.fromphone"),
-                         detail: "Samsung · LG · Android TV", selected: model.tvAppMissing)
+            if !model.settings.output.showsOnPhone {
+                tvTile
+                BentoGrid {
+                    Button { showManual = true } label: {
+                        SetupInfoCard(symbol: "questionmark.circle", title: L("tv.notlisted"), detail: L("tv.supported"))
+                    }
+                    .buttonStyle(.plain)
+                    Button { showInstall = true } label: {
+                        SetupInfoCard(symbol: "arrow.down.app", title: L("tv.install.fromphone"),
+                                 detail: "Samsung · LG · Android TV", selected: model.tvAppMissing)
+                    }
+                    .buttonStyle(.plain)
+                }
+                .foregroundStyle(SettingsStyle.text)
             }
-            .buttonStyle(.plain)
-            .foregroundStyle(DS.Palette.text)
-            if let error { NoteLine(text: error) }
+            if let error { SetupNote(text: error) }
         } footer: {
             Button(setup ? L("ob.continue") : L("common.done"), action: onDone)
-                .buttonStyle(.primary)
+                .buttonStyle(.setupPrimary)
                 .disabled(!model.hasPairedTV && !model.settings.output.showsOnPhone)
         }
         .task { await search() }
         .sheet(isPresented: $showManual) {
-            ManualTVSheet { tv in Task { await pair(tv) } }
+            ManualTVSheet { tv in Task { await pair(tv) } }.withAppModel()
         }
         .sheet(isPresented: $showInstall, onDismiss: { Task { await search() } }) {
             TVInstallScreen(onDone: {
                 showInstall = false
                 if !setup || model.hasPairedTV || model.settings.output.showsOnPhone { onDone() }
             })
+            .withAppModel()
+        }
+    }
+
+    private var outputDetail: String {
+        switch model.settings.output {
+        case .tv: L("output.tv.detail")
+        case .computer: L("output.phone.detail")
+        case .both: L("output.both.detail")
         }
     }
 
@@ -74,9 +86,9 @@ struct TargetScreen: View {
     }
 
     private var tvTile: some View {
-        Tile(selected: !model.settings.output.showsOnPhone && model.hasPairedTV) {
+        SetupCard(selected: !model.settings.output.showsOnPhone && model.hasPairedTV) {
             HStack(spacing: DS.Space.gap) {
-                Image(systemName: "tv").font(.system(size: 17, weight: .semibold)).foregroundStyle(DS.Palette.secondary)
+                Image(systemName: "tv").font(.system(size: 17, weight: .semibold)).foregroundStyle(SettingsStyle.secondary)
                 Text(L("target.tv")).font(DS.Font.headline)
                 Spacer(minLength: 0)
                 if !list.isEmpty { SearchAgainButton(searching: searching) { Task { await search() } } }
@@ -84,13 +96,13 @@ struct TargetScreen: View {
             if list.isEmpty {
                 HStack {
                     Text(searching ? L("tv.searching") : L("tv.error.notfound"))
-                        .font(DS.Font.caption).foregroundStyle(DS.Palette.secondary)
+                        .font(DS.Font.caption).foregroundStyle(SettingsStyle.secondary)
                     Spacer(minLength: 0)
                     SearchAgainButton(searching: searching) { Task { await search() } }
                 }
             } else {
                 ForEach(list, id: \.host) { tv in
-                    RowDivider()
+                    SetupDivider()
                     tvRow(tv)
                 }
             }
@@ -105,25 +117,25 @@ struct TargetScreen: View {
         return Button { Task { await pair(tv) } } label: {
             HStack(spacing: DS.Space.gap) {
                 Image(systemName: selected ? "checkmark.circle.fill" : "circle")
-                    .foregroundStyle(selected ? DS.Palette.accent : DS.Palette.secondary)
+                    .foregroundStyle(selected ? SettingsStyle.accent : SettingsStyle.secondary)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(verbatim: tv.name).font(DS.Font.headline)
-                    Text(verbatim: detail).font(DS.Font.caption).foregroundStyle(DS.Palette.secondary)
+                    Text(verbatim: detail).font(DS.Font.caption).foregroundStyle(SettingsStyle.secondary)
                 }
                 Spacer(minLength: 0)
                 if pairingHost == tv.host {
-                    ProgressView().tint(DS.Palette.accent)
+                    ProgressView().tint(SettingsStyle.accent)
                 } else if ready == true {
-                    StatusLabel(text: L("status.ready"), dotColor: DS.Palette.success)
+                    SetupStatus(text: L("status.ready"), dotColor: SettingsStyle.success)
                 } else if ready == false {
-                    TagLabel(text: L("tv.status.notinstalled"))
+                    SetupTag(text: L("tv.status.notinstalled"))
                 }
             }
             .frame(minHeight: DS.Size.row)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .foregroundStyle(DS.Palette.text)
+        .foregroundStyle(SettingsStyle.text)
         .disabled(pairingHost != nil)
     }
 
@@ -156,23 +168,23 @@ private struct ManualTVSheet: View {
 
     var body: some View {
         SheetBody {
-            HeroTitle(title: L("tv.notlisted"),
+            SetupTitle(title: L("tv.notlisted"),
                       lead: L("tv.supported.body"),
                       spacing: 4)
-            SegmentPicker(options: [(.lg, "LG"), (.samsung, "Samsung"), (.androidTV, "Android TV")], selection: $brand)
+            SettingsSegment(options: [(.lg, "LG"), (.samsung, "Samsung"), (.androidTV, "Android TV")], selection: $brand)
             if brand != .androidTV {
                 TextField(L("ip.placeholder"), text: $address)
-                    .keyboardType(.decimalPad)
-                    .textFieldStyle(NinoFieldStyle())
+                    .addressInput($address)
+                    .textFieldStyle(SetupFieldStyle())
                 if invalid {
-                    NoteLine(text: L("ip.error.invalid"))
+                    SetupNote(text: L("ip.error.invalid"))
                 }
             }
             Link(L("tv.supported"), destination: URL(string: "https://github.com/yunusdemirbag/nino-game-translator#tv-uygulamasini-kurma")!)
                 .font(DS.Font.caption)
-                .foregroundStyle(DS.Palette.accent)
+                .foregroundStyle(SettingsStyle.accent)
             Button(L("common.connect")) { connect() }
-                .buttonStyle(.primary)
+                .buttonStyle(.setupPrimary)
                 .disabled(brand != .androidTV && address.trimmingCharacters(in: .whitespaces).isEmpty)
         }
         .fittedSheet()

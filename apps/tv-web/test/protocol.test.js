@@ -251,3 +251,11 @@ test('show.icons komuta geçer; bozuk ya da fazla simge atılır', () => {
   assert.strictEqual(t.commands[1].icons.length, 8);
   assert.strictEqual(t.commands[2].icons, null);
 });
+
+test('show metnindeki kesme işaretleri korunur (yeni ve eski düzen)', () => {
+  const t = session();
+  t.recv(hello);
+  t.recv({ app: 'nino', type: 'show', id: 1, text: "ape'i ATM’leri" });
+  assert.strictEqual(t.commands[0].text, "ape'i ATM’leri");
+  assert.strictEqual(P.fromLegacy('subtitle', { text: "BuckMe'yi" }).text, "BuckMe'yi");
+});

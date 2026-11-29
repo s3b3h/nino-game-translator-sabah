@@ -10,6 +10,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.lightColorScheme
@@ -95,25 +96,29 @@ fun NinoTheme(content: @Composable () -> Unit) {
         titleLarge = NinoType.Title, labelLarge = NinoType.Headline, labelMedium = NinoType.Caption,
     )
     CompositionLocalProvider(LocalAnimationsEnabled provides animations) {
-        MaterialTheme(colorScheme = scheme, typography = typography, content = content)
+        MaterialTheme(colorScheme = scheme, typography = typography) {
+            // NinoType yazılarının rengi buradan gelir.
+            CompositionLocalProvider(LocalContentColor provides NinoColors.Ink, content = content)
+        }
     }
 }
 
 /**
- * Ekran zemini (§1.1): sol üstten sağ alta açık degrade, sol üstte mavi, sağ altta lacivert yumuşak ışık.
+ * Ekran zemini (§1.1): sol üstten sağ alta degrade, sol üstte mavi, sağ altta lacivert yumuşak ışık. Koyu takımda
+ * Mac'in koyu pencere zemini.
  */
-fun Modifier.ninoScreenBackground(): Modifier = this
-    .background(Brush.linearGradient(listOf(NinoColors.ScreenTop, NinoColors.ScreenBottom)))
+fun Modifier.ninoScreenBackground(palette: NinoPalette = NinoPalettes.Light): Modifier = this
+    .background(Brush.linearGradient(listOf(palette.ScreenTop, palette.ScreenBottom)))
     .drawBehind {
         val w = size.width
         val h = size.height
         if (w <= 0f || h <= 0f) return@drawBehind
         drawRect(Brush.radialGradient(
-            listOf(NinoColors.Accent.copy(alpha = 0.22f), NinoColors.Accent.copy(alpha = 0f)),
+            listOf(palette.GlowTop, palette.GlowTop.copy(alpha = 0f)),
             center = Offset(w * 0.10f, h * 0.08f), radius = w * 0.9f,
         ))
         drawRect(Brush.radialGradient(
-            listOf(NinoColors.PackDark.copy(alpha = 0.16f), NinoColors.PackDark.copy(alpha = 0f)),
+            listOf(palette.GlowBottom, palette.GlowBottom.copy(alpha = 0f)),
             center = Offset(w * 0.95f, h * 0.95f), radius = w,
         ))
     }

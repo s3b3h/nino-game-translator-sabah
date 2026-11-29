@@ -62,7 +62,8 @@ test("kütüphane: yardımcının biçim kuralları (düz metin, tek soru, sür�
     assert.ok((text.replace(/["“«][^"”»]*["”»]/g, "").match(/[?؟]/g) ?? []).length <= 1, `${where}: birden çok soru`);
     assert.doesNotMatch(text, /\*\*|^#|\[[^\]]+\]\(/m, `${where}: markdown`);
     assert.doesNotMatch(text, /@[\w-]+\.\w/, `${where}: e-posta`);
-    assert.doesNotMatch(text, /\bV?\d\.\d(\.\d)?\b/, `${where}: sürüm numarası`);
+    // Sürüm numarası yazılmaz (bilgi eskir); "versions" işaretli girdi hariç (ör. Windows 4.0.6 → 4.5.1 güncellemesi).
+    if (!json.entries.find((e) => id.startsWith(e.id))?.versions) assert.doesNotMatch(text, /\bV?\d\.\d(\.\d)?\b/, `${where}: sürüm numarası`);
     if (lang !== "tr") assert.doesNotMatch(text, /[ğışĞİŞ]|Ayarlar|Kur ve aç|TV.ye Kur/, `${where}: Türkçe kalmış`);
     // Numaralı adımlar kendi satırında.
     for (const step of text.match(/(?<![\p{L}\p{N}.])\d\. /gu) ?? []) assert.ok(new RegExp(`(^|\\n)${step.trim().replace(".", "\\.")} `).test(text), `${where}: adım satır başında değil`);
@@ -133,6 +134,16 @@ test("marka cevabı ve ardından kurulum adımı (sohbetin 2. ve 3. adımı)", (
   // "tamam" yalnız bizim marka cevabımızdan sonra anlamlı.
   assert.equal(match([user("tamam")]), null);
   assert.equal(match([user("x"), bot("Başka bir şey"), user("tamam")]), null);
+});
+
+test("SSS: sık sorular ilk mesajda doğrudan hazır cevap alır", () => {
+  assert.equal(match([user("çeviri telefonda var ama tvde görünmüyor")]).id, "sss-tv-telefonda-var-tvde-yok");
+  assert.ok(match([user("çeviri telefonda var ama tvde görünmüyor")]).direct);
+  assert.ok(match([user("samsung tv kurulum hatası")]).direct);
+  assert.equal(match([user("samsung tv kurulum hatası")]).id, "sss-samsung-kurulum-hatasi");
+  assert.ok(match([user("ps5 bağlanıyorda kalıyor")]).direct);
+  // "Yaptım ama…" zincirde yine modele gider.
+  assert.ok(!match([user("x"), bot(entry("marka-android-tv").reply.tr), user("tamam ama ekran farklı")])?.direct);
 });
 
 test("sık takılma noktaları sohbetin ortasında da modelsiz cevaplanır", () => {
@@ -220,10 +231,10 @@ test("hazır cevap modele gitmez; panel sayaçları", async () => {
 
 test("emin olunmayan soruda hazır cevap modele ipucu olarak gider", async () => {
   const { post, calls } = setup();
-  await post(chat([{ role: "user", text: "herşeyi kurdum tvde altyazı gözükmüyor" }]));
+  await post(chat([{ role: "user", text: "obs linkini yazınca iki altyazı çıkıyor, windows kullanıyorum capture card ile" }]));
   assert.equal(calls.length, 1);
   assert.match(calls[0].system, /PREPARED ANSWER/);
-  assert.ok(calls[0].system.includes(entry("altyazi-cikmiyor").reply.tr));
+  assert.ok(calls[0].system.includes(entry("obs-iki-altyazi").reply.tr));
 });
 
 test("ana modelin sınırı dolunca yedek model; ikisi de dolunca yoğunum ya da benzer hazır cevap", async () => {
@@ -240,9 +251,9 @@ test("ana modelin sınırı dolunca yedek model; ikisi de dolunca yoğunum ya da
   const busyAr = await post(chat([{ role: "user", text: "سؤال رابع هنا" }]));
   assert.equal((await busyAr.json()).reply, ANSWERS.busy.ar);
   // Benzer hazır cevap varsa "yoğunum" yerine o verilir.
-  const near = await ask("herşeyi kurdum tvde altyazı gözükmüyor");
+  const near = await ask("obs linkini yazınca iki altyazı çıkıyor, windows kullanıyorum capture card ile");
   assert.equal(near.status, 200);
-  assert.equal((await near.json()).reply, entry("altyazi-cikmiyor").reply.tr);
+  assert.equal((await near.json()).reply, entry("obs-iki-altyazi").reply.tr);
   assert.deepEqual(calls, ["primary", "fallback", "fallback"]);
   const stats = await assistantStats(env.DB, env, NOW);
   assert.equal(stats.fallbackUsd, 0.003);
@@ -286,6 +297,36 @@ test("ana model OpenRouter: gerçek maliyet kendi sayacında, Gemini'nin sayıla
   assert.equal(stats.fallbackModel, "");
 });
 
+test("OpenRouter kredisi bitince (402) yarım saat atlanır, ücretsiz Gemini yedeği cevaplar", async () => {
+  const seen = [];
+  const { post, env } = setup({ ASSISTANT_PROVIDER: "openrouter", ASSISTANT_MODEL: "google/gemini-2.5-flash-lite",
+    ASSISTANT_FALLBACK: "gemini", ASSISTANT_FALLBACK_MODEL: "gemini-3.5-flash-lite" }, async (_env, _s, _m, target) => {
+    seen.push(target.provider);
+    if (target.provider === "openrouter") throw new QuotaError("openrouter 402", 1800);
+    return { reply: "gemini cevabı", report: null };
+  });
+  assert.equal((await (await post(chat([{ role: "user", text: "birinci soru burada" }]))).json()).reply, "gemini cevabı");
+  assert.equal((await (await post(chat([{ role: "user", text: "ikinci soru burada" }]))).json()).reply, "gemini cevabı");
+  assert.deepEqual(seen, ["openrouter", "gemini", "gemini"]);
+  const stats = await assistantStats(env.DB, env, NOW);
+  assert.equal(stats.fallback, 2);
+  assert.equal(stats.fallbackModel, "gemini-3.5-flash-lite");
+  // Kredi bitti (402) cevabı QuotaError olur.
+  const paid = async () => new Response("{\"error\":{\"message\":\"Insufficient credits\"}}", { status: 402 });
+  await assert.rejects(askModel({ OPENROUTER_API_KEY: "o" }, "s", [{ role: "user", text: "x", images: [] }], paid, { provider: "openrouter", model: "m" }),
+    (error) => error instanceof QuotaError && error.retrySeconds === 1800);
+});
+
+test("belirli kısa cevaplı konular teşhis ağacından önce gelir; bilinen hata cevabı", async () => {
+  const { post, calls } = setup();
+  const lg = await (await post(chat([{ role: "user", text: "lg geliştirici modu süresi doldu" }]))).json();
+  assert.equal(lg.reply, entry("lg-sure-doldu").reply.tr);
+  assert.equal(lg.options, undefined);
+  const bug = await (await post(chat([{ role: "user", text: "lg tvde nino açılmıyor" }]))).json();
+  assert.match(bug.reply, /^Bu sorun geliştiriciye iletildi, düzeltme üzerinde çalışılıyor\./);
+  assert.equal(calls.length, 0);
+});
+
 test("ana model hata verince yedek model; hak doldu (429) ise ana model bir süre atlanır", async () => {
   const seen = [];
   const { post } = setup({}, async (_env, _s, _m, target) => {
@@ -296,6 +337,21 @@ test("ana model hata verince yedek model; hak doldu (429) ise ana model bir sür
   assert.equal((await (await post(chat([{ role: "user", text: "birinci soru burada" }]))).json()).reply, "yedek");
   assert.equal((await (await post(chat([{ role: "user", text: "ikinci soru burada" }]))).json()).reply, "yedek");
   assert.deepEqual(seen, ["primary", "fallback", "fallback"]);
+});
+
+test("son çare: 'geliştiriciye ilettim' doğrudur, sohbet bir kez Sorun Bildir'e düşer", async () => {
+  const { post, env } = setup({}, async () => { throw new Error("x"); });
+  const install = randomUUID();
+  const first = await (await post(chat([{ role: "user", text: "birinci soru burada" }], { install }))).json();
+  assert.equal(first.reply, ANSWERS.busy.tr);
+  assert.ok(first.report);
+  // Aynı sohbette tekrar: yeni bildirim açılmaz.
+  const again = await (await post(chat([{ role: "user", text: "birinci soru burada" }, { role: "assistant", text: first.reply },
+    { role: "user", text: "başka bir şey daha" }], { install }))).json();
+  assert.equal(again.report, null);
+  const list = await (await handle(new Request("http://pool/v1/reports", { headers: { authorization: `Bearer ${TOKEN}` } }), env, NOW)).json();
+  assert.equal(list.reports.length, 1);
+  assert.match(list.reports[0].text, /^\[Yardımcı · Cevapsız\]/);
 });
 
 test("ikisi de hata verirse de robot takılmaz", async () => {
@@ -338,4 +394,25 @@ test("OpenRouter isteği: bilgi tabanı başta, resim, JSON şeması, gerçek ma
   const full = async () => new Response("{}", { status: 429, headers: { "retry-after": "30" } });
   await assert.rejects(askModel({ GEMINI_API_KEY: "k", ASSISTANT_PROVIDER: "gemini" }, "s", [{ role: "user", text: "x", images: [] }], full),
     (error) => error instanceof QuotaError && error.retrySeconds === 30);
+});
+
+test("iPhone: olmayan ayar anlatılmaz; menü adları iPhone'unki (bildirim 9be9e916, b7c17ff9)", () => {
+  const ios = (text, lang = "tr") => match([user(text)], lang, "ios");
+  const fil = ios("filigranı kaldır");
+  assert.equal(fil.id, "filigran");
+  assert.match(fil.reply, /henüz yok/);
+  assert.doesNotMatch(fil.reply, /seçeneğini kapat/);
+  assert.match(match([user("filigranı kaldır")], "tr", "mac").reply, /seçeneğini kapat/);
+  const ar = ios("اخفاء العلامة المائية", "ar");
+  assert.equal(ar.id, "filigran");
+  assert.match(ar.reply, /لا يحتوي/);
+  const key = ios("كيف اضيف مفتاح قوقل", "ar");
+  assert.equal(key.id, "ceviri-kalitesi");
+  assert.match(key.reply, /مفتاح API الخاص بك/);
+  assert.doesNotMatch(key.reply, /خدمة الترجمة/);
+  assert.match(ios("gemini anahtarı nasıl").reply, /Kendi API anahtarın/);
+  assert.match(match([user("hapus watermark")], "id", "ios").reply, /belum punya opsi/);
+  for (const e of json.entries) {
+    for (const t of Object.values(e.variants?.ios ?? {})) assert.doesNotMatch(t, /Çeviri hizmeti|خدمة الترجمة|Translation service/);
+  }
 });

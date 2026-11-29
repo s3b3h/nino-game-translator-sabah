@@ -253,14 +253,51 @@ public final class LinkServer {
         for (String reply : step.replies) peer.send(reply);
         if (step.ready) {
             peer.readyAt = System.nanoTime();
-            becomeActive(peer);
+            peer.ready = true;
             listener.onHandshake(java.util.concurrent.TimeUnit.NANOSECONDS.toMillis(peer.readyAt - peer.openedAt));
+            // Boştaki yeni gönderici etkin olanın yerine geçmez; bekler (protokol "Gönderici durumu").
+            if (mayTakeOver(peer)) becomeActive(peer);
         }
+        if (step.stateChanged) reconsider(peer);
         boolean current = peer == activePeer();
         if (step.show != null && current) put(step.show);
         if (step.clear && current) remove(step.clearId);
         if (step.extension != null && current) listener.onExtension(step.extension);
         if (step.close) peer.shut();
+    }
+
+    /** Yeni ya da durumu değişen gönderici etkin olanın yerine geçebilir mi. */
+    private synchronized boolean mayTakeOver(Peer peer) {
+        if (active == null || active == peer) return true;
+        // Etkin gönderici her zaman geçer (eski kural: yeni gelen eskinin yerine). Boştaki yalnız etkin yoksa.
+        return peer.talk.senderActive() || !active.talk.senderActive();
+    }
+
+    /**
+     * Bir göndericinin etkin/boşta durumu değişti. Bekleyen gönderici etkinleştiyse ve şimdiki boştaysa (ya da yoksa)
+     * ona geçilir. Şimdiki boşa düştüyse bekleyenlerden etkin olan varsa ona geçilir.
+     */
+    private void reconsider(Peer peer) {
+        Peer current = activePeer();
+        if (peer != current) {
+            if (peer.talk.senderActive() && (current == null || !current.talk.senderActive())) becomeActive(peer);
+            return;
+        }
+        if (!peer.talk.senderActive()) {
+            Peer standby = pickStandby(peer, true);
+            if (standby != null) becomeActive(standby);
+        }
+    }
+
+    /** El sıkışmış bekleyen göndericilerden en son geleni; onlyActive ise yalnız etkinlerden. */
+    private synchronized Peer pickStandby(Peer except, boolean onlyActive) {
+        Peer best = null;
+        for (Peer p : peers) {
+            if (p == except || !p.ready || p.isShut() || p.talk.isDone()) continue;
+            if (onlyActive && !p.talk.senderActive()) continue;
+            if (best == null || p.readyAt > best.readyAt) best = p;
+        }
+        return best;
     }
 
     private void becomeActive(Peer peer) {
@@ -286,7 +323,16 @@ public final class LinkServer {
             wasActive = active == peer;
             if (wasActive) active = null;
         }
-        if (wasActive && running) listener.onSender(false, peer.talk.client());
+        if (wasActive && running) {
+            // Bekleyen bir gönderici varsa (önce etkin olanlar) o devralır; ekran bağlı kalır.
+            Peer next = pickStandby(peer, true);
+            if (next == null) next = pickStandby(peer, false);
+            if (next != null) {
+                becomeActive(next);
+            } else {
+                listener.onSender(false, peer.talk.client());
+            }
+        }
         return wasActive && running;
     }
 
@@ -337,6 +383,7 @@ public final class LinkServer {
         final long openedAt = System.nanoTime();
         volatile long readyAt = System.nanoTime();
         volatile boolean writeFailed;
+        volatile boolean ready;
         private boolean shut;
 
         Peer(Socket socket, OutputStream out, Conversation talk) {

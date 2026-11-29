@@ -40,7 +40,7 @@ import com.ninotranslator.mobile.ui.components.SelectableGlassBox
 import com.ninotranslator.mobile.ui.components.StageCard
 import com.ninotranslator.mobile.ui.navigation.NinoNavigator
 import com.ninotranslator.mobile.ui.navigation.Routes
-import com.ninotranslator.mobile.ui.theme.NinoColors
+import com.ninotranslator.mobile.ui.theme.ninoColors
 
 /** Altyazılar nerede görünsün? (ekranlar-1 §6.3). */
 @Composable
@@ -49,6 +49,8 @@ fun TargetScreen(nav: NinoNavigator) {
     val context = LocalContext.current
     val canBack = nav.canGoBack()
     var target by rememberSaveable { mutableStateOf(settings.target) }
+    // TV kutusu: kayıtlı "yalnız TV" korunur; yeni kurulumda İkisi de (TV + telefon).
+    val tvChoice = remember { if (settings.target == SubtitleTarget.TV) SubtitleTarget.TV else SubtitleTarget.BOTH }
     var tvs by remember { mutableStateOf<List<FoundTv>?>(null) }
 
     // TV araması ekran açılınca bir kez.
@@ -74,16 +76,16 @@ fun TargetScreen(nav: NinoNavigator) {
                     else -> list.joinToString(", ") { it.name }
                 }
                 SelectableGlassBox(Icons.Filled.Tv, stringResource(R.string.target_tv_short), tvDetail,
-                    selected = target == SubtitleTarget.TV, onSelect = { target = SubtitleTarget.TV }, modifier = Modifier.weight(1f))
+                    selected = target.showsOnTv, onSelect = { target = tvChoice }, modifier = Modifier.weight(1f))
                 SelectableGlassBox(Icons.Filled.Smartphone, stringResource(R.string.target_phone), stringResource(R.string.target_phone_note),
                     selected = target == SubtitleTarget.PHONE, onSelect = { target = SubtitleTarget.PHONE }, modifier = Modifier.weight(1f))
             }
         }
         Text(
-            stringResource(if (target == SubtitleTarget.TV) R.string.target_tv_body else R.string.target_phone_body),
-            style = TextStyle(fontSize = 15.sp, lineHeight = 21.sp, color = NinoColors.InkSecondary),
+            stringResource(if (target.showsOnTv) R.string.target_tv_body else R.string.target_phone_body),
+            style = TextStyle(fontSize = 15.sp, lineHeight = 21.sp, color = ninoColors.InkSecondary),
         )
-        if (target == SubtitleTarget.TV) {
+        if (target.showsOnTv) {
             SecondaryButton(stringResource(R.string.tv_install_button), { nav.open(Routes.tvInstall()) })
         }
         GhostButton(stringResource(R.string.target_unlisted), { openUrl(context, context.getString(R.string.url_tvs)) })

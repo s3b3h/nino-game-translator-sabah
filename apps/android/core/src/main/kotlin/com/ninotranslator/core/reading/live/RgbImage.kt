@@ -80,6 +80,24 @@ class RgbImage(val width: Int, val height: Int, val pixels: IntArray = IntArray(
             return b >= 100 && b - r >= 10 && b - g >= 8
         }
 
+        /** YUV karenin [rect] kısmı, tam çözünürlükte (vurgu rengi için). */
+        fun fromYuvRect(
+            luma: ByteBuffer, lumaStride: Int, u: ByteBuffer, v: ByteBuffer, chromaRowStride: Int, chromaPixelStride: Int, rect: PixelRect,
+        ): RgbImage {
+            val out = RgbImage(rect.width, rect.height)
+            for (oy in 0 until rect.height) for (ox in 0 until rect.width) {
+                val x = rect.left + ox; val y = rect.top + oy
+                val yi = y * lumaStride + x
+                val ci = (y / 2) * chromaRowStride + (x / 2) * chromaPixelStride
+                val yy = if (yi < luma.limit()) luma.get(yi).toInt() and 0xFF else 0
+                val uu = (if (ci < u.limit()) u.get(ci).toInt() and 0xFF else 128) - 128
+                val vv = (if (ci < v.limit()) v.get(ci).toInt() and 0xFF else 128) - 128
+                val c = 1.164 * (yy - 16)
+                out.set(ox, oy, (c + 1.596 * vv).roundToInt(), (c - 0.392 * uu - 0.813 * vv).roundToInt(), (c + 2.017 * uu).roundToInt())
+            }
+            return out
+        }
+
         /**
          * YUV kareyi en yakın örnekle küçültür (BT.601, video aralığı). [u]/[v] yarım çözünürlükte, kaynağın
          * satır ve piksel adımlarıyla.

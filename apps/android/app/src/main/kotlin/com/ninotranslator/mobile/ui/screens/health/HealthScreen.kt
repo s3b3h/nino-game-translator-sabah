@@ -28,7 +28,6 @@ import com.ninotranslator.mobile.BuildConfig
 import com.ninotranslator.mobile.R
 import com.ninotranslator.mobile.data.HealthIssueKind
 import com.ninotranslator.mobile.data.Nino
-import com.ninotranslator.mobile.data.SubtitleTarget
 import com.ninotranslator.mobile.service.LiveStatus
 import com.ninotranslator.mobile.support.DeviceSummary
 import com.ninotranslator.mobile.support.HealthCause
@@ -46,7 +45,7 @@ import com.ninotranslator.mobile.ui.components.TileLabel
 import com.ninotranslator.mobile.ui.screens.Dot
 import com.ninotranslator.mobile.ui.screens.Screens
 import com.ninotranslator.mobile.ui.screens.SmallNote
-import com.ninotranslator.mobile.ui.theme.NinoColors
+import com.ninotranslator.mobile.ui.theme.ninoColors
 import com.ninotranslator.mobile.ui.theme.NinoType
 import java.text.DecimalFormat
 import java.time.Instant
@@ -218,12 +217,12 @@ fun HealthScreen(nav: com.ninotranslator.mobile.ui.navigation.NinoNavigator) {
         NinoTile(onClick = { open = !open }) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.nino_health_details), Modifier.weight(1f), style = NinoType.Headline)
-                Text(stringResource(if (open) R.string.nino_hide else R.string.nino_show), fontSize = 13.sp, color = NinoColors.Accent)
+                Text(stringResource(if (open) R.string.nino_hide else R.string.nino_show), fontSize = 13.sp, color = ninoColors.Accent)
             }
             SmallNote(stringResource(R.string.nino_health_send_note))
             if (open) {
                 val text = detailsText(i)
-                Text(text, fontFamily = FontFamily.Monospace, fontSize = 12.sp, color = NinoColors.Ink)
+                Text(text, fontFamily = FontFamily.Monospace, fontSize = 12.sp, color = ninoColors.Ink)
                 SecondaryButton(stringResource(R.string.nino_health_share), { Screens.shareText(context, text) })
             }
         }
@@ -240,7 +239,7 @@ fun detailsText(i: HealthInput): String {
     return buildString {
         append("Nino Android ").append(BuildConfig.VERSION_NAME).append('\n')
         append("cihaz: ").append(Build.MANUFACTURER).append(' ').append(Build.MODEL).append(", Android ").append(Build.VERSION.RELEASE).append('\n')
-        append("çıkış: ").append(if (s.target == SubtitleTarget.TV) "tv" else "phone").append(", bağlı TV: ").append(LiveStatus.state.value.connectedTvs)
+        append("çıkış: ").append(s.target.name.lowercase()).append(", bağlı TV: ").append(LiveStatus.state.value.connectedTvs)
             .append(", motor: ").append(engine).append('\n')
         append("oturum: ").append(if (i.running) "sürüyor" else "bitti").append('\n')
         append(HealthEval.summaryLine(i))
@@ -253,7 +252,7 @@ private fun MeasureRow(level: HealthLevel, title: String, value: String, advice:
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Dot(Screens.healthColor(level), 10.dp)
             Text(title, Modifier.weight(1f), style = NinoType.Headline)
-            Text(value, style = NinoType.Body, color = NinoColors.InkSecondary, textAlign = TextAlign.End)
+            Text(value, style = NinoType.Body, color = ninoColors.InkSecondary, textAlign = TextAlign.End)
         }
         if (advice != null) SmallNote(advice, Modifier.padding(start = 20.dp))
     }

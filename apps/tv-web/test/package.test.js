@@ -86,3 +86,27 @@ test('göndericiye giden kimlik ölçüm kimliğinden ayrı anahtarda', () => {
   assert.match(main, /function linkId\(\) \{ return storedId\('nino\.linkId'\); \}/);
   assert.match(main, /function installId\(\) \{ return storedId\('ninoTvId'\); \}/);
 });
+
+test('önceki satırın kutu kuralı içindeki simgeye uygulanmaz (yalnız doğrudan çocuk)', () => {
+  // "#caption .line span" satırın içindeki tuş simgesine de iç boşluk ve ölçek veriyor, simge noktaya dönüşüyordu.
+  const css = fs.readFileSync(path.join(APP, 'src/nino.css'), 'utf8');
+  assert.ok(!/#caption \.line span/.test(css));
+  assert.ok(/#caption \.line > span/.test(css));
+});
+
+test('vurgu (⟦…⟧) rengi ekran öğesinde, altyazıda ve köşe yazısında tanımlı', () => {
+  const css = fs.readFileSync(path.join(APP, 'src/nino.css'), 'utf8');
+  for (const scope of ['#board', '#caption', '#areas']) {
+    assert.ok(new RegExp(scope + ' \\.accent[^{]*\\{[^}]*color: #ff5fb2').test(css) ||
+      new RegExp(scope + ' \\.accent,').test(css), scope);
+  }
+});
+
+test('önceki satırın kutusu tanımlı; simge kuralı ayrı (akış canlandırması geri alındı)', () => {
+  const css = fs.readFileSync(path.join(APP, 'src/nino.css'), 'utf8');
+  assert.match(css, /#caption \.current, #caption \.line > span \{[^}]*background:/);
+  assert.match(css, /#caption \.line > span \{ padding: 6px 20px; font-size: 37px; \}/);
+  assert.ok(!/n-flow/.test(css), 'yukarı akış kullanıcı isteğiyle geri alındı');
+  assert.match(css, /\.key\.face \{[^}]*width: 1\.38em; height: 1\.38em;/);
+});
+

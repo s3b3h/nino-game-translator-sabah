@@ -36,12 +36,12 @@ struct TVInstallScreen: View {
     @State private var working = false
 
     var body: some View {
-        NinoScreen {
-            BackHeader(L("tv.install.title"), onBack: { dismiss() })
+        SetupScreen {
+            SetupBackHeader(L("tv.install.title"), onBack: { dismiss() })
         } content: {
             if let brand {
                 if !working {
-                    SegmentPicker(options: [(PairedTV.Brand.samsung, "Samsung"), (.lg, "LG"), (.androidTV, "Android TV")],
+                    SettingsSegment(options: [(PairedTV.Brand.samsung, "Samsung"), (.lg, "LG"), (.androidTV, "Android TV")],
                                   selection: Binding(get: { brand }, set: { self.brand = $0 }))
                 }
                 let known = model.installedTVApp ?? model.tv.map { InstalledTVApp(brand: $0.brand, host: $0.host, port: nil, version: "") }
@@ -53,8 +53,8 @@ struct TVInstallScreen: View {
                 }
             } else {
                 HStack(spacing: DS.Space.gap) {
-                    ProgressView().tint(DS.Palette.accent)
-                    Text(L("tv.searching")).font(DS.Font.body).foregroundStyle(DS.Palette.secondary)
+                    ProgressView().tint(SettingsStyle.accent)
+                    Text(L("tv.searching")).font(DS.Font.body).foregroundStyle(SettingsStyle.secondary)
                 }
             }
         }
@@ -103,8 +103,8 @@ struct InstallIntro: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Space.inline) {
-            Text(text).font(DS.Font.body).foregroundStyle(DS.Palette.secondary).fixedSize(horizontal: false, vertical: true)
-            Text(note).font(DS.Font.caption).foregroundStyle(DS.Palette.tertiary).fixedSize(horizontal: false, vertical: true)
+            Text(text).font(DS.Font.body).foregroundStyle(SettingsStyle.secondary).fixedSize(horizontal: false, vertical: true)
+            Text(note).font(DS.Font.caption).foregroundStyle(SettingsStyle.secondary.opacity(0.75)).fixedSize(horizontal: false, vertical: true)
         }
     }
 }
@@ -116,18 +116,18 @@ struct InstallStepsTile: View {
     var after: [String] = []
 
     var body: some View {
-        Tile {
+        SetupCard {
             Text(title).font(DS.Font.headline)
             ForEach(steps, id: \.self) { line($0) }
             if let highlight {
-                Text(highlight).font(DS.Font.title).foregroundStyle(DS.Palette.accent).textSelection(.enabled)
+                Text(highlight).font(DS.Font.title).foregroundStyle(SettingsStyle.accent).textSelection(.enabled)
             }
             ForEach(after, id: \.self) { line($0) }
         }
     }
 
     private func line(_ s: String) -> some View {
-        Text(s).font(DS.Font.body).foregroundStyle(DS.Palette.secondary).fixedSize(horizontal: false, vertical: true)
+        Text(s).font(DS.Font.body).foregroundStyle(SettingsStyle.secondary).fixedSize(horizontal: false, vertical: true)
     }
 }
 
@@ -138,19 +138,19 @@ struct InstallCandidateRow: View {
     let selected: Bool
 
     var body: some View {
-        Tile(selected: selected) {
+        SetupCard(selected: selected) {
             HStack(spacing: DS.Space.gap) {
-                TileSymbol(symbol: "tv", tone: selected ? .accent : .neutral)
+                SetupSymbol(symbol: "tv", color: selected ? SettingsStyle.accentText : SettingsStyle.secondary)
                 VStack(alignment: .leading, spacing: DS.Space.hair) {
                     Text(name).font(DS.Font.headline)
-                    Text(detail).font(DS.Font.caption).foregroundStyle(DS.Palette.secondary)
+                    Text(detail).font(DS.Font.caption).foregroundStyle(SettingsStyle.secondary)
                     if let status {
                         Text(status.text).font(DS.Font.caption)
-                            .foregroundStyle(status.good ? DS.Palette.success : DS.Palette.warning)
+                            .foregroundStyle(status.good ? SettingsStyle.success : SettingsStyle.warning)
                     }
                 }
                 Spacer(minLength: 0)
-                if selected { Image(systemName: "checkmark.circle.fill").foregroundStyle(DS.Palette.accent) }
+                if selected { Image(systemName: "checkmark.circle.fill").foregroundStyle(SettingsStyle.accent) }
             }
         }
         .contentShape(Rectangle())
@@ -166,27 +166,29 @@ struct InstallResultView: View {
         case .idle:
             EmptyView()
         case .working(let stage):
-            Tile {
+            SetupCard {
                 HStack(spacing: DS.Space.gap) {
-                    ProgressView().tint(DS.Palette.accent)
+                    ProgressView().tint(SettingsStyle.accent)
                     Text(installStageText(stage)).font(DS.Font.body).fixedSize(horizontal: false, vertical: true)
                 }
+                TransferProgressLine()
             }
+            .onAppear { if stage == .connecting || stage == .pairing { TVTransfer.shared.clear() } }
         case .done(let outcome):
-            Tile(selected: true) {
+            SetupCard(selected: true) {
                 Label {
                     Text(outcome.installed ? L("tvi.done", outcome.version) : L("tvi.uptodate", outcome.version))
                 } icon: {
-                    Image(systemName: "checkmark.circle.fill").foregroundStyle(DS.Palette.success)
+                    Image(systemName: "checkmark.circle.fill").foregroundStyle(SettingsStyle.success)
                 }
                 .font(DS.Font.headline)
-                Text(L("tvi.next")).font(DS.Font.caption).foregroundStyle(DS.Palette.secondary)
+                Text(L("tvi.next")).font(DS.Font.caption).foregroundStyle(SettingsStyle.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         case .failed(let text):
-            NoteLine(text: text)
+            SetupNote(text: text)
             ShareLink(item: model.tvInstallFiles.logFile) { Text(L("tvi.sharelog")) }
-                .font(DS.Font.caption).tint(DS.Palette.accent)
+                .font(DS.Font.caption).tint(SettingsStyle.accent)
         }
     }
 }
@@ -200,11 +202,11 @@ struct InstallMainButton: View {
 
     var body: some View {
         if phase.isDone {
-            Button(L("tvi.home"), action: home).buttonStyle(.primary)
+            Button(L("tvi.home"), action: home).buttonStyle(.setupPrimary)
         } else {
             let failed = if case .failed = phase { true } else { false }
             Button(failed ? L("common.retry") : L("tv.install.button"), action: install)
-                .buttonStyle(.primary)
+                .buttonStyle(.setupPrimary)
                 .disabled(phase.isWorking || disabled)
         }
     }
@@ -217,10 +219,15 @@ struct InstallAddressField: View {
 
     var body: some View {
         TextField(placeholder, text: $text)
-            .textFieldStyle(NinoFieldStyle())
+            .textFieldStyle(SetupFieldStyle())
             .keyboardType(keyboard)
             .autocorrectionDisabled()
             .textInputAutocapitalization(.never)
+            .onChange(of: text) { _, new in
+                // Kod alanı yalnız rakam; adres alanında virgül ve Arapça rakam düzeltilir.
+                let fixed = keyboard == .numberPad ? AddressInput.digits(new, limit: 12) : AddressInput.address(new)
+                if fixed != new { text = fixed }
+            }
     }
 }
 
@@ -241,9 +248,9 @@ struct SamsungInstallSection: View {
 
     var body: some View {
         InstallIntro(text: L("tv.install.samsung.body"), note: L("tvi.samsung.note"))
-        Text(L("tvi.samsung.list")).font(DS.Font.caption).foregroundStyle(DS.Palette.secondary)
+        Text(L("tvi.samsung.list")).font(DS.Font.caption).foregroundStyle(SettingsStyle.secondary)
         if let candidates {
-            if candidates.isEmpty { NoteLine(text: L("tvi.samsung.none"), color: DS.Palette.secondary) }
+            if candidates.isEmpty { SetupNote(text: L("tvi.samsung.none"), color: SettingsStyle.secondary) }
             ForEach(candidates, id: \.host) { item in
                 Button { if !phase.isWorking { host = item.host } } label: {
                     InstallCandidateRow(name: item.info?.name ?? item.name,
@@ -253,24 +260,24 @@ struct SamsungInstallSection: View {
                 .buttonStyle(.plain)
             }
         } else {
-            ProgressView().tint(DS.Palette.accent)
+            ProgressView().tint(SettingsStyle.accent)
         }
         if manual {
-            InstallAddressField(placeholder: L("tvi.address"), text: $host, keyboard: .decimalPad)
+            InstallAddressField(placeholder: L("tvi.address"), text: $host)
         } else if !phase.isWorking {
-            Button(L("tv.notlisted")) { manual = true }.buttonStyle(.ghost)
+            Button(L("tv.notlisted")) { manual = true }.buttonStyle(.setupGhost)
         }
         InstallStepsTile(title: L("tvi.dev.title"),
                          steps: [L("tvi.samsung.step1"), L("tvi.samsung.step2"), L("tvi.samsung.step3")],
                          highlight: phoneIP ?? L("tvi.samsung.nophoneip"), after: [L("tvi.samsung.step4")])
-        Text(L("tvi.samsung.signin.note")).font(DS.Font.caption).foregroundStyle(DS.Palette.secondary)
+        Text(L("tvi.samsung.signin.note")).font(DS.Font.caption).foregroundStyle(SettingsStyle.secondary)
             .fixedSize(horizontal: false, vertical: true)
         InstallResultView(phase: phase)
         InstallMainButton(phase: phase, disabled: host.trimmingCharacters(in: .whitespaces).isEmpty, install: install, home: onDone)
             .task { await search() }
             .onChange(of: host) { _, h in phoneIP = TVDiscovery.phoneAddress(towards: cleanHost(h)) }
             .sheet(isPresented: Binding(get: { signIn != nil }, set: { if !$0 { signIn?.cancel(); signIn = nil } })) {
-                SamsungSignInSheet { signIn?.cancel(); signIn = nil }
+                SamsungSignInSheet { signIn?.cancel(); signIn = nil }.withAppModel()
             }
     }
 
@@ -336,15 +343,26 @@ struct SamsungInstallSection: View {
                 phase = .done(outcome)
                 await model.tvAppInstalled(brand: .samsung, host: target, port: nil, version: outcome.version)
             } catch let f as SamsungFailure {
-                phase = .failed(failureText(f, phone: phone))
+                // sdb bağlanamadıysa TV'nin kendi bilgisine bakılır: geliştirici modu kapalı mı, Host PC IP başka adres mi.
+                // Genel "reddetti" iletisinde kullanıcı neyi değiştireceğini bilemiyordu (27–28 Kasım bildirimleri).
+                let info = f.problem == .unreachable ? await SamsungTVInfo.fetch(host: target) : nil
+                // Samsung bilgisi yok ama adreste ADB (5555) açık: bu bir Android TV; kullanıcı yanlış markayı seçmiş
+                // (28 Kasım: Android TV'sine günlerce Samsung kurulumu denenmişti).
+                let androidTV = f.problem == .unreachable && info == nil ? await TVDiscovery.isOpen(target, 5555) : false
+                if androidTV { log.write("Samsung kurulumu: \(target) bir Android TV (5555 açık); Android TV kurulumu önerildi") }
+                if let info { log.write("Samsung TV bilgisi: geliştirici modu \(info.developerMode.map(String.init) ?? "?"), Host PC IP \(info.developerIP ?? "?"), bu telefon \(phone ?? "?")") }
+                phase = .failed(androidTV ? L("tvi.samsung.err.androidtv") : failureText(f, phone: phone, tv: info))
             } catch {
                 phase = .failed(L("tvi.err.failed") + "\n\n" + L("tvi.details", "\(error)"))
             }
         }
     }
 
-    private func failureText(_ f: SamsungFailure, phone: String?) -> String {
+    private func failureText(_ f: SamsungFailure, phone: String?, tv: SamsungTVInfo? = nil) -> String {
         var text: String = switch f.problem {
+        case .unreachable where tv?.developerMode == false: L("tvi.samsung.err.devoff")
+        case .unreachable where tv?.developerIP != nil && phone != nil && tv?.developerIP != phone:
+            L("tvi.samsung.err.otherip", tv?.developerIP ?? "?", phone ?? "?")
         case .unreachable: L("tvi.samsung.err.unreachable", phone ?? "?")
         case .tooOld: L("tvi.samsung.err.tooold")
         case .loginFailed: L("tvi.samsung.err.login")
@@ -372,15 +390,15 @@ struct SamsungSignInSheet: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: DS.Space.gap) {
-                SquareIconButton(symbol: "xmark", label: L("common.close"), action: onClose)
+                SetupIconButton(symbol: "xmark", label: L("common.close"), action: onClose)
                 Text(L("tvi.samsung.signin.title")).font(DS.Font.title)
                 Spacer(minLength: 0)
-                SquareIconButton(symbol: "safari", label: "Safari") { safari = true }
+                SetupIconButton(symbol: "safari", label: "Safari") { safari = true }
             }
             .padding(DS.Space.screen)
             SamsungWebView(url: SamsungSignIn.pageURL)
         }
-        .background(DS.Palette.bg)
+        .setupDark()
         .sheet(isPresented: $safari) { SafariSheet(url: SamsungSignIn.pageURL) }
     }
 }
@@ -426,9 +444,9 @@ struct LGInstallSection: View {
 
     var body: some View {
         InstallIntro(text: L("tv.install.lg.body"), note: L("tvi.lg.note"))
-        Text(L("tvi.lg.list")).font(DS.Font.caption).foregroundStyle(DS.Palette.secondary)
+        Text(L("tvi.lg.list")).font(DS.Font.caption).foregroundStyle(SettingsStyle.secondary)
         if let found {
-            if found.isEmpty { NoteLine(text: L("tvi.lg.none"), color: DS.Palette.secondary) }
+            if found.isEmpty { SetupNote(text: L("tvi.lg.none"), color: SettingsStyle.secondary) }
             ForEach(found, id: \.host) { item in
                 Button { if !phase.isWorking { host = item.host } } label: {
                     InstallCandidateRow(name: item.name, detail: item.host,
@@ -438,27 +456,27 @@ struct LGInstallSection: View {
                 .buttonStyle(.plain)
             }
         } else {
-            ProgressView().tint(DS.Palette.accent)
+            ProgressView().tint(SettingsStyle.accent)
         }
-        if badAddress { NoteLine(text: L("tvi.lg.badip")) }
+        if badAddress { SetupNote(text: L("tvi.lg.badip")) }
         if manual {
             InstallAddressField(placeholder: L("tvi.address"), text: $host)
                 .onChange(of: host) { _, _ in badAddress = false }
         } else if !phase.isWorking {
-            Button(L("tv.notlisted")) { manual = true }.buttonStyle(.ghost)
+            Button(L("tv.notlisted")) { manual = true }.buttonStyle(.setupGhost)
         }
         TextField(hasKey ? L("tvi.lg.pass.saved") : L("tvi.lg.pass"),
                   text: Binding(get: { passphrase }, set: { passphrase = $0.filter { !$0.isWhitespace }.uppercased() }))
-            .textFieldStyle(NinoFieldStyle())
+            .textFieldStyle(SetupFieldStyle())
             .keyboardType(.asciiCapable)
             .autocorrectionDisabled()
             .textInputAutocapitalization(.characters)
         InstallStepsTile(title: L("tvi.dev.title"),
                          steps: [L("tvi.lg.step1"), L("tvi.lg.step2"), L("tvi.lg.step3"), L("tvi.lg.step4")])
-        Text(L("tvi.lg.session")).font(DS.Font.caption).foregroundStyle(DS.Palette.secondary)
+        Text(L("tvi.lg.session")).font(DS.Font.caption).foregroundStyle(SettingsStyle.secondary)
             .fixedSize(horizontal: false, vertical: true)
         InstallResultView(phase: phase)
-        if let hint, !phase.isWorking { NoteLine(text: hint) }
+        if let hint, !phase.isWorking { SetupNote(text: hint) }
         InstallMainButton(phase: phase, install: install, home: onDone)
             .task { await search() }
     }
@@ -601,9 +619,9 @@ struct AndroidTVInstallSection: View {
 
     var body: some View {
         InstallIntro(text: L("tvi.android.body"), note: L("tvi.android.note"))
-        Text(L("tvi.android.list")).font(DS.Font.caption).foregroundStyle(DS.Palette.secondary)
+        Text(L("tvi.android.list")).font(DS.Font.caption).foregroundStyle(SettingsStyle.secondary)
         if let candidates {
-            if candidates.isEmpty { NoteLine(text: L("tvi.android.none"), color: DS.Palette.secondary) }
+            if candidates.isEmpty { SetupNote(text: L("tvi.android.none"), color: SettingsStyle.secondary) }
             ForEach(candidates, id: \.host) { item in
                 Button { select(item.host) } label: {
                     InstallCandidateRow(name: "Android TV", detail: item.host,
@@ -613,15 +631,15 @@ struct AndroidTVInstallSection: View {
                 .buttonStyle(.plain)
             }
         } else {
-            ProgressView().tint(DS.Palette.accent)
+            ProgressView().tint(SettingsStyle.accent)
         }
-        Text(L("tvi.android.mode")).font(DS.Font.caption).foregroundStyle(DS.Palette.secondary)
-        SegmentPicker(options: [(false, L("tvi.android.mode.network")), (true, L("tvi.android.mode.wireless"))], selection: $wireless)
+        Text(L("tvi.android.mode")).font(DS.Font.caption).foregroundStyle(SettingsStyle.secondary)
+        SettingsSegment(options: [(false, L("tvi.android.mode.network")), (true, L("tvi.android.mode.wireless"))], selection: $wireless)
         InstallAddressField(placeholder: wireless ? L("tvi.android.address.wireless") : L("tvi.address"), text: $address)
         if wireless {
             InstallAddressField(placeholder: L("tvi.android.pair.address"), text: $pairAddress)
             InstallAddressField(placeholder: L("tvi.android.pair.code"), text: $pairCode, keyboard: .numberPad)
-            Text(L("tvi.android.localnet")).font(DS.Font.caption).foregroundStyle(DS.Palette.tertiary)
+            Text(L("tvi.android.localnet")).font(DS.Font.caption).foregroundStyle(SettingsStyle.secondary.opacity(0.75))
                 .fixedSize(horizontal: false, vertical: true)
         }
         InstallStepsTile(title: L("tvi.android.steps.title"),
@@ -629,7 +647,7 @@ struct AndroidTVInstallSection: View {
                             : [L("tvi.android.step1"), L("tvi.android.step2"), L("tvi.android.step3")])
         InstallResultView(phase: phase)
         if replaceNeeded, !phase.isWorking {
-            Button(L("tvi.android.replace")) { install(allowReplace: true) }.buttonStyle(.danger)
+            Button(L("tvi.android.replace")) { install(allowReplace: true) }.buttonStyle(.setupDanger)
         }
         InstallMainButton(phase: phase, disabled: address.trimmingCharacters(in: .whitespaces).isEmpty,
                           install: { install() }, home: onDone)

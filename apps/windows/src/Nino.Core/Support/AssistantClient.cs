@@ -33,6 +33,12 @@ public sealed record AssistantContext
 
     /// <summary>Cihaz özeti (her mesajda yeniden alınır).</summary>
     public string? Device { get; init; }
+
+    /// <summary>
+    /// Uygulama kayıtlarının sonu: modele gitmez, yalnız yardımcı bir bildirim açarsa ona eklenir (gizlilik metninde
+    /// yazılı). Eskiden yardımcı bildirimlerinde günlük yoktu, sorunlar sebepsiz kalıyordu.
+    /// </summary>
+    public string? Log { get; init; }
 }
 
 /// <summary>Nino'ya Sor cevabının türü.</summary>
@@ -195,6 +201,7 @@ public static class AssistantPayload
             }
             w.WriteEndArray();
             if (DeviceInfo.ForRequest(context.Device) is { } device) w.WriteString("device", device);
+            if (context.Log is { Length: > 0 } log) w.WriteString("log", log.Length > 60_000 ? log[^60_000..] : log);
             w.WriteEndObject();
         }
         return ms.ToArray();

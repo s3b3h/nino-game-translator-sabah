@@ -7,6 +7,8 @@ enum class TargetLanguage(val code: String) {
     TR("tr"), AR("ar"), HI("hi"), ID("id"), TH("th"), VI("vi"), UR("ur"), BN("bn"), MS("ms"), TL("tl"), NL("nl");
 
     val isTurkish: Boolean get() = this == TR
+    /** Havuzda oyun paketi olan diller (Türkçe ve Arapça). */
+    val hasPacks: Boolean get() = this == TR || this == AR
     val isRightToLeft: Boolean get() = this == AR || this == UR
 
     /** Satır zaten bu dilin yazısında mı (PS5'in kendi menüsü). Yalnız kendine özgü yazısı olan dillerde. */

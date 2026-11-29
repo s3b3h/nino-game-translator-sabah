@@ -47,10 +47,14 @@ class InstallFlowTest {
     @Test fun androidTvInstallsGrantsOverlayAndLaunches() {
         val apk = ByteArray(123_456) { (it * 31).toByte() }
         var installed: String? = null
+        var oldInstalled = true
         val tv = FakeTv(AdbDialect.ADB) { service, input ->
             when {
                 service.startsWith("shell:dumpsys package") -> if (installed == null) "Unable to find package\n" else "    versionName=$installed\n"
                 service.startsWith("exec:cmd package install -r -S") -> if (input.contentEquals(apk)) { installed = "4.0.3"; "Success\n" } else "Failure [bozuk]\n"
+                // Eski TV uygulaması da kurulu: yenisinden sonra kaldırılır.
+                service.startsWith("shell:pm list packages") -> if (oldInstalled) "package:${com.ninotranslator.mobile.data.LegacyNames.oldTvPackage}\n" else ""
+                service.startsWith("shell:pm uninstall") -> { oldInstalled = false; "Success\n" }
                 service.startsWith("shell:appops set") -> ""
                 service.startsWith("shell:am start") -> "Starting: Intent { cmp=com.ninotranslator.tv/.MainActivity }\n"
                 else -> ""
@@ -65,6 +69,8 @@ class InstallFlowTest {
             assertTrue(tv.commands.contains("shell:appops set com.ninotranslator.tv SYSTEM_ALERT_WINDOW allow"))
             assertTrue(tv.commands.contains("shell:am start -n com.ninotranslator.tv/.MainActivity"))
             assertTrue(File(e.noBackupDir, "adb/adbkey").isFile)
+            assertTrue(tv.commands.contains("shell:pm uninstall ${com.ninotranslator.mobile.data.LegacyNames.oldTvPackage}"))
+            assertFalse(oldInstalled)
             // İkinci kez: güncel, yalnız izin + açma.
             val r2 = AndroidTvInstaller(e).install(TvInstallRequest(TvBrand.ANDROID_TV, "127.0.0.1:${tv.port}"), {})
             assertTrue(r2.alreadyInstalled)

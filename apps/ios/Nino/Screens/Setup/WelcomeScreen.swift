@@ -10,12 +10,12 @@ struct WelcomeScreen: View {
     @State private var page = 0
 
     var body: some View {
-        NinoScreen {
+        SetupScreen {
             HStack(spacing: 10) {
                 NinoLogo(size: 36)
                 Spacer(minLength: 0)
-                LanguageMenu(selection: $target)
-                Button(L("ob.skip"), action: onFinish).buttonStyle(.ghost)
+                SettingsLanguageMenu(selection: $target)
+                Button(L("ob.skip"), action: onFinish).buttonStyle(.setupGhost)
             }
             .frame(height: DS.Size.icon)
             .environment(\.layoutDirection, .leftToRight)
@@ -28,7 +28,7 @@ struct WelcomeScreen: View {
             .tabViewStyle(.page(indexDisplayMode: .never))
             .frame(minHeight: 610)
         } footer: {
-            PageIndicator(count: 3, current: page)
+            SetupDots(count: 3, current: page)
             Button(page < 2 ? L("ob.continue") : L("ob.start")) {
                 if page < 2 {
                     withAnimation { page += 1 }
@@ -36,7 +36,7 @@ struct WelcomeScreen: View {
                     onFinish()
                 }
             }
-            .buttonStyle(.primary)
+            .buttonStyle(.setupPrimary)
         }
     }
 }
@@ -48,8 +48,8 @@ private struct WelcomePage<Stage: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 22) {
-            DarkStage(height: 380, content: stage)
-            HeroTitle(title: title, lead: lead)
+            SetupStage(height: 380, content: stage)
+            SetupTitle(title: title, lead: lead)
             Spacer(minLength: 0)
         }
         .padding(.top, 4)

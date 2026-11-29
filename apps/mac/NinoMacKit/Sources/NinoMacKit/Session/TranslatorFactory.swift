@@ -138,7 +138,8 @@ public struct TranslatorFactory: Sendable {
         let library = LibraryTranslator(translator: translator, library: input.library, pool: input.pool,
                                         queue: s.sharePool ? input.queue : nil,
                                         sourceLanguage: source, targetLanguage: target,
-                                        packsEnabled: s.gamePacks, askInBackground: s.sharePool)
+                                        packsEnabled: s.gamePacks, askInBackground: s.sharePool,
+                                        packsLanguage: LiveEngine.packLanguage(target) ?? "tr")
         return Built(translator: LibrarySubtitleTranslator(library: library, pool: input.pool, targetLanguage: target),
                      onlineEngine: online, providerNames: providers.map(\.name))
     }

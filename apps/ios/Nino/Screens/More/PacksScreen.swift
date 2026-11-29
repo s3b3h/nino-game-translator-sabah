@@ -6,40 +6,37 @@ import SwiftUI
 /// Oyun paketleri: hazır Türkçe çeviriler; oyun başına açılıp kapanır.
 struct PacksScreen: View {
     @EnvironmentObject private var model: AppModel
-    @Environment(\.dismiss) private var dismiss
     @State private var updating = false
 
     var body: some View {
-        NinoScreen {
-            BackHeader(L("settings.packs"), onBack: { dismiss() }) { TagLabel(text: L("engine.price.free")) }
+        DarkPage(L("settings.packs")) {
+            DarkTag(text: L("engine.price.free"), color: SettingsStyle.success, fill: SettingsStyle.success.opacity(0.14))
         } content: {
-            Text(L("packs.auto.note"))
-                .font(DS.Font.body).foregroundStyle(DS.Palette.secondary)
-            Tile {
+            SettingsHint(L("packs.auto.note"))
+            SettingsCard {
                 if !Languages.isTurkish(model.settings.targetLanguage) {
-                    Text(L("packs.turkishonly"))
-                        .font(DS.Font.caption).foregroundStyle(DS.Palette.secondary)
+                    SettingsHint(L("packs.turkishonly"))
                 }
                 Toggle(isOn: $model.settings.gamePacks) {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(L("settings.packs.toggle")).font(DS.Font.headline)
-                        Text(summary).font(DS.Font.caption).foregroundStyle(DS.Palette.secondary)
+                        Text(L("settings.packs.toggle")).font(SettingsStyle.headline)
+                        SettingsHint(summary)
                     }
                 }
-                .tint(DS.Palette.accent)
+                .tint(SettingsStyle.accent)
             }
-            if !model.packs.packs.isEmpty {
-                Text(L("packs.toggle.hint")).font(DS.Font.caption).foregroundStyle(DS.Palette.secondary)
+            if !packs.isEmpty {
+                SettingsHint(L("packs.toggle.hint"))
                 BentoGrid {
-                    ForEach(model.packs.packs) { pack in packTile(pack) }
+                    ForEach(packs) { pack in packTile(pack) }
                 }
             }
-            Tile {
-                HStack(spacing: DS.Space.gap) {
-                    TileSymbol(symbol: "arrow.down.circle")
+            SettingsCard {
+                HStack(spacing: 12) {
+                    SettingsIcon(symbol: "arrow.down.circle", color: SettingsItem.updates.color)
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(L("packs.comingsoon")).font(DS.Font.headline)
-                        Text(L("packs.updates.detail")).font(DS.Font.caption).foregroundStyle(DS.Palette.secondary)
+                        Text(L("packs.comingsoon")).font(SettingsStyle.headline)
+                        SettingsHint(L("packs.updates.detail"))
                     }
                 }
             }
@@ -52,14 +49,27 @@ struct PacksScreen: View {
                 }
             } label: {
                 HStack(spacing: 8) {
-                    if updating { ProgressView().tint(DS.Palette.text) }
+                    if updating { ProgressView().tint(SettingsStyle.text) }
                     Text(L("packs.updateNow"))
                 }
             }
-            .buttonStyle(.secondary)
+            .buttonStyle(SettingsButtonStyle(kind: .secondary, fullWidth: true))
             .disabled(updating || NinoServer.base == nil)
         }
         .task { if model.packs.packs.isEmpty { await model.loadPacks() } }
+    }
+
+    private var packs: [GamePack] {
+        #if DEBUG
+        // Ekran denemesi: NINO_SCREENSHOT_PACKS=1 ile paket inmemişken örnek karolar görünür.
+        if model.packs.packs.isEmpty, ProcessInfo.processInfo.environment["NINO_SCREENSHOT_PACKS"] != nil {
+            return [GamePack(id: "a", title: "Ghost of Tsushima", lineCount: 41200),
+                    GamePack(id: "b", title: "Uncharted", lineCount: 18750),
+                    GamePack(id: "c", title: "The Last of Us Part II", lineCount: 26400),
+                    GamePack(id: "d", title: "Horizon Zero Dawn", lineCount: 640)]
+        }
+        #endif
+        return model.packs.packs
     }
 
     private var summary: String {
@@ -72,25 +82,41 @@ struct PacksScreen: View {
         let off = model.disabledPacks.contains(pack.id)
         let playing = model.isRunning && model.playingPack == pack.title
         let lines = pack.lineCount >= 1000 ? L("packs.count.klines", pack.lineCount / 1000) : L("packs.count.lines", pack.lineCount)
+        let shape = RoundedRectangle(cornerRadius: SettingsStyle.cardRadius, style: .continuous)
         return Button { model.togglePack(pack.id) } label: {
-            Tile(selected: playing) {
+            VStack(alignment: .leading, spacing: 4) {
                 HStack(alignment: .top) {
-                    GameBadge(text: pack.monogram)
+                    Text(pack.monogram)
+                        .font(.system(size: 13, weight: .bold))
+                        .foregroundStyle(.white)
+                        .frame(width: 44, height: 44)
+                        .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .fill(LinearGradient(colors: [SettingsStyle.accent, SettingsStyle.deepNavy],
+                                                 startPoint: .top, endPoint: .bottom)))
                     Spacer(minLength: 0)
                     if playing {
-                        StatusLabel(text: L("home.nowplaying"), dotColor: DS.Palette.success)
+                        HStack(spacing: 6) {
+                            Circle().fill(SettingsStyle.success).frame(width: 8, height: 8)
+                            Text(L("home.nowplaying")).font(SettingsStyle.caption).lineLimit(1)
+                        }
+                        .foregroundStyle(SettingsStyle.success)
                     } else if off {
-                        TagLabel(text: L("common.off"))
+                        DarkTag(text: L("common.off"))
                     }
                 }
                 Spacer(minLength: 8)
-                Text(verbatim: pack.title).font(DS.Font.headline).lineLimit(2)
-                Text(lines).font(DS.Font.caption).foregroundStyle(DS.Palette.secondary)
+                Text(verbatim: pack.title).font(SettingsStyle.headline).lineLimit(2)
+                Text(lines).font(SettingsStyle.caption).foregroundStyle(SettingsStyle.secondary)
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            .padding(14)
+            .settingsGlass()
+            .overlay(shape.strokeBorder(SettingsStyle.accent, lineWidth: playing ? 1.5 : 0).allowsHitTesting(false))
             .opacity(off || !model.settings.gamePacks ? 0.5 : 1)
+            .contentShape(shape)
         }
         .buttonStyle(.plain)
-        .foregroundStyle(DS.Palette.text)
+        .foregroundStyle(SettingsStyle.text)
         .accessibilityValue(Text(off ? L("common.off") : L("common.on")))
     }
 }

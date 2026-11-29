@@ -292,7 +292,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ekran kararmış. PS5 açık mı? Açıksa konsolda Ayarlar › Sistem › HDMI altındaki HDCP'yi Etkinleştir seçeneğini kapatın."
+            "value": "Ekran kararmış. PS5 açık mı? Açıksa konsolda Ayarlar › Sistem › HDMI altındaki HDCP'yi Etkinleştir seçeneğini kapatınız."
           }
         },
         "ur": {
@@ -369,7 +369,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nino'nun kameraya erişmesi gerekiyor. Sistem Ayarları › Gizlilik ve Güvenlik › Kamera bölümünde Nino'yu açın, ardından uygulamayı kapatıp yeniden başlatın."
+            "value": "Nino'nun kameraya erişmesi gerekiyor. Sistem Ayarları › Gizlilik ve Güvenlik › Kamera bölümünde Nino'yu açınız, ardından uygulamayı kapatıp yeniden başlatınız."
           }
         },
         "ur": {
@@ -831,7 +831,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5'ten görüntü gelmiyor. Uzaktan Oynatma kapatılmış ya da konsol dinlenme modunda olabilir. Bir göz atıp baştan başlatın."
+            "value": "PS5'ten görüntü gelmiyor. Uzaktan Oynatma kapatılmış ya da konsol dinlenme modunda olabilir. Bir göz atıp baştan başlatınız."
           }
         },
         "ur": {
@@ -908,7 +908,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ adresinde PS5 yok. Konsolun çalıştığını ve bu Mac'in ağına bağlı olduğunu kontrol edin. Tekrar bağlanmaya çalışılıyor…"
+            "value": "%@ adresinde PS5 yok. Konsolun çalıştığını ve bu Mac'in ağına bağlı olduğunu kontrol ediniz. Tekrar bağlanmaya çalışılıyor…"
           }
         },
         "ur": {
@@ -1139,7 +1139,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5 bu eşlemeyi geçersiz saydı. Ayarlar'ı açın ve ikinci PSN hesabınızla PS5'i bir kez daha eşleştirin."
+            "value": "PS5 bu eşlemeyi geçersiz saydı. Ayarlar'ı açınız ve ikinci PSN hesabınızla PS5'i bir kez daha eşleştiriniz."
           }
         },
         "ur": {
@@ -1216,7 +1216,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu hesabın PS5'te oturum açma şifresi var. Şifreyi Nino Ayarları'na yazın ya da konsolda bu şifreyi kaldırın."
+            "value": "Bu hesabın PS5'te oturum açma şifresi var. Şifreyi Nino Ayarları'na yazınız ya da konsolda bu şifreyi kaldırınız."
           }
         },
         "ur": {
@@ -1293,7 +1293,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ayarlar'a kaydedilen oturum açma şifresi PS5'te işe yaramadı. Şifreyi orada düzeltin ya da konsolda bu hesabın şifresini kaldırın."
+            "value": "Ayarlar'a kaydedilen oturum açma şifresi PS5'te işe yaramadı. Şifreyi orada düzeltiniz ya da konsolda bu hesabın şifresini kaldırınız."
           }
         },
         "ur": {
@@ -1370,7 +1370,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5 bağlantıyı kabul etmedi. Lütfen PS5 kurulumunu baştan yapın."
+            "value": "PS5 bağlantıyı kabul etmedi. Lütfen PS5 kurulumunu baştan yapınız."
           }
         },
         "ur": {
@@ -1447,7 +1447,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5 oturumu açmadı. Ya PS Remote Play çalışıyor ya da konsol başka bir oturumla meşgul. PS Remote Play'den çıkın, PS5'i kapatıp açın ve bir kez daha deneyin."
+            "value": "PS5 oturumu açmadı. Ya PS Remote Play çalışıyor ya da konsol başka bir oturumla meşgul. PS Remote Play'den çıkınız, PS5'i kapatıp açınız ve bir kez daha deneyiniz."
           }
         },
         "ur": {
@@ -1524,7 +1524,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5 bağlantıya izin vermedi (kod %@). Ya PS Remote Play çalışıyor ya da konsol başka bir oturumla meşgul. PS Remote Play'den çıkın, PS5'i kapatıp açın ve bir kez daha deneyin."
+            "value": "PS5 bağlantıya izin vermedi (kod %@). Ya PS Remote Play çalışıyor ya da konsol başka bir oturumla meşgul. PS Remote Play'den çıkınız, PS5'i kapatıp açınız ve bir kez daha deneyiniz."
           }
         },
         "ur": {
@@ -1601,7 +1601,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5'inizde Uzaktan Oynatma kapalı. Konsolda Ayarlar › Sistem › Uzaktan Oynatma bölümüne girip Uzaktan Oynatmayı Etkinleştir seçeneğini açın, ardından baştan başlatın."
+            "value": "PS5'inizde Uzaktan Oynatma kapalı. Konsolda Ayarlar › Sistem › Uzaktan Oynatma bölümüne girip Uzaktan Oynatmayı Etkinleştir seçeneğini açınız, ardından baştan başlatınız."
           }
         },
         "ur": {
@@ -2525,7 +2525,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "TV'yi önce kurun, ardından fişi takın"
+            "value": "TV'yi önce kurunuz, ardından fişi takınız"
           }
         },
         "ur": {
@@ -3218,7 +3218,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sürükleyerek taşıyın, kenarlarından çekerek boyutlandırın."
+            "value": "Sürükleyerek taşıyınız, kenarlarından çekerek boyutlandırınız."
           }
         },
         "ur": {
@@ -3617,6 +3617,237 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cài đặt"
+          }
+        }
+      }
+    },
+    "home.setupPaused.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يكتمل الإعداد"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "সেটআপ শেষ হয়নি"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setup isn't finished"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hindi pa kumpleto ang setup"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सेटअप पूरा नहीं हुआ"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Penyiapan belum selesai"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Persediaan belum selesai"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installatie is nog niet klaar"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ยังตั้งค่าไม่เสร็จ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurulum yarım kaldı"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سیٹ اپ مکمل نہیں ہوا"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chưa thiết lập xong"
+          }
+        }
+      }
+    },
+    "home.setupPaused.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بقيت بضع خطوات قبل أن تبدأ الترجمة."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "অনুবাদ শুরু করতে আর কয়েকটি ধাপ বাকি।"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A few steps left before you can start translating."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ilang hakbang na lang bago ka makapagsimulang magsalin."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अनुवाद शुरू करने से पहले कुछ कदम बाकी हैं।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tinggal beberapa langkah lagi sebelum mulai menerjemahkan."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tinggal beberapa langkah lagi sebelum mula menterjemah."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nog een paar stappen en je kunt beginnen met vertalen."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "อีกไม่กี่ขั้นตอนก็เริ่มแปลได้"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çeviriye başlamak için birkaç adım kaldı."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ترجمہ شروع کرنے سے پہلے چند مراحل باقی ہیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Còn vài bước nữa là bạn có thể bắt đầu dịch."
+          }
+        }
+      }
+    },
+    "home.setupPaused.resume": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متابعة الإعداد"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "সেটআপ চালিয়ে যান"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue setup"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ituloy ang setup"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सेटअप जारी रखें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lanjutkan penyiapan"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teruskan persediaan"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ga verder met installatie"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ตั้งค่าต่อ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kuruluma devam et"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سیٹ اپ جاری رکھیں"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiếp tục thiết lập"
           }
         }
       }
@@ -7762,7 +7993,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Başlatmak için fişi prize sürükleyin"
+            "value": "Başlatmak için fişi prize sürükleyiniz"
           }
         },
         "ur": {
@@ -7993,7 +8224,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "TV eski bir Nino TV uygulaması kullanıyor. Yenisini yanına kurmak için tıklayın."
+            "value": "TV eski bir Nino TV uygulaması kullanıyor. Yenisini yanına kurmak için tıklayınız."
           }
         },
         "ur": {
@@ -8994,7 +9225,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Diskte neredeyse hiç yer yok (%.1f GB kaldı). macOS'un metni tanıyabilmesi için diskte yer olmalı; birkaç GB boşaltıp çeviriyi baştan başlatın."
+            "value": "Diskte neredeyse hiç yer yok (%.1f GB kaldı). macOS'un metni tanıyabilmesi için diskte yer olmalı; birkaç GB boşaltıp çeviriyi baştan başlatınız."
           }
         },
         "ur": {
@@ -9302,7 +9533,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "İki dili de Sistem Ayarları › Genel › Dil ve Bölge › Çeviri Dilleri bölümünden indirin."
+            "value": "İki dili de Sistem Ayarları › Genel › Dil ve Bölge › Çeviri Dilleri bölümünden indiriniz."
           }
         },
         "ur": {
@@ -9379,7 +9610,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nino'nun yerel ağa erişimi kapalı olabilir. Bunu Sistem Ayarları › Gizlilik ve Güvenlik › Yerel Ağ bölümünde açın, ardından Nino'yu kapatıp yeniden başlatın."
+            "value": "Nino'nun yerel ağa erişimi kapalı olabilir. Bunu Sistem Ayarları › Gizlilik ve Güvenlik › Yerel Ağ bölümünde açınız, ardından Nino'yu kapatıp yeniden başlatınız."
           }
         },
         "ur": {
@@ -9687,7 +9918,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mac'inizi yeniden başlatın, ardından çeviriyi baştan başlatın."
+            "value": "Mac'inizi yeniden başlatınız, ardından çeviriyi baştan başlatınız."
           }
         },
         "ur": {
@@ -9841,7 +10072,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu dil Apple'ın cihaz içi çevirisinde henüz yok. Ayarlar › Çeviri bölümünde “Nino Game Translator Havuzu (ücretsiz)” seçeneğini kullanın."
+            "value": "Bu dil Apple'ın cihaz içi çevirisinde henüz yok. Ayarlar › Çeviri bölümünde “Nino Game Translator Havuzu (ücretsiz)” seçeneğini kullanınız."
           }
         },
         "ur": {
@@ -9918,7 +10149,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Remote Play bu Mac'te yüklü değil. Önce PS Remote Play uygulamasını kurun ya da Ayarlar › Bağlantı bölümünden başka bir görüntü kaynağı seçin."
+            "value": "Remote Play bu Mac'te yüklü değil. Önce PS Remote Play uygulamasını kurunuz ya da Ayarlar › Bağlantı bölümünden başka bir görüntü kaynağı seçiniz."
           }
         },
         "ur": {
@@ -10149,7 +10380,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nino'nun ekran kaydı iznine ihtiyacı var. Sistem Ayarları › Gizlilik ve Güvenlik › Ekran Kaydı bölümünde Nino'yu açın, ardından uygulamayı kapatıp yeniden başlatın."
+            "value": "Nino'nun ekran kaydı iznine ihtiyacı var. Sistem Ayarları › Gizlilik ve Güvenlik › Ekran Kaydı bölümünde Nino'yu açınız, ardından uygulamayı kapatıp yeniden başlatınız."
           }
         },
         "ur": {
@@ -10226,7 +10457,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "chiaki-ng'yi veya PS Remote Play uygulamasını çalıştırıp oyuna girin"
+            "value": "chiaki-ng'yi veya PS Remote Play uygulamasını çalıştırıp oyuna giriniz"
           }
         },
         "ur": {
@@ -10303,7 +10534,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Greenlight'ta Xbox yayınını başlatın. Takılırsanız Xbox'ı bağla düğmesini kullanın."
+            "value": "Greenlight'ta Xbox yayınını başlatınız. Takılırsanız Xbox'ı bağla düğmesini kullanınız."
           }
         },
         "ur": {
@@ -11009,6 +11240,699 @@
           "stringUnit": {
             "state": "translated",
             "value": "Để sau"
+          }
+        }
+      }
+    },
+    "home.update.allUpToDate": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Her şey güncel"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All up to date"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الكل محدَّث"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "সব হালনাগাদ"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Updated lahat"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सब अपडेटेड"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semua terbaru"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semua terkini"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles bijgewerkt"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ล่าสุดทั้งหมด"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سب تازہ ترین"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tất cả đã mới"
+          }
+        }
+      }
+    },
+    "home.update.tvNew": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TV için yeni sürüm"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New version for the TV"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إصدار جديد للتلفاز"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "টিভির নতুন সংস্করণ"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bagong bersyon para sa TV"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "टीवी के लिए नया संस्करण"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versi baru untuk TV"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versi baharu untuk TV"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nieuwe versie voor de tv"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เวอร์ชันใหม่สำหรับทีวี"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ٹی وی کے لیے نیا ورژن"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bản mới cho TV"
+          }
+        }
+      }
+    },
+    "home.update.tvOff": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Güncel · TV açık değil"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Up to date · TV is off"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "محدَّث · التلفاز مطفأ"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "হালনাগাদ · টিভি বন্ধ"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Updated · Sarado ang TV"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अपडेटेड · टीवी बंद है"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terbaru · TV mati"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terkini · TV dimatikan"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bijgewerkt · tv staat uit"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ล่าสุดแล้ว · ทีวีปิดอยู่"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تازہ ترین · ٹی وی بند ہے"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã mới · TV đang tắt"
+          }
+        }
+      }
+    },
+    "home.instance.body %@ %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كلاهما يستخدم نفس PS5 والتلفاز والإعدادات، فلا يعمل إلا واحد. هل تغلق %1$@ وتفتح %2$@؟"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "দুটোই একই PS5, টিভি ও সেটিংস ব্যবহার করে, তাই একসাথে একটিই চলে। %1$@ বন্ধ করে %2$@ খুলবেন?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Both use the same PS5, TV and settings, so only one can run. Close %1$@ and open %2$@?"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iisang PS5, TV at settings ang gamit ng dalawa, kaya isa lang ang puwedeng tumakbo. Isara ang %1$@ at buksan ang %2$@?"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "दोनों एक ही PS5, टीवी और सेटिंग्स इस्तेमाल करते हैं, इसलिए एक बार में एक ही चलता है। %1$@ बंद करके %2$@ खोलें?"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keduanya memakai PS5, TV, dan pengaturan yang sama, jadi hanya satu yang bisa jalan. Tutup %1$@ dan buka %2$@?"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kedua-duanya guna PS5, TV dan tetapan yang sama, jadi hanya satu boleh berjalan. Tutup %1$@ dan buka %2$@?"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beide gebruiken dezelfde PS5, tv en instellingen, dus er kan er maar één draaien. %1$@ sluiten en %2$@ openen?"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ทั้งสองใช้ PS5 ทีวี และการตั้งค่าเดียวกัน จึงเปิดได้ทีละตัว ปิด %1$@ แล้วเปิด %2$@ ไหม"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İkisi aynı PS5'i, TV'yi ve ayarları kullanır, aynı anda çalışamaz. %1$@ kapatılıp %2$@ açılsın mı?"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دونوں ایک ہی PS5، ٹی وی اور ترتیبات استعمال کرتے ہیں، اس لیے ایک وقت میں ایک ہی چلتا ہے۔ %1$@ بند کر کے %2$@ کھولیں؟"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cả hai dùng chung PS5, TV và cài đặt nên chỉ một cái chạy được. Đóng %1$@ và mở %2$@?"
+          }
+        }
+      }
+    },
+    "home.instance.cancel": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إلغاء"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "বাতিল"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kanselahin"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "रद्द करें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Batal"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Batal"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annuleren"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ยกเลิก"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vazgeç"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "منسوخ"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hủy"
+          }
+        }
+      }
+    },
+    "home.instance.switch %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أغلق %@"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ বন্ধ করুন"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close %@"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Isara ang %@"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ बंद करें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutup %@"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutup %@"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ sluiten"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ปิด %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ Kapansın"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ بند کریں"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đóng %@"
+          }
+        }
+      }
+    },
+    "home.instance.title %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ مفتوح الآن"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ এখন খোলা আছে"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ is already open"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bukas na ang %@"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ अभी खुला है"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ sedang terbuka"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ sedang dibuka"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ is al geopend"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ เปิดอยู่แล้ว"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ şu anda açık"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ پہلے سے کھلا ہے"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ đang mở"
+          }
+        }
+      }
+    },
+    "home.room.question": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما اسم غرفة ألعابك؟"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনার গেম রুমের নাম কী হবে?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What should your game room be called?"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ano ang ipapangalan sa game room mo?"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपके गेम रूम का नाम क्या हो?"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apa nama ruang game kamu?"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apakah nama bilik permainan anda?"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoe moet je gameroom heten?"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "จะตั้งชื่อห้องเล่นเกมว่าอะไรดี?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oyun odanın adı ne olsun?"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آپ کے گیم روم کا نام کیا ہو؟"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bạn muốn đặt tên phòng game là gì?"
+          }
+        }
+      }
+    },
+    "home.room.skip": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تخطي"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এড়িয়ে যান"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skip"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laktawan"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "छोड़ें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lewati"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Langkau"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Overslaan"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ข้าม"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atla"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "چھوڑیں"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bỏ qua"
           }
         }
       }

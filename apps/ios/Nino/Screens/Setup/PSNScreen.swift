@@ -19,11 +19,11 @@ struct PSNScreen: View {
     @State private var gotRedirect = false
 
     var body: some View {
-        NinoScreen {
+        SetupScreen {
             SetupHeader(step: 1, onBack: onBack, onSkip: onSkip)
         } content: {
-            HeroTitle(step: L("setup.step", 1), title: L("psn.title"), lead: L("psn.body"))
-            DarkStage {
+            SetupTitle(step: L("setup.step", 1), title: L("psn.title"), lead: L("psn.body"))
+            SetupStage {
                 VStack(spacing: 10) {
                     GlassRow(symbol: "person.badge.plus", title: L("psn.free"), detail: L("psn.free.detail"))
                     GlassRow(symbol: "gamecontroller.fill", title: L("psn.play"), detail: L("psn.play.detail"))
@@ -32,25 +32,23 @@ struct PSNScreen: View {
                 .padding(16)
             }
             .padding(.top, 6)
-            NoteLine(text: L("psn.controller.warning"))
+            SetupNote(text: L("psn.controller.warning"))
             if model.accountID != nil {
-                StatusLabel(text: L("psn.signedin"), dotColor: DS.Palette.success)
+                SetupStatus(text: L("psn.signedin"), dotColor: SettingsStyle.success)
             }
-            if working { ProgressView().tint(DS.Palette.accent) }
-            if let error { NoteLine(text: error) }
+            if working { ProgressView().tint(SettingsStyle.accent) }
+            if let error { SetupNote(text: error) }
         } footer: {
-            HStack {
-                Button(L("psn.why")) { showWhy = true }
-                    .buttonStyle(.ghost)
-                    .minimumScaleFactor(0.75)
-                Spacer(minLength: 0)
-                TryWithoutPS5Button { showDemo = true }
+            SetupLinkRow {
+                Button(L("psn.why")) { showWhy = true }.buttonStyle(.setupGhost)
+            } trailing: {
+                SetupTryButton { showDemo = true }
             }
             if model.accountID != nil {
-                Button(L("psn.again")) { openLogin() }.buttonStyle(.secondary)
-                Button(L("ob.continue"), action: onDone).buttonStyle(.primary)
+                Button(L("psn.again")) { openLogin() }.buttonStyle(.setupSecondary)
+                Button(L("ob.continue"), action: onDone).buttonStyle(.setupPrimary)
             } else {
-                Button(L("psn.signin")) { openLogin() }.buttonStyle(.primary).disabled(working)
+                Button(L("psn.signin")) { openLogin() }.buttonStyle(.setupPrimary).disabled(working)
             }
         }
         .sheet(isPresented: $showLogin, onDismiss: loginClosed) {
@@ -59,15 +57,16 @@ struct PSNScreen: View {
                 showLogin = false
                 Task { await finish(url) }
             } onCancel: { showLogin = false }
+            .withAppModel()
         }
         .sheet(isPresented: $showWhy) {
             SheetBody {
-                HeroTitle(title: L("psn.why"), lead: L("psn.why.body"))
+                SetupTitle(title: L("psn.why"), lead: L("psn.why.body"))
             }
             .fittedSheet()
         }
         .fullScreenCover(isPresented: $showDemo) {
-            DemoPreview()
+            DemoPreview().withAppModel()
         }
     }
 

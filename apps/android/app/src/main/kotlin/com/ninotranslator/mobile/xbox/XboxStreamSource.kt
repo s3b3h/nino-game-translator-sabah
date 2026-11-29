@@ -16,6 +16,7 @@ import com.ninotranslator.mobile.service.SourceKind
 import com.ninotranslator.mobile.service.SourceState
 import com.ninotranslator.mobile.service.TextRef
 import com.ninotranslator.mobile.service.VideoFrame
+import com.ninotranslator.mobile.telemetry.CrashLog
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import org.webrtc.DataChannel
@@ -27,6 +28,7 @@ import org.webrtc.MediaStream
 import org.webrtc.MediaStreamTrack
 import org.webrtc.PeerConnection
 import org.webrtc.PeerConnectionFactory
+import org.webrtc.PlatformSoftwareVideoDecoderFactory
 import org.webrtc.RtpReceiver
 import org.webrtc.RtpTransceiver
 import org.webrtc.SdpObserver
@@ -218,9 +220,14 @@ class XboxStreamSource(
             .also { factory = it }
     }
 
-    /** Donanım çözücüyü sarar: her karenin varış ve çözülme anını onay için kaydeder. Yoksa yazılım çözücü. */
+    /**
+     * Donanım çözücüyü sarar: her karenin varış ve çözülme anını onay için kaydeder. Donanım çözücü istisna fırlatırsa
+     * ([GuardedDecoder]) Android'in kendi yazılım çözücüsüne (c2.android.*; H264 de var) geçilir. Donanım çözücü yoksa
+     * libwebrtc'nin yazılım çözücüsü (eskisi gibi). Önerilen codec listesi değişmedi (Xbox anlaşması aynı kalsın).
+     */
     private inner class TimedDecoderFactory : VideoDecoderFactory {
         private val hardware = HardwareVideoDecoderFactory(null)
+        private val platform = PlatformSoftwareVideoDecoderFactory(null)
         private val software = SoftwareVideoDecoderFactory()
 
         override fun getSupportedCodecs(): Array<VideoCodecInfo> {
@@ -228,31 +235,48 @@ class XboxStreamSource(
             return (hw + software.supportedCodecs.filter { s -> hw.none { it.name.equals(s.name, true) } }).toTypedArray()
         }
 
-        override fun createDecoder(info: VideoCodecInfo): VideoDecoder? =
-            hardware.createDecoder(info)?.let { TimedDecoder(it) } ?: software.createDecoder(info)
+        override fun createDecoder(info: VideoCodecInfo): VideoDecoder? {
+            val hw = runCatching { hardware.createDecoder(info) }.getOrNull() ?: return software.createDecoder(info)
+            return TimedDecoder(GuardedDecoder(hw, { platform.createDecoder(info) }) { step, e -> decoderFailed(info.name, step, e) })
+        }
+    }
+
+    /** Yakalanan çözücü istisnası: günlüğe tam yığın, sonraki sorun bildirimine sınıf ve ilk satırlar. */
+    private fun decoderFailed(codec: String, step: String, e: Throwable) {
+        Log.e(TAG, "Xbox çözücü istisnası ($codec, $step); yedek çözücüye geçiliyor", e)
+        CrashLog.noteHandled("Xbox görüntü çözücü ($codec, $step)", e)
     }
 
     private inner class TimedDecoder(private val inner: VideoDecoder) : VideoDecoder {
-        override fun initDecode(settings: VideoDecoder.Settings, callback: VideoDecoder.Callback): VideoCodecStatus =
-            inner.initDecode(settings) { frame, decodeMs, qp ->
-                conn?.let { c ->
-                    if (c.live() && c.acking) {
-                        val capture = frame.timestampNs / 1_000_000
-                        val arrival = c.arrivals.remove(capture) ?: c.clockMs()
-                        c.acks.add(FrameTiming(XboxChannelMessages.rtpKey(capture), arrival, c.clockMs()))
+        // Parametreler null olabilir (libwebrtc decode'a DecodeInfo olarak null verir): bkz. GuardedDecoder.
+        override fun initDecode(settings: VideoDecoder.Settings?, callback: VideoDecoder.Callback?): VideoCodecStatus {
+            if (settings == null || callback == null) return VideoCodecStatus.ERR_PARAMETER
+            return inner.initDecode(settings) { frame, decodeMs, qp ->
+                // Çözücünün çıkış iş parçacığı: burada kaçan istisna da uygulamayı kapatır.
+                try {
+                    conn?.let { c ->
+                        if (c.live() && c.acking) {
+                            val capture = frame.timestampNs / 1_000_000
+                            val arrival = c.arrivals.remove(capture) ?: c.clockMs()
+                            c.acks.add(FrameTiming(XboxChannelMessages.rtpKey(capture), arrival, c.clockMs()))
+                        }
                     }
-                }
+                } catch (t: Throwable) { Log.w(TAG, "kare zamanı yazılamadı", t) }
                 callback.onDecodedFrame(frame, decodeMs, qp)
             }
+        }
 
-        override fun decode(image: EncodedImage, info: VideoDecoder.DecodeInfo): VideoCodecStatus {
-            conn?.let { c ->
-                c.decoderTimes = true
-                if (c.acking) {
-                    if (c.arrivals.size > 256) c.arrivals.clear()
-                    c.arrivals[image.captureTimeMs] = c.clockMs()
+        override fun decode(image: EncodedImage?, info: VideoDecoder.DecodeInfo?): VideoCodecStatus {
+            if (image == null) return VideoCodecStatus.ERR_PARAMETER
+            try {
+                conn?.let { c ->
+                    c.decoderTimes = true
+                    if (c.acking) {
+                        if (c.arrivals.size > 256) c.arrivals.clear()
+                        c.arrivals[image.captureTimeMs] = c.clockMs()
+                    }
                 }
-            }
+            } catch (t: Throwable) { Log.w(TAG, "kare varışı yazılamadı", t) }
             return inner.decode(image, info)
         }
 
@@ -313,14 +337,16 @@ class XboxStreamSource(
         private val onCandidate: (IceCandidate) -> Unit,
         private val onGathered: () -> Unit,
     ) : PeerConnection.Observer {
-        override fun onConnectionChange(newState: PeerConnection.PeerConnectionState) {
+        override fun onConnectionChange(newState: PeerConnection.PeerConnectionState) = guard("bağlantı durumu") {
             Log.i(TAG, "bağlantı durumu: $newState")
             if (newState == PeerConnection.PeerConnectionState.FAILED || newState == PeerConnection.PeerConnectionState.CLOSED)
                 post { if (c.live()) fail(c, XboxStreamException(XboxProblem.NETWORK, detail = newState.name)) }
         }
-        override fun onIceGatheringChange(s: PeerConnection.IceGatheringState) { if (s == PeerConnection.IceGatheringState.COMPLETE) onGathered() }
-        override fun onIceCandidate(candidate: IceCandidate) = onCandidate(candidate)
-        override fun onTrack(transceiver: RtpTransceiver) {
+        override fun onIceGatheringChange(s: PeerConnection.IceGatheringState) = guard("aday toplama") {
+            if (s == PeerConnection.IceGatheringState.COMPLETE) onGathered()
+        }
+        override fun onIceCandidate(candidate: IceCandidate) = guard("aday") { onCandidate(candidate) }
+        override fun onTrack(transceiver: RtpTransceiver) = guard("parça") {
             when (val track = transceiver.receiver.track()) {
                 is VideoTrack -> track.addSink(FrameSink(c))
                 null -> Unit
@@ -346,7 +372,9 @@ class XboxStreamSource(
     private inner class ChannelObserver(private val c: Connection, private val label: String, private val ch: DataChannel) : DataChannel.Observer {
         override fun onBufferedAmountChange(previous: Long) {}
 
-        override fun onStateChange() {
+        override fun onStateChange() = guard("kanal durumu") { stateChanged() }
+
+        private fun stateChanged() {
             val s = ch.state()
             if (!c.live()) return
             if (s == DataChannel.State.OPEN) when (label) {
@@ -362,17 +390,26 @@ class XboxStreamSource(
                 post { if (c.live()) fail(c, XboxStreamException(XboxProblem.NETWORK, detail = "input kanalı kapandı")) }
         }
 
-        override fun onMessage(buffer: DataChannel.Buffer) {
+        override fun onMessage(buffer: DataChannel.Buffer) = guard("kanal iletisi") { message(buffer) }
+
+        private fun message(buffer: DataChannel.Buffer) {
             val bytes = ByteArray(buffer.data.remaining()).also { buffer.data.get(it) }
             if (buffer.binary) {
                 val type = XboxChannelMessages.reportType(bytes)
-                if (type != XboxChannelMessages.REPORT_VIBRATION) Log.d(TAG, "$label: ${bytes.size} baytlık ikili veri geldi (tür $type)")
+                if (type != XboxChannelMessages.REPORT_VIBRATION) Log.d(TAG, "$label ikili ileti: tür $type, ${bytes.size} bayt")
                 return
             }
             val text = String(bytes, Charsets.UTF_8)
             Log.d(TAG, "$label: ${text.take(300)}")
             if (label == XboxChannelMessages.MESSAGE && XboxChannelMessages.isHandshakeAck(text) && c.live() && !c.acking) onHandshakeAck(c)
         }
+    }
+
+    /**
+     * libwebrtc geri çağrılarında (gözlemciler) kaçan Java istisnası uygulamayı kapatır (abort); hepsi burada yakalanır.
+     */
+    private inline fun guard(what: String, block: () -> Unit) {
+        try { block() } catch (t: Throwable) { Log.w(TAG, "$what geri çağrısı", t) }
     }
 
     private fun onHandshakeAck(c: Connection) {
@@ -405,7 +442,13 @@ class XboxStreamSource(
 
     /** Görüntü karesi: ilk kare durumu "görüntü geliyor" yapar; hatta en çok 66 ms'de bir verilir. */
     private inner class FrameSink(private val c: Connection) : VideoSink {
-        override fun onFrame(frame: org.webrtc.VideoFrame) {
+        // libwebrtc'den çağrılır: kaçan istisna uygulamayı kapatır (abort), bu yüzden hepsi yakalanır.
+        override fun onFrame(frame: org.webrtc.VideoFrame?) {
+            if (frame == null) return
+            try { handle(frame) } catch (t: Throwable) { Log.w(TAG, "kare işlenemedi", t) }
+        }
+
+        private fun handle(frame: org.webrtc.VideoFrame) {
             if (!c.live()) return
             c.frames.incrementAndGet()
             totalFrames.incrementAndGet()
@@ -425,10 +468,10 @@ class XboxStreamSource(
             try {
                 sink(VideoFrame(i420.dataY, i420.width, i420.height, i420.strideY, nowMs,
                     ChromaPlanes(i420.dataU, i420.dataV, i420.strideU, 1)))
-            } catch (e: Exception) {
+            } catch (e: Throwable) {
                 Log.w(TAG, "kare okunamadı", e)
             } finally {
-                i420.release()
+                runCatching { i420.release() }
             }
         }
     }

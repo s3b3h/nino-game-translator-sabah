@@ -2,6 +2,7 @@
 // Copyright (C) 2026 Nino contributors
 package com.ninotranslator.mobile.tv.install.adb
 
+import com.ninotranslator.mobile.tv.install.TvTransferMeter
 import com.ninotranslator.mobile.tv.install.techDetail
 import com.ninotranslator.mobile.data.TvBrand
 import com.ninotranslator.mobile.tv.install.TvAppIds
@@ -75,6 +76,7 @@ class AndroidTvInstaller(private val env: TvInstallEnv) {
                 val tv = readInstalled(c)
                 log("Android TV'deki sürüm: ${tv.version ?: "yok"} (Play: ${tv.fromPlay}), telefondaki ${pkg.version}")
                 if (!TvVersions.phoneIsNewer(pkg.version, tv.version)) {
+                    removeOldApp(c)
                     grantOverlay(c)
                     onStep(TvInstallStep.LAUNCHING)
                     launch(c)
@@ -88,6 +90,7 @@ class AndroidTvInstaller(private val env: TvInstallEnv) {
                 val out = installApk(c, apk)
                 log("kurulum çıktısı: ${out.take(2000)}")
                 checkInstallOutput(out, tv.fromPlay, request.replaceExisting)
+                removeOldApp(c)
                 grantOverlay(c)
                 onStep(TvInstallStep.LAUNCHING)
                 launch(c)
@@ -101,14 +104,26 @@ class AndroidTvInstaller(private val env: TvInstallEnv) {
 
     /** Android 7+: `exec:cmd package install -r -S`; çıktıda Success/Failure yoksa `sync:` + `pm install`. */
     private fun installApk(c: AdbConnection, apk: File): String {
-        val out = String(apk.inputStream().use { c.serviceStreaming("exec:cmd package install -r -S ${apk.length()}", it) }, Charsets.UTF_8)
+        val out = String(TvTransferMeter.wrap(apk.inputStream(), apk.length()).use { c.serviceStreaming("exec:cmd package install -r -S ${apk.length()}", it) }, Charsets.UTF_8)
         if ("Success" in out || "Failure" in out) return out
         log("cmd package yok gibi (${out.take(200)}); sync ile gönderiliyor")
         val remote = "/data/local/tmp/nino-tv.apk"
-        apk.inputStream().use { c.push(remote, 0x8000 or 0x1A4, it) }
+        TvTransferMeter.wrap(apk.inputStream(), apk.length()).use { c.push(remote, 0x8000 or 0x1A4, it) }
         val pm = c.shell("pm install -r $remote")
         runCatching { c.shell("rm -f $remote") }
         return pm
+    }
+
+    /**
+     * Eski sürümün TV uygulaması (başka paket adıyla) yenisinin yanında kalırsa o da bağlanıp kendi altyazısını çiziyor:
+     * altyazı çift çıkıyordu. Yenisi kurulu olduktan sonra eskisi kaldırılır; hata kurulumu durdurmaz.
+     */
+    private fun removeOldApp(c: AdbConnection) {
+        runCatching {
+            val old = com.ninotranslator.mobile.data.LegacyNames.oldTvPackage
+            if (!hasPackage(c.shell("pm list packages $old"), old)) return
+            log("eski TV uygulaması kaldırılıyor: ${c.shell("pm uninstall $old").trim().take(200)}")
+        }.onFailure { log("eski TV uygulaması kaldırılamadı: ${it.message}") }
     }
 
     private fun grantOverlay(c: AdbConnection) {
@@ -132,6 +147,9 @@ class AndroidTvInstaller(private val env: TvInstallEnv) {
             val installer = Regex("installerPackageName=(\\S+)").find(out)?.groupValues?.get(1)
             return Installed(version, installer == "com.android.vending")
         }
+
+        /** `pm list packages` çıktısında tam o paket var mı (önek eşleşmesi sayılmaz). */
+        fun hasPackage(out: String, pkg: String): Boolean = out.lineSequence().any { it.trim() == "package:$pkg" }
 
         fun overlayFailed(out: String): Boolean = listOf("Error", "Exception", "Unknown", "not allowed").any { it in out }
 

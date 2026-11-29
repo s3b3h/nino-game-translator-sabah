@@ -329,6 +329,7 @@ struct AndroidTVInstaller {
         if let onTV, package.map({ !VersionOrder.isNewer($0.version, than: onTV) }) ?? true {
             if package == nil { log.write("No TV package on this phone (\(missing)); keeping the TV's copy.") }
             allowOverlay(adb)
+            removeOldApp(adb)
             launch(adb)
             return TVInstallOutcome(version: onTV, installed: false)
         }
@@ -356,6 +357,7 @@ struct AndroidTVInstaller {
         }
         allowOverlay(adb)
         let after = Self.version(fromDumpsys: (try? adb.shell("dumpsys package \(Self.packageID)")) ?? "")
+        if after != nil { removeOldApp(adb) }
         launch(adb)
         return TVInstallOutcome(version: after ?? package.version, installed: true)
     }
@@ -378,6 +380,7 @@ struct AndroidTVInstaller {
             if let now = Self.version(fromDumpsys: try adb.shell("dumpsys package \(Self.packageID)")), now != before {
                 log.write("Installed from Play: \(now)")
                 allowOverlay(adb)
+                removeOldApp(adb)
                 launch(adb)
                 return TVInstallOutcome(version: now, installed: true)
             }
@@ -413,6 +416,15 @@ struct AndroidTVInstaller {
             out = (try? adb.shell("pm grant \(Self.packageID) android.permission.SYSTEM_ALERT_WINDOW")) ?? "error"
         }
         log.write("Overlay permission: " + (Self.looksFailed(out) ? "not granted (\(TVInstallLog.short(out)))" : "granted"))
+    }
+
+    /// Eski adlı TV uygulaması da kuruluysa kaldırılır: o da bağlanıp kendi altyazısını çiziyordu (çift altyazı,
+    /// "TV'de çıkmıyor"). Yalnız yenisi TV'deyken çağrılır.
+    private func removeOldApp(_ adb: AdbClient) {
+        let old = LegacyNames.androidTVPackage
+        guard Self.version(fromDumpsys: (try? adb.shell("dumpsys package \(old)")) ?? "") != nil else { return }
+        let out = (try? adb.shell("pm uninstall \(old)")) ?? "error"
+        log.write("Old TV app removed: \(TVInstallLog.short(out))")
     }
 
     private func launch(_ adb: AdbClient) {

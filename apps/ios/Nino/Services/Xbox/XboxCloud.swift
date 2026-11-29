@@ -143,8 +143,8 @@ struct XboxCloud: Sendable {
             url: "https://xccs.xboxlive.com/lists/devices?queryCurrentDevice=false&includeStorageDevices=true",
             headers: ["Authorization": xsts.authorization, "x-xbl-contract-version": "4", "skillplatform": "RemoteManagement",
                       "Accept": "application/json", "Accept-Language": "en-US", "Content-Type": "application/json"]))
-        if r.status == 401 || r.status == 403 { throw XboxFailure(.needsSignIn, "Xbox listesi: HTTP \(r.status)") }
-        return XboxConsole.list(from: try r.object("Xbox listesi"))
+        if r.status == 401 || r.status == 403 { throw XboxFailure(.needsSignIn, "Xbox list: HTTP \(r.status)") }
+        return XboxConsole.list(from: try r.object("Xbox list"))
     }
 
     // MARK: Ev yayını
@@ -160,7 +160,7 @@ struct XboxCloud: Sendable {
                                      "fallbackRegionNames": [String](), "settings": settings]
         let reply = try await call("/v5/sessions/home/play", method: "POST", body: body) ?? [:]
         guard let id = XboxJSON.string(reply, "sessionPath").split(separator: "/").last.map(String.init), !id.isEmpty else {
-            throw XboxFailure(.unexpected, "oturum kimliği gelmedi")
+            throw XboxFailure(.unexpected, "no session id in reply")
         }
         return id
     }
@@ -184,7 +184,7 @@ struct XboxCloud: Sendable {
         ] as XboxJSON.Object]
         let text = try await exchange("/v5/sessions/home/\(session)/sdp", body)
         let answer = XboxJSON.string(try XboxJSON.object(text), "sdp")
-        guard !answer.isEmpty else { throw XboxFailure(.unexpected, "SDP yanıtı boş") }
+        guard !answer.isEmpty else { throw XboxFailure(.unexpected, "empty SDP reply") }
         return answer
     }
 
@@ -193,7 +193,7 @@ struct XboxCloud: Sendable {
         let text = try await exchange("/v5/sessions/home/\(session)/ice",
                                       ["messageType": "iceCandidate", "candidate": local.map(\.json)])
         guard let list = (try? JSONSerialization.jsonObject(with: Data(text.utf8))) as? [XboxJSON.Object] else {
-            throw XboxFailure(.unexpected, "ICE yanıtı okunamadı")
+            throw XboxFailure(.unexpected, "ICE reply unreadable")
         }
         return Self.withTeredoShortcuts(list.map(XboxCandidate.init(json:)))
     }
@@ -251,6 +251,6 @@ struct XboxCloud: Sendable {
             if !reply.isEmpty { return reply }
             try await pause(exchangeInterval)
         }
-        throw XboxFailure(.timeout, "\(path) yanıtı gelmedi")
+        throw XboxFailure(.timeout, "no reply from \(path)")
     }
 }

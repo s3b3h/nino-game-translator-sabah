@@ -2,6 +2,9 @@
 // Copyright (C) 2026 Nino contributors
 package com.ninotranslator.mobile.ui.components
 
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -44,7 +47,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.ninotranslator.mobile.ui.theme.NinoColors
+import com.ninotranslator.mobile.ui.theme.ninoColors
 import com.ninotranslator.mobile.ui.theme.NinoDimens
 import com.ninotranslator.mobile.ui.theme.NinoType
 
@@ -79,16 +82,16 @@ fun NinoTextField(
         keyboardActions = keyboardActions,
         shape = NinoDimens.ControlShape,
         colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = NinoColors.Accent,
-            unfocusedBorderColor = NinoColors.BorderStrong,
-            cursorColor = NinoColors.Accent,
-            focusedContainerColor = NinoColors.Raised,
-            unfocusedContainerColor = NinoColors.Raised,
-            disabledContainerColor = NinoColors.Raised,
-            focusedLabelColor = NinoColors.InkSecondary,
-            unfocusedLabelColor = NinoColors.InkSecondary,
-            focusedTextColor = NinoColors.Ink,
-            unfocusedTextColor = NinoColors.Ink,
+            focusedBorderColor = ninoColors.Accent,
+            unfocusedBorderColor = ninoColors.BorderStrong,
+            cursorColor = ninoColors.Accent,
+            focusedContainerColor = ninoColors.Raised,
+            unfocusedContainerColor = ninoColors.Raised,
+            disabledContainerColor = ninoColors.Raised,
+            focusedLabelColor = ninoColors.InkSecondary,
+            unfocusedLabelColor = ninoColors.InkSecondary,
+            focusedTextColor = ninoColors.Ink,
+            unfocusedTextColor = ninoColors.Ink,
         ),
     )
 }
@@ -106,20 +109,21 @@ fun SegmentedPicker(
     modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier.fillMaxWidth().clip(NinoDimens.ControlShape).background(NinoColors.Surface2).padding(4.dp),
+        modifier.fillMaxWidth().clip(NinoDimens.ControlShape).background(ninoColors.Surface2).padding(4.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         options.forEachIndexed { i, label ->
             val sel = i == selectedIndex
             Box(
                 Modifier.weight(1f).height(36.dp).clip(NinoDimens.BoxShape)
-                    .background(if (sel) NinoColors.Raised else Color.Transparent)
+                    // Koyu takımda seçili bölme mavi (Mac'teki seçili bölme gibi), açıkta beyaz.
+                    .background(if (!sel) Color.Transparent else if (ninoColors.dark) ninoColors.Accent else ninoColors.Raised)
                     .semantics { selected = sel }
                     .clickable(role = Role.Tab) { onSelect(i) },
                 contentAlignment = Alignment.Center,
             ) {
                 Text(label, fontSize = 15.sp, fontWeight = if (sel) FontWeight.SemiBold else FontWeight.Medium,
-                    color = if (sel) NinoColors.Ink else NinoColors.InkSecondary, maxLines = 1,
+                    color = if (sel) (if (ninoColors.dark) Color.White else ninoColors.Ink) else ninoColors.InkSecondary, maxLines = 1,
                     overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 4.dp))
             }
         }
@@ -144,13 +148,15 @@ fun CodeBoxes(
     Box(modifier.fillMaxWidth()) {
         BasicTextField(
             value = value,
-            onValueChange = { s -> onValueChange(s.filter { it in '0'..'9' }.take(length)) },
+            onValueChange = { s -> onValueChange(latinDigits(s).filter { it in '0'..'9' }.take(length)) },
             enabled = enabled,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
             singleLine = true,
             modifier = Modifier.matchParentSize().alpha(0f).focusRequester(focus)
                 .let { m -> if (contentDescription != null) m.semantics { this.contentDescription = contentDescription } else m },
         )
+        // PS5 kodu her dilde soldan sağa gösterir; Arapça arayüzde kutular sağdan sola diziliyor, kod "ters" görünüyordu.
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Row(
             Modifier.fillMaxWidth().clickable(remember { MutableInteractionSource() }, indication = null, enabled = enabled) {
                 focus.requestFocus(); keyboard?.show()
@@ -160,27 +166,33 @@ fun CodeBoxes(
             for (i in 0 until length) {
                 val next = i == value.length
                 Box(
-                    Modifier.weight(1f).height(48.dp).clip(NinoDimens.BoxShape).background(NinoColors.Surface2)
+                    Modifier.weight(1f).height(48.dp).clip(NinoDimens.BoxShape).background(ninoColors.Surface2)
                         .border(if (next) 2.dp else 1.5.dp,
-                            if (next) NinoColors.Accent else NinoColors.InkSecondary.copy(alpha = 0.4f), NinoDimens.BoxShape),
+                            if (next) ninoColors.Accent else ninoColors.InkSecondary.copy(alpha = 0.4f), NinoDimens.BoxShape),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(value.getOrNull(i)?.toString().orEmpty(),
-                        style = TextStyle(fontSize = 22.sp, fontWeight = FontWeight.SemiBold, color = NinoColors.Ink,
+                        style = TextStyle(fontSize = 22.sp, fontWeight = FontWeight.SemiBold, color = ninoColors.Ink,
                             textAlign = TextAlign.Center))
                 }
             }
         }
+        }
     }
+}
+
+/** Arapça (٠–٩) ve Farsça (۰–۹) rakamları Latin rakamına çevirir; kod alanı bunları da alır. */
+internal fun latinDigits(s: String): String = buildString(s.length) {
+    for (c in s) append(when (c) { in '\u0660'..'\u0669' -> '0' + (c - '\u0660'); in '\u06F0'..'\u06F9' -> '0' + (c - '\u06F0'); else -> c })
 }
 
 /** Açık/kapalı anahtarı: açıkken mavi iz, beyaz düğme; kapalıyken ikinci yüzey ve güçlü kenar. */
 @Composable
 fun NinoSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
     Switch(checked, onCheckedChange, modifier, enabled = enabled, colors = SwitchDefaults.colors(
-        checkedTrackColor = NinoColors.Accent, checkedThumbColor = NinoColors.Raised, checkedBorderColor = NinoColors.Accent,
-        uncheckedTrackColor = NinoColors.Surface2, uncheckedThumbColor = NinoColors.InkSecondary,
-        uncheckedBorderColor = NinoColors.BorderStrong,
+        checkedTrackColor = ninoColors.Accent, checkedThumbColor = Color.White, checkedBorderColor = ninoColors.Accent,
+        uncheckedTrackColor = ninoColors.Surface2, uncheckedThumbColor = ninoColors.InkSecondary,
+        uncheckedBorderColor = ninoColors.BorderStrong,
     ))
 }
 
@@ -195,6 +207,6 @@ fun NinoSlider(
     onValueChangeFinished: (() -> Unit)? = null,
 ) {
     Slider(value, onValueChange, modifier, valueRange = valueRange, steps = steps, onValueChangeFinished = onValueChangeFinished,
-        colors = SliderDefaults.colors(thumbColor = NinoColors.Ink, activeTrackColor = NinoColors.Accent,
-            inactiveTrackColor = NinoColors.BorderStrong, activeTickColor = NinoColors.Raised, inactiveTickColor = NinoColors.InkSecondary))
+        colors = SliderDefaults.colors(thumbColor = ninoColors.Ink, activeTrackColor = ninoColors.Accent,
+            inactiveTrackColor = ninoColors.BorderStrong, activeTickColor = ninoColors.Raised, inactiveTickColor = ninoColors.InkSecondary))
 }

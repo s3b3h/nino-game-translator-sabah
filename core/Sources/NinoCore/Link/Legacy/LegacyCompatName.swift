@@ -10,7 +10,8 @@ enum LegacyCompatName {
     static let lowercased = String(decoding: Data(base64Encoded: "Y291Y2hzdWJz") ?? Data(), as: UTF8.self)
 
     /// `/hello` gövdesi: yeni istemciler `app` alanına, eski TV uygulamaları eski adın geçmesine bakar.
-    static var helloBody: Data {
-        Data(#"{"app":"nino","compat":""#.utf8) + Data(lowercased.utf8) + Data(#""}"#.utf8)
+    /// `active`: gönderici şu an çeviri yapıyor mu (yeni TV sayfaları etkin göndericiyi tercih eder; eskiler yok sayar).
+    static func helloBody(active: Bool) -> Data {
+        Data(#"{"app":"nino","active":\#(active),"compat":""#.utf8) + Data(lowercased.utf8) + Data(#""}"#.utf8)
     }
 }

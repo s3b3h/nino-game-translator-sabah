@@ -31,7 +31,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ninotranslator.mobile.ui.theme.LocalAnimationsEnabled
-import com.ninotranslator.mobile.ui.theme.NinoColors
+import com.ninotranslator.mobile.ui.theme.ninoColors
 import com.ninotranslator.mobile.ui.theme.NinoDimens
 import com.ninotranslator.mobile.ui.theme.NinoType
 
@@ -42,9 +42,10 @@ import com.ninotranslator.mobile.ui.theme.NinoType
 @Composable
 fun ScreenHeader(title: String, modifier: Modifier = Modifier, step: String? = null, body: String? = null) {
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        if (step != null) Text(step, style = NinoType.StepLine)
-        Text(title, style = NinoType.ScreenTitle)
-        if (body != null) Text(body, style = NinoType.ScreenBody)
+        // Renkler takımdan: koyu kapsamda (kurulum) açık yazı.
+        if (step != null) Text(step, style = NinoType.StepLine, color = ninoColors.AccentText)
+        Text(title, style = NinoType.ScreenTitle, color = ninoColors.Ink)
+        if (body != null) Text(body, style = NinoType.ScreenBody, color = ninoColors.InkSecondary)
     }
 }
 
@@ -55,8 +56,8 @@ enum class TagStyle { NEUTRAL, PACK }
 @Composable
 fun NinoTag(text: String, modifier: Modifier = Modifier, style: TagStyle = TagStyle.NEUTRAL) {
     val (bg, fg) = when (style) {
-        TagStyle.NEUTRAL -> NinoColors.Surface2 to NinoColors.InkSecondary
-        TagStyle.PACK -> NinoColors.PackSoft to NinoColors.PackDark
+        TagStyle.NEUTRAL -> ninoColors.Surface2 to ninoColors.InkSecondary
+        TagStyle.PACK -> ninoColors.PackSoft to ninoColors.PackDark
     }
     Box(modifier.height(NinoDimens.TagHeight).clip(NinoDimens.TagShape).background(bg).padding(horizontal = 8.dp),
         contentAlignment = Alignment.Center) {
@@ -96,8 +97,8 @@ fun StatusText(
     good: Boolean,
     modifier: Modifier = Modifier,
     live: Boolean = false,
-    textColor: Color = NinoColors.Ink,
-    dotColor: Color = if (good) NinoColors.Success else NinoColors.InkSecondary,
+    textColor: Color = ninoColors.Ink,
+    dotColor: Color = if (good) ninoColors.Success else ninoColors.InkSecondary,
 ) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         StatusDot(dotColor, live = live)

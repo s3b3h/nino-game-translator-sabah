@@ -273,7 +273,7 @@ final class MapCardFlowTests: XCTestCase {
         t.asksPool = false
         t.device = { s in
             switch s {
-            case "Buy Flowers": return "çiçek al"
+            case "Buy flowers": return "çiçek al"
             case "Lucia will appreciate this": return "Lucia bunu takdir eder"
             default: return "Eve Lucia için narkotik gönder."
             }

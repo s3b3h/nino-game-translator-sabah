@@ -63,6 +63,21 @@ public final class AssistantChat {
 
     public var canAddPhoto: Bool { attachments.count < PhotoAttachment.maxCount }
 
+    /// Son Nino cevabının seçenek düğmeleri. Beklerken, kullanıcı yazmaya ya da ek koymaya başlayınca
+    /// ve son mesaj Nino'nun (hatasız) cevabı değilse boş.
+    public var visibleOptions: [String] {
+        guard !waiting, draft.isEmpty, attachments.isEmpty, preparingPhotos == 0,
+              let last = messages.last, last.role == .assistant, last.localError == nil else { return [] }
+        return last.options
+    }
+
+    /// Seçenek düğmesi: etiket birebir kullanıcı mesajı olarak gider.
+    public func choose(option: String,
+                       using ask: @escaping @MainActor ([AssistantMessage]) async -> Result<AssistantReply, AssistantError>) {
+        guard visibleOptions.contains(option) else { return }
+        send(text: option, using: ask)
+    }
+
     public func addPhotos(_ photos: [PhotoAttachment]) {
         let room = PhotoAttachment.maxCount - attachments.count
         attachments.append(contentsOf: photos.prefix(max(0, room)))
@@ -122,7 +137,7 @@ public final class AssistantChat {
             switch result {
             case .success(let reply):
                 self.messages.append(AssistantMessage(role: .assistant, text: reply.text,
-                                                      reportSent: reply.reportID != nil))
+                                                      reportSent: reply.reportID != nil, options: reply.options))
             case .failure(let error):
                 if error.retryable, let index = self.messages.lastIndex(where: { $0.role == .user }) {
                     self.messages[index].failed = error

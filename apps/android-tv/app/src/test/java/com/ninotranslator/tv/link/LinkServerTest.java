@@ -276,6 +276,82 @@ public class LinkServerTest {
         assertNull(metrics.poll(800, TimeUnit.MILLISECONDS));
     }
 
+    private static final String HELLO_IDLE = "{\"app\":\"nino\",\"type\":\"hello\",\"version\":1,\"client\":\"bosta\",\"active\":false}";
+
+    private static String show(int id, String text) {
+        return "{\"app\":\"nino\",\"type\":\"show\",\"id\":" + id + ",\"text\":\"" + text + "\"}";
+    }
+
+    @Test
+    public void idleNewcomerDoesNotReplaceTheActiveSender() throws Exception {
+        try (Client a = new Client(); Client b = new Client()) {
+            a.send(HELLO);
+            a.receive();
+            assertEquals("in test", event());
+            b.send(HELLO_IDLE);
+            assertEquals("welcome", type(b.receive()));
+            assertNull("boştaki gönderici etkin olmadı", events.poll(300, TimeUnit.MILLISECONDS));
+            b.send(show(9, "bostan"));
+            a.send(show(1, "etkinden"));
+            assertEquals("show 1 etkinden", event());
+            assertTrue("A kapatılmadı", !a.closedByServer());
+        }
+    }
+
+    @Test
+    public void whenBothAreIdleTheNewcomerReplaces() throws Exception {
+        try (Client a = new Client(); Client b = new Client()) {
+            a.send(HELLO_IDLE);
+            a.receive();
+            assertEquals("in bosta", event());
+            b.send(HELLO_IDLE.replace("bosta", "ikinci"));
+            b.receive();
+            // Şimdiki de boşta: eski kural (yeni gelen eskinin yerine geçer) sürer.
+            assertEquals("in ikinci", event());
+            assertEquals("replaced", ((Map<?, ?>) Json.parse(a.receive())).get("code"));
+        }
+    }
+
+    @Test
+    public void idleStandbyTakesOverAfterSayingItIsActive() throws Exception {
+        try (Client a = new Client(); Client b = new Client()) {
+            a.send(HELLO);
+            a.receive();
+            assertEquals("in test", event());
+            b.send(HELLO_IDLE);
+            b.receive();
+            assertNull(events.poll(300, TimeUnit.MILLISECONDS));
+            b.send("{\"app\":\"nino\",\"type\":\"state\",\"active\":true}");
+            // Şimdiki (A) etkin: B etkinleşse de A kalır (etkin göndericide kalınır).
+            assertNull(events.poll(300, TimeUnit.MILLISECONDS));
+            a.send("{\"app\":\"nino\",\"type\":\"state\",\"active\":false}");
+            // A boşa düştü, bekleyen B etkin: B devralır, A "replaced" ile kapanır.
+            assertEquals("in bosta", event());
+            assertEquals("replaced", ((Map<?, ?>) Json.parse(a.receive())).get("code"));
+            b.send(show(2, "B"));
+            assertEquals("show 2 B", event());
+        }
+    }
+
+    @Test
+    public void standbyTakesOverWhenTheActiveLeaves() throws Exception {
+        Client a = new Client();
+        try (Client b = new Client()) {
+            a.send(HELLO);
+            a.receive();
+            assertEquals("in test", event());
+            b.send(HELLO_IDLE);
+            b.receive();
+            assertNull(events.poll(300, TimeUnit.MILLISECONDS));
+            a.closeFrame();
+            assertEquals("in bosta", event());
+            b.send(show(3, "devraldi"));
+            assertEquals("show 3 devraldi", event());
+        } finally {
+            a.close();
+        }
+    }
+
     // --- Yardımcılar ---
 
     private static String type(String json) { return (String) ((Map<?, ?>) Json.parse(json)).get("type"); }

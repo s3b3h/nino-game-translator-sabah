@@ -648,6 +648,7 @@ final class SSHSession {
                 try codec.send(d.bytes)
                 offset += n
                 remoteWindow -= n
+                if input.count > 256 * 1024 { TVTransfer.shared.report(.upload, done: Int64(offset), total: Int64(input.count)) }
             }
         }
         var e = SSHWriter()

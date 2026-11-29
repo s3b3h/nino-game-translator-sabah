@@ -6,7 +6,8 @@ import SwiftUI
 import Translation
 import UIKit
 
-/// Ana ekran: durum, salon sahnesi (fiş prize takılınca çeviri başlar), kısa yollar.
+/// Ana ekran (Mac ana penceresinin mobil hâli): koyu lacivert zemin, başlık, salon sahnesi (fiş prize takılınca
+/// çeviri başlar), sol altta Nino'ya Sor, en altta durum şeridi.
 struct HomeScreen: View {
     @EnvironmentObject private var model: AppModel
     @Binding var path: [Route]
@@ -15,7 +16,9 @@ struct HomeScreen: View {
     var onClose: (() -> Void)?
 
     @State private var fullScreen = false
+    @State private var roomPrompt = false
     @StateObject private var sideways = SidewaysWatcher()
+    @Environment(\.layoutDirection) private var interfaceDirection
 
     enum Phase { case notPaired, ready, connecting, live }
 
@@ -29,96 +32,27 @@ struct HomeScreen: View {
     private var onPhone: Bool { model.isDemo || model.settings.output.showsOnPhone }
 
     var body: some View {
-        NinoScreen {
-            if demoOnly {
-                HStack {
-                    NinoLogo(size: 36)
-                    Spacer(minLength: 0)
-                    Button(L("common.close")) { model.stopDemo(); onClose?() }.buttonStyle(.ghost)
-                }
-                .frame(height: DS.Size.icon)
-            } else {
-                HStack(spacing: DS.Space.gap) {
-                    NinoLogo(size: 36)
-                    Spacer(minLength: 0)
-                    SquareIconButton(symbol: "clock.arrow.circlepath", label: L("settings.history")) { path.append(.history) }
-                    SquareIconButton(symbol: "gearshape", label: L("settings.title")) { path.append(.settings) }
-                    ProfileButton { path.append(.profile) }
-                        .tourAnchor(.profile)
-                }
-                .frame(height: DS.Size.icon)
-            }
-        } content: {
-            statusRow.padding(.top, 8)
-            Text(title)
-                .font(.system(size: 34, weight: .bold))
-                .tracking(-0.6)
-                .lineLimit(2)
-                .minimumScaleFactor(0.7)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            LivingRoomScene(xbox: model.isXbox,
-                            active: model.isDemo || model.isRunning || model.isStarting,
-                            streaming: phase == .live,
-                            line: model.currentLine,
-                            source: model.isDemo ? model.demoLine?.source : nil,
-                            problem: phase == .connecting ? model.problemText : nil,
-                            badge: model.isDemo ? L("demo.badge") : L("home.live.badge"),
-                            downloads: model.downloadTotal,
-                            onToggle: toggle,
-                            onOpenTV: { fullScreen = true })
-                .padding(.top, 8)
-                .tourAnchor(.start)
-            underScene
-            if phase == .notPaired && !model.isDemo {
-                TryWithoutPS5Button { model.startDemo() }.frame(maxWidth: .infinity)
-            }
-            if phase == .live && onPhone {
-                HStack(spacing: 8) {
-                    Image(systemName: "rotate.right").font(.system(size: 15, weight: .medium))
-                    Text(L("home.rotate.hint")).font(.system(size: 14))
-                }
-                .foregroundStyle(DS.Palette.secondary)
-                .frame(maxWidth: .infinity)
-                .padding(.top, 2)
-                .transition(.opacity)
-            }
-            if !demoOnly {
-                shortcuts.padding(.top, 16)
-                if let offer = model.tvUpdateOffer {
-                    ActionCard(symbol: "arrow.triangle.2.circlepath", tint: DS.Palette.accent, title: L("tv.update.title"),
-                               detail: L("tv.update.versions", offer.installed, offer.available),
-                               button: L("tv.update.button")) { path.append(.tvUpdate) }
-                } else if model.tvAppMissing {
-                    Button { path.append(.tvInstall) } label: {
-                        InfoTile(symbol: "arrow.down.app", title: L("tv.install.fromphone"),
-                                 detail: "Samsung · LG · Android TV")
-                    }
-                    .buttonStyle(.plain)
+        VStack(spacing: 0) {
+            header
+                .padding(.horizontal, DS.Space.screen)
+                .padding(.top, DS.isPad ? 16 : 6)
+            GeometryReader { area in
+                ScrollView(.vertical, showsIndicators: false) {
+                    middle(area.size)
+                        .frame(maxWidth: .infinity)
+                        .frame(minHeight: area.size.height)
                 }
             }
-            if model.onDeviceStatus == .needsDownload && !demoOnly {
-                LanguagePackCard()
-            }
-            if model.onDeviceStatus == .unavailable && !model.onlineEngineActive {
-                OldIOSCard { path.append(.settings) }
-            } else if model.onDeviceStatus == .unsupported && !model.onlineEngineActive {
-                NoteLine(text: L("translate.error.unsupportedlang"))
-            }
-            if model.isRunning && !model.isDemo {
-                if model.sessionLines == 0 && !model.isXbox {
-                    NoteLine(text: L("psn.controller.warning"),
-                             color: DS.Palette.secondary)
-                }
-                Text(L("home.foreground.note"))
-                    .font(DS.Font.caption)
-                    .foregroundStyle(DS.Palette.tertiary)
-                    .padding(.top, 4)
-            }
+            .overlay(alignment: .bottomLeading) { if DS.isPad { assistant } }
+            HomeStrip(phase: phase, interactive: !demoOnly, showsAssistant: showsAssistant) { path.append($0) }
         }
+        .foregroundStyle(HomeStyle.text)
+        .background(HomeBackground())
+        .toolbar(.hidden, for: .navigationBar)
         .animation(.easeOut(duration: 0.25), value: phase)
         .task(id: model.settings.targetLanguage) { await model.refreshTranslationStatus() }
         .fullScreenCover(isPresented: $fullScreen, onDismiss: { sideways.disarm() }) {
-            SubtitleScreen()
+            SubtitleScreen().withAppModel()
         }
         .onChange(of: model.isRunning) { _, running in
             if running && onPhone { fullScreen = true }
@@ -127,88 +61,248 @@ struct HomeScreen: View {
             if on { sideways.start { if !fullScreen { fullScreen = true } } } else { sideways.stop() }
         }
         .onDisappear { sideways.stop() }
-    }
-
-    private var watchSideways: Bool { (model.isRunning || model.isDemo) && onPhone }
-
-    private var title: String {
-        switch phase {
-        case .notPaired: L("home.title.pair")
-        case .live: L("home.title.live")
-        case .ready, .connecting: L("home.title.ready", languageName)
+        .onAppear(perform: askRoomNameIfNeeded)
+        .onChange(of: model.coachTourDone) { _, _ in askRoomNameIfNeeded() }
+        .sheet(isPresented: $roomPrompt) {
+            RoomNamePrompt(suggestion: RoomSign.suggestedName(deviceName: UIDevice.current.name)).withAppModel()
         }
-    }
-
-    private var languageName: String {
-        let t = Languages.normalized(model.settings.targetLanguage)
-        if t == "tr" { return L("lang.tr") }
-        if t == "ar" { return L("lang.ar") }
-        return Languages.nativeName(t)
-    }
-
-    private var statusRow: some View {
-        let live = Color(rgb: 0x30C578)
-        let (color, text, blinking): (Color, String, Bool) = {
-            if model.isDemo { return (live, L("demo.status"), false) }
-            let prefix = model.consoleName + "  ·  "
-            switch phase {
-            case .notPaired: return (DS.Palette.secondary, L("home.status.notpaired"), false)
-            case .ready: return (DS.Palette.accent, prefix + L("home.status.ready"), false)
-            case .connecting: return (model.problemText == nil ? DS.Palette.accent : DS.Palette.warning,
-                                      prefix + L("home.status.connecting"), true)
-            case .live: return (live, prefix + (onPhone ? L("home.status.live") : L("home.status.tv")), true)
+        #if DEBUG
+        // Ekran denemesi: NINO_SCREENSHOT_FULLSCREEN=1 ile yatay altyazı ekranı doğrudan açılır.
+        .onAppear { if ProcessInfo.processInfo.environment["NINO_SCREENSHOT_FULLSCREEN"] != nil { fullScreen = true } }
+        // NINO_SCREENSHOT_ROOM=<ad>: oyun odası tabelası bu adla açık.
+        .onAppear {
+            if let name = ProcessInfo.processInfo.environment["NINO_SCREENSHOT_ROOM"] {
+                model.settings.roomName = RoomSign.cleaned(name)
+                model.settings.roomSign = true
             }
-        }()
-        return HStack(spacing: 8) {
-            BlinkingDot(color: color, blinking: blinking)
-            Text(text).font(.system(size: 14, weight: .medium)).foregroundStyle(DS.Palette.secondary).lineLimit(1)
         }
+        // NINO_SCREENSHOT_DEMO=1: fiş takılı hâli (demo) ekran denemesi için açılışta başlar.
+        .task {
+            guard ProcessInfo.processInfo.environment["NINO_SCREENSHOT_DEMO"] != nil, !model.isDemo else { return }
+            try? await Task.sleep(for: .milliseconds(1200))
+            model.startDemo()
+        }
+        #endif
     }
 
-    private var underScene: some View {
+    // MARK: Başlık
+
+    /// Mac başlığı: solda logo, "Nino / GAME TRANSLATOR" ve sürüm; sağda Geçmiş ve Ayarlar.
+    private var header: some View {
         HStack(spacing: 10) {
-            Text(underSceneText)
-                .font(.footnote.weight(.medium))
-                .foregroundStyle(DS.Palette.secondary)
-                .fixedSize(horizontal: false, vertical: true)
+            HomeBrand(compact: !DS.isPad)
             Spacer(minLength: 0)
-            if phase == .live {
-                Button { fullScreen = true } label: {
-                    Label(L("home.fullscreen"), systemImage: "arrow.up.left.and.arrow.down.right")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(DS.Palette.accent)
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 7)
-                        .background(Capsule().fill(Color.white.opacity(0.72)))
-                        .overlay(Capsule().strokeBorder(Color.white, lineWidth: 1))
+            if demoOnly {
+                Button { model.stopDemo(); onClose?() } label: {
+                    Text(L("common.close"))
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(HomeStyle.text)
+                        .padding(.horizontal, 16)
+                        .frame(height: 40)
+                        .background(Capsule().fill(HomeStyle.glass))
+                        .overlay(Capsule().strokeBorder(HomeStyle.edge, lineWidth: 1))
                 }
                 .buttonStyle(.plain)
-                .transition(.opacity)
+            } else {
+                HomeRoundButton(symbol: "clock.arrow.circlepath", label: L("settings.history")) { path.append(.history) }
+                // Profil ve ayarlar tek kapıdan: turun son adımı bu düğmeyi gösterir.
+                HomeRoundButton(symbol: "gearshape.fill", label: L("settings.title")) { path.append(.settings) }
+                    .tourAnchor(.profile)
             }
         }
     }
 
-    private var underSceneText: String {
-        switch phase {
-        case .notPaired: model.isDemo ? L("scene.unplug") : L("slide.pair")
-        case .ready: L("scene.plug")
-        case .connecting, .live: L("scene.unplug")
+    // MARK: Orta alan
+
+    /// Sahne Mac'teki gibi kalan alanın ortasında durur; alttaki kartlar sığmazsa alan kayar.
+    private func middle(_ size: CGSize) -> some View {
+        let width = sceneWidth(size)
+        return VStack(spacing: DS.Space.gap) {
+            if !demoOnly { topCards.readableColumn() }
+            Spacer(minLength: 4)
+            if showsRoomSign { roomSign(width) }
+            LivingRoomScene(xbox: model.isXbox,
+                            active: model.isDemo || model.isRunning || model.isStarting,
+                            streaming: phase == .live,
+                            line: model.currentLine,
+                            source: model.isDemo ? model.demoLine?.source : nil,
+                            problem: phase == .connecting ? model.problemText : nil,
+                            badge: model.isDemo ? L("demo.badge") : L("home.live.badge"),
+                            // Çeviri açıkken salon Mac'teki oyun ışığıyla (pembe-mavi LED, mor-turuncu ekran) yanar.
+                            gtaMode: true,
+                            downloads: model.downloadTotal,
+                            hint: L(hintKey),
+                            onToggle: toggle,
+                            onOpenTV: { fullScreen = true })
+                .frame(width: width)
+                .tourAnchor(.start)
+            underScene.frame(width: width)
+            extras.readableColumn()
+            Spacer(minLength: 4)
+        }
+        .padding(.horizontal, DS.isPad ? DS.Space.screen : 10)
+        .padding(.top, 8)
+        // Sol alttaki robota yer.
+        .padding(.bottom, showsAssistant && DS.isPad ? 78 : 12)
+    }
+
+    /// Sahne eni: ekran eni ile kalan yüksekliğin küçüğü (sahne hep sığar, hiç taşmaz).
+    private func sceneWidth(_ size: CGSize) -> CGFloat {
+        let side: CGFloat = DS.isPad ? DS.Space.screen : 10
+        let byWidth = max(200, size.width - 2 * side)
+        let reserved: CGFloat = (DS.isPad ? 0 : 44) + 24 + (showsAssistant ? 78 : 12) + 20 + (showsRoomSign ? 36 : 0)
+        let byHeight = (size.height - reserved) * SceneGeometry.width / SceneGeometry.height
+        return min(byWidth, max(min(byWidth, 320), byHeight), 1400)
+    }
+
+    // MARK: Oyun odası tabelası
+
+    private var showsRoomSign: Bool { model.settings.roomSign && !model.settings.roomName.isEmpty }
+
+    /// Tabela TV'nin tam üstünde ortalı durur (sahne soldan sağa çizilir; TV sahnenin ortasında değil).
+    private func roomSign(_ width: CGFloat) -> some View {
+        let g: SceneGeometry = model.isXbox ? .xbox : .ps5
+        let tvWidth = g.frame.width / SceneGeometry.width * width
+        let tvCenter = g.frame.midX / SceneGeometry.width
+        return GamingRoomSign(name: model.settings.roomName,
+                              lit: model.isDemo || model.isRunning || model.isStarting,
+                              tvWidth: tvWidth)
+            .frame(width: tvWidth)
+            .offset(x: (tvCenter - 0.5) * width)
+            .frame(width: width)
+            .environment(\.layoutDirection, .leftToRight)
+            .padding(.bottom, -DS.Space.gap / 2)
+            .transition(.opacity)
+    }
+
+    /// Ad sorulacak mı: bir kez, tur bittikten sonra, yalnız Türkiye ve Arapça.
+    private var shouldAskRoomName: Bool {
+        guard !demoOnly, model.coachTourDone, !UserDefaults.standard.bool(forKey: Keys.roomNameAsked) else { return false }
+        let env = ProcessInfo.processInfo.environment
+        #if DEBUG
+        if env["NINO_SCREENSHOT_ROOMASK"] != nil { return true }
+        #endif
+        if env["NINO_SCREENSHOT"] != nil { return false }
+        return RoomSign.shouldAsk(region: Locale.current.region?.identifier,
+                                  languages: Locale.preferredLanguages + [Loc.language])
+    }
+
+    private func askRoomNameIfNeeded() {
+        if shouldAskRoomName { roomPrompt = true }
+    }
+
+    @ViewBuilder private var topCards: some View {
+        VStack(spacing: DS.Space.gap) {
+            if model.showsUpdateCard, let notice = model.updateState.notice {
+                AppUpdateCard(notice: notice, unsupported: { if case .required = model.updateState { true } else { false } }())
+                    .transition(.opacity)
+            }
+            if let offer = model.tvUpdateOffer {
+                // TV'deki Nino eski: ana ekranın üstünde, renkli; tek tuşla kurulum (ilerleme % + MB).
+                TVUpdateBanner(offer: offer, unsupported: model.tvBelowMinimum) { path.append(.tvUpdate) }
+            }
+        }
+        .foregroundStyle(DS.Palette.text)
+    }
+
+    /// Sahnenin altındaki uyarılar ve kısa yollar.
+    @ViewBuilder private var extras: some View {
+        VStack(spacing: DS.Space.gap) {
+            if phase == .notPaired && !model.isDemo {
+                Button { model.startDemo() } label: {
+                    Label { Text(L("demo.try")) } icon: { Image(systemName: "sparkles") }
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(HomeStyle.text)
+                        .padding(.horizontal, 18)
+                        .frame(height: 44)
+                        .background(Capsule().fill(HomeStyle.glass))
+                        .overlay(Capsule().strokeBorder(HomeStyle.edge, lineWidth: 1))
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("tryWithoutPS5")
+            }
+            if phase == .live && onPhone {
+                HStack(spacing: 8) {
+                    Image(systemName: "rotate.right").font(.system(size: 15, weight: .medium))
+                    Text(L("home.rotate.hint")).font(.system(size: 14))
+                }
+                .foregroundStyle(HomeStyle.secondary)
+                .frame(maxWidth: .infinity)
+                .transition(.opacity)
+            }
+            if model.onDeviceStatus == .needsDownload && !demoOnly {
+                LanguagePackCard().homeLightCard()
+            }
+            if model.onDeviceStatus == .unavailable && !model.onlineEngineActive {
+                OldIOSCard { path.append(.settings) }.homeLightCard()
+            } else if model.onDeviceStatus == .unsupported && !model.onlineEngineActive {
+                NoteLine(text: L("translate.error.unsupportedlang"), color: HomeStyle.warning)
+            }
+            if model.isRunning && !model.isDemo {
+                if model.sessionLines == 0 && !model.isXbox {
+                    NoteLine(text: L("psn.controller.warning"), color: HomeStyle.secondary)
+                }
+                Text(L("home.foreground.note"))
+                    .font(DS.Font.caption)
+                    .foregroundStyle(HomeStyle.tertiary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+        .padding(.horizontal, DS.isPad ? 0 : 10)
+    }
+
+    /// Sol altta "Nino'ya Sor" robotu (Mac'teki yerinde); tur sürerken ve önizlemede yok.
+    private var showsAssistant: Bool { !demoOnly && model.coachTourDone }
+
+    @ViewBuilder private var assistant: some View {
+        if showsAssistant {
+            AskNinoButton()
+                .padding(.leading, DS.Space.screen)
+                .padding(.bottom, 10)
+                .transition(.scale.combined(with: .opacity))
         }
     }
 
-    private var shortcuts: some View {
-        HStack(spacing: 10) {
-            Shortcut(symbol: "gamecontroller.fill",
-                     title: model.isXbox ? "Xbox · Beta" : "PS5",
-                     value: model.isXbox ? (model.xboxConsole == nil ? L("xbox.choose.title") : model.consoleName)
-                        : (model.console == nil ? L("home.status.notpaired") : model.consoleName)) { path.append(.ps5) }
-            Shortcut(symbol: model.settings.output.showsOnPhone ? "iphone" : "tv",
-                     title: L("home.output"),
-                     value: model.settings.output.showsOnPhone ? L("home.output.phone") : (model.tv?.name ?? "TV")) { path.append(.target) }
-                .tourAnchor(.target)
-            Shortcut(symbol: "shippingbox.fill", title: L("home.packs"), value: L("home.packs.free")) { path.append(.packs) }
-                .tourAnchor(.packs)
+    /// Çeviri sürerken telefon yan çevrilince yatay altyazı ekranı açılır ("Bu telefon" ya da "İkisi de";
+    /// TV'ye gidenin aynısı). Yalnız TV seçiliyse açılmaz.
+    private var watchSideways: Bool { model.isDemo || (model.isRunning && model.settings.output.showsSideways) }
+
+    /// Fiş balonunun anahtarı (Mac `hintKey`).
+    private var hintKey: String {
+        PlugHint.key(active: model.isDemo || model.isRunning || model.isStarting, canStart: model.canStart,
+                     consolePaired: model.consolePaired, xbox: model.isXbox)
+    }
+
+    /// Sahnenin altı: solda tam ekran düğmesi (canlıyken); sağda, fişin hemen altında fiş balonu (telefonda; iPad'de
+    /// balon sahnenin içinde, prizin üstündedir). Sahne gibi hep soldan sağa dizilir.
+    private var underScene: some View {
+        HStack(alignment: .top, spacing: 10) {
+            if phase == .live {
+                fullScreenButton.environment(\.layoutDirection, interfaceDirection)
+            }
+            Spacer(minLength: 0)
+            if !DS.isPad {
+                PlugHintBubble(text: L(hintKey), arrowUp: true, direction: interfaceDirection)
+                    .padding(.trailing, 2)
+                    .allowsHitTesting(false)
+            }
         }
+        .environment(\.layoutDirection, .leftToRight)
+        .frame(minHeight: DS.isPad ? 0 : 36)
+    }
+
+    private var fullScreenButton: some View {
+        Button { fullScreen = true } label: {
+            Label(L("home.fullscreen"), systemImage: "arrow.up.left.and.arrow.down.right")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(HomeStyle.text)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 7)
+                .background(Capsule().fill(HomeStyle.glass))
+                .overlay(Capsule().strokeBorder(HomeStyle.edge, lineWidth: 1))
+        }
+        .buttonStyle(.plain)
+        .transition(.opacity)
     }
 
     /// Fiş/priz: başlat ya da durdur; kurulum eksikse PS5 sayfası.
@@ -228,47 +322,6 @@ struct HomeScreen: View {
     }
 }
 
-/// Kısa yol karosu.
-private struct Shortcut: View {
-    let symbol: String
-    let title: String
-    let value: String
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            VStack(alignment: .leading, spacing: 0) {
-                Image(systemName: symbol).font(.system(size: 20, weight: .semibold)).foregroundStyle(DS.Palette.accent)
-                Spacer().frame(height: 12)
-                Text(verbatim: title).font(.system(size: 12)).foregroundStyle(DS.Palette.secondary).lineLimit(1)
-                Text(verbatim: value).font(.system(size: 14, weight: .semibold)).foregroundStyle(DS.Palette.text)
-                    .lineLimit(1).minimumScaleFactor(0.8)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 14)
-            .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Color.white.opacity(0.72)))
-            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Color.white, lineWidth: 1))
-        }
-        .buttonStyle(.plain)
-    }
-}
-
-/// Yanıp sönen durum noktası.
-private struct BlinkingDot: View {
-    let color: Color
-    let blinking: Bool
-    @State private var dim = false
-
-    var body: some View {
-        Circle().fill(color).frame(width: 8, height: 8)
-            .opacity(blinking && dim ? 0.3 : 1)
-            .onAppear {
-                withAnimation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true)) { dim = true }
-            }
-    }
-}
-
 /// PS5'siz önizleme: ana ekranın demo hâli.
 struct DemoPreview: View {
     @EnvironmentObject private var model: AppModel
@@ -279,6 +332,8 @@ struct DemoPreview: View {
         HomeScreen(path: $path, demoOnly: true, onClose: { dismiss() })
             .onAppear { model.startDemo() }
             .onDisappear { model.stopDemo() }
+            // Koyu ana ekranda durum çubuğu açık renkli olsun.
+            .preferredColorScheme(.dark)
     }
 }
 
@@ -347,7 +402,7 @@ struct ActionCard: View {
     }
 }
 
-/// Apple çevirisinin dil paketi indirilmemiş (iOS 26+): "İndir" sistemin indirme penceresini açar (Translation
+/// Apple çevirisinin dil paketi indirilmemiş (iOS 18+): "İndir" sistemin indirme penceresini açar (Translation
 /// `prepareTranslation`); bitince durum yeniden okunur ve kart kaybolur. Tarif: ana-ekran.md §2.2.
 private struct LanguagePackCard: View {
     @EnvironmentObject private var model: AppModel
@@ -355,7 +410,8 @@ private struct LanguagePackCard: View {
 
     var body: some View {
         let target = Languages.normalized(model.settings.targetLanguage)
-        let source = Locale.current.localizedString(forLanguageCode: model.settings.sourceLanguage) ?? model.settings.sourceLanguage
+        // Kaynak dilin adı arayüz dilinde (telefonun sistem dilinde değil).
+        let source = Loc.locale.localizedString(forLanguageCode: model.settings.sourceLanguage) ?? model.settings.sourceLanguage
         ActionCard(symbol: "arrow.down.circle", tint: DS.Palette.accent,
                    title: L("langpack.title", source, Languages.nativeName(target)),
                    detail: L("langpack.detail"), button: L("langpack.download"), busy: request.busy) {
@@ -390,7 +446,7 @@ private struct LanguagePackDownload: ViewModifier {
     let refresh: () async -> Void
 
     func body(content: Content) -> some View {
-        if #available(iOS 26.0, *) {
+        if #available(iOS 18.0, *) {
             content.modifier(LanguagePackTask(request: $request, refresh: refresh))
         } else {
             content
@@ -398,7 +454,7 @@ private struct LanguagePackDownload: ViewModifier {
     }
 }
 
-@available(iOS 26.0, *)
+@available(iOS 18.0, *)
 private struct LanguagePackTask: ViewModifier {
     @Binding var request: LanguagePackRequest
     let refresh: () async -> Void

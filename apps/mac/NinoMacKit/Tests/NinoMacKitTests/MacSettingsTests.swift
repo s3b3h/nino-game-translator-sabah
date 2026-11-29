@@ -77,26 +77,18 @@ final class MacSettingsTests: XCTestCase {
         XCTAssertEqual(MacSettings.decode(stored)?.output, .tv)
     }
 
-    /// Görünüş sadeleşti: yazı tipi, kalınlık, renk, tema, zemin şekli ve Nino işareti kayıttan okunmaz
-    /// (TV'ye hep varsayılan gider) ama kayıtta olduğu gibi kalır. Yerleşim, alt boşluk, gösterim modu ve
-    /// önceki satırın kalması arayüzden kalktı; kayıtlı değerleri TV'ye gitmeyi sürdürür.
-    func testRetiredLookIsIgnoredButKeptFunctionalStylePreserved() throws {
+    /// Görünüş sayfası sadeleşti ama arayüzden kalkan ayarların kayıtlı değerleri (tema, zemin, yazı tipi,
+    /// kalınlık, renk, Nino işareti, yerleşim, alt boşluk, gösterim modu, önceki satır) TV'ye aynen gider.
+    func testHiddenStyleSettingsStillReachTV() throws {
         let blob = #"{"style":{"font":"rounded","bold":true,"textColor":"yellow","theme":"cinema","backgroundShape":"band","watermark":false,"placement":"fixed","bottomPercent":30,"displayMode":"overlay","stackPrevious":false,"background":40,"fontSize":58,"autoSize":false}}"#
         let s = try XCTUnwrap(MacSettings.decode(Data(blob.utf8)))
-        let defaults = SubtitleStyle()
-        XCTAssertEqual(s.style.font, defaults.font)
-        XCTAssertEqual(s.style.bold, defaults.bold)
-        XCTAssertEqual(s.style.textColor, defaults.textColor)
-        XCTAssertEqual(s.style.theme, defaults.theme)
-        XCTAssertEqual(s.style.backgroundShape, defaults.backgroundShape)
-        XCTAssertEqual(s.style.watermark, defaults.watermark)
         let tv = NinoStyle(s.style)
-        XCTAssertEqual(tv.font, "condensed")
-        XCTAssertEqual(tv.bold, false)
-        XCTAssertEqual(tv.textColor, "white")
-        XCTAssertEqual(tv.theme, "classic")
-        XCTAssertEqual(tv.backgroundShape, "fit")
-        XCTAssertEqual(tv.watermark, true)
+        XCTAssertEqual(tv.font, "rounded")
+        XCTAssertEqual(tv.bold, true)
+        XCTAssertEqual(tv.textColor, "yellow")
+        XCTAssertEqual(tv.theme, "cinema")
+        XCTAssertEqual(tv.backgroundShape, "band")
+        XCTAssertEqual(tv.watermark, false)
         XCTAssertEqual(tv.placement, "fixed")
         XCTAssertEqual(tv.bottomPercent, 30)
         XCTAssertEqual(tv.displayMode, "overlay")
@@ -104,16 +96,7 @@ final class MacSettingsTests: XCTestCase {
         XCTAssertEqual(tv.background, 40)
         XCTAssertEqual(tv.fontSize, 58)
         XCTAssertEqual(tv.autoSize, false)
-
-        let written = try XCTUnwrap(try JSONSerialization.jsonObject(with: s.encoded()) as? [String: Any])
-        let style = try XCTUnwrap(written["style"] as? [String: Any])
-        XCTAssertEqual(style["font"] as? String, "rounded")
-        XCTAssertEqual(style["bold"] as? Bool, true)
-        XCTAssertEqual(style["textColor"] as? String, "yellow")
-        XCTAssertEqual(style["theme"] as? String, "cinema")
-        XCTAssertEqual(style["backgroundShape"] as? String, "band")
-        XCTAssertEqual(style["watermark"] as? Bool, false)
-        XCTAssertEqual(style["placement"] as? String, "fixed")
+        XCTAssertEqual(MacSettings.decode(s.encoded()), s)
     }
 
     func testThemeSetsColorWeightBackground() {

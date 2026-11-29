@@ -41,8 +41,8 @@ public struct AboutContent: View {
     /// Lisans satırının sonundaki telif bildirimleri (çevrilmez; NOTICE).
     static let copyrights = ["Nino © 2026 Yunus Demirbağ.", "Chiaki © Florian Märkl and contributors."]
 
-    /// "V4.1 (4.1.0)": kısa ad + parantez içinde tam sürüm.
-    static func versionLine(_ version: AppVersionInfo) -> String { "\(version.short) (\(version.full))" }
+    /// "V4.5.4": tam sürüm (kısaltılmış ad ve parantezli tekrar yok).
+    static func versionLine(_ version: AppVersionInfo) -> String { "V" + version.full }
 
     public var body: some View {
         VStack(spacing: NinoSpacing.l) {
@@ -137,13 +137,28 @@ public struct AboutContent: View {
     }
 }
 
-/// Güncelleme denetimi: ana penceredeki "Güncellemelere bak" ile aynı eylem (`state.checkForUpdates`) ve durum
-/// (`state.update`); yeni sürüm varsa ya da indiyse kurma düğmesi (`state.installUpdate`).
+/// Güncelleme denetimi: ana penceredeki "Güncellemelere bak" ile aynı eylem (`state.checkForUpdates`, eşli TV'ye de
+/// bakar). Üst satır Mac (`state.update`), alt satır TV'deki Nino (`state.tvUpdate`; eşli TV yoksa satır yok).
+/// İkisi de güncelse üst satır "Her şey güncel" der.
 struct AboutUpdateCard: View {
     let state: AppState
     @Environment(\.locale) private var locale
 
+    private var tv: TVUpdateStatus { state.tvUpdateShown }
+
     var body: some View {
+        VStack(spacing: 0) {
+            macRow
+            if tv != .none {
+                Rectangle().fill(NinoColor.border.opacity(0.6)).frame(height: 1).padding(.leading, 52)
+                AboutTVUpdateRow(state: state, status: tv)
+            }
+        }
+        .font(.nino(.body))
+        .ninoGlass(cornerRadius: NinoRadius.card)
+    }
+
+    private var macRow: some View {
         HStack(alignment: .center, spacing: NinoSpacing.m) {
             AboutBadge { Image(systemName: "arrow.triangle.2.circlepath").font(.system(size: 13, weight: .semibold)) }
             VStack(alignment: .leading, spacing: 4) {
@@ -155,10 +170,8 @@ struct AboutUpdateCard: View {
             Spacer(minLength: NinoSpacing.m)
             action
         }
-        .font(.nino(.body))
         .padding(.horizontal, NinoSpacing.l)
         .frame(maxWidth: .infinity, minHeight: 58)
-        .ninoGlass(cornerRadius: NinoRadius.card)
     }
 
     @ViewBuilder private var status: some View {
@@ -173,7 +186,8 @@ struct AboutUpdateCard: View {
                 ShText("sheets.about.update.checking").foregroundStyle(NinoColor.textSecondary)
             }
         case .upToDate:
-            Label { ShText("sheets.about.update.upToDate") } icon: {
+            Label { ShText(tv.isCurrentOrAbsent && tv != .none ? "sheets.about.update.allUpToDate"
+                                                                 : "sheets.about.update.upToDate") } icon: {
                 Image(systemName: NinoSymbol.okFill).foregroundStyle(NinoColor.success)
             }
         case .available(let version):
@@ -203,7 +217,97 @@ struct AboutUpdateCard: View {
         case .idle, .checking, .upToDate, .failed:
             Button { state.checkForUpdates() } label: { ShText("sheets.about.update.check") }
                 .buttonStyle(.nino(.secondary))
-                .disabled(state.update == .checking)
+                .disabled(state.update == .checking || tv == .checking)
+        }
+    }
+}
+
+/// TV satırı: güncel, eski (Yeni Sürümü Kur), kapalı, Nino açık değil, kuruluyor.
+struct AboutTVUpdateRow: View {
+    let state: AppState
+    let status: TVUpdateStatus
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        HStack(alignment: .center, spacing: NinoSpacing.m) {
+            AboutBadge { Image(systemName: "tv").font(.system(size: 12, weight: .semibold)) }
+            text
+            Spacer(minLength: NinoSpacing.m)
+            action
+        }
+        .padding(.horizontal, NinoSpacing.l)
+        .padding(.vertical, NinoSpacing.s)
+        .frame(maxWidth: .infinity, minHeight: 58)
+    }
+
+    /// "4.0.2 → 4.1.0"; okunamayan sürüm "?".
+    static func versions(_ installed: String, _ bundled: String) -> String {
+        "\(installed.isEmpty ? "?" : installed) → \(bundled)"
+    }
+
+    @ViewBuilder private var text: some View {
+        switch status {
+        case .none:
+            EmptyView()
+        case .checking:
+            HStack(spacing: 6) {
+                SheetSpinner()
+                ShText("sheets.about.tv.checking").foregroundStyle(NinoColor.textSecondary)
+            }
+        case .upToDate(let version):
+            Label { Text(SheetsText.string("sheets.about.tv.upToDate %@", locale, version)) } icon: {
+                Image(systemName: NinoSymbol.okFill).foregroundStyle(NinoColor.success)
+            }
+        case let .outdated(installed, bundled, _):
+            VStack(alignment: .leading, spacing: 2) {
+                ShText("sheets.about.tv.outdated").fontWeight(.semibold)
+                Text(verbatim: Self.versions(installed, bundled))
+                    .font(.nino(.caption).monospacedDigit())
+                    .foregroundStyle(NinoColor.textSecondary)
+                    .environment(\.layoutDirection, .leftToRight)
+            }
+        case .unreachable:
+            hint("sheets.about.tv.off")
+        case .appClosed:
+            hint("sheets.about.tv.appClosed")
+        case .installing:
+            switch TVAppCardView.card(state) {
+            case .working, .none:
+                HStack(spacing: 6) {
+                    SheetSpinner()
+                    ShText("sheets.about.tv.installing").foregroundStyle(NinoColor.textSecondary)
+                }
+            default:
+                hint("sheets.about.tv.continue")
+            }
+        }
+    }
+
+    private func hint(_ key: String) -> some View {
+        ShText(key)
+            .foregroundStyle(NinoColor.textSecondary)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    @ViewBuilder private var action: some View {
+        switch status {
+        case .outdated:
+            Button { state.installTVUpdate() } label: { ShText("sheets.about.tv.install") }
+                .buttonStyle(.nino(.primary))
+        case .installing:
+            switch TVAppCardView.card(state) {
+            case .working, .none:
+                EmptyView()
+            default:
+                // Parola, onay ya da hata: kurulum TV ayarlarındaki kartta sürer.
+                Button {
+                    state.activeSheet = nil
+                    state.openSetup(at: .tv)
+                } label: { ShText("sheets.about.tv.openSettings") }
+                    .buttonStyle(.nino(.secondary))
+            }
+        default:
+            EmptyView()
         }
     }
 }

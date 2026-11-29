@@ -15,12 +15,14 @@
 //   2. Çeviri havuzun kendi çevirisi: hazır tohumdan gelenler (copy_of = 'seed') ve aslı bilinmeyen eski kopyalar
 //      (copy_of = '?') girmez. Aslı bilinen bozuk kopyalar girer; metinleri aslının (gözden geçirilince güncellenen)
 //      çevirisidir ve ekran okuması aynı yanlışı tekrar yaptığında işe yarar.
-//   3. İngilizcesi çöp değil (junkReason: kırıntı, menü yazısı, bozuk okuma, Türkçe metin).
+//   3. İngilizcesi çöp değil (junkReason: kırıntı, bozuk okuma, Türkçe metin; "anlamsız"/"büyük harf" çevirisi varsa girer).
 //   4. Satır o oyunda en az PACK_MIN_INSTALLS (varsayılan 2) ayrı kurulumda görüldü (lines.installs). Ekran okumasının
 //      bozduğu satırı iki ayrı oyuncu nadiren aynı biçimde okur; bu, havuzdaki en güvenilir "gerçek altyazı" işaretidir.
+//      Aynı oyunun farklı kimlikleri (gta-6, gta6, gta-vi → grand-theft-auto-vi; mafia--the-old-country) tek pakettir ve
+//      kurulum sayıları toplanır. Kurulum sayımından önce gelmiş eski satırlar (installs = 0) en az PACK_MIN_SEEN
+//      (varsayılan 3) kez görüldüyse girer.
 //      tier'a bakılmaz: tier 2 gözden geçirilmiş demek değildir (izinsiz oyun/dilde ve çöpte para harcamadan da 2 yapılır).
 //   5. Oyunu bilinmeyen satır (game = '') pakete girmez. Oyunda en az PACK_MIN_LINES (varsayılan 20) satır yoksa paket yok.
-import { canonicalGame, gameName } from "./games.js";
 
 import { canon } from "./key.js";
 import { junkReason } from "./filter.js";
@@ -30,12 +32,54 @@ export const PACK_LIMITS = Object.freeze({
   partBytes: 1 << 20,          // D1 satırı ~2 MB'ı geçemez
   maxPackBytes: 64 << 20,      // uygulamanın kabul ettiği en büyük dosya
   maxPacks: 500,
-  page: 5000,                  // üretimde bir sorguda okunan satır
+  page: 2000,                  // üretimde bir sorguda dönen satır (sorgu bunun ~50 katını okur)
   minInstalls: 2,
   minLines: 20,
+  minSeen: 3,
+  pauseMs: 1500,
+  // D1 "overloaded": 10 saniyelik pencere dolmuş; bekleyip aynı sayfayı yeniden dene.
+  retries: 4,
+  retryMs: 12_000,
 });
 
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** D1 aşırı yükünde aynı sorguyu bekleyerek yeniden dener; başka hatalar hemen yukarı gider. */
+async function withRetry(run) {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await run();
+    } catch (err) {
+      if (attempt >= PACK_LIMITS.retries || !/overloaded|Too many resources/i.test(String(err?.message ?? err))) throw err;
+      await sleep(PACK_LIMITS.retryMs * (attempt + 1));
+    }
+  }
+}
+
 export const PACK_ID = /^[a-z0-9][a-z0-9-]{0,63}$/;
+
+/** Aynı oyunun havuzdaki farklı kimlikleri: paketin oyun kimliği → havuz kimlikleri. Uygulamalar paketi başlığıyla eşler
+ * (GameName.key: "Grand Theft Auto VI" ve "GTA 6" ikisi de "gta 6"). Belirsiz kimlikler ("gta", "red-dead") eklenmez. */
+export const GAME_GROUPS = Object.freeze({
+  "grand-theft-auto-vi": ["grand-theft-auto-vi", "gta-6", "gta6", "gta-vi", "gtavi", "grand-theft-auto-6", "pool-gta-6"],
+  "grand-theft-auto-v": ["grand-theft-auto-v", "gta-v", "gta5", "gta-5", "gtav"],
+  "grand-theft-auto-iv": ["grand-theft-auto-iv", "gta-iv", "gta4", "gta-4"],
+  "mafia-the-old-country": ["mafia-the-old-country", "mafia--the-old-country"],
+  "assassins-creed-shadows": ["assassins-creed-shadows", "assassin-s-creed-shadows"],
+  "call-of-duty-modern-warfare-2019": ["call-of-duty-modern-warfare-2019", "call-of-duty--modern-warfare--2019"],
+  "death-stranding-2": ["death-stranding-2", "death-stranding-2-on-the-beach"],
+  "death-stranding-directors-cut": ["death-stranding-directors-cut", "death-stranding-director-s-cut"],
+  "marvels-spider-man-2": ["marvels-spider-man-2", "marvel-s-spider-man-2"],
+  "far-cry-6": ["far-cry-6", "farcry6"],
+});
+const GAME_ALIASES = Object.freeze(Object.fromEntries(Object.entries(GAME_GROUPS).flatMap(([to, from]) => from.map((g) => [g, to]))));
+
+/** Havuzun oyun kimliğinden paketin oyun kimliği (takma adlar birleşir). */
+export function packGame(game) {
+  const g = String(game ?? "").toLowerCase();
+  const slug = g.replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  return GAME_ALIASES[slug] ?? GAME_ALIASES[g] ?? g;
+}
 const CONTROL = /[\u0000-\u001f\u007f]/gu;
 const ROMAN = new Set(["ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x", "xi", "xii", "xiii", "xiv", "xv", "xvi"]);
 
@@ -62,6 +106,7 @@ function rules(env = {}) {
   return {
     minInstalls: intVar(env.PACK_MIN_INSTALLS, PACK_LIMITS.minInstalls),
     minLines: intVar(env.PACK_MIN_LINES, PACK_LIMITS.minLines),
+    minSeen: intVar(env.PACK_MIN_SEEN, PACK_LIMITS.minSeen),
   };
 }
 
@@ -75,41 +120,88 @@ export function pickRow(row) {
   if (row.copy_of === "seed" || row.copy_of === "?") return null;
   const text = typeof row.text === "string" ? row.text.replace(CONTROL, " ").replace(/\s+/gu, " ").trim() : "";
   if (!text || !usable(row.source, text)) return null;
-  if (junkReason(row.source)) return null;
+  // "anlamsız"/"büyük harf": ekran okuması bozuk ama çevirisi olan (gerçek) satır; pakete girer.
+  const reason = junkReason(row.source);
+  if (reason && reason !== "anlamsız" && reason !== "büyük harf") return null;
   if (!canon(row.source)) return null;
   return text;
 }
 
 // Oyun ve anahtar sırasıyla, sayfa sayfa (lines'ın birincil anahtarı (game, key) bu sırayı ucuz verir).
+// Tek kurulumlu satırlar da okunur: birleşen paketlerde kimlikler arasında toplanırlar (?2 = en az görülme, installs = 0).
 const ROWS_SQL = `
-  SELECT l.game, l.key, t.source, t.text, t.copy_of
+  SELECT l.game, l.key, l.installs, l.seen, t.source, t.text, t.copy_of
   FROM lines l JOIN translations t ON t.key = l.key AND t.lang = ?1
-  WHERE l.game <> '' AND l.installs >= ?2 AND t.text <> ''
+  WHERE l.game <> '' AND l.game NOT IN (SELECT value FROM json_each(?6)) AND (l.installs >= 1 OR l.seen >= ?2) AND t.text <> ''
+    AND (l.game > ?3 OR (l.game = ?3 AND l.key > ?4))
+  ORDER BY l.game, l.key LIMIT ?5`;
+
+// Birleşen bir oyunun bütün kimlikleri (?6: kimlikler JSON dizisi); tek geçişte toplanır, bellek oyun oyun boşalır.
+const GROUP_SQL = `
+  SELECT l.game, l.key, l.installs, l.seen, t.source, t.text, t.copy_of
+  FROM lines l JOIN translations t ON t.key = l.key AND t.lang = ?1
+  WHERE l.game IN (SELECT value FROM json_each(?6)) AND (l.installs >= 1 OR l.seen >= ?2) AND t.text <> ''
     AND (l.game > ?3 OR (l.game = ?3 AND l.key > ?4))
   ORDER BY l.game, l.key LIMIT ?5`;
 
 /** Pakete girecek satırlar, paket kimliğine göre: Map<id, {game, title, entries: Map<key, text>}>. */
 export async function collectPacks(db, lang, env = {}) {
-  const { minInstalls, minLines } = rules(env);
+  const { minInstalls, minLines, minSeen } = rules(env);
   const packs = new Map();
-  let game = "", key = "";
-  for (;;) {
-    const { results } = await db.prepare(ROWS_SQL).bind(lang, minInstalls, game, key, PACK_LIMITS.page).all();
-    for (const row of results) {
-      // Takma adlı kimlikler (grand-theft-auto-vi) asıl oyunun (gta-6) paketine girer.
-      const game = canonicalGame(String(row.game).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""));
-      const id = packId(game);
-      const text = id ? pickRow(row) : null;
-      if (!text) continue;
-      let pack = packs.get(id);
-      if (!pack) packs.set(id, (pack = { id, game, title: gameName(game) || packTitle(game), entries: new Map() }));
-      // Aynı kimliğe düşen iki oyun (gta.vi / gta-vi) birleşir; aynı anahtarda ilk oyunun çevirisi kalır.
-      if (!pack.entries.has(row.key)) pack.entries.set(row.key, text);
+  const add = (id, game, key, text) => {
+    let pack = packs.get(id);
+    if (!pack) packs.set(id, (pack = { id, game, title: packTitle(game), entries: new Map() }));
+    // Aynı kimliğe düşen iki oyun (gta.vi / gta-vi) birleşir; aynı anahtarda ilk oyunun çevirisi kalır.
+    if (!pack.entries.has(key)) pack.entries.set(key, text);
+  };
+  const enough = (row) => {
+    const installs = Number(row.installs) || 0;
+    return installs >= minInstalls || (installs === 0 && Number(row.seen) >= minSeen);
+  };
+  const pages = async (sql, extra, each) => {
+    let game = "", key = "";
+    for (;;) {
+      const { results } = await withRetry(() => db.prepare(sql).bind(lang, minSeen, game, key, PACK_LIMITS.page, ...extra).all());
+      for (const row of results) each(row);
+      if (results.length < PACK_LIMITS.page) break;
+      // D1 10 saniyelik pencerede okuma sınırı koyar ("overloaded"): sayfalar arasında kısa nefes.
+      if (PACK_LIMITS.pauseMs) await sleep(PACK_LIMITS.pauseMs);
+      const last = results[results.length - 1];
+      game = last.game;
+      key = last.key;
     }
-    if (results.length < PACK_LIMITS.page) break;
-    const last = results[results.length - 1];
-    game = last.game;
-    key = last.key;
+  };
+  // 1. Birleşmeyen oyunlar: satır kendi kimliğinde yetmeli.
+  await pages(ROWS_SQL, [JSON.stringify(Object.keys(GAME_ALIASES))], (row) => {
+    const g = packGame(row.game);
+    const id = packId(g);
+    if (!id || !enough(row)) return;
+    const text = pickRow(row);
+    if (text) add(id, g, row.key, text);
+  });
+  // 2. Birleşen oyunlar, oyun oyun: tek kurulumlu satırlar kimlikler arasında toplanır.
+  //    Bekleyenlerde yalnız [kurulum, çeviri] tutulur; yeten satır hemen pakete geçer.
+  for (const [g, ids] of Object.entries(GAME_GROUPS)) {
+    const id = packId(g);
+    const pending = new Map();
+    await pages(GROUP_SQL, [JSON.stringify(ids)], (row) => {
+      if (enough(row)) {
+        const text = pickRow(row);
+        if (text) add(id, g, row.key, text);
+        pending.delete(row.key);
+        return;
+      }
+      const installs = Number(row.installs) || 0;
+      if (installs < 1 || packs.get(id)?.entries.has(row.key)) return;
+      const p = pending.get(row.key);
+      if (!p) {
+        const text = pickRow(row);
+        if (text) pending.set(row.key, [installs, text]);
+      } else if ((p[0] += installs) >= minInstalls) {
+        add(id, g, row.key, p[1]);
+        pending.delete(row.key);
+      }
+    });
   }
   for (const [id, pack] of packs) if (pack.entries.size < minLines) packs.delete(id);
   // En büyük paketler önce; sınırı aşan küçükler bırakılır.

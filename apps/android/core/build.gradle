@@ -18,6 +18,6 @@ dependencies {
 // varlıklarından okunur. nino.fixtures yalnız kullanıcının GTA 6 ekran karelerini (gta6-*.jpg) bulmak için.
 test {
     systemProperty 'nino.assets', file('../app/src/main/assets').absolutePath
-    systemProperty 'nino.fixtures', file('../../../testdata/gta6').absolutePath
+    systemProperty 'nino.fixtures', file('../../../core/Tests/NinoAppCoreTests/Fixtures').absolutePath
     maxHeapSize = '1g'
 }

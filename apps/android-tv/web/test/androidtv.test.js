@@ -25,6 +25,10 @@ function load(mode, extra) {
   const stored = Object.assign({}, (extra && extra.stored) || {});
   const protocol = {
     LEGACY_PORT: 8787,
+    senderState: (extra && extra.protocolSenderState) ? (text, legacy) => {
+      const o = JSON.parse(text);
+      return legacy && o.app === 'nino' ? { active: o.active !== false } : null;
+    } : undefined,
     parseAddress(raw) {
       const m = /^(?:(wss?|https?):\/\/)?([^/:]+)(?::(\d+))?/.exec(String(raw || ''));
       if (!m) return null;
@@ -258,4 +262,34 @@ test('eski yol açılmadan önce yeni göndericiye süre tanınır; o arada bağ
   assert.deepStrictEqual(t.web.connected, [], 'kopunca da hemen açılmaz');
   t.advance(450);
   assert.deepStrictEqual(t.web.connected, ['http://192.168.0.219:8787']);
+});
+
+test('ortak sayfanın yeni yoklama biçimi: yalnız 8787/hello, sonuç etkin/boşta bilgisiyle', () => {
+  const t = load('inapp', { protocolSenderState: true });
+  const asked = [];
+  let got = null;
+  t.web.probe = function (url, done) { asked.push(url); done('{"app":"nino","active":false}'); };
+  t.web.probeHost('192.168.0.219', (r) => { got = r; });
+  assert.strictEqual(JSON.stringify(got), '{"url":"http://192.168.0.219:8787","active":false}');
+  assert.deepStrictEqual(asked, ['http://192.168.0.219:8787/hello']);
+});
+
+test('aynı gönderici iki yoldan: yeni yol (47800) açıkken eski yol yeniden bağlanamaz, gelen komutu da sayfaya gitmez', () => {
+  const t = load('overlay');
+  tick(t);
+  t.link.connect('http://192.168.0.219:8787');
+  t.web.o.onStatus('ok');
+  t.window.ninoAndroid.receive({ type: 'link', open: true });
+  const opened = t.web.opened;
+  const scans = t.web.scans;
+  // Ortak sayfanın yeniden deneme ve taraması kapıdan geçemez.
+  t.web.open();
+  t.web.scan();
+  t.advance(60000);
+  assert.strictEqual(t.web.opened, opened);
+  assert.strictEqual(t.web.scans, scans);
+  // Kapanmadan önce yolda kalmış bir komut da gösterilmez; yalnız yeni yoldan gelen gösterilir.
+  t.web.o.onCommand({ kind: 'show', text: 'eski yoldan' });
+  assert.strictEqual(t.commands.length, 0);
+  assert.ok(t.calls.includes('legacyLinked false'));
 });

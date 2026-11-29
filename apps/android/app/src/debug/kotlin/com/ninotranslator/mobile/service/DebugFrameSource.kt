@@ -166,13 +166,25 @@ class DebugSourcesInstaller : ContentProvider() {
 /**
  * adb ile açılan saydam deneme etkinliği (yalnız debug). Ekstralar:
  * `demo` (true aç, false kapat; varsayılan true), `source` (`frames` | `sample`; boşsa klasörde kare varsa frames),
- * `holdMs`, `gapMs`.
+ * `holdMs`, `gapMs`. Güncelleme kartı ekstraları için [DebugUpdates].
  */
 class DebugDemoActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val i = intent
         val prefs = DebugFrames.prefs(this)
+        if (DebugUpdates.wants(i)) {
+            // Güncelleme kartı denemesi (DebugUpdates); çeviri başlatılmaz.
+            DebugUpdates.handle(this, i)
+            finish()
+            return
+        }
+        i.getStringExtra("stripFake")?.let { game ->
+            // Ana ekranın alt şeridi denemesi (yalnız görünüm): PS5 ve TV bağlı, oyun kimliğiyle havuz öncelikli oyun.
+            LiveStatus.update { it.copy(running = true, streaming = true, connectedTvs = 1, game = game, poolFirstGame = true) }
+            finish()
+            return
+        }
         if (i.getBooleanExtra("rpcheck", false)) {
             // PS5 kütüphanesi denetimi: yüklenir mi, ağ araması döner mi (sonuç günlükte, etiket NinoRpCheck).
             val addr = i.getStringExtra("host")

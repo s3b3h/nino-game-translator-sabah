@@ -14,8 +14,9 @@ import com.ninotranslator.mobile.data.SubtitleFont
 
 /** Yazı ölçeği (ekranlar-1 §1.2). Uygulama yazısı sistemin yazı tipidir. */
 object NinoType {
+    // Renk verilmez: yazı LocalContentColor'dan gelir (NinoTheme'de mürekkep, koyu kapsamda açık mürekkep).
     private fun style(size: Int, line: Int, weight: FontWeight = FontWeight.Normal) =
-        TextStyle(fontSize = size.sp, lineHeight = line.sp, fontWeight = weight, color = NinoColors.Ink)
+        TextStyle(fontSize = size.sp, lineHeight = line.sp, fontWeight = weight)
 
     /** 28/34, 600. */
     val LargeTitle = style(28, 34, FontWeight.SemiBold)

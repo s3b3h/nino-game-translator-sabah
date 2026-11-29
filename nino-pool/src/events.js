@@ -5,8 +5,8 @@
 // Olaylar alınırken günlük özet tablolarına eklenir; tek tek saklanan yalnız son çökme ve hatalardır (kurulum kimliği
 // olmadan). Altyazı metni, IP adresi ve kişisel bilgi alınmaz: serbest yazı alanı yoktur, kodlar sıkı karakter
 // kuralıyla süzülür.
-import { canonicalGame, mergeGameRows } from "./games.js";
 
+import { mergeGames } from "./game-names.js";
 import { saltedDigest } from "./key.js";
 import { localDayStart } from "./stats.js";
 import { cleanDiag, diagStatements, diagStats } from "./diag.js";
@@ -250,7 +250,7 @@ export function aggregate(events, now, { app = "", tv = "", platform = "", devic
         one("session", dur);
         const lines = int(e.lines, 0, 1_000_000);
         if (lines) count("lines", "", "", lines);
-        const game = canonicalGame(match(e.game, GAME));
+        const game = match(e.game, GAME).replace(/-{2,}/g, "-");
         if (game) {
           const g = games.get(game) ?? { sessions: 0, seconds: 0 };
           g.sessions += 1;
@@ -488,7 +488,7 @@ export async function eventStats(db, now, days = 7) {
            AND kind IN ('ps5_connect', 'tv_connect', 'tv_proto', 'error', 'session', 'launch') GROUP BY kind, code, dim`, since),
       all("SELECT platform, metric, SUM(n) AS n, SUM(total) AS total, MAX(peak) AS peak FROM ev_timing WHERE day >= ? GROUP BY platform, metric", since),
       all("SELECT platform, metric, bucket, SUM(n) AS n FROM ev_hist WHERE day >= ? GROUP BY platform, metric, bucket", since),
-      all("SELECT game, SUM(sessions) AS sessions, SUM(seconds) AS seconds FROM ev_games WHERE day >= ? GROUP BY game ORDER BY sessions DESC, seconds DESC LIMIT 60", since),
+      all("SELECT game, SUM(sessions) AS sessions, SUM(seconds) AS seconds FROM ev_games WHERE day >= ? GROUP BY game ORDER BY sessions DESC, seconds DESC LIMIT 15", since),
       all("SELECT at, platform, app, os, device, kind, code, detail FROM ev_recent ORDER BY at DESC, id DESC LIMIT 40"),
     ]);
   } catch {
@@ -574,8 +574,7 @@ export async function eventStats(db, now, days = 7) {
     // Gönderen uygulamaların (Mac, telefon…) bağlı olduğu TV markası, açılışa göre.
     senderTv: dimList("launch").map((d) => ({ brand: d.dim, n: Number(d.n) || 0 })).sort((a, b) => b.n - a.n),
     sources: dimList("session").map((d) => ({ src: d.dim, n: Number(d.n) || 0 })).sort((a, b) => b.n - a.n),
-    games: mergeGameRows(games.map((g) => ({ game: g.game, sessions: Number(g.sessions) || 0, seconds: Number(g.seconds) || 0 })), { sortBy: "sessions" })
-      .slice(0, 15).map(({ seconds, ...g }) => ({ ...g, minutes: Math.round(seconds / 60) })),
+    games: mergeGames(games, ["sessions", "seconds"]).map((g) => ({ game: g.game, sessions: g.sessions, minutes: Math.round(g.seconds / 60) })),
     recent,
     tvLinks: await tvLinkStats(db, now, since),
     diag: await diagStats(db, now, since),

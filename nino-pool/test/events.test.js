@@ -109,7 +109,7 @@ test("örnek gövde alınır; panelde sayılar, yüzdelikler, en sık hatalar ve
   assert.deepEqual(s.tvProto, [{ proto: "nino", brand: "androidtv", n: 1 }]);
   assert.deepEqual(s.http, [{ code: "tr.provider.http", http: "429", n: 3 }]);
   assert.deepEqual(s.sources, [{ src: "remoteplay", n: 1 }]);
-  assert.deepEqual(s.games, [{ game: "gta-6", sessions: 1, name: "GTA 6", minutes: 60 }]);
+  assert.deepEqual(s.games, [{ game: "GTA 6", sessions: 1, minutes: 60 }]);
   assert.equal(s.daily.length, 7);
   assert.equal(s.daily.at(-1).day, localDayStart(NOW));
   assert.equal(s.daily.at(-1).errors, 3);

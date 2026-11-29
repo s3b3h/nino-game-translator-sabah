@@ -55,6 +55,12 @@ public final class Wire {
             return value instanceof String ? (String) value : null;
         }
 
+        /** Doğru/yanlış alanı; yoksa ya da başka türdeyse null. */
+        public Boolean flag(String key) {
+            Object value = fields.get(key);
+            return value instanceof Boolean ? (Boolean) value : null;
+        }
+
         /** "app" dışındaki tüm alanlar (sayfaya gönderilmek için). */
         public Map<String, Object> fields() {
             Map<String, Object> copy = new LinkedHashMap<>(fields);

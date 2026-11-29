@@ -60,9 +60,9 @@ import com.ninotranslator.mobile.R
 import com.ninotranslator.mobile.data.Engine
 import com.ninotranslator.mobile.data.HistoryOrigin
 import com.ninotranslator.mobile.data.Nino
+import com.ninotranslator.core.reading.live.SceneLight
 import com.ninotranslator.mobile.data.Settings
 import com.ninotranslator.mobile.data.SubtitleLayoutStore
-import com.ninotranslator.mobile.data.SubtitleTarget
 import com.ninotranslator.mobile.data.TvBrand
 import com.ninotranslator.mobile.data.VideoSource
 import com.ninotranslator.mobile.ocr.MlKitTextReader
@@ -186,7 +186,7 @@ class TranslationService : Service() {
         @Volatile private var stopped = false
 
         private var wakeLock: PowerManager.WakeLock? = null
-        private var wifiLock: WifiManager.WifiLock? = null
+        private var wifiLocks: List<WifiManager.WifiLock> = emptyList()
         private var settingsListener: AutoCloseable? = null
         private var source: FrameSource? = null
         private var loop: ReadingLoop? = null
@@ -271,8 +271,8 @@ class TranslationService : Service() {
             if (kind == SourceKind.REMOTE_PLAY && !RemotePlayNative.isReady) throw IllegalStateException("yerel kitaplık yok")
             val ctx = this@TranslationService
             val http = UrlConnectionTransport
-            // 1. Oyun paketleri (yalnız Türkçe; ayardan kapalıysa hiç açılmaz). Bellek yetmezse paketsiz sürülür.
-            if (target.isTurkish && settings.packsEnabled) packs = loadPacks()
+            // 1. Oyun paketleri (Türkçe ve Arapça; ayardan kapalıysa hiç açılmaz). Bellek yetmezse paketsiz sürülür.
+            if (target.hasPacks && settings.packsEnabled) packs = loadPacks()
             // 2. Sözlük yalnız Türkçede.
             val glossary = if (target.isTurkish) {
                 val embedded = runCatching { ctx.assets.open("glossary-en-tr.json").bufferedReader().use { it.readText() } }.getOrNull()
@@ -291,12 +291,14 @@ class TranslationService : Service() {
             val p = if (debug) null else runCatching {
                 SharedPool(filesDir, http, BuildConfig.VERSION_NAME, io, shareEnabled = settings.sharePool, install = Nino.installId).also { sp ->
                     sp.language = target.code
+                    // Çeviri sürerken gelen sürüm duyurusu: uygulama arka plandaysa bildirim.
+                    sp.onConfig = { c -> com.ninotranslator.mobile.update.AppUpdateFeed.record(applicationContext, c.update) }
                     sp.queue = LineQueue(filesDir, http, BuildConfig.VERSION_NAME, sp.endpoint, install = Nino.installId)
                 }
             }.onFailure { Log.w(TAG, "havuz kurulamadı", it) }.getOrNull()
             pool = p
-            lineTranslator = LineTranslator(packs, p, onDevice, online, recent, io) { up -> loop?.improve(up) }
-            if (target.isTurkish && settings.packsEnabled) refreshPacksLater()
+            lineTranslator = LineTranslator(packs, p, onDevice, online, recent, io) { up -> loop?.improve(up) }.also { it.packLanguage = target }
+            if (target.hasPacks && settings.packsEnabled) refreshPacksLater(PackStore.Reason.NEW_GAME)
             if (stopped) return
             reader = MlKitTextReader()
             // Ek alan/telefon/harita ve "ekranı çevir" kendi okuyucularıyla (altyazıyı bekletmez).
@@ -307,30 +309,44 @@ class TranslationService : Service() {
             val out = TvHub.output(ctx)
             TvHub.serial { TvHub.sessionOpen = true; out.start() }
             tv = out
-            out.subtitlesToTv = settings.target == SubtitleTarget.TV
+            out.subtitlesToTv = settings.target.showsOnTv
             settings.installedTv?.takeIf { it.brand == TvBrand.ANDROID_TV }?.let { TvHub.hub(ctx).connectTo(it.host, NinoLink.DEFAULT_PORT) }
             LiveStatus.update { it.copy(engineName = engineLabel(online)) }
         }
 
         /** Havuzdan inmiş ve içe aktarılmış paketler (uygulamayla paket gelmez; hiç yoksa boş kütüphane). */
         private fun loadPacks(): LegacyPackLibrary? = try {
-            PoolPacks.store(this@TranslationService).loadLibrary(settings.disabledPacks)
+            PoolPacks.store(this@TranslationService, target).loadLibrary(settings.disabledPacks)
         } catch (e: OutOfMemoryError) {
             Log.w(TAG, "paketler için bellek yetmedi; paketsiz sürülüyor"); null
         } catch (e: Exception) {
             Log.w(TAG, "paketler açılamadı", e); null
         }
 
-        /** Son bakış 24 saatten eskiyse paketler arka planda havuzla eşitlenir; değişen paketler hemen okunur. */
-        private fun refreshPacksLater() {
+        /**
+         * Paketler arka planda havuzla eşitlenir (kullanıcı elle indirmez); değişen paketler hemen okunur. Oturum
+         * başında ve yeni oyunda son bakış 10 dakikadan eskiyse, yoksa 24 saatte bir.
+         */
+        private fun refreshPacksLater(reason: PackStore.Reason) {
+            if (packRefreshing) return
+            packRefreshing = true
             io.launch {
-                val store = PoolPacks.store(this@TranslationService)
-                if (!store.isDue(PackStore.Reason.DAILY)) return@launch
-                val r = runCatching { store.refresh() }.getOrNull()?.also(AppDiag::packs) ?: return@launch
-                if (!r.changed || stopped) return@launch
-                val lib = loadPacks() ?: return@launch
+                try { refreshPacksNow(reason) } finally { packRefreshing = false }
+            }
+        }
+
+        @Volatile private var packRefreshing = false
+
+        private fun refreshPacksNow(reason: PackStore.Reason) {
+            run {
+                val store = PoolPacks.store(this@TranslationService, target)
+                if (!store.isDue(reason)) return
+                val r = runCatching { store.refresh() }.getOrNull()?.also(AppDiag::packs) ?: return
+                if (!r.changed || stopped) return
+                val lib = loadPacks() ?: return
                 packs = lib
                 lineTranslator?.packs = lib
+                Log.i(TAG, "paketler havuzdan güncellendi: ${r.downloaded.size} yeni, ${r.removed.size} silindi")
             }
         }
 
@@ -359,9 +375,16 @@ class TranslationService : Service() {
 
         // ---- akış ----
 
+        @Volatile private var lightAt = Long.MIN_VALUE / 2
+        /** Buzlu zemin için son karenin küçük kopyası (`show.cover`). */
+        private val frost = FrostShots(BitmapJpeg)
+
         private fun begin() {
             val out = tv ?: NoTvOutput()
-            val r = SubtitleRouter(io, out, { System.currentTimeMillis() }, { clock.nowMs() }) { st, id ->
+            val r = SubtitleRouter(io, out, { System.currentTimeMillis() }, { clock.nowMs() },
+                position = { TvShow.position(settings.areaPreset, settings.region.bottom) },
+                showSpeakerNames = { settings.showSpeakerNames },
+                cover = frost::cover) { st, id ->
                 LiveStatus.update { StatusBook.withPhone(it, st, id) }
             }
             router = r
@@ -390,7 +413,7 @@ class TranslationService : Service() {
             startPoolTimers()
 
             setUpSide(out)
-            HealthWatch.sessionStarted(kind, { game.current }, { settings.target == SubtitleTarget.TV })
+            HealthWatch.sessionStarted(kind, { game.current }, { settings.expectsTv })
             SessionTelemetry.started(kind, TvHub.hub(this@TranslationService)) { game.current }
             if (!debug) AppDiag.watchTv(TvHub.hub(this@TranslationService))
             SessionControl.handler = control
@@ -405,6 +428,14 @@ class TranslationService : Service() {
                 // telefon yazısı altyazıya kaçmasın). Yan okuyucular gereken parçayı çağrının içinde kopyalar.
                 if (screen?.active != true) runCatching { gta?.offer(frame) }
                 l.offerFrame(frame)
+                // Sahne aydınlığı (`show.light`), okunan bölgeden; Mac her okumada ölçer, burada en çok 5/sn.
+                if (frame.timestampMs - lightAt >= 200 || frame.timestampMs < lightAt) {
+                    lightAt = frame.timestampMs
+                    runCatching { SceneLight.of(frame.luma, frame.width, frame.height, frame.stride, l.config.readRegion) }
+                        .getOrNull()?.let { router?.light = it }
+                }
+                // Buzlu zemin: yalnız TV'ye altyazı gidiyor ve bağlı TV varken kopya alınır (en çok 5/sn).
+                if (out.subtitlesToTv && out.connectedCount.value > 0) frost.offer(frame) else frost.reset()
                 SessionTelemetry.onFrame()
                 runCatching { screen?.offer(frame) }
                 runCatching { extras?.offer(frame) }
@@ -412,7 +443,8 @@ class TranslationService : Service() {
             }
 
             // Android TV bulma (mDNS): telefon bulur ve bağlanır.
-            TvAutoConnect(io, { TvFinders.current }, { TvHub.hub(this@TranslationService) }, { LiveStatus.state.value.connectedTvs }).start()
+            TvAutoConnect(io, { TvFinders.current }, { TvHub.hub(this@TranslationService) }, { LiveStatus.state.value.connectedTvs })
+                .apply { start(); watchLegacy() }
             // Oyun sorma kartı 15 sn'de bir; GTA 6 okuma ayarları yarım saniyede bir.
             main.launch {
                 while (isActive) {
@@ -451,6 +483,7 @@ class TranslationService : Service() {
                     deviceTranslate = { t -> onDevice?.translate(t, target) },
                     onGta6Seen = { main.launch { if (game.current == null && game.onScreen(GTA6_ID)) onGameChanged() } },
                     onRulesChanged = { main.launch { refreshGtaConfig() } },
+                    taskLine = { loop?.config?.taskLine },
                 )
             }
             if (!debug) {
@@ -462,12 +495,8 @@ class TranslationService : Service() {
             }
         }
 
-        /** Telefon ve harita yalnız havuz öncelikli oyunda (ya da oyun bilinmiyorken havuz dilinde) aranır. */
-        private fun gtaActive(): Boolean {
-            if (poolFirst) return true
-            // Havuz yoksa (klip, kurulamadı) varsayılan havuz ayarı: GTA 6 Türkçede havuz önceliklidir.
-            return game.unknownOrGuessed && (pool?.isPoolFirst(GTA6_ID, target.code) ?: PoolConfig().isPoolFirst(GTA6_ID, target.code))
-        }
+        /** Telefon, harita ve köşe okuması (GTA 6): [GtaGate]. */
+        private fun gtaActive(): Boolean = settings.gtaScreenItems && GtaGate.active(poolFirst, game.current, game.unknownOrGuessed)
 
         private fun refreshGtaConfig() {
             val g = gta ?: return
@@ -487,17 +516,19 @@ class TranslationService : Service() {
             override fun reloadPacks() { io.launch { reloadPacksNow() } }
         }
 
-        /** Deneme altyazısı: TV hedefinde TV'ye, telefonda canlı satıra; 8 sn sonra kalkar. */
+        /** Deneme altyazısı: TV hedefinde TV'ye, telefonda canlı satıra (İkisi de: ikisine); 8 sn sonra kalkar. */
         private fun sendTestSubtitle(text: String) {
             if (stopped) return
-            if (settings.target == SubtitleTarget.TV) {
-                val out = tv ?: return
-                io.launch {
+            val shown = settings.target
+            if (shown.showsOnTv) {
+                val out = tv
+                if (out != null) io.launch {
                     runCatching { out.show(ShowPayload(TestSubtitles.ID, text, durationMs = TestSubtitles.DURATION_MS)) }
                     delay(TestSubtitles.DURATION_MS.toLong())
                     runCatching { out.clear(TestSubtitles.ID) }
                 }
-            } else {
+            }
+            if (shown.showsOnPhone) {
                 LiveStatus.update { it.copy(currentLine = text, currentLineId = it.currentLineId + 1) }
                 main.launch {
                     delay(TestSubtitles.DURATION_MS.toLong())
@@ -508,7 +539,7 @@ class TranslationService : Service() {
 
         /** Paketler yeniden okunur; okunamazsa eskisi kalır. Paketler kapalıysa ya da dil Türkçe değilse bir şey yapmaz. */
         private fun reloadPacksNow() {
-            if (stopped || !target.isTurkish || !settings.packsEnabled) return
+            if (stopped || !target.hasPacks || !settings.packsEnabled) return
             val lib = loadPacks() ?: return
             if (stopped) return
             packs = lib
@@ -574,9 +605,10 @@ class TranslationService : Service() {
             }
         }
 
-        /** Paketteki satır bekletilmez (yalnız Türkçe, paketler açık, oyun havuz öncelikli değil). */
+        /** Paketteki satır bekletilmez (paketli dil, paketler açık; havuz öncelikli oyunda yalnız havuz paketi). */
         private fun inPack(text: String): Boolean =
-            target.isTurkish && settings.packsEnabled && !poolFirst && packs?.find(text, null, settings.showSpeakerNames) != null
+            target.hasPacks && settings.packsEnabled && packs?.find(text, null, settings.showSpeakerNames)
+                ?.let { !poolFirst || it.packId.startsWith(LegacyPackLibrary.POOL_PREFIX) } == true
 
         private suspend fun translate(text: String): LineResult? {
             val lt = lineTranslator ?: return null
@@ -589,12 +621,15 @@ class TranslationService : Service() {
 
         private inner class LoopListener(private val r: SubtitleRouter) : ReadingLoop.Listener {
             override fun onReading(raw: List<LiveLine>, reading: LiveReading, region: LiveRegion) {
+                gta?.onRawSubtitle(reading.text, reading.box?.let(region::toFrame))
                 if (debug || game.current != null || raw.isEmpty()) return
                 if (Gta6Hints.looksLikeGta6(raw.map { it.text })) main.launch { if (game.onScreen(GTA6_ID)) onGameChanged() }
             }
 
             override fun onShow(line: ShownLine) {
                 r.show(line)
+                com.ninotranslator.mobile.support.CaptionWatch.diag.onShow(line.source, line.replacesPrevious, clock.nowMs())
+                gta?.onSubtitle(line.source, line.box, line.text)
                 if (line.kind == LiveShowKind.NEW) HealthWatch.onLine(line.translateMs)
                 SessionTelemetry.onShow(line)
                 AppDiag.shown(line)
@@ -608,7 +643,7 @@ class TranslationService : Service() {
                 }
             }
 
-            override fun onClear(id: Int) = r.clear(id)
+            override fun onClear(id: Int) { r.clear(id); gta?.onSubtitle(null, null); com.ninotranslator.mobile.support.CaptionWatch.diag.onClear() }
 
             override fun onTranslationFailed(source: String) {
                 main.launch { errors.set(ServiceTexts.ERROR_TRANSLATION); publishErrors() }
@@ -654,7 +689,7 @@ class TranslationService : Service() {
                 fastDetection = settings.fastSubtitleDetection,
                 showSpeakerNames = settings.showSpeakerNames,
                 target = target,
-                subtitlesSuppressed = gta?.subtitlesSuppressed() == true,
+                subtitlesSuppressed = !settings.translateSubtitles || gta?.subtitlesSuppressed() == true,
                 blackout = gta?.blackout().orEmpty(),
                 dropLine = gta?.let { g -> if (gtaActive()) g.dropLine else null },
             )
@@ -678,6 +713,10 @@ class TranslationService : Service() {
             loop?.config = loopConfig()
             val g = game.current
             pool?.let { p -> io.launch { runCatching { p.sync(g, force = true) } } }
+            // Tanınan oyunun paketi telefonda yoksa havuzdan hemen istenir (son bakış 10 dk'dan eskiyse).
+            if (g != null && !debug && target.hasPacks && settings.packsEnabled && packs?.packForGame(g) == null) {
+                refreshPacksLater(PackStore.Reason.NEW_GAME)
+            }
         }
 
         private fun startPoolTimers() {
@@ -714,6 +753,7 @@ class TranslationService : Service() {
                     streaming = st == SourceState.Streaming,
                     phaseText = phase?.let(texts::get) ?: it.phaseText,
                     connectReason = reasons.reason?.let(texts::get),
+                    sourceProblemKey = (reasons.reason ?: reasons.captureProblem)?.key,
                     errorText = errors.top?.let(texts::get),
                 )
             }
@@ -726,10 +766,11 @@ class TranslationService : Service() {
         private fun onSetting(key: String) {
             if (stopped) return
             when (key) {
-                Settings.K.TARGET -> tv?.subtitlesToTv = settings.target == SubtitleTarget.TV
+                Settings.K.TARGET -> tv?.subtitlesToTv = settings.target.showsOnTv
                 Settings.K.SHARE_POOL -> pool?.let { p -> if (settings.sharePool) p.shareEnabled = true else p.disable() }
                 // Paket açılıp kapatılınca da paketler yeniden okunur.
                 Settings.K.DISABLED_PACKS -> io.launch { reloadPacksNow() }
+                Settings.K.GTA_SCREEN_ITEMS -> refreshGtaConfig()
             }
             loop?.config = loopConfig()
             pushStyle(force = false)
@@ -749,18 +790,23 @@ class TranslationService : Service() {
                 wakeLock = getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "nino:translation")
                     .apply { setReferenceCounted(false); acquire() }
             }
-            runCatching {
-                @Suppress("DEPRECATION")
-                val mode = if (Build.VERSION.SDK_INT >= 29) WifiManager.WIFI_MODE_FULL_LOW_LATENCY else WifiManager.WIFI_MODE_FULL_HIGH_PERF
-                wifiLock = applicationContext.getSystemService(WifiManager::class.java).createWifiLock(mode, "nino:translation")
-                    .apply { setReferenceCounted(false); acquire() }
+            // Düşük gecikme kilidi yalnız ekran açıkken ve uygulama öndeyken işler; ekran kilitlenince Wi-Fi uyuyabiliyordu
+            // (28 Kasım: Android 10–13'te oturumların %30–51'inde "Telefonun ağ bağlantısı gitti", ardından PS5/Xbox
+            // kopması). Bu yüzden ekran kapalıyken de Wi-Fi'ı uyanık tutan yüksek performans kilidi de alınır; iki kilit
+            // birlikte alınabilir, sistem geçerli olanı uygular (Android 14'ten beri yüksek performans kilidi etkisiz ama zararsız).
+            val wifi = applicationContext.getSystemService(WifiManager::class.java)
+            @Suppress("DEPRECATION")
+            val modes = if (Build.VERSION.SDK_INT >= 29) listOf(WifiManager.WIFI_MODE_FULL_LOW_LATENCY, WifiManager.WIFI_MODE_FULL_HIGH_PERF)
+                else listOf(WifiManager.WIFI_MODE_FULL_HIGH_PERF)
+            wifiLocks = modes.mapNotNull { mode ->
+                runCatching { wifi.createWifiLock(mode, "nino:translation:$mode").apply { setReferenceCounted(false); acquire() } }.getOrNull()
             }
         }
 
         private fun releaseLocks() {
             runCatching { wakeLock?.takeIf { it.isHeld }?.release() }
-            runCatching { wifiLock?.takeIf { it.isHeld }?.release() }
-            wakeLock = null; wifiLock = null
+            wifiLocks.forEach { lock -> runCatching { lock.takeIf { it.isHeld }?.release() } }
+            wakeLock = null; wifiLocks = emptyList()
         }
 
         // ---- durdurma (servis.md 1.2) ----
@@ -877,7 +923,7 @@ object TvHub {
     /** TV bağlanma/kopmaları nedeniyle günlüğe (ad ve adres yazılmaz). */
     private fun logEvents(hub: DisplayHub) {
         CoroutineScope(SupervisorJob() + Dispatchers.Default).launch {
-            hub.events.collect { e -> Log.i("NinoTv", tvEventLine(e)) }
+            hub.events.collect { e -> Log.i("NinoTv", tvEventLine(e)); com.ninotranslator.mobile.support.TvSeen.onEvent(e) }
         }
     }
 

@@ -28,10 +28,12 @@ object AppSession {
     @Volatile var splashDone = false
     /** Salon'daki fiş gösterisi bu süreçte oynadı. */
     @Volatile var plugShowDone = false
-    /** Bu süreçte ✕ ile gizlenen uygulama sürümü (kalıcı değil, veri-ve-ayarlar §1.4). */
-    val dismissedAppUpdate = MutableStateFlow<String?>(null)
+    /** Güncelleme bildirimine dokunuldu: ana ekran güncellemeyi hemen başlatır. */
+    val pendingUpdateStart = MutableStateFlow(false)
     /** Tam ekran giriş sayfası (Sony, Samsung) açıkken yüzen robot gizlenir. */
     val robotSuppressed = MutableStateFlow(false)
+    /** Ana ekrandaki alt şeridin yüksekliği (dp); robot onun üstünde durur. */
+    val homeStripHeightDp = MutableStateFlow(RobotLayout.DEFAULT_STRIP)
     /** Ana ekranda gösterilecek kamera izni uyarısı. */
     val cameraPermissionMissing = MutableStateFlow(false)
 }

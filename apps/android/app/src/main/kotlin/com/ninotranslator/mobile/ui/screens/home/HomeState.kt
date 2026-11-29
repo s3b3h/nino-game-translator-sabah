@@ -10,6 +10,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import com.ninotranslator.mobile.R
 import com.ninotranslator.mobile.data.ConsoleKind
+import com.ninotranslator.mobile.data.Engine
 import com.ninotranslator.mobile.data.HomeStyle
 import com.ninotranslator.mobile.data.Nino
 import com.ninotranslator.mobile.data.SubtitleTarget
@@ -39,11 +40,19 @@ data class HomeModel(
     val packsEnabled: Boolean,
     val downloadTotal: Int,
     val tourShown: Boolean,
+    /** TV kurulu ya da adı biliniyor (alt şeritteki TV öğesi). */
+    val tvSetUp: Boolean = false,
+    /** Çeviri motoru (alt şeridin çeviri bağlantısı). */
+    val engine: Engine = Engine.FREE,
+    /** Oyun odası tabelasının adı; tabela kapalıysa ya da ad boşsa null. */
+    val roomName: String? = null,
 ) {
     val running get() = live.running
     val consoleLabel get() = if (consoleKind == ConsoleKind.XBOX) "Xbox" else "PS5"
-    /** Çıkış telefonda ya da örnek oturum: döndürme ipucu ve yan çevirince tam ekran (Salon kuralı). */
-    val phoneOutput get() = target == SubtitleTarget.PHONE || live.demo
+    /** Çıkış telefonda (ya da ikisinde de) veya örnek oturum: döndürme ipucu ve yan çevirince tam ekran (Salon kuralı). */
+    val phoneOutput get() = target != SubtitleTarget.TV || live.demo
+    /** Altyazı TV'ye de gider: şeritte TV öğesi görünür. */
+    val tvOutput get() = target != SubtitleTarget.PHONE
 }
 
 /** Ayar, gizli değer ve canlı durumu izleyip [HomeModel] üretir. */
@@ -75,6 +84,8 @@ fun rememberHomeModel(): HomeModel {
             live = LiveSnapshot(), status = HomeStatus.NOT_PAIRED, paired = paired, consoleKind = kind, videoSource = source,
             sourceName = name, target = settings.target, style = settings.homeStyle, language = settings.targetLanguage,
             packsEnabled = settings.packsEnabled, downloadTotal = settings.downloadTotal, tourShown = settings.tourShown,
+            tvSetUp = settings.installedTv != null || settings.tvName != null, engine = settings.engine,
+            roomName = settings.roomName?.let(RoomSign::clean)?.takeIf { settings.roomSignOn && it.isNotEmpty() },
         )
     }
     return remember(base, live) {

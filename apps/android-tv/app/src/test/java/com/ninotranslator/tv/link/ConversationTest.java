@@ -115,4 +115,18 @@ public class ConversationTest {
         assertEquals("error", type(step.replies.get(0)));
         assertEquals("replaced", code(step.replies.get(0)));
     }
+
+    @Test
+    public void senderStateFromHelloAndStateMessages() {
+        Conversation talk = new Conversation("TV");
+        talk.receive("{\"app\":\"nino\",\"type\":\"hello\",\"version\":1,\"active\":false}");
+        assertFalse(talk.senderActive());
+        Conversation.Step on = talk.receive("{\"app\":\"nino\",\"type\":\"state\",\"active\":true}");
+        assertTrue(on.stateChanged);
+        assertTrue(talk.senderActive());
+        assertFalse(talk.receive("{\"app\":\"nino\",\"type\":\"state\",\"active\":true}").stateChanged);
+        Conversation plain = new Conversation("TV");
+        plain.receive(HELLO);
+        assertTrue("alan yoksa etkin", plain.senderActive());
+    }
 }

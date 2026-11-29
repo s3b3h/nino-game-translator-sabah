@@ -98,14 +98,26 @@ public final class OverlayTranslator: GameReading.ElementTranslator, GameReading
     public func askPool(_ texts: [String], context: [String]) async -> [String?] {
         let p = lock.withLock { pool }
         guard let client = p.client else { return texts.map { _ in nil } }
-        var out: [String?] = []
-        for t in texts { out.append(await client.ask(t, game: p.game, poolFirst: true, deadline: await client.poolFirstDeadline)) }
-        return out
+        // Hepsi aynı anda sorulur: sırayla sorulunca 6 mesajlık bir telefon ekranı 6 × bekleme süresi tutuyordu.
+        let deadline = min(await client.poolFirstDeadline, LibraryTranslator.maxPoolWait)
+        return await withTaskGroup(of: (Int, String?).self) { group in
+            for (i, t) in texts.enumerated() {
+                group.addTask { (i, await client.ask(t, game: p.game, poolFirst: true, deadline: deadline)) }
+            }
+            var out = [String?](repeating: nil, count: texts.count)
+            for await (i, text) in group { out[i] = text }
+            return out
+        }
     }
 
     public func translateOnDevice(_ text: String) async throws -> String {
         let (t, _, device, source, target) = snapshot
-        if let device { return try await device.translate(text, from: source, to: target) }
+        // Cihaz çevirmeni macOS 26'da hep var ama dil paketi yoksa hata verir: o zaman oturumun zinciri çevirir
+        // (yoksa telefon mesajı ve kart çevrilmeden kalıyordu).
+        if let device, let out = try? await device.translate(text, from: source, to: target),
+           !out.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            return out
+        }
         let r = await t.translate(text)
         if r.failed { throw TranslationProviderError.emptyResult }
         return r.text

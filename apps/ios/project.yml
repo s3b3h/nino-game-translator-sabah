@@ -3,8 +3,8 @@
 #
 # Nino Game Translator, iPhone ve iPad uygulaması. Proje dosyası XcodeGen ile üretilir:
 #   cd apps/ios && xcodegen generate
-# Çekirdek deponun core/ klasöründedir (NinoCore). Yolu NINO_CORE ortam değişkeniyle değiştirilebilir;
-# verilmezse scripts/generate.sh core/ klasörünü (yoksa ~/Desktop/NinoCore) kullanır.
+# Çekirdek ayrı bir yerel depodadır (NinoCore). Yolu NINO_CORE ortam değişkeniyle değiştirilebilir;
+# verilmezse scripts/generate.sh ~/Desktop/NinoCore kullanır.
 name: Nino
 options:
   bundleIdPrefix: com.ninotranslator
@@ -17,8 +17,8 @@ configFiles:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "4.5.0"
-    CURRENT_PROJECT_VERSION: "29"
+    MARKETING_VERSION: "4.6.0"
+    CURRENT_PROJECT_VERSION: "50"
     DEVELOPMENT_TEAM: ""
     CODE_SIGN_STYLE: Automatic
     ARCHS: arm64
@@ -46,7 +46,7 @@ targets:
         buildPhase: resources
       - path: Config
         buildPhase: none
-      # Lisans ve üçüncü taraf bildirimi (uygulamayla birlikte dağıtılır).
+      # Lisans bildirimi (Hakkında ekranı türetme satırını buradan okur).
       - path: ../../NOTICE
         buildPhase: resources
     # Telefondan TV kurulumu: Samsung (.wgt) ve LG (.ipk) paketleri kaynaktan üretilip pakete konur (internetsiz).
@@ -68,7 +68,7 @@ targets:
         CFBundleLocalizations: [en, tr, ar, hi, id, th, vi, ur, bn, ms, fil, nl]
         LSApplicationCategoryType: public.app-category.utilities
         ITSAppUsesNonExemptEncryption: false
-        NSLocalNetworkUsageDescription: "Nino talks to your PS5 and TV over your home network: it reads the subtitles, sends their translation to the TV, and sets up or updates the Nino app on the TV."
+        NSLocalNetworkUsageDescription: Nino connects to your PS5 and TV on the home network to read and send translated subtitles, and installs and updates its TV app on your TV.
         NSBonjourServices: [_nino._tcp]
         # WebRTC kitaplığı kamera ve mikrofon arayüzleriyle gelir. Nino ikisini de açmaz; Xbox sesi çalarken iOS
         # ses birimi için mikrofon izni sorulabilir.

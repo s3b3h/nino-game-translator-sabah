@@ -55,7 +55,7 @@ function sample(s){
  var ver=Object.keys(s.ver||{}).map(function(k){return '<div><span>'+esc(k)+'</span> '+esc(s.ver[k])+'</div>'}).join('');
  var trail=(s.trail||[]).map(function(t){return (t[0]+'s').padStart(6,' ')+'  '+t[1]+(t.length>2?' '+t[2]:'')}).join('<br>');
  var at=new Date(s.at*1000).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
- return '<details><summary>'+esc(at)+' · '+esc(s.sev)+' · '+esc(s.text)+' · '+esc(s.app)+(s.os?' · '+esc(s.os):'')+(s.game?' · '+esc(s.gameName||s.game):'')+'</summary>'+
+ return '<details><summary>'+esc(at)+' · '+esc(s.sev)+' · '+esc(s.text)+' · '+esc(s.app)+(s.os?' · '+esc(s.os):'')+(s.game?' · '+esc(s.game):'')+'</summary>'+
   '<div class="kv">'+kv+tv+ver+'</div>'+(trail?'<div class="trail">'+esc(trail).split('&lt;br&gt;').join('<br>')+'</div>':'')+'</details>'}
 function group(g){
  var causes=g.causes.slice().sort(function(a,b){return b.n-a.n}).map(function(c){return '<div class="cause"><b>'+fmt(c.n)+'×</b> '+esc(c.text)+' <span class="chip">'+esc(c.cause)+'</span><span class="chip">'+esc(c.app||'?')+'</span></div>'}).join('');

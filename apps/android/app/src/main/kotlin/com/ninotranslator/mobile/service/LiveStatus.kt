@@ -48,8 +48,10 @@ data class LiveSnapshot(
     val streaming: Boolean = false,
     /** Hizmetin o anki aşama yazısı (ör. "PS5'e bağlanılıyor…", "Altyazılar okunuyor"). */
     val phaseText: String? = null,
-    /** Bağlanamama nedeni (ör. PS5'i şu an başka bir Remote Play kullanıyor); bağlanırken ana ekranda kalır. */
+    /** Bağlanamama nedeni (ör. "PS5 başka bir Remote Play oturumunda…"); bağlanırken ana ekranda kalır. */
     val connectReason: String? = null,
+    /** [connectReason]'in (ya da kart sorununun) metin anahtarı; ana ekranın kısa durum etiketi için. */
+    val sourceProblemKey: String? = null,
     /** Ana ekranda uyarı karosunda gösterilecek hata (ör. kamera izni yok). */
     val errorText: String? = null,
     /** Şu an ekranda görünen çeviri; yoksa null. Telefon ekranı için en çok 42 harflik satırlara bölünmüştür. */
@@ -132,10 +134,13 @@ object LiveStatus {
     /** Hizmet tarafı yazar. */
     fun update(transform: (LiveSnapshot) -> LiveSnapshot) = _state.update(transform)
 
-    fun reset() { _state.value = LiveSnapshot() }
+    fun reset() { _state.value = LiveSnapshot(); ScreenMirror.book.reset() }
 
     /** Durdurulunca: hata metni ve son sağlık ölçümü kalır, gerisi sıfırlanır (servis.md 1.2). */
-    internal fun resetKeepingError() = _state.update { LiveSnapshot(errorText = it.errorText, health = it.health) }
+    internal fun resetKeepingError() {
+        _state.update { LiveSnapshot(errorText = it.errorText, health = it.health) }
+        ScreenMirror.book.reset()
+    }
 }
 
 /** Çeviriyi başlatma/durdurma kapısı. Arayüz yalnız bunu çağırır. */

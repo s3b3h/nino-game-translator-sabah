@@ -59,8 +59,9 @@ object AppTelemetry {
         val dir = File(app.filesDir, "telemetry")
         val m = CrashMarker(dir)
         marker = m
-        installCrashHandler(m)
+        installCrashHandler(m, dir)
         val previous = runCatching { m.begin(BuildConfig.VERSION_NAME, nowS(), Process.myPid()) }.getOrNull()
+        scope.launch { runCatching { CrashLog.collect(app, dir, previous?.pid, previous?.version) }.onFailure { Log.w(TAG, "çöküş kaydı okunamadı", it) } }
         app.registerActivityLifecycleCallbacks(Lifecycle)
         AppDiag.install(app, dir)
 
@@ -161,10 +162,11 @@ object AppTelemetry {
     // ---- çökme ----
 
     /** Yakalanmamış istisnada yalnız sınıf adı ve uygulama içi sembol işarete yazılır; önceki yakalayıcıya geçilir. */
-    private fun installCrashHandler(m: CrashMarker) {
+    private fun installCrashHandler(m: CrashMarker, dir: File) {
         val previous = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, error ->
             runCatching { m.noteCrash(TelemetryCode.ofThrowable(error), TelemetryCode.whereOf(error)) }
+            CrashLog.noteJava(dir, Process.myPid(), BuildConfig.VERSION_NAME, error)
             if (previous != null) previous.uncaughtException(thread, error) else { Process.killProcess(Process.myPid()); System.exit(10) }
         }
     }

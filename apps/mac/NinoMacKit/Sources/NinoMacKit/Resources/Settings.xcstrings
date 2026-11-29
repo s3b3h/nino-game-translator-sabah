@@ -1139,7 +1139,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Yerini değiştirmek için çerçeveyi, boyutu için köşeyi sürükleyin."
+            "value": "Yerini değiştirmek için çerçeveyi, boyutu için köşeyi sürükleyiniz."
           }
         },
         "ur": {
@@ -1370,7 +1370,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Çerçeveyi, oyunun altyazıları gösterdiği yere denk getirin."
+            "value": "Çerçeveyi, oyunun altyazıları gösterdiği yere denk getiriniz."
           }
         },
         "ur": {
@@ -2525,7 +2525,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Oyun sırasında ⌥⌘T tuşlarına basınca görünen her yazı tek seferde Türkçeye döner ve TV'de tam yazının durduğu noktaya yerleşir. Temizlemek için aynı tuşlara bir kez daha basın."
+            "value": "Oyun sırasında ⌥⌘T tuşlarına basınca görünen her yazı tek seferde Türkçeye döner ve TV'de tam yazının durduğu noktaya yerleşir. Temizlemek için aynı tuşlara bir kez daha basınız."
           }
         },
         "ur": {
@@ -2910,7 +2910,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kart algılandı fakat görüntü kapkara. PS5'i çalıştırıp HDCP ayarını kapatın."
+            "value": "Kart algılandı fakat görüntü kapkara. PS5'i çalıştırıp HDCP ayarını kapatınız."
           }
         },
         "ur": {
@@ -3295,7 +3295,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mac, capture card'ı bir kamera gibi tanır. Sistem Ayarları › Gizlilik ve Güvenlik › Kamera bölümünde Nino'yu açın, ardından Nino'yu kapatıp yeniden başlatın."
+            "value": "Mac, capture card'ı bir kamera gibi tanır. Sistem Ayarları › Gizlilik ve Güvenlik › Kamera bölümünde Nino'yu açınız, ardından Nino'yu kapatıp yeniden başlatınız."
           }
         },
         "ur": {
@@ -3449,7 +3449,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kartı bu Mac'in USB 3 bağlantı noktalarından birine takın. Araya hub giriyorsa kartı doğrudan Mac'e bağlamayı deneyin."
+            "value": "Kartı bu Mac'in USB 3 bağlantı noktalarından birine takınız. Araya hub giriyorsa kartı doğrudan Mac'e bağlamayı deneyiniz."
           }
         },
         "ur": {
@@ -3834,7 +3834,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bilgisayar: Nino oyunu sesli ve tüm ekranı kaplayacak biçimde açar, çeviriyi de üzerine yerleştirir. Bilgisayarı bir televizyona veya monitöre takın."
+            "value": "Bilgisayar: Nino oyunu sesli ve tüm ekranı kaplayacak biçimde açar, çeviriyi de üzerine yerleştirir. Bilgisayarı bir televizyona veya monitöre takınız."
           }
         },
         "ur": {
@@ -3988,7 +3988,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu açıkken tıklamalar aşağıdaki pencereye geçer. Kapatmak isterseniz ⌥⌘L tuşlarını kullanın ya da menü çubuğundaki simgeye tıklayın."
+            "value": "Bu açıkken tıklamalar aşağıdaki pencereye geçer. Kapatmak isterseniz ⌥⌘L tuşlarını kullanınız ya da menü çubuğundaki simgeye tıklayınız."
           }
         },
         "ur": {
@@ -4396,73 +4396,73 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "موضع عرض الترجمة"
+            "value": "شاشة الترجمة"
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "subtitle কোথায় উঠবে"
+            "value": "সাবটাইটেলের পর্দা"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Where subtitles appear"
+            "value": "Subtitle screen"
           }
         },
         "fil": {
           "stringUnit": {
             "state": "translated",
-            "value": "Saan lalabas ang subtitle"
+            "value": "Screen ng subtitle"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "उपशीर्षक किस जगह दिखें"
+            "value": "सबटाइटल स्क्रीन"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lokasi subtitel"
+            "value": "Layar subtitle"
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lokasi sari kata"
+            "value": "Skrin sari kata"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Plek van de ondertitels"
+            "value": "Scherm voor ondertitels"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ซับไตเติลขึ้นที่ไหน"
+            "value": "หน้าจอแสดงซับ"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Altyazının görüneceği yer"
+            "value": "Altyazı ekranı"
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "سب ٹائٹل کہاں دکھائیں"
+            "value": "سب ٹائٹل اسکرین"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chỗ hiện phụ đề"
+            "value": "Màn hình phụ đề"
           }
         }
       }
@@ -4912,7 +4912,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS Remote Play / chiaki-ng ile bu bilgisayarda oynayın. Nino bu pencereyi izler ve çeviriyi oyunun üzerine yerleştirir. Ek bir hesaba gerek yok."
+            "value": "PS Remote Play / chiaki-ng ile bu bilgisayarda oynayınız. Nino bu pencereyi izler ve çeviriyi oyunun üzerine yerleştirir. Ek bir hesaba gerek yok."
           }
         },
         "ur": {
@@ -5220,7 +5220,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Xbox: Greenlight uygulamasını veya xbox.com/play › Konsollarım sayfasını tarayıcıda açın, Microsoft hesabınızla oturum açın. Nino bu pencereyi izler, çeviriyi üzerine yerleştirir."
+            "value": "Xbox: Greenlight uygulamasını veya xbox.com/play › Konsollarım sayfasını tarayıcıda açınız, Microsoft hesabınızla oturum açınız. Nino bu pencereyi izler, çeviriyi üzerine yerleştirir."
           }
         },
         "ur": {
@@ -5297,7 +5297,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "DeepL anahtarı reddetti. DeepL sitesindeki hesap sayfanızdan anahtarı bir kez daha kopyalayıp yapıştırın."
+            "value": "DeepL anahtarı reddetti. DeepL sitesindeki hesap sayfanızdan anahtarı bir kez daha kopyalayıp yapıştırınız."
           }
         },
         "ur": {
@@ -5451,7 +5451,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "DeepL'e bağlanılamadı. İnternetinizi denetleyin."
+            "value": "DeepL'e bağlanılamadı. İnternetinizi denetleyiniz."
           }
         },
         "ur": {
@@ -5682,7 +5682,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ anahtarı reddetti. Hesap sayfanızdan anahtarı bir kez daha kopyalayıp yapıştırın."
+            "value": "%@ anahtarı reddetti. Hesap sayfanızdan anahtarı bir kez daha kopyalayıp yapıştırınız."
           }
         },
         "ur": {
@@ -5836,7 +5836,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bilgisayardaki sunucu API anahtarını reddetti. Anahtarı gözden geçirin; sunucunuz anahtar kullanmıyorsa alanı boşaltın."
+            "value": "Bilgisayardaki sunucu API anahtarını reddetti. Anahtarı gözden geçiriniz; sunucunuz anahtar kullanmıyorsa alanı boşaltınız."
           }
         },
         "ur": {
@@ -5913,7 +5913,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bilgisayardaki sunucu şu an dolu. Az sonra tekrar deneyin."
+            "value": "Bilgisayardaki sunucu şu an dolu. Az sonra tekrar deneyiniz."
           }
         },
         "ur": {
@@ -5990,7 +5990,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "LM Studio yanıt vermiyor: %@ adresinden ses gelmedi veya model fazla geç kaldı. LM Studio'yu başlatın, modeli seçip belleğe alın, sonra sunucusunu açın."
+            "value": "LM Studio yanıt vermiyor: %@ adresinden ses gelmedi veya model fazla geç kaldı. LM Studio'yu başlatınız, modeli seçip belleğe alınız, sonra sunucusunu açınız."
           }
         },
         "ur": {
@@ -6067,7 +6067,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ modeli yerel sunucunuzda bulunmuyor. Almak için şu komutu çalıştırın: ollama pull %1$@"
+            "value": "%1$@ modeli yerel sunucunuzda bulunmuyor. Almak için şu komutu çalıştırınız: ollama pull %1$@"
           }
         },
         "ur": {
@@ -6144,7 +6144,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "LM Studio'da %@ adlı model bulunmuyor. Modeli LM Studio içinden indirip belleğe alın veya adının doğru yazıldığından emin olun."
+            "value": "LM Studio'da %@ adlı model bulunmuyor. Modeli LM Studio içinden indirip belleğe alınız veya adının doğru yazıldığından emin olunuz."
           }
         },
         "ur": {
@@ -6221,7 +6221,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ollama yanıt vermiyor: %1$@ adresinden ses gelmedi veya model fazla geç kaldı. Ollama'yı başlatın ve modeli şu komutla alın: ollama pull %2$@"
+            "value": "Ollama yanıt vermiyor: %1$@ adresinden ses gelmedi veya model fazla geç kaldı. Ollama'yı başlatınız ve modeli şu komutla alınız: ollama pull %2$@"
           }
         },
         "ur": {
@@ -6298,7 +6298,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ adresinden ses gelmedi veya model fazla geç kaldı. Adresi gözden geçirin; model sunucunuz çalışıyor mu, bakın."
+            "value": "%@ adresinden ses gelmedi veya model fazla geç kaldı. Adresi gözden geçiriniz; model sunucunuz çalışıyor mu, bakınız."
           }
         },
         "ur": {
@@ -6375,7 +6375,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ isteği reddetti. Öbür modele geçin veya biraz bekleyip tekrar deneyin."
+            "value": "%@ isteği reddetti. Öbür modele geçiniz veya biraz bekleyip tekrar deneyiniz."
           }
         },
         "ur": {
@@ -6529,7 +6529,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ ile bağlantı kurulamadı. İnternetinizi denetleyin."
+            "value": "%@ ile bağlantı kurulamadı. İnternetinizi denetleyiniz."
           }
         },
         "ur": {
@@ -7145,7 +7145,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fişi prize sokun, altyazılar yansın."
+            "value": "Fişi prize sokunuz, altyazılar yansın."
           }
         },
         "ur": {
@@ -7376,7 +7376,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cam düğmeyi kaydırın; TV canlı altyazıyla yukarıdan iner."
+            "value": "Cam düğmeyi kaydırınız; TV canlı altyazıyla yukarıdan iner."
           }
         },
         "ur": {
@@ -9070,7 +9070,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "İndirme yarıda kaldı. Çevrimiçi olduğunuzdan ve Ollama'nın çalıştığından emin olup tekrar deneyin."
+            "value": "İndirme yarıda kaldı. Çevrimiçi olduğunuzdan ve Ollama'nın çalıştığından emin olup tekrar deneyiniz."
           }
         },
         "ur": {
@@ -9301,7 +9301,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ücretsiz Ollama'yı indirin ve başlatın, ardından buraya gelin."
+            "value": "Ücretsiz Ollama'yı indiriniz ve başlatınız, ardından buraya geliniz."
           }
         },
         "ur": {
@@ -9763,7 +9763,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "LM Studio veya farklı bir model mi kullanıyorsunuz? Adını sunucunuzun listesinde nasıl yazıyorsa tıpatıp öyle girin. LM Studio'da önce o modeli belleğe alın, sonra sunucusunu açın."
+            "value": "LM Studio veya farklı bir model mi kullanıyorsunuz? Adını sunucunuzun listesinde nasıl yazıyorsa tıpatıp öyle giriniz. LM Studio'da önce o modeli belleğe alınız, sonra sunucusunu açınız."
           }
         },
         "ur": {
@@ -10841,7 +10841,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Capture Card'la mı yayın açıyorsunuz? OBS'e, bu adresi açan yeni bir Tarayıcı kaynağı koyun; boyutu 1920 × 1080 olsun. Altyazılar böylece oyunun üzerinde hem sizin ekranınızda hem izleyicilerde görünür."
+            "value": "Capture Card'la mı yayın açıyorsunuz? OBS'e, bu adresi açan yeni bir Tarayıcı kaynağı koyunuz; boyutu 1920 × 1080 olmalıdır. Altyazılar böylece oyunun üzerinde hem sizin ekranınızda hem izleyicilerde görünür."
           }
         },
         "ur": {
@@ -10918,7 +10918,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Yayın süresince bu pencereyi kapatmayın ve üstünü başka bir pencereyle örtmeyin. Çeviri sırasında altyazılar, kurulumunuz onları sadece TV'ye gönderse de burada da belirir."
+            "value": "Yayın süresince bu pencereyi kapatmayınız ve üstünü başka bir pencereyle örtmeyiniz. Çeviri sırasında altyazılar, kurulumunuz onları sadece TV'ye gönderse de burada da belirir."
           }
         },
         "ur": {
@@ -11226,7 +11226,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "OBS ayrı bir bilgisayarda mı? localhost'u silip bu Mac'in yerel IP adresini yazın. Altyazılar katmanda sadece çeviri devam ederken çıkar."
+            "value": "OBS ayrı bir bilgisayarda mı? localhost'u silip bu Mac'in yerel IP adresini yazınız. Altyazılar katmanda sadece çeviri devam ederken çıkar."
           }
         },
         "ur": {
@@ -11380,7 +11380,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Yayın yazılımınızda arkası görünen bir tarayıcı kaynağı yok mu (TikTok LIVE Studio, Streamlabs vb.)? Yayın penceresini açıp yazılımda pencere olarak yakalayın (Nino Yayın adını arayın), arka planını da Chroma key filtresiyle temizleyin."
+            "value": "Yayın yazılımınızda arkası görünen bir tarayıcı kaynağı yok mu (TikTok LIVE Studio, Streamlabs vb.)? Yayın penceresini açıp yazılımda pencere olarak yakalayınız (Nino Yayın adını arayınız), arka planını da Chroma key filtresiyle temizleyiniz."
           }
         },
         "ur": {
@@ -11765,7 +11765,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Çeviri dosyası alınamadı. Dosyanın biçimine ve karakter kodlamasına bakın."
+            "value": "Çeviri dosyası alınamadı. Dosyanın biçimine ve karakter kodlamasına bakınız."
           }
         },
         "ur": {
@@ -11919,7 +11919,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Seçilen dosya zaten kurulum yerinde. Oyuna başka bir ad verin."
+            "value": "Seçilen dosya zaten kurulum yerinde. Oyuna başka bir ad veriniz."
           }
         },
         "ur": {
@@ -13536,7 +13536,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "4 haneli şifreyi yazın."
+            "value": "4 haneli şifreyi yazınız."
           }
         },
         "ur": {
@@ -16171,6 +16171,314 @@
         }
       }
     },
+    "settings.translate.all": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ترجمة كل شيء"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "সব অনুবাদ করুন"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Translate everything"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Isalin lahat"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सब अनुवाद करें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terjemahkan semua"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terjemah semua"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles vertalen"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "แปลทั้งหมด"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tümünü çevir"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سب کا ترجمہ کریں"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dịch tất cả"
+          }
+        }
+      }
+    },
+    "settings.translate.gameScreen": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ترجمة هاتف اللعبة والخريطة والمهام"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "গেমের ফোন, মানচিত্র ও মিশন অনুবাদ করুন"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Translate the in-game phone, map and missions"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Isalin ang phone, mapa at mga misyon sa laro"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "गेम का फ़ोन, नक्शा और मिशन अनुवाद करें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terjemahkan ponsel, peta, dan misi dalam game"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terjemah telefon, peta dan misi dalam permainan"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefoon, kaart en missies in de game vertalen"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "แปลโทรศัพท์ แผนที่ และภารกิจในเกม"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oyun telefonu, harita ve görevleri çevir"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "گیم کا فون، نقشہ اور مشنز ترجمہ کریں"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dịch điện thoại, bản đồ và nhiệm vụ trong game"
+          }
+        }
+      }
+    },
+    "settings.translate.gameScreen.detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "في GTA 6 تُترجَم أيضًا شاشة الهاتف داخل اللعبة وبطاقة الخريطة والمهام والإشعارات. أوقفه لترجمة الحوارات فقط."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GTA 6-এ গেমের ফোন, মানচিত্র কার্ড, মিশন ও নোটিফিকেশনও অনুবাদ হয়। শুধু সাবটাইটেল অনুবাদ করতে বন্ধ করুন।"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In GTA 6 the in-game phone, map card, missions and notifications are translated too. Turn off to translate subtitles only."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sa GTA 6, isinasalin din ang phone sa laro, map card, mga misyon at notification. I-off para subtitle lang ang isalin."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GTA 6 में गेम के अंदर का फ़ोन, नक्शा कार्ड, मिशन और सूचनाएँ भी अनुवादित होती हैं। केवल सबटाइटल के लिए बंद करें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di GTA 6, ponsel dalam game, kartu peta, misi, dan notifikasi juga diterjemahkan. Matikan untuk menerjemahkan subtitle saja."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dalam GTA 6, telefon dalam permainan, kad peta, misi dan pemberitahuan turut diterjemah. Matikan untuk sari kata sahaja."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In GTA 6 worden ook de telefoon in de game, de kaartkaart, missies en meldingen vertaald. Zet uit om alleen ondertitels te vertalen."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ใน GTA 6 จะแปลโทรศัพท์ในเกม การ์ดแผนที่ ภารกิจ และการแจ้งเตือนด้วย ปิดเพื่อแปลเฉพาะคำบรรยาย"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GTA 6'da oyun içi telefon, harita kartı, görev ve bildirimler de çevrilir. Kapatırsanız yalnızca altyazı çevrilir."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GTA 6 میں گیم کا فون، نقشہ کارڈ، مشنز اور اطلاعات بھی ترجمہ ہوتی ہیں۔ صرف سب ٹائٹل کے لیے بند کریں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trong GTA 6, điện thoại trong game, thẻ bản đồ, nhiệm vụ và thông báo cũng được dịch. Tắt để chỉ dịch phụ đề."
+          }
+        }
+      }
+    },
+    "settings.translate.subtitles": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ترجمة الحوارات"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "সাবটাইটেল অনুবাদ"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subtitle translation"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pagsasalin ng subtitle"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सबटाइटल अनुवाद"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terjemahan subtitle"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terjemahan sari kata"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ondertitels vertalen"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "แปลคำบรรยาย"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Altyazı çevirisi"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سب ٹائٹل کا ترجمہ"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dịch phụ đề"
+          }
+        }
+      }
+    },
     "settings.style.speaker": {
       "extractionState": "manual",
       "localizations": {
@@ -17848,7 +18156,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nino'da oyun yerine siyah ekran varsa açın; çeviriler TV'deki HDMI yayınının üzerine çizilir."
+            "value": "Nino'da oyun yerine siyah ekran varsa açınız; çeviriler TV'deki HDMI yayınının üzerine çizilir."
           }
         },
         "ur": {
@@ -18387,7 +18695,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Güncellemelere bakılamadı. İnternete bağlı olduğunuzu doğrulayın."
+            "value": "Güncellemelere bakılamadı. İnternete bağlı olduğunuzu doğrulayınız."
           }
         },
         "ur": {
@@ -18785,6 +19093,160 @@
           "stringUnit": {
             "state": "translated",
             "value": "Có gì mới"
+          }
+        }
+      }
+    },
+    "settings.room.sign": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لافتة غرفة الألعاب"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "গেম রুমের সাইনবোর্ড"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Game room sign"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Karatula ng game room"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "गेम रूम का साइनबोर्ड"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Papan nama ruang game"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Papan tanda bilik permainan"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gameroombord"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ป้ายห้องเล่นเกม"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oyun odası tabelası"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "گیم روم کا سائن بورڈ"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bảng hiệu phòng game"
+          }
+        }
+      }
+    },
+    "settings.room.name": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اسم الغرفة"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "রুমের নাম"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Room name"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pangalan ng room"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "रूम का नाम"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nama ruang"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nama bilik"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Naam van de kamer"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ชื่อห้อง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oda adı"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کمرے کا نام"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tên phòng"
           }
         }
       }

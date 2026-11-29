@@ -8,7 +8,6 @@ import com.ninotranslator.core.link.NinoLink
 import com.ninotranslator.core.link.ShowPayload
 import com.ninotranslator.mobile.data.Nino
 import com.ninotranslator.mobile.data.Settings
-import com.ninotranslator.mobile.data.SubtitleTarget
 import com.ninotranslator.mobile.data.TvBrand
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -19,14 +18,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
-/** Ayarlardaki görünümün TV'ye giden `style` iletisi (tv.md 1.5). */
-fun tvStyleOf(settings: Settings): Map<String, Any?> = TvStyle.map(StyleInput(
-    autoSize = settings.tvAutoSize, background = settings.effectiveTvBackground,
-    backgroundShape = settings.tvBackgroundShape, bottomPercent = settings.tvBottomPercent,
-    displayMode = settings.tvDisplayMode, font = settings.subtitleFont, fontSize = settings.tvFontPx,
-    placement = settings.tvPlacement, stackPrevious = settings.stackPrevious, textColor = settings.textColor,
-    watermark = settings.tvWatermark,
-))
+/** Ayarlardaki görünümün TV'ye giden `style` iletisi (tv.md 1.5), Mac ile aynı 13 alan ([TvStyle.mac]). */
+fun tvStyleOf(settings: Settings): Map<String, Any?> = TvStyle.mac(
+    autoSize = settings.tvAutoSize, background = settings.tvBackground, displayMode = settings.tvDisplayMode,
+    fontSize = settings.tvFontPx, stackPrevious = settings.stackPrevious, textColor = settings.textColor,
+)
 
 /**
  * Deneme altyazısı (servis.md 3.8): 8 sn'lik örnek altyazı. Çeviri sürüyorsa oturum gönderir (hedef TV ya da telefon).
@@ -52,7 +48,7 @@ object TestSubtitles {
         SessionControl.handler?.let { h -> h.testSubtitle(text); post(onDone, true); return }
         // Örnek oturum (demo): altyazı telefondaki satıra yazılır.
         if (LiveStatus.state.value.let { it.running && it.demo }) { showOnPhone(text); post(onDone, true); return }
-        if (Nino.settings.target != SubtitleTarget.TV) { post(onDone, false); return }
+        if (!Nino.settings.target.showsOnTv) { post(onDone, false); return }
         val app = context.applicationContext
         synchronized(lock) {
             pendingText = text

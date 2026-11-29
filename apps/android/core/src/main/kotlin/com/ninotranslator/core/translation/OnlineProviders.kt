@@ -174,9 +174,9 @@ class AiEngine(
             }
             user.append('\n')
         }
-        user.append("Render the following ").append(r.sentences.size).append(" subtitle sentence(s) in ").append(languageName(r.target))
-            .append(". Your whole answer must be a JSON array of exactly ").append(r.sentences.size)
-            .append(" string(s), kept in the input order, with nothing else around it.\n")
+        user.append("Translate these ").append(r.sentences.size).append(" subtitle sentence(s) into ").append(languageName(r.target))
+            .append(". Reply with only a JSON array containing exactly ").append(r.sentences.size)
+            .append(" string(s), in the same order.\n")
         user.append(Json.write(r.sentences))
         return Prompt(systemInstruction(r.target), user.toString(), maxTokens)
     }
@@ -304,14 +304,16 @@ class AiEngine(
 
         /** Dile göre üç türlü sistem yönergesi. */
         fun systemInstruction(t: TargetLanguage): String = when (t) {
-            TargetLanguage.TR -> "Act as a subtitle translator: turn English game dialogue into everyday spoken Turkish. Speak to the player " +
+            TargetLanguage.TR -> "You translate English video game subtitles into natural, spoken Turkish. Address the listener informally " +
                 "with \"sen\", never \"siz\". Keep names, places and speaker labels (such as \"KRATOS:\") exactly as written. " +
-                "Keep line breaks. Output only the translation."
-            TargetLanguage.AR -> "Act as a subtitle translator: turn English game dialogue into Modern Standard Arabic, brief and natural. " +
+                "Keep line breaks. Keep placeholders such as ⟦T1⟧ (controller button icons) exactly as written, once, where the button belongs. " + "Output only the translation."
+            TargetLanguage.AR -> "You translate English video game subtitles into Modern Standard Arabic. Keep it short and natural. " +
                 "Write names in Latin letters as written. Use Arabic punctuation and Western digits. Keep controller button symbols " +
-                "unchanged. Keep speaker labels and line breaks. Output only the translation."
-            else -> "Act as a subtitle translator: turn English game dialogue into everyday spoken ${languageName(t)}, kept brief. " +
-                "Write names as written. Keep controller button symbols, speaker labels and line breaks unchanged. Output only the translation."
+                "unchanged. Keep speaker labels and line breaks. " +
+                "Keep placeholders such as ⟦T1⟧ (controller button icons) exactly as written, once, where the button belongs. " + "Output only the translation."
+            else -> "You translate English video game subtitles into natural, spoken ${languageName(t)}. Keep it short. " +
+                "Write names as written. Keep controller button symbols, speaker labels and line breaks unchanged. " +
+                "Keep placeholders such as ⟦T1⟧ (controller button icons) exactly as written, once, where the button belongs. " + "Output only the translation."
         }
 
         private val LEAKED = Regex("<\\|[^|>]{1,40}\\|>|<end_of_turn>|<start_of_turn>(?:model|user)?|</?s>")

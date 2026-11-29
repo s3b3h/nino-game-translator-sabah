@@ -123,6 +123,17 @@ public struct AskNinoSheet: View {
                     ForEach(Array(chat.messages.enumerated()), id: \.element.id) { index, message in
                         messageView(message, isLastUser: index == chat.messages.lastIndex { $0.role == .user })
                     }
+                    let options = chat.visibleOptions
+                    if !options.isEmpty {
+                        // Teşhis sorusunun seçenekleri: etiket birebir gönderilir. Akış düzeni RTL'de aynalanır.
+                        FlowLayout(spacing: NinoSpacing.s) {
+                            ForEach(Array(options.enumerated()), id: \.offset) { _, option in
+                                SuggestionChip(text: option) { chat.choose(option: option, using: ask) }
+                            }
+                        }
+                        .padding(.leading, 34)
+                        .transition(.opacity)
+                    }
                     if chat.waiting {
                         BotBubble(typing: true)
                     }

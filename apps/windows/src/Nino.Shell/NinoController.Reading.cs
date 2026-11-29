@@ -147,6 +147,8 @@ public sealed partial class NinoController
                 else if (overlay.Installed) Post(() => { RemoveCorners(); _overlay?.Remove(); });
             }
 
+            // Ayarlar › Çeviri › "Altyazı çevirisi" kapalı: altyazı okunmaz (telefon, harita ve görevler yukarıda sürer).
+            if (!_settings.TranslateSubtitles) return;
             var entry = _gate.TryEnter(arrived);
             if (entry.Outcome == GateOutcome.Busy) return;
             if (entry.Outcome == GateOutcome.Stuck)
@@ -518,7 +520,7 @@ public sealed partial class NinoController
         get
         {
             var pool = _services.Pool;
-            if (pool is null) return false;
+            if (pool is null || !_settings.TranslateGameScreen) return false;
             return Nino.Core.Phone.PhoneGame.IsPhoneGame(_paused, TargetLanguages.Code(_settings.SourceLanguage),
                 pool.IsPoolFirst(PoolFirstGame), _game.Source,
                 Nino.Core.Phone.PhoneGame.PoolFirstAllows(pool.PoolFirst, _settings.TargetLanguage));

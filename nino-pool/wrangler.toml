@@ -15,25 +15,24 @@ migrations_dir = "migrations"
 binding = "AI"
 
 [vars]
+# Defter (download_ledger) tutulmadan önce silinen GitHub sürümlerinin indirmeleri (v4.5.1/v4.5.2 ve öncesi, 24 Kasım 2026).
+DOWNLOADS_BEFORE = "8000"
 # Günde kabul edilen en çok satır (18 Kasım 2026'dan beri Workers Paid: ayda 50 milyon yazma dahil).
 # Aşılınca sunucu 429 ile ertesi güne kadar beklemesini söyler; satırlar cihazlarda kuyrukta bekler, kaybolmaz.
 DAILY_LINE_BUDGET = "300000"
 # Bir kurulumun saatte gönderebileceği en çok parça.
 INSTALL_HOURLY_BATCHES = "60"
-# Nino yardımcısı (23 Kasım 2026, kullanıcı kararı: Gemini'ye sorulmaz, hep dolu oluyordu). Sıra: hazır cevap kütüphanesi
-# (assistant/hazir-cevaplar.json, model yok) → OpenRouter (OPENROUTER_API_KEY sırrı, çeviriyle aynı anahtar) → benzer hazır
-# cevap ya da kullanıcının dilinde "şu an yoğunum" cevabı. OpenRouter'ın gerçek maliyeti (cevaptaki usage.cost) sayılır;
-# günde en çok ASSISTANT_DAILY_USD dolar (çevirinin FREE_PAID_DAILY_USD sınırından ayrı). Bilgi tabanı önbellek işaretli.
-# gemini-2.5-flash-lite (0,10 $/M girdi, 0,40 $/M çıktı, önbellekten okuma 0,01 $/M): resim görür; ~19 bin token'lık istek
-# önbelleksiz ~0,0023 $ (canlıda ölçüldü), önbellekle ~0,0005 $ → 2 $ ≈ 900–4.000 soru.
-ASSISTANT_PROVIDER = "openrouter"
-ASSISTANT_MODEL = "google/gemini-2.5-flash-lite"
+# Nino yardımcısı (23 Kasım 2026 gece, kullanıcı kararı: TAMAMEN ÜCRETSİZ, ücretli API yok). Sıra: hazır cevaplar ve teşhis
+# ağacı (model yok) → ücretsiz Gemini (GEMINI_API_KEY sırrı, faturalandırma kapalı) → ikinci ücretsiz Gemini modeli (ayrı günlük
+# hak) → "Bu konuyu geliştiriciye ilettim" cevabı + sohbet Sorun Bildir'e düşer. Gemini masraf bildirmez: istek başı 0,005 $
+# (ana) / 0,003 $ (yedek) sayılır; ASSISTANT_DAILY_USD ve ASSISTANT_FALLBACK_DAILY_USD Gemini'nin ücretsiz hakkını korur
+# (çeviri zinciri de Gemini kullanır). OpenRouter yardımcıda kullanılmaz.
+ASSISTANT_PROVIDER = "gemini"
+ASSISTANT_MODEL = "gemini-3.5-flash-lite"
 ASSISTANT_DAILY_USD = "2"
-# Seçili model meşgulse (429) OpenRouter aynı istekte bunlara geçer (resim görürler): deepseek-v4.1-flash 0,05/0,20 $/M,
-# gemini-3.1-flash-lite 0,25/1,50 $/M. Maliyet yine cevaptaki gerçek tutarla sayılır.
-ASSISTANT_MODEL_ALTERNATIVES = "deepseek/deepseek-v4.1-flash,google/gemini-3.1-flash-lite"
-# Yedek model kapalı ("0"); istenirse ASSISTANT_FALLBACK = "gemini" + ASSISTANT_FALLBACK_MODEL ile açılır.
-ASSISTANT_FALLBACK = "0"
+ASSISTANT_FALLBACK = "gemini"
+ASSISTANT_FALLBACK_MODEL = "gemini-3.1-flash-lite-preview"
+ASSISTANT_FALLBACK_DAILY_USD = "2"
 
 # Ücretsiz çeviri (src/free.js, 20 Kasım 2026'dan beri): Claude yerine ücretsiz servisler kalite sırasıyla denenir; hakkı dolan
 # 10 dk atlanır, hepsi doluysa uygulama cihazın ücretsiz çevirisini gösterir. Anahtarlar sır: GEMINI_API_KEY (faturalandırma kapalı).
@@ -41,16 +40,17 @@ TRANSLATE_ENGINE = "free"
 # "servis:model" sırası. Gemini ücretsiz plan (20 Kasım ölçümü): flash-lite modelleri dakikada 15 istek; 3.5-flash ve 3.6-flash günde yalnız 20 istek (zincirde yok). Hak doldu cevabındaki bekleme (retryDelay) kadar atlanır. Kıyas: Gemini 3.1-flash-lite ~1,5 sn ve en iyi Türkçe; 3.5-flash daha yavaş (~3 sn); 3.8-flash
 # çok yavaş. DeepL Free (DEEPL_API_KEY) ~0,5 sn, akıcı ama küfrü yumuşatır; ayda 1 milyon karakter. Groq (GROQ_API_KEY) yedek: gpt-oss-120b ~2 sn, qwen3.8-27b ~0,5 sn; Türkçeleri biraz zayıf. OpenRouter (OPENROUTER_API_KEY, kredisiz: günde 50 istek) ernie-5.5-flash ~4 sn iyi Türkçe, gemma-4 çoğu zaman meşgul. Her Gemini/Groq modelinin günlük hakkı ayrı (ek modeller ek hak). Workers AI m2m100 (kod hazır) zincirde değil: Türkçesi çok kötü ("weed" → "çürük"); eklenirse ücretli planda 10.000 nöron/gün üstü para yazdığı için WORKERS_AI_DAILY_NEURONS (8.000) dolunca o gün kullanılmaz. NVIDIA (NVIDIA_API_KEY) en son: ücretsiz katman yavaş (minimax ~6 sn), nadiren yetişir. Mistral'ın ücretsiz API'si yok.
 # Gemini'nin ücretsiz sınırı istek başına: canlı tek satırlara değil, yarım saatlik toplu çeviriye (istekte 50 satır) ayrıldı.
-FREE_CHAIN = "groq:openai/gpt-oss-120b,groq:qwen/qwen3.8-27b,groq:openai/gpt-oss-20b,deepl:free,openrouter:baidu/ernie-5.5-flash-preview:free,openrouter:google/gemma-4-31b-it:free,nvidia:minimaxai/minimax-m3.1-flash,openrouter:openai/gpt-oss-120b,openrouter:openai/gpt-oss-20b,openrouter:google/gemini-3.1-flash-lite"
+FREE_CHAIN = "groq:openai/gpt-oss-120b,groq:qwen/qwen3.8-27b,groq:openai/gpt-oss-20b,deepl:free,openrouter:baidu/ernie-5.5-flash-preview:free,openrouter:google/gemma-4-31b-it:free,nvidia:minimaxai/minimax-m3.1-flash"
 GEMINI_THINKING = "minimal"
 FREE_TIMEOUT_MS = "2800"
 # Aylık hakkı olan servise günlük satır sınırı: DeepL ayda 1 milyon karakter ≈ 18 bin satır → günde 600.
 FREE_DAILY_LINES = "deepl:free=600"
 # Ücretli servisler (OpenRouter kredisi, kullanıcı kararı 20 Kasım): hepsinin toplamı günde en çok 3 dolar.
-FREE_PAID_DAILY_USD = "3"
+# 23 Kasım gece, kullanıcı kesin kararı: ücretli API YOK. Yalnız ücretsiz servisler; çeviri yetişmezse uygulama cihazda çevirir.
+FREE_PAID_DAILY_USD = "0"
 # Toplu çeviri (src/batch.js, 50 satırlık partiler): önce Gemini, hakkı bitince Groq ve NVIDIA (günlük sınırı yok, yavaş ama
 # toplu işte bekleme sorun değil). 20 Kasım: Gemini günlük hakkı öğleden önce bitiyordu, bekleyen satırlar birikiyordu.
-BATCH_CHAIN = "gemini:gemini-3.1-flash-lite,gemini:gemini-3.5-flash-lite,gemini:gemini-3.1-flash-lite-preview,gemini:gemini-3-flash-preview,openrouter:openai/gpt-oss-120b,openrouter:deepseek/deepseek-v4-flash,openrouter:google/gemini-3.1-flash-lite"
+BATCH_CHAIN = "gemini:gemini-3.1-flash-lite,gemini:gemini-3.5-flash-lite,gemini:gemini-3.1-flash-lite-preview,gemini:gemini-3-flash-preview,nvidia:minimaxai/minimax-m3.1-flash"
 # Claude kapalı: anında çeviri, Opus gözden geçirmesi ve ekrandan oyun tanıma para harcamaz ("1" yapılırsa yeniden açılır).
 CLAUDE_ENABLED = "0"
 WORKERS_AI_DAILY_NEURONS = "8000"
@@ -72,6 +72,10 @@ TRANSLATE_DAILY_USD = "10"
 TRANSLATE_LANGS = "tr"
 # Gözden geçirmenin özeni (Opus 5.5): kıyasta "medium" "high" kadar iyi çıktı, daha ucuz. "0" REVIEW_BATCH: anında.
 REVIEW_EFFORT = "medium"
+# Claude kapalıyken tier 1 çevirilerin ücretsiz (yalnız Gemini ücretsiz modelleri) gözden geçirmesi; sonuç tier 3.
+# Korumalardan geçmeyen öneri yazılmaz. Kapatmak: "0" (src/freereview.js).
+FREE_REVIEW = "1"
+REVIEW_CHAIN = "gemini:gemini-3.1-flash-lite,gemini:gemini-3.5-flash-lite,gemini:gemini-3.1-flash-lite-preview,gemini:gemini-3-flash-preview"
 # Claude yalnız bu oyunlarda çevirir (oyun kimliği bu parçalardan birini içeriyorsa); "*" bütün oyunlar.
 TRANSLATE_GAMES = "grand-theft-auto-vi,gta-vi,gta-6,gta6,mafia"
 # Uygulama sunucunun çevirisini en çok bu kadar bekler (milisaniye), sonra kendi çevirisini gösterir.
@@ -90,6 +94,19 @@ PACK_ENABLED = "1"
 PACK_LANGS = "tr"
 PACK_MIN_INSTALLS = "2"
 PACK_MIN_LINES = "20"
+
+# Uygulama güncellemeleri (/v1/config › update, src/updates.js): min'in altındaki uygulama zorunlu güncelleme ekranı gösterir,
+# latest'ten eski olan güncelleme önerir. Yayın günü YALNIZ burası değişir. Boş bırakılan alan varsayılandır (canlı sürümler:
+# telefon/bilgisayar 4.0.6, TV 4.0.3; min = latest, kimse engellenmez). size: bayt. notes: {tr, ar, en}.
+UPDATE_JSON = """
+{
+  "ios": {"min": "4.0.6", "latest": "4.0.6", "url": "https://testflight.apple.com/join/1K3Q1KXp", "size": 0, "notes": {"tr": "", "ar": "", "en": ""}},
+  "android": {"min": "4.0.6", "latest": "4.5.5", "size": 71915285, "notes": {"tr": "Xbox'a bağlanırken ve çeviri başlarken kapanma düzeldi; altyazının iki kez çıkması düzeldi; ana ekranın altı yenilendi; 'Altyazının yeri' Ayarlar'da.", "ar": "تم إصلاح الإغلاق عند الاتصال بـ Xbox وبدء الترجمة؛ تم إصلاح ظهور الترجمة مرتين؛ تصميم جديد لأسفل الشاشة الرئيسية؛ «مكان الترجمة» في الإعدادات.", "en": "Fixed closing when connecting to Xbox or starting translation; fixed subtitles appearing twice; tidier home screen bottom; 'Subtitle position' is in Settings."}},
+  "mac": {"min": "4.0.6", "latest": "4.5.5", "size": 47131210, "notes": {"tr": "Altyazının ekranda iki kez çıkması düzeldi (köşe, ipucu ve bildirim kutuları altyazıyı tekrar çizmiyor).", "ar": "تم إصلاح ظهور الترجمة مرتين على الشاشة.", "en": "Fixed subtitles appearing twice (corner, hint and notification boxes no longer redraw the subtitle)."}},
+  "windows": {"min": "4.0.6", "latest": "4.5.4", "size": 104131386, "notes": {"tr": "Birkaç dakika sonra kapanma ve Gemini'ye ulaşılamıyor hatası düzeldi; köşe bildirimleri çevriliyor; capture card meşgulken takılmıyor.", "ar": "تم إصلاح الإغلاق بعد بضع دقائق وخطأ عدم الوصول إلى Gemini؛ تُترجم إشعارات الزوايا الآن.", "en": "Fixed closing after a few minutes and the Gemini unreachable error; corner notifications now translate; capture card no longer hangs when busy."}},
+  "tv": {"min": "4.0.3", "latest": "4.5.0"}
+}
+"""
 
 # Günde bir: eski parça kimliklerini (tekrar sayılmasın diye tutulur) temizler. 30 dakikada bir: yeni çevirileri gözden geçirir.
 [triggers]

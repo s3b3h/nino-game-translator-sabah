@@ -37,9 +37,24 @@ public final class PackGate: @unchecked Sendable {
 }
 
 extension LiveEngine {
-    /// Paket araması bu ayarlarda açık mı (paketler yalnız İngilizce → Türkçe).
+    /// Paket araması bu ayarlarda açık mı (paketler İngilizceden Türkçeye ve Arapçaya).
     static func packsEnabled(_ s: MacSettings) -> Bool {
-        s.gamePacks && s.sourceLanguage == "en" && s.targetLanguage == "tr"
+        s.gamePacks && s.sourceLanguage == "en" && packLanguage(s.targetLanguage) != nil
+    }
+
+    /// Sunucuda paketi olan çeviri dili (`tr`, `ar`); yoksa nil.
+    nonisolated static func packLanguage(_ target: String) -> String? {
+        ["tr", "ar"].contains(target) ? target : nil
+    }
+
+    /// Dilin paket klasörü: Türkçe eskisi gibi `packs/`, öbür diller `packs/<dil>/`.
+    nonisolated static func packsDirectory(_ folder: DataFolder, language: String) -> URL {
+        language == "tr" ? folder.packsFolder : folder.packsFolder.appendingPathComponent(language, isDirectory: true)
+    }
+
+    /// Dilin paket durum dosyası: Türkçe eskisi gibi `packs-remote.json`, öbürleri `packs-remote-<dil>.json`.
+    nonisolated static func packsStatusFile(_ folder: DataFolder, language: String) -> URL {
+        folder.support.appendingPathComponent(language == "tr" ? "packs-remote.json" : "packs-remote-\(language).json")
     }
 
     /// Oyunun nereden bilindiği (telefon-harita.md §1.1).

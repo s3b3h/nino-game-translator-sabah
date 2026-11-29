@@ -131,7 +131,7 @@ public enum HealthRules {
         return .good
     }
 
-    /// Çeviri sürerken PS5 koptu ve yeniden bağlanılamadı.
+    /// PS5 bağlantısı koptu ve geri gelmedi (çeviri sürerken).
     public static func ps5Down(_ m: HealthMetrics) -> Bool { m.translating && m.ps5DownSince != nil }
 
     public static func neverConnected(_ m: HealthMetrics) -> Bool { m.connections == 0 && m.connectAttempts >= 2 }

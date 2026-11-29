@@ -95,16 +95,35 @@ object SamsungCertificates {
     fun parsePemCertificates(text: String): List<ByteArray> = Regex("-----BEGIN CERTIFICATE-----([\\s\\S]*?)-----END CERTIFICATE-----")
         .findAll(text).mapNotNull { runCatching { Base64.getMimeDecoder().decode(it.groupValues[1].trim()) }.getOrNull() }.toList()
 
-    /** Yaprak + onu veren ara sertifika (ad kanonik karşılaştırılır, imza doğrulanır); bulunamazsa yalnız yaprak. */
-    fun chain(leaf: ByteArray, cas: List<ByteArray>): List<ByteArray> {
+    /**
+     * Yaprak + onu veren ara sertifika. Önce adı tutan ve yaprağın imzasını doğrulayan ara sertifika seçilir; doğrulama
+     * hiçbirinde tutmazsa (ya da hata verirse) adı tutan, kendini vermemiş ilk sertifika alınır (eski Android ve Mac
+     * böyle seçer). Yalnız yaprakla imza atılırsa TV zinciri kuramaz; bu yüzden yalnız yaprak, adı tutan hiç yoksa döner.
+     */
+    fun chain(leaf: ByteArray, cas: List<ByteArray>): List<ByteArray> = chainChoice(leaf, cas).first
+
+    /** [chain] ve seçimin nasıl yapıldığı ("imza", "ad" ya da "yok"), günlük için. */
+    fun chainChoice(leaf: ByteArray, cas: List<ByteArray>): Pair<List<ByteArray>, String> {
         val l = X509CertificateHolder(leaf)
-        val issuer = cas.firstOrNull { ca ->
-            runCatching {
-                val c = X509CertificateHolder(ca)
-                c.subject == l.issuer && l.isSignatureValid(BcRSAContentVerifierProviderBuilder(DefaultDigestAlgorithmIdentifierFinder()).build(c))
-            }.getOrDefault(false)
+        val named = cas.filter { ca ->
+            runCatching { X509CertificateHolder(ca).let { it.subject == l.issuer && it.subject != it.issuer } }.getOrDefault(false)
         }
-        return listOfNotNull(leaf, issuer)
+        val verified = named.firstOrNull { ca ->
+            runCatching { l.isSignatureValid(BcRSAContentVerifierProviderBuilder(DefaultDigestAlgorithmIdentifierFinder()).build(X509CertificateHolder(ca))) }
+                .getOrDefault(false)
+        }
+        return when {
+            verified != null -> listOf(leaf, verified) to "imza"
+            named.isNotEmpty() -> listOf(leaf, named.first()) to "ad"
+            else -> listOf(leaf) to "yok"
+        }
+    }
+
+    /** Günlük satırı: yaprağı veren, kaç sertifika, ara sertifika nasıl seçildi. Yaprağın konusu yazılmaz (dağıtıcıda e-posta var). */
+    fun describeChain(what: String, leaf: ByteArray, cas: List<ByteArray>): String {
+        val (c, how) = chainChoice(leaf, cas)
+        val l = runCatching { X509CertificateHolder(leaf) }.getOrNull()
+        return "$what zinciri: veren ${l?.issuer}; ${c.size} sertifika, ara sertifika: $how"
     }
 
     // --- Saklanan profil (`no_backup/samsung/<DUID>/`) ---

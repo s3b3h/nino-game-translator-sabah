@@ -56,7 +56,7 @@ public final class NinoAppDelegate: NSObject, NSApplicationDelegate {
         }
         if let open = openWindowAction {
             open(id: NinoWindowID.main)
-        } else if let item = NSApp.windowsMenu?.items.first(where: { $0.title == "Nino" }), let action = item.action {
+        } else if let item = NSApp.windowsMenu?.items.first(where: { $0.title == AdminModeRules.appName }), let action = item.action {
             // Yedek: SwiftUI'nin Pencere menüsüne koyduğu "Nino" öğesi.
             NSApp.sendAction(action, to: item.target, from: item)
         }

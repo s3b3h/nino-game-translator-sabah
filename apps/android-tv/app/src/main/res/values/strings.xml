@@ -19,4 +19,9 @@
     <string name="chooser_play_build">The Google Play version cannot draw over other screens. The version that Nino on your computer installs can.</string>
     <string name="chooser_plugged">plugged in</string>
     <string name="chooser_close">Close</string>
+    <string name="old_app_title">Old Nino TV app is still installed</string>
+    <string name="old_app_text">The previous Nino TV app is still on this TV. It draws its own subtitles too, so lines can show up twice (one at the bottom, one at the top). Remove the old app?</string>
+    <string name="old_app_remove">Remove old app</string>
+    <string name="old_app_later">Later</string>
+    <string name="old_app_manual">Remove it from Settings › Apps: the old Nino TV app (not this one).</string>
 </resources>

@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Nino paneli: kaç kişi şu an oynuyor, kaç kurulum var, kaç indirme, kaç satır ve kelime çevrildi, ne harcandı.
 // Kurulum kimliği yalnız tuzlanmış özetiyle tutulur; IP ve kişisel veri yok.
-import { canonicalGame, mergeGameRows } from "./games.js";
 
 import { saltedDigest } from "./key.js";
 import { assistantStats } from "./assistant.js";
+import { mergeGames } from "./game-names.js";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const PLATFORMS = new Set(["mac", "windows", "linux", "android", "ios", "tv"]);
@@ -18,7 +18,7 @@ export async function touchInstall(db, env, raw, now, { platform = "", app = "",
   const install = await saltedDigest(raw.toLowerCase(), env.INSTALL_SALT ?? "");
   const plat = PLATFORMS.has(platform) ? platform : "";
   const version = typeof app === "string" ? app.slice(0, 40) : "";
-  const g = typeof game === "string" && GAME.test(game) ? canonicalGame(game) : "";
+  const g = typeof game === "string" && GAME.test(game) ? game.replace(/-{2,}/g, "-") : "";
   const l = typeof lang === "string" ? lang.toLowerCase().slice(0, 8) : "";
   await db.prepare(
     `INSERT INTO installs (install, platform, app, first_seen, last_seen, playing, game, lang) VALUES (?1, ?2, ?3, ?4, ?4, ?5, ?6, ?7)
@@ -167,18 +167,42 @@ async function playerHistory(db, now, playingNow) {
 }
 
 // GitHub indirme sayıları (sürüm dosyaları); sunucu örneği içinde 10 dakika tutulur.
+// Toplam hiç azalmaz: her dosyanın (GitHub dosya kimliği) gördüğümüz en büyük sayısı 'download_ledger' satırında
+// saklanır; sürüm silinse ya da dosya --clobber ile yeniden yüklense de eski sayı toplamda kalır. `before` (env
+// DOWNLOADS_BEFORE) bu defter tutulmaya başlamadan önce silinen sürümlerin indirmeleridir.
 let downloadsCache = { at: 0, value: null };
 
-async function githubDownloads(db, now, fetcher = fetch) {
+async function githubDownloads(db, now, fetcher = fetch, before = 0) {
   if (downloadsCache.value && now - downloadsCache.at < 600) return downloadsCache.value;
-  const fresh = await fetchGithubDownloads(fetcher);
-  if (fresh) {
+  const fetched = await fetchGithubDownloads(fetcher);
+  if (fetched) {
+    let ledger = {};
+    try {
+      const row = await db.prepare("SELECT value FROM stats_cache WHERE key = 'download_ledger'").first();
+      ledger = JSON.parse(row?.value ?? "{}") ?? {};
+    } catch { /* defter yok: yeni başlar */ }
+    for (const asset of fetched.assets) {
+      const old = ledger[asset.id];
+      if (!old || asset.n > old.n) ledger[asset.id] = { kind: asset.kind, n: asset.n };
+    }
+    const byFile = { mac: 0, windows: 0, android: 0, tv: 0 };
+    for (const { kind, n } of Object.values(ledger)) if (kind in byFile) byFile[kind] += Number(n) || 0;
+    const base = Math.max(0, Math.floor(Number(before) || 0));
+    let total = base + byFile.mac + byFile.windows + byFile.android + byFile.tv;
+    let previous = 0;
+    try {
+      const row = await db.prepare("SELECT value FROM stats_cache WHERE key = 'downloads'").first();
+      previous = Number(JSON.parse(row?.value ?? "null")?.total) || 0;
+    } catch { /* önceki yok */ }
+    total = Math.max(total, previous);
+    const fresh = { ...byFile, ...(base ? { before: base } : {}), total, latest: fetched.latest };
     downloadsCache = { at: now, value: fresh };
     // Son bilinen değer saklanır: GitHub isteği sınıra takılınca (sunucunun paylaşılan adresi yüzünden sık olur) ya da
     // sunucu yeni açılınca panel "alınamadı" demek yerine bunu gösterir.
     try {
-      await db.prepare("INSERT INTO stats_cache (key, value, at) VALUES ('downloads', ?1, ?2) ON CONFLICT (key) DO UPDATE SET value = ?1, at = ?2")
-        .bind(JSON.stringify(fresh), now).run();
+      const put = "INSERT INTO stats_cache (key, value, at) VALUES (?1, ?2, ?3) ON CONFLICT (key) DO UPDATE SET value = ?2, at = ?3";
+      await db.prepare(put).bind("download_ledger", JSON.stringify(ledger), now).run();
+      await db.prepare(put).bind("downloads", JSON.stringify(fresh), now).run();
     } catch { /* tablo yoksa yalnız bellekte kalır */ }
     return fresh;
   }
@@ -211,8 +235,8 @@ export async function storedDownloadTotal(db) {
 }
 
 /** Zamanlanmış iş: indirme sayısını GitHub'dan yeniler ve saklar (alınamazsa eski değer kalır). */
-export async function refreshDownloads(db, now, fetcher = fetch) {
-  return githubDownloads(db, now, fetcher);
+export async function refreshDownloads(db, now, fetcher = fetch, before = 0) {
+  return githubDownloads(db, now, fetcher, before);
 }
 
 async function fetchGithubDownloads(fetcher) {
@@ -222,20 +246,21 @@ async function fetchGithubDownloads(fetcher) {
     });
     if (!response.ok) return null;
     const releases = await response.json();
-    const byFile = { mac: 0, windows: 0, android: 0, tv: 0 };
+    const assets = [];
     let latest = null;
     for (const release of releases) {
       if (!latest && !release.draft && !release.prerelease) latest = release.tag_name;
       for (const asset of release.assets ?? []) {
         const name = String(asset.name ?? "");
         const n = Number(asset.download_count) || 0;
-        if (/mac\.zip$/i.test(name)) byFile.mac += n;
-        else if (/setup\.exe$/i.test(name)) byFile.windows += n;
-        else if (/telefon\.apk$|mobile.*\.apk$/i.test(name)) byFile.android += n;
-        else if (/tv\.apk$|androidtv.*\.apk$/i.test(name)) byFile.tv += n;
+        const kind = /mac\.zip$/i.test(name) ? "mac"
+          : /setup\.exe$/i.test(name) ? "windows"
+          : /telefon\.apk$|mobile.*\.apk$/i.test(name) ? "android"
+          : /tv\.apk$|androidtv.*\.apk$/i.test(name) ? "tv" : null;
+        if (kind) assets.push({ id: String(asset.id ?? `${release.tag_name}/${name}`), kind, n });
       }
     }
-    return { ...byFile, total: byFile.mac + byFile.windows + byFile.android + byFile.tv, latest };
+    return { assets, latest };
   } catch {
     return null;
   }
@@ -257,7 +282,6 @@ export async function collectStats(db, env, now, fetcher) {
   const [playing, byPlatformNow, games, active24, newToday, total, byPlatform, versions, userLangs] = await Promise.all([
     first("SELECT COUNT(*) AS n FROM installs WHERE playing > ?", now - PLAYING_WINDOW),
     all("SELECT platform, COUNT(*) AS n FROM installs WHERE playing > ? GROUP BY platform ORDER BY n DESC", now - PLAYING_WINDOW),
-    // Eski kayıtlarda aynı oyun farklı kimlikle durabilir (grand-theft-auto-vi / gta-6): asıl kimlikte toplanır.
     all("SELECT game, COUNT(*) AS n FROM installs WHERE playing > ? GROUP BY game ORDER BY n DESC LIMIT 40", now - PLAYING_WINDOW),
     first("SELECT COUNT(*) AS n FROM installs WHERE last_seen > ?", now - 86400),
     first("SELECT COUNT(*) AS n FROM installs WHERE first_seen >= ?", today),
@@ -291,7 +315,7 @@ export async function collectStats(db, env, now, fetcher) {
     players: {
       now: playing?.n ?? 0,
       byPlatform: byPlatformNow,
-      games: mergeGameRows(games).slice(0, 8),
+      games: mergeGames(games, ["n"], 8),
       active24h: active24?.n ?? 0,
       newToday: newToday?.n ?? 0,
       installs: total?.n ?? 0,
@@ -302,7 +326,7 @@ export async function collectStats(db, env, now, fetcher) {
       hourly: history.hourly,
       daily: history.daily,
     },
-    downloads: env.STATS_GITHUB === "0" ? null : await githubDownloads(db, now, fetcher),
+    downloads: env.STATS_GITHUB === "0" ? null : await githubDownloads(db, now, fetcher, env.DOWNLOADS_BEFORE),
     translations: {
       lines: tr?.n ?? 0,
       words: tr?.words ?? 0,

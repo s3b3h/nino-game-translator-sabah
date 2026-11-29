@@ -123,6 +123,7 @@ final class FlowTests: XCTestCase {
         XCTAssertEqual(AppModel.reason(fromQuit: "Stopped", host: "h"), .stopped)
         XCTAssertEqual(AppModel.reason(fromQuit: "Remote Play on Console is already in use", host: "h"), .inUse)
         XCTAssertEqual(AppModel.reason(fromQuit: "Ctrl failed to connect", host: "1.2.3.4"), .notFound("1.2.3.4"))
+        XCTAssertEqual(AppModel.reason(fromQuit: "Unknown Session Request Error", host: "1.2.3.4"), .notFound("1.2.3.4"))
         XCTAssertEqual(AppModel.reason(fromQuit: "The Console Registration using PSN has failed", host: "h"), .refused)
         XCTAssertTrue(AppModel.isPermanent(.refused))
         XCTAssertFalse(AppModel.isPermanent(.network))

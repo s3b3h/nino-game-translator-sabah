@@ -45,7 +45,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ninotranslator.mobile.R
-import com.ninotranslator.mobile.ui.theme.NinoColors
+import com.ninotranslator.mobile.ui.theme.ninoColors
 import com.ninotranslator.mobile.ui.theme.NinoDimens
 import com.ninotranslator.mobile.ui.theme.NinoType
 import com.ninotranslator.mobile.ui.theme.pressScale
@@ -71,10 +71,10 @@ fun NinoTile(
     var m = modifier.fillMaxWidth()
     if (onClick != null) m = m.pressScale(interaction)
     m = m.alpha(if (dimmed) 0.4f else 1f)
-        .shadow(14.dp, shape, ambientColor = NinoColors.PackDark.copy(alpha = 0.10f), spotColor = NinoColors.PackDark.copy(alpha = 0.10f))
+        .shadow(if (ninoColors.dark) 0.dp else 14.dp, shape, ambientColor = ninoColors.TileShadow, spotColor = ninoColors.TileShadow)
         .clip(shape)
-        .background(NinoColors.Surface)
-        .border(if (selected) 1.5.dp else 1.dp, if (selected) NinoColors.Accent else NinoColors.Border, shape)
+        .background(ninoColors.Surface)
+        .border(if (selected) 1.5.dp else 1.dp, if (selected) ninoColors.Accent else ninoColors.Border, shape)
     if (onClick != null) m = m.clickable(interaction, indication = null, role = Role.Button, onClick = onClick)
     Column(m.padding(contentPadding), verticalArrangement = Arrangement.spacedBy(spacing), content = content)
 }
@@ -82,13 +82,13 @@ fun NinoTile(
 /** Karo etiketi: 13 sp 500 ikincil. */
 @Composable
 fun TileLabel(text: String, modifier: Modifier = Modifier) {
-    Text(text, modifier, style = NinoType.Caption, color = NinoColors.InkSecondary)
+    Text(text, modifier, style = NinoType.Caption, color = ninoColors.InkSecondary)
 }
 
 /** Karo simgesi: 28 dp açık mavi daire içinde 16 dp simge (varsayılan vurgu yazısı rengi). */
 @Composable
-fun TileIcon(icon: ImageVector, modifier: Modifier = Modifier, tint: Color = NinoColors.AccentText) {
-    Box(modifier.size(28.dp).clip(CircleShape).background(NinoColors.AccentSoft), contentAlignment = Alignment.Center) {
+fun TileIcon(icon: ImageVector, modifier: Modifier = Modifier, tint: Color = ninoColors.AccentText) {
+    Box(modifier.size(28.dp).clip(CircleShape).background(ninoColors.AccentSoft), contentAlignment = Alignment.Center) {
         Icon(icon, null, Modifier.size(16.dp), tint = tint)
     }
 }
@@ -101,9 +101,9 @@ fun TileIcon(icon: ImageVector, modifier: Modifier = Modifier, tint: Color = Nin
 fun NoteTile(text: String, modifier: Modifier = Modifier, warning: Boolean = true) {
     NinoTile(modifier) {
         Row(horizontalArrangement = Arrangement.spacedBy(NinoDimens.InnerGap), verticalAlignment = Alignment.CenterVertically) {
-            if (warning) TileIcon(Icons.Filled.Warning, tint = NinoColors.Warning)
+            if (warning) TileIcon(Icons.Filled.Warning, tint = ninoColors.Warning)
             Text(text, Modifier.weight(1f), style = NinoType.Body,
-                color = if (warning) NinoColors.Warning else NinoColors.InkSecondary)
+                color = if (warning) ninoColors.Warning else ninoColors.InkSecondary)
         }
     }
 }
@@ -114,7 +114,7 @@ fun RowList(modifier: Modifier = Modifier, rows: List<@Composable () -> Unit>) {
     NinoTile(modifier, contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 4.dp),
         spacing = 0.dp) {
         rows.forEachIndexed { i, row ->
-            if (i > 0) HorizontalDivider(thickness = 1.dp, color = NinoColors.Border)
+            if (i > 0) HorizontalDivider(thickness = 1.dp, color = ninoColors.Border)
             row()
         }
     }
@@ -138,7 +138,7 @@ fun NinoRow(
         horizontalArrangement = Arrangement.spacedBy(NinoDimens.InnerGap)) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(title, style = NinoType.Headline)
-            if (value != null) Text(value, style = NinoType.Caption.copy(fontWeight = null), color = NinoColors.InkSecondary)
+            if (value != null) Text(value, style = NinoType.Caption.copy(fontWeight = null), color = ninoColors.InkSecondary)
         }
         trailing?.invoke(this)
     }
@@ -163,12 +163,12 @@ fun StatusTile(
     NinoTile(modifier, selected = selected, dimmed = dimmed, onClick = onClick) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(NinoDimens.InnerGap)) {
             if (icon != null) TileIcon(icon)
-            Text(name, Modifier.weight(1f), style = NinoType.Caption.copy(fontWeight = null), color = NinoColors.InkSecondary,
+            Text(name, Modifier.weight(1f), style = NinoType.Caption.copy(fontWeight = null), color = ninoColors.InkSecondary,
                 maxLines = 1, overflow = TextOverflow.Ellipsis)
             status?.invoke()
         }
         Text(value, style = NinoType.Title, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        if (note != null) Text(note, style = NinoType.Caption.copy(fontWeight = null), color = NinoColors.InkSecondary)
+        if (note != null) Text(note, style = NinoType.Caption.copy(fontWeight = null), color = ninoColors.InkSecondary)
     }
 }
 
@@ -176,7 +176,7 @@ fun StatusTile(
 @Composable
 fun SelectedMark(modifier: Modifier = Modifier) {
     val label = stringResource(R.string.selected)
-    Box(modifier.size(20.dp).clip(CircleShape).background(NinoColors.Accent).semantics { contentDescription = label },
+    Box(modifier.size(20.dp).clip(CircleShape).background(ninoColors.Accent).semantics { contentDescription = label },
         contentAlignment = Alignment.Center) {
         Icon(Icons.Filled.Check, null, Modifier.size(14.dp), tint = Color.White)
     }
@@ -187,9 +187,9 @@ fun SelectedMark(modifier: Modifier = Modifier) {
 fun LabeledDivider(text: String, modifier: Modifier = Modifier) {
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        HorizontalDivider(Modifier.weight(1f), thickness = 1.dp, color = NinoColors.BorderStrong)
-        Text(text, fontSize = 13.sp, color = NinoColors.InkSecondary)
-        HorizontalDivider(Modifier.weight(1f), thickness = 1.dp, color = NinoColors.BorderStrong)
+        HorizontalDivider(Modifier.weight(1f), thickness = 1.dp, color = ninoColors.BorderStrong)
+        Text(text, fontSize = 13.sp, color = ninoColors.InkSecondary)
+        HorizontalDivider(Modifier.weight(1f), thickness = 1.dp, color = ninoColors.BorderStrong)
     }
 }
 

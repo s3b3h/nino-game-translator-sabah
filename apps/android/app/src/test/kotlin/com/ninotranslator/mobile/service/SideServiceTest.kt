@@ -111,18 +111,24 @@ class SideServiceTest {
         assertTrue(r.tick(400_000).isEmpty())
         r.onDrop(null, 500_000); r.onStreaming()
         assertTrue(r.tick(900_000).isEmpty())
-        // TV: altyazı TV'ye giderken 20 sn sıfırda kalırsa.
-        r.onTvCount(1, true, 0); r.onTvCount(0, true, 1_000)
-        assertTrue(r.tick(20_999).isEmpty())
-        assertEquals(listOf(IssueRules.Out.Issue(HealthIssueKind.TV_DROPPED), IssueRules.Out.TvDropped), r.tick(21_000))
-        r.onTvCount(1, true, 30_000); r.onTvCount(0, true, 31_000); r.onTvCount(1, true, 33_000)
-        assertTrue(r.tick(60_000).isEmpty())
-        r.onTvCount(0, false, 70_000); assertTrue(r.tick(100_000).isEmpty())
+        // TV: altyazı TV'ye giderken 60 sn sıfırda kalırsa.
+        val b = 2_000_000L
+        r.onTvCount(1, true, b); r.onTvCount(0, true, b + 1_000)
+        assertTrue(r.tick(b + 60_999).isEmpty())
+        assertEquals(listOf(IssueRules.Out.Issue(HealthIssueKind.TV_DROPPED), IssueRules.Out.TvDropped), r.tick(b + 61_000))
+        r.onTvCount(1, true, b + 70_000); r.onTvCount(0, true, b + 71_000); r.onTvCount(1, true, b + 73_000)
+        assertTrue(r.tick(b + 200_000).isEmpty())
+        r.onTvCount(0, false, b + 210_000); assertTrue(r.tick(b + 300_000).isEmpty())
         // Ağ: ardışık çevrimdışılar bir kez.
         assertEquals(1, r.onNetwork(NetKind.OFFLINE).size)
         assertTrue(r.onNetwork(NetKind.OFFLINE).isEmpty())
         r.onNetwork(NetKind.WIFI); assertEquals(1, r.onNetwork(NetKind.OFFLINE).size)
         assertEquals(6, r.issues)
+        // Oturum sonu: TV kapanır, yarım dakika içinde PS5 de koparsa TV sorunu sayılmaz.
+        val e = IssueRules(ps5Rules = true)
+        e.onTvCount(1, true, 0); e.onTvCount(0, true, 1_000); e.onDrop("OTHER", 30_000); e.onStreaming()
+        assertTrue(e.tick(61_000).isEmpty())
+        assertEquals(1, e.issues)
         // Yakalama kartında PS5 kuralları yok.
         assertTrue(IssueRules(ps5Rules = false).onDrop("NETWORK", 0).isEmpty())
     }
@@ -134,7 +140,7 @@ class SideServiceTest {
         val input = HealthInput(measured = true, everStreamed = true, network = NetKind.WIFI, medianTranslateMs = 4_000)
         val findings = Findings.section(input, 11 * day, issues)
         val text = AutoReport.text(findings)
-        assertTrue(text.startsWith("[Otomatik] Bu bildirimi Nino kendisi gönderdi, kullanıcı metni yok.\n\n— Nino'nun tespitleri —"))
+        assertTrue(text.startsWith("[Otomatik] Nino bir sorun fark etti; kullanıcı bir şey yazmadı.\n\n— Nino'nun tespitleri —"))
         assertTrue(text, text.contains("Muhtemel sebep: Çeviri yavaş"))
         assertEquals(12, text.lines().count { it.startsWith("• ") })
         assertTrue(text.contains("ağ wifi"))
@@ -183,6 +189,19 @@ class SideServiceTest {
             FoundTv("Eski", "10.0.0.8", TvBrand.ANDROID_TV, hasNino = true),
         )
         assertEquals(listOf("10.0.0.5"), TvAutoConnect.pick(found, setOf("10.0.0.8")).map { it.address })
+    }
+
+    @Test fun legacyTvWithoutNativeLinkIsUpgradeCandidate() {
+        fun d(key: String, address: String, kind: com.ninotranslator.core.link.DisplayKind) =
+            com.ninotranslator.core.link.ConnectedDisplay(key, key, address, kind)
+        val list = listOf(
+            d("legacy:10.0.0.9:5000", "10.0.0.9", com.ninotranslator.core.link.DisplayKind.LEGACY),
+            d("legacy:10.0.0.9:5001", "10.0.0.9", com.ninotranslator.core.link.DisplayKind.LEGACY),
+            d("legacy:10.0.0.4:5002", "10.0.0.4", com.ninotranslator.core.link.DisplayKind.LEGACY),
+            d("10.0.0.4", "10.0.0.4", com.ninotranslator.core.link.DisplayKind.ANDROID_TV),
+            d("web", "10.0.0.6", com.ninotranslator.core.link.DisplayKind.WEB_TV),
+        )
+        assertEquals(listOf("10.0.0.9"), TvAutoConnect.upgradeCandidates(list))
     }
 
     // --- TV'deki screen kanalı ---

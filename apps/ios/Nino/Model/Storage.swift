@@ -35,6 +35,10 @@ enum Keys {
     static let lastGames = "lastGames"
     static let tvAppInstalled = "tvAppInstalled"
     static let downloadTotal = "ninoDownloadTotal"
+    static let updateTestMode = "updateTestMode"
+    /// Oyun odasının adı soruldu mu (bir kez; ilk kurulumda ya da tabelalı sürüme güncelledikten sonra).
+    static let roomNameAsked = "roomNameAsked"
+    static let outputBothMigrated = "outputBothMigrated"
 }
 
 /// Değerleri JSON olarak saklayan güvenli depo.

@@ -46,6 +46,13 @@ object Routes {
         SetupStep.HOME -> HOME
     }
 
+    /** Kurulum akışının ekranları (Mac kurulumu gibi koyu). */
+    val SETUP_DARK = setOf(WELCOME, CONSOLE_TYPE, MICROSOFT_SIGN_IN, XBOX_PICK, PSN_SIGN_IN, PS5_PAIR, TARGET, VIDEO_SOURCE,
+        "tv_install", TV_INSTALL)
+
+    /** Koyu (Mac görünümü) ekranlar: Ayarlar ve oradan açılan sayfalar, kurulum akışı. */
+    val DARK = setOf(SETTINGS, HEALTH, REPORT, ASK_NINO) + SETUP_DARK
+
     /** Yüzen robot düğmesinin göründüğü ekranlar (ekranlar-1 §5.1). */
     val WITH_ROBOT = setOf(HOME, WELCOME, CONSOLE_TYPE, PSN_SIGN_IN, PS5_PAIR, TARGET, MICROSOFT_SIGN_IN, XBOX_PICK,
         "tv_install", TV_INSTALL, VIDEO_SOURCE)
@@ -115,6 +122,9 @@ class NinoNavigator(val nav: NavHostController) {
             }
         }
     }
+
+    /** Ayarlar › Sıfırla sonrası: kurulumun sıradaki adımı tek ekran olarak açılır (geri yığını boşalır). */
+    fun restartSetup() = resetTo(Routes.of(SetupFlow.next(settings, secrets)))
 
     /** Eşleme akışı (§3.4). */
     fun openPairing() {

@@ -34,9 +34,45 @@ internal sealed class TranslationSection(SettingsWindow host) : SettingsSection(
 
     public override SettingsPage Page => SettingsPage.Translation;
 
+    /// <summary>
+    /// Neyin çevrileceği: "Tümünü çevir" ikisini birden açar/kapatır; biri kapalıysa o da kapalı görünür. Yalnız altyazı
+    /// ya da yalnız oyun telefonu/haritası isteyen diğerini kapatır (29 Kasım: telefon/görev çevirisini kapatma seçeneği).
+    /// </summary>
+    StackPanel WhatToTranslate()
+    {
+        var body = new StackPanel();
+        var all = Ui.Toggle(L.Get("settings.translate.all"));
+        var subs = Ui.Toggle(L.Get("settings.translate.subtitles"));
+        var game = Ui.Toggle(L.Get("settings.translate.gameScreen"));
+        var syncing = false;
+        void Sync()
+        {
+            syncing = true;
+            subs.IsChecked = C.Settings.TranslateSubtitles;
+            game.IsChecked = C.Settings.TranslateGameScreen;
+            all.IsChecked = C.Settings.TranslateSubtitles && C.Settings.TranslateGameScreen;
+            syncing = false;
+        }
+        void Set(Action<AppSettings> change) { if (syncing) return; Write(change); Sync(); }
+        all.Checked += (_, _) => Set(s => { s.TranslateSubtitles = true; s.TranslateGameScreen = true; });
+        all.Unchecked += (_, _) => Set(s => { s.TranslateSubtitles = false; s.TranslateGameScreen = false; });
+        subs.Checked += (_, _) => Set(s => s.TranslateSubtitles = true);
+        subs.Unchecked += (_, _) => Set(s => s.TranslateSubtitles = false);
+        game.Checked += (_, _) => Set(s => s.TranslateGameScreen = true);
+        game.Unchecked += (_, _) => Set(s => s.TranslateGameScreen = false);
+        Sync();
+        body.Children.Add(all);
+        body.Children.Add(new Separator { Margin = new(0, 8, 0, 8) });
+        body.Children.Add(subs);
+        body.Children.Add(game.At(0, 6, 0, 0));
+        body.Children.Add(Ui.Hint(L.Get("settings.translate.gameScreen.detail")).At(0, 4, 0, 0));
+        return body;
+    }
+
     protected override void Build()
     {
         AddHeader();
+        AddCard(Ui.Card(null, WhatToTranslate()));
         AddCard(new Card { Content = _library });
         RenderLibrary();
         AddCard(Ui.Card(null, LanguageRows()));

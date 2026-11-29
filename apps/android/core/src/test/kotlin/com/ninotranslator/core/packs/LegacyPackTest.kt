@@ -76,8 +76,8 @@ class LegacyPackTest {
         assertNotNull(lib.find(lines[1], manualGame = "harbor-lights"))
         assertNull(lib.find(lines[1], manualGame = "Bilinmeyen Oyun"))
         // Aynı satır iki pakette: elle seçilen oyunun çevirisi gelir.
-        assertEquals("Alçal, ses çıkarma.", lib.find("Stay low, keep quiet.", manualGame = "Garden of Ash")?.text)
-        assertEquals("Eğil ve sessiz ol.", lib.find("Stay low, keep quiet.", manualGame = "Harbor Lights")?.text)
+        assertEquals("Eğil, görünme.", lib.find("Keep your head down.", manualGame = "Garden of Ash")?.text)
+        assertEquals("Başını eğik tut.", lib.find("Keep your head down.", manualGame = "Harbor Lights")?.text)
     }
 
     @Test fun emptyLibrary() {

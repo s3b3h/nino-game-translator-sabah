@@ -8,12 +8,10 @@ import PackageDescription
 // Mac uygulamasının bütün mantığı ve ekranları. Xcode hedefi (apps/mac/App) yalnız
 // bu paketi açar; böylece her şey `swift test` ile uygulama açılmadan sınanır.
 //
-// NinoCore deponun core/ klasöründedir. Yeri NINOCORE_DIR ile değiştirilebilir; core/ yoksa
-// ~/Desktop/NinoCore (çekirdeğin ayrı geliştirme deposu) kullanılır.
+// NinoCore yerel bir depodadır. Yeri NINOCORE_DIR ile değiştirilebilir;
+// verilmezse ~/Desktop/NinoCore kullanılır.
 let coreDirectory: String = {
     if let custom = ProcessInfo.processInfo.environment["NINOCORE_DIR"], !custom.isEmpty { return custom }
-    let inRepo = Context.packageDirectory + "/../../../core"
-    if FileManager.default.fileExists(atPath: inRepo + "/Package.swift") { return inRepo }
     return NSHomeDirectory() + "/Desktop/NinoCore"
 }()
 

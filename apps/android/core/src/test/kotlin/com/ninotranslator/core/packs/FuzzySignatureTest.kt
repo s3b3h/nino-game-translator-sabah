@@ -44,9 +44,9 @@ class FuzzySignatureTest {
         val cases = listOf(
             Triple("RIVA: Pass me the rope.", "RIVA: ", "Pass me the rope."),
             Triple("-MARCO: Over here.", "-MARCO: ", "Over here."),
-            Triple("CAPTAIN HALE Stay low, keep quiet.", "CAPTAIN HALE ", "Stay low, keep quiet."),
+            Triple("CAPTAIN HALE Keep your head down.", "CAPTAIN HALE ", "Keep your head down."),
             Triple("Note: this is fine", null, null),
-            Triple("Stay low, keep quiet.", null, null),
+            Triple("Keep your head down.", null, null),
             Triple("OK", null, null),
         )
         for ((input, label, body) in cases) {
@@ -68,12 +68,12 @@ class FuzzySignatureTest {
 
     @Test fun damagedReadings() {
         // OCR izi: ASCII dışı (tipografik hariç), sözcük içi işaret, harf-rakam yan yana, tek harf, 14'ten uzun sözcük.
-        assertFalse(FuzzySignature.isDamaged("Stay low, keep quiet, I said."))
+        assertFalse(FuzzySignature.isDamaged("Keep your head down, I said."))
         assertFalse(FuzzySignature.isDamaged("Don’t move — I mean it…"))
-        assertTrue(FuzzySignature.isDamaged("Stay löw, keep quiet."))
-        assertTrue(FuzzySignature.isDamaged("Stay lo|w, keep quiet."))
+        assertTrue(FuzzySignature.isDamaged("Keep yöur head down."))
+        assertTrue(FuzzySignature.isDamaged("Keep yo|ur head down."))
         assertTrue(FuzzySignature.isDamaged("Wh0 left it?"))
-        assertTrue(FuzzySignature.isDamaged("Stay u low, keep quiet."))
-        assertTrue(FuzzySignature.isDamaged("Staylowkeepquietnow please."))
+        assertTrue(FuzzySignature.isDamaged("Keep u head down."))
+        assertTrue(FuzzySignature.isDamaged("Keepyourheaddownnow please."))
     }
 }

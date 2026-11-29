@@ -50,10 +50,16 @@ export async function batchTranslate(db, env, now, { ask = askFree, lang = "tr",
   ).bind(lang, ...games.args).all();
 
   // Çöp ve yol tarifi: Gemini'ye gitmez; boş çeviriyle işaretlenir ki her turda yeniden seçilmesin.
+  // Süzgecin "anlamsız"/"büyük harf" dediği satırların çoğu ekran okumasının bozduğu gerçek replik ya da arayüz yazısıdır:
+  // bunlar OCR kipinde modele gider; model çöp derse ("") boş çeviriyle işaretlenir.
   const todo = [];
+  const ocr = [];
   const junk = [];
   for (const r of results) {
-    if (junkReason(r.text) || navTranslation(r.text, lang)) junk.push(r);
+    const reason = junkReason(r.text);
+    if (navTranslation(r.text, lang)) junk.push(r);
+    else if (reason === "anlamsız" || reason === "büyük harf") ocr.push(r);
+    else if (reason) junk.push(r);
     else todo.push(r);
   }
   if (junk.length > 0) await write(db, lang, now, junk.map((r) => ({ k: r.key, g: r.game, s: r.text, t: "", r: 0 })));
@@ -62,11 +68,14 @@ export async function batchTranslate(db, env, now, { ask = askFree, lang = "tr",
   let chunks = 0;
   let failed = 0;
   let stopped;
-  for (let i = 0; i < todo.length; i += BATCH_LIMITS.size) {
+  let garbage = 0;
+  const parts = [];
+  for (let i = 0; i < todo.length; i += BATCH_LIMITS.size) parts.push({ rows: todo.slice(i, i + BATCH_LIMITS.size), ocr: false });
+  for (let i = 0; i < ocr.length; i += BATCH_LIMITS.size) parts.push({ rows: ocr.slice(i, i + BATCH_LIMITS.size), ocr: true });
+  for (const { rows: part, ocr: isOcr } of parts) {
     if (clock() - started > BATCH_LIMITS.maxMs) { stopped = "time"; break; }
-    const part = todo.slice(i, i + BATCH_LIMITS.size);
     const answer = await ask(env, lang, part.map((r) => r.text), [], {
-      db, now: Math.floor(clock() / 1000), chain, timeout: BATCH_LIMITS.timeoutMs, partial: true,
+      db, now: Math.floor(clock() / 1000), chain, timeout: BATCH_LIMITS.timeoutMs, partial: true, ...(isOcr ? { ocr: true } : {}),
     });
     chunks++;
     if (!answer.texts) {
@@ -75,12 +84,19 @@ export async function batchTranslate(db, env, now, { ask = askFree, lang = "tr",
       if (failed >= 2) { stopped = "quota"; break; }
       continue;
     }
-    const rows = part.map((r, j) => (answer.texts[j] ? { k: r.key, g: r.game, s: r.text, t: answer.texts[j].replace(/\s+/g, " ").trim(), r: 1 } : null))
-      .filter(Boolean);
+    const rows = part.map((r, j) => {
+      const t = answer.texts[j];
+      if (typeof t !== "string") return null;
+      const text = t.replace(/\s+/g, " ").trim();
+      // OCR kipinde boş cevap: model çöp dedi; boş çeviriyle (tier 0) işaretlenir.
+      if (!text) return isOcr ? { k: r.key, g: r.game, s: r.text, t: "", r: 0 } : null;
+      return { k: r.key, g: r.game, s: r.text, t: text, r: 1 };
+    }).filter(Boolean);
     await write(db, lang, now, rows);
-    translated += rows.length;
+    translated += rows.filter((r) => r.t).length;
+    garbage += rows.filter((r) => !r.t).length;
   }
-  return { translated, junk: junk.length, chunks, failed, ...(stopped ? { stopped } : {}) };
+  return { translated, junk: junk.length + garbage, chunks, failed, ...(stopped ? { stopped } : {}) };
 }
 
 async function write(db, lang, now, rows) {

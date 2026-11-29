@@ -82,6 +82,7 @@ final class EnterKeyAndStyleTests: XCTestCase {
                 state.connectedDisplays = 1
             }
             let ui = HomeUIState(skipIntro: true)
+            ui.plugHintHover(true) // balon normalde soluk; yerini görmek için fare üstünde
             try renderer.render(MainWindowView(state: state, ui: ui), size: size, scheme: .dark, locale: language,
                                 name: "home-plug-hint-\(language)-\(console.rawValue)-\(on ? "on" : "off")-\(sizeName)")
         }
@@ -170,8 +171,10 @@ final class EnterKeyAndStyleTests: XCTestCase {
             wsReader.cancel()
             ws.cancel(with: .normalClosure, reason: nil)
         }
-        for _ in 0..<150 where links.connectedCount < 2 { try await Task.sleep(for: .milliseconds(20)) }
-        XCTAssertEqual(links.connectedCount, 2, "eski SSE (8787) ve gelen WebSocket (47800) istemcileri bağlandı")
+        // Yerel (127.0.0.1) 47800 istemcisi TV sayılmaz (Mac'in kendi TV sayfası gibi); sayımda yalnız 8787 görünür.
+        for _ in 0..<150 where links.connectedCount < 1 { try await Task.sleep(for: .milliseconds(20)) }
+        XCTAssertEqual(links.connectedCount, 1, "eski SSE (8787) bağlandı; yerel WebSocket TV sayılmaz")
+        try await Task.sleep(for: .milliseconds(300))
         XCTAssertEqual(state.translation, .off)
 
         state.settings.style.autoSize = true

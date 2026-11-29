@@ -7,6 +7,7 @@ import com.ninotranslator.core.link.ShowPayload
 import com.ninotranslator.core.reading.live.AreaLines
 import com.ninotranslator.core.reading.live.ExtraAreaTracker
 import com.ninotranslator.core.reading.live.FrameTrace
+import com.ninotranslator.core.reading.live.GameElement
 import com.ninotranslator.core.reading.live.LiveBox
 import com.ninotranslator.core.reading.live.LiveClock
 import com.ninotranslator.core.reading.live.LiveLine
@@ -65,6 +66,8 @@ class ScreenChannel(
     @Synchronized fun manual(items: List<Map<String, Any?>>, durationMs: Long) {
         manualActive = true
         refresh.pause()
+        // TV'deki liste elle sonuçlarla değişti; telefon onları kendi yerinde gösterir.
+        ScreenMirror.book.screenClear()
         scope.launch { runCatching { tv().screen(items, durationMs.toInt(), overlay = false) } }
     }
 
@@ -81,15 +84,22 @@ class ScreenChannel(
     private fun run(a: ScreenRefresh.Action) {
         when (a) {
             ScreenRefresh.Action.None -> Unit
-            ScreenRefresh.Action.Clear -> { scope.launch { runCatching { tv().screenClear() } }; refresher?.cancel(); refresher = null }
+            ScreenRefresh.Action.Clear -> {
+                ScreenMirror.book.screenClear()
+                scope.launch { runCatching { tv().screenClear() } }; refresher?.cancel(); refresher = null
+            }
             is ScreenRefresh.Action.Send -> {
-                scope.launch { runCatching { tv().screen(a.items, a.durationMs, overlay = true) } }
+                // Telefon tam ekranı TV'ye gidenle aynı listeyi (aynı yenileme ve histerezisle) gösterir.
+                ScreenMirror.book.screen(a.items, a.durationMs)
+                // Öğe türü (telefon ekranı için) protokolde yok: TV'ye gitmez.
+                val items = GameElement.forTv(a.items)
+                scope.launch { runCatching { tv().screen(items, a.durationMs, overlay = true) } }
                 if (refresher == null) refresher = scope.launch { while (true) { delay(TICK_MS); tick() } }
             }
         }
     }
 
-    fun close() { refresher?.cancel() }
+    fun close() { refresher?.cancel(); ScreenMirror.book.screenClear() }
 
     companion object {
         const val OVERLAY_MS = ScreenRefresh.DURATION_MS
@@ -147,6 +157,7 @@ class ExtraAreaReader(
                 val b = decision.box
                 synchronized(shown) { shown[id] = PlacedText(tr, b?.left?.toFloat(), b?.top?.toFloat(), b?.right?.toFloat(), b?.bottom?.toFloat()) }
                 publish()
+                ScreenMirror.book.region(id, tr)
                 runCatching { tv().region(id, tr, b?.let(ScreenPlan::box) ?: ScreenPlan.box(region.let { LiveBox(it.left, it.top, it.right, it.bottom) }), decision.lineHeight) }
             }
         }
@@ -154,7 +165,7 @@ class ExtraAreaReader(
 
     private suspend fun hide(id: String) {
         val had = synchronized(shown) { shown.remove(id) != null }
-        if (had) { publish(); runCatching { tv().region(id, "", null, null) } }
+        if (had) { publish(); ScreenMirror.book.region(id, ""); runCatching { tv().region(id, "", null, null) } }
     }
 
     private suspend fun dropRemoved(ids: Set<String>) {
@@ -166,7 +177,7 @@ class ExtraAreaReader(
     private suspend fun clearAll() {
         val had = synchronized(shown) { val n = shown.isNotEmpty(); shown.clear(); n }
         synchronized(trackers) { trackers.clear() }
-        if (had) { publish(); runCatching { tv().regionClearAll() } }
+        if (had) { publish(); ScreenMirror.book.regionClearAll(); runCatching { tv().regionClearAll() } }
     }
 
     private fun publish() {

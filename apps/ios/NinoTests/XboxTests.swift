@@ -451,7 +451,44 @@ final class XboxTests: XCTestCase {
         }
         XCTAssertEqual(delays, [5, 15, 45])
         XCTAssertEqual(p.begin(), .open) // durduran oturumdur; plan yeniden açılmayı engellemez
-        XCTAssertEqual(p.restartNow(), .open)
+        XCTAssertEqual(p.restartNow(), .retry(after: 3)) // Xbox eski oturumu bıraksın diye kısa bekleme
+    }
+
+    /// Kendi kapattığımız oturumun hemen ardından gelen "meşgul" reddi bir kez yeniden denenir; ilk açılışta kalıcıdır.
+    func testPlanBusyAfterOwnSessionIsRetried() {
+        let busy = XboxStreamState(state: "Provisioning", errorDetails: #"{"code":"InUse"}"#)
+        var p = XboxSessionPlan()
+        _ = p.begin(); _ = p.opened()
+        XCTAssertEqual(p.observed(busy, at: 0), .end(.busy))
+
+        // Uygulama öne geldi, yeniden başlatıldı.
+        p = XboxSessionPlan()
+        _ = p.begin(); _ = p.opened()
+        _ = p.observed(.init(state: "Provisioned", errorDetails: nil), at: 0)
+        _ = p.firstFrame(at: 1)
+        XCTAssertEqual(p.restartNow(), .retry(after: 3))
+        _ = p.begin(); _ = p.opened()
+        XCTAssertEqual(p.observed(busy, at: 5), .retry(after: 5))
+        // İkinci kez gelirse artık kalıcı.
+        _ = p.begin(); _ = p.opened()
+        XCTAssertEqual(p.observed(busy, at: 10), .end(.busy))
+
+        // Canlı yayın koptu, yeni denemede Xbox hâlâ eskisini tutuyor.
+        p = XboxSessionPlan()
+        _ = p.begin(); _ = p.opened()
+        _ = p.observed(.init(state: "Provisioned", errorDetails: nil), at: 0)
+        _ = p.firstFrame(at: 1)
+        XCTAssertEqual(p.fail(.offline, at: 20), .retry(after: 5))
+        _ = p.begin(); _ = p.opened()
+        XCTAssertEqual(p.observed(busy, at: 30), .retry(after: 15))
+        // Başka ret nedeni (ör. konsol başlatamadı) her zaman kalıcı.
+        p = XboxSessionPlan()
+        _ = p.begin(); _ = p.opened()
+        _ = p.observed(.init(state: "Provisioned", errorDetails: nil), at: 0)
+        _ = p.firstFrame(at: 1)
+        _ = p.restartNow()
+        _ = p.begin(); _ = p.opened()
+        XCTAssertEqual(p.observed(.init(state: "Failed", errorDetails: nil), at: 5), .end(.unreachable))
     }
 
     func testPlanHealthyStreamResetsCount() {
@@ -512,6 +549,7 @@ final class XboxTests: XCTestCase {
         t.firstFrameTimeout = 2
         t.plan.pollInterval = 0.01
         t.plan.retryDelays = [0.05, 0.05, 0.05]
+        t.plan.restartPause = 0.05
         return t
     }
 
@@ -739,7 +777,7 @@ final class XboxTests: XCTestCase {
         }
         XCTAssertEqual(seen, [.connecting, .streaming])
         XCTAssertEqual(web.count("/play"), 1)
-        session.reconnectNow() // canlıyken: kapatılıp hemen açılır
+        session.reconnectNow() // canlıyken: kapatılıp kısa beklemeyle yeniden açılır
         seen = []
         while let s = await statuses.next() {
             seen.append(s)

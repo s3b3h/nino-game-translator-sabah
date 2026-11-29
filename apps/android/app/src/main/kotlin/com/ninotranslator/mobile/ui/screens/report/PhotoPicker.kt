@@ -24,7 +24,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
@@ -33,7 +32,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.ninotranslator.mobile.support.ImageShrink
-import com.ninotranslator.mobile.ui.theme.NinoColors
+import com.ninotranslator.mobile.ui.theme.ninoColors
 
 /**
  * Android'in fotoğraf seçicisi (izin istemez, yalnız görüntü). Çoklu seçici en az 2 ister ve sayısı kayıtta sabittir;
@@ -61,13 +60,13 @@ fun PhotoThumb(bytes: ByteArray, size: Dp, corner: Dp, removeLabel: String, clos
         if (bmp != null) {
             Image(bmp, null, Modifier.size(size).clip(RoundedCornerShape(corner)), contentScale = ContentScale.Crop)
         } else {
-            Box(Modifier.size(size).clip(RoundedCornerShape(corner)).background(NinoColors.Surface2))
+            Box(Modifier.size(size).clip(RoundedCornerShape(corner)).background(ninoColors.Surface2))
         }
         Box(
-            Modifier.align(Alignment.TopEnd).padding(4.dp).size(closeSize).clip(CircleShape).background(Color.White)
+            Modifier.align(Alignment.TopEnd).padding(4.dp).size(closeSize).clip(CircleShape).background(ninoColors.Raised)
                 .semantics { contentDescription = removeLabel }.clickable(role = Role.Button, onClick = onRemove),
             contentAlignment = Alignment.Center,
-        ) { Icon(Icons.Filled.Close, null, Modifier.size(closeSize * 0.6f), tint = NinoColors.Ink) }
+        ) { Icon(Icons.Filled.Close, null, Modifier.size(closeSize * 0.6f), tint = ninoColors.Ink) }
     }
 }
 
@@ -75,8 +74,8 @@ fun PhotoThumb(bytes: ByteArray, size: Dp, corner: Dp, removeLabel: String, clos
 @Composable
 fun AddPhotoBox(size: Dp, label: String, onClick: () -> Unit) {
     Box(
-        Modifier.size(size).clip(RoundedCornerShape(14.dp)).border(1.dp, NinoColors.BorderStrong, RoundedCornerShape(14.dp))
+        Modifier.size(size).clip(RoundedCornerShape(14.dp)).border(1.dp, ninoColors.BorderStrong, RoundedCornerShape(14.dp))
             .semantics { contentDescription = label }.clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
-    ) { Icon(Icons.Filled.Add, null, Modifier.size(28.dp), tint = NinoColors.Accent) }
+    ) { Icon(Icons.Filled.Add, null, Modifier.size(28.dp), tint = ninoColors.Accent) }
 }

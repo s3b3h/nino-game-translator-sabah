@@ -5,8 +5,7 @@ package com.ninotranslator.core.reading.live
 /** Canlı hattın cümle bölücüsü ve konuşma parçaları (okuma.md 7). */
 object LiveSentences {
     val ABBREVIATIONS = setOf(
-        // unvanlar, rütbeler, yer ve kısaltma sözcükleri
-        "dr", "prof", "mr", "mrs", "ms", "jr", "sr", "capt", "col", "gen", "lt", "sgt", "mt", "st", "e.g", "i.e", "etc", "vs",
+        "mr", "mrs", "ms", "dr", "st", "jr", "sr", "prof", "mt", "vs", "etc", "e.g", "i.e", "lt", "sgt", "capt", "gen", "col",
     )
     private val ENDERS = setOf('.', '!', '?', '…')
     private val CLOSERS = setOf('"', '\'', '”', '’', ')', ']')

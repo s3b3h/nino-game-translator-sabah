@@ -149,6 +149,10 @@ Liste `GameReading.GTA6Rules.all` içindedir.
   başlıyorsa baştaki büyük harfli sözcükler (en çok 3) atılır. Aynı kartın (başlık ve yeri aynı) gösterilenden farklı,
   onu uzatmayan okuması ancak üst üste 3 kez görülünce yerine geçer (iki okuma arasında titreme).
 - Gerçek kare: `Tests/NinoCoreTests/Resources/gta6-map/liquor-14-18-08.jpg` (UNCLE JACK'S LIQUOR, "Go to the docks").
+- Telefon okuması süreli (`PhoneWatcher.Settings.readTimeoutMs`, 10 sn): dönmeyen okuma terk edilir, o dönene dek
+  yenisi gönderilmez. Eskiden takılan bir okuma (süreç içi Vision takılması) `reading` bayrağını açık bırakıyor,
+  telefon o oturum boyunca hiç okunmuyordu. Araç içi büyük/eğik telefon (`gta6-car-phone/`, 23 Kasım 00:50) normal
+  bulunur; panel telefonun soluna kurulur.
 - Gerçek kareler: `moses-declasse-22-56.jpg`, `moses-karin-22-56.jpg` (Robberies › Steal Vehicles for Moses; pinin
   `1.62 km` yazısı başlığa yapışıyordu). Karelerde hata ayıklama sürümünün cyan okuma kutusu çizili.
 - Şekil yolu (`VisionRectangleDetector`) ve gerçek Vision okuması testsiz; çizilmiş karelerle yalnız §3.1, §3.3, §3.4 sınanır.

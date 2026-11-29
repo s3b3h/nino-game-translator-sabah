@@ -5,7 +5,9 @@ package com.ninotranslator.mobile.service
 import android.graphics.Bitmap
 import android.util.Base64
 import android.util.Log
+import com.ninotranslator.core.link.ConnectedDisplay
 import com.ninotranslator.core.link.DisplayHub
+import com.ninotranslator.core.link.DisplayKind
 import com.ninotranslator.core.link.NinoLink
 import com.ninotranslator.core.pool.IdentifySchedule
 import com.ninotranslator.core.pool.SharedPool
@@ -83,8 +85,33 @@ class TvAutoConnect(
     private val finder: () -> TvFinder,
     private val hub: () -> DisplayHub,
     private val connected: () -> Int,
+    /** Eski yoldaki TV'nin 47800'ü açık mı (yeni Nino TV). */
+    private val probe: suspend (String, Int) -> Boolean = ::portOpen,
+    private val now: () -> Long = System::currentTimeMillis,
 ) {
     private val linked = HashSet<String>()
+    private val tried = HashMap<String, Long>()
+
+    /**
+     * Eski yoldan (8787) bağlanan TV yeni Nino TV'yi çalıştırıyorsa (47800 açık) yeni yoldan da bağlanılır; TV yeni yol
+     * gelince eski yolu kendisi kapatır. Kurulumdaki adres değiştiyse ve ağ mDNS'i geçirmiyorsa telefon yeni yola hiç
+     * bağlanamaz, TV 6 sn sonra eski yola düşer (523212c3, TCL, 4.5.3; varsayım, günlük boştu). Kayıtlı adres değişmez. Eski uygulamalı TV'de port
+     * kapalıdır, bir şey değişmez; aynı adres 2 dk'da bir en çok bir kez yoklanır.
+     */
+    fun watchLegacy() = scope.launch {
+        hub().displays.collect { list ->
+            val t = now()
+            val todo = synchronized(tried) {
+                upgradeCandidates(list).filter { a -> tried[a]?.let { t - it >= RETRY_MS } != false }.onEach { tried[it] = t }
+            }
+            for (address in todo) launch {
+                if (!probe(address, NinoLink.DEFAULT_PORT)) return@launch
+                Log.i("NinoTv", "eski yoldaki TV yeni Nino'yu çalıştırıyor; yeni yoldan bağlanılıyor")
+                hub().connectTo(address, NinoLink.DEFAULT_PORT)
+                synchronized(linked) { linked += address }
+            }
+        }
+    }
 
     fun start() = scope.launch {
         while (isActive) {
@@ -99,6 +126,19 @@ class TvAutoConnect(
     }
 
     companion object {
+        const val RETRY_MS = 120_000L
+
+        /** Eski yoldaki TV'ler (izleyici değil), aynı adreste yeni yoldan bağlı Android TV yoksa. */
+        fun upgradeCandidates(list: List<ConnectedDisplay>): List<String> {
+            val native = list.filter { it.kind == DisplayKind.ANDROID_TV }.mapTo(HashSet()) { it.address }
+            return list.filter { it.kind == DisplayKind.LEGACY && it.address !in native && it.address.isNotBlank() && it.address != "?" }
+                .map { it.address }.distinct()
+        }
+
+        suspend fun portOpen(host: String, port: Int): Boolean = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            runCatching { java.net.Socket().use { it.connect(java.net.InetSocketAddress(host, port), 1_500); true } }.getOrDefault(false)
+        }
+
         /** Bağlanılacaklar: Nino'su açık (mDNS) Android TV'ler, daha önce bağlanılmamış. */
         fun pick(found: List<FoundTv>, already: Set<String>): List<FoundTv> =
             found.filter { it.hasNino && (it.brand == null || it.brand == TvBrand.ANDROID_TV) && it.address !in already }

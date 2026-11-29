@@ -38,7 +38,7 @@ struct XboxWebResponse: Sendable {
 /// Gerçek ağ.
 struct URLSessionXboxWeb: XboxWeb {
     func send(_ request: XboxWebRequest) async throws -> XboxWebResponse {
-        guard let url = URL(string: request.url) else { throw XboxFailure(.unexpected, "adres: \(request.url)") }
+        guard let url = URL(string: request.url) else { throw XboxFailure(.unexpected, "address: \(request.url)") }
         var r = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 30)
         r.httpMethod = request.method
         for (name, value) in request.headers { r.setValue(value, forHTTPHeaderField: name) }
@@ -68,7 +68,7 @@ func xboxForm(_ fields: KeyValuePairs<String, String>) -> String {
 }
 
 /// Microsoft hesabı ve Xbox jeton zinciri: cihaz kodu girişi → kullanıcı jetonu (kalıcı, kendiliğinden yenilenir) →
-/// Xbox Live jetonu → XSTS (Xbox Live ve ev yayını için) → ev yayını girişi. Yalnız Microsoft kullanıcı jetonu
+/// Xbox Live kullanıcı jetonu → XSTS (Xbox Live ve ev yayını için) → ev yayını girişi. Yalnız Microsoft kullanıcı jetonu
 /// saklanır; değiştikçe `onToken` çağrılır. Ötekiler bellekte, süresi dolmadan bir dakika önce yenilenir.
 actor XboxAccount {
     enum Wire {
@@ -150,7 +150,7 @@ actor XboxAccount {
             case .slowDown: interval += 5
             case .expired: throw XboxFailure(.codeExpired)
             case .declined: throw XboxFailure(.declined)
-            case .failed: throw XboxFailure(.unexpected, "giriş: HTTP \(response.status)")
+            case .failed: throw XboxFailure(.unexpected, "sign-in: HTTP \(response.status)")
             }
             try await pause(interval)
         }
@@ -201,8 +201,8 @@ actor XboxAccount {
             "Properties": ["AuthMethod": "RPS", "SiteName": "user.auth.xboxlive.com", "RpsTicket": "d=\(access)"],
         ]
         let r = try await web.send(XboxWebRequest(method: "POST", url: Wire.userAuth, headers: Self.liveHeaders, body: XboxJSON.text(body)))
-        if r.status == 401 { throw XboxFailure(.needsSignIn, "Xbox Live oturumu reddetti (401)") }
-        let fresh = try XboxLiveToken(response: r.object("Xbox Live jeton yanıtı"))
+        if r.status == 401 { throw XboxFailure(.needsSignIn, "Xbox Live refused the sign-in") }
+        let fresh = try XboxLiveToken(response: r.object("Xbox Live user token"))
         userToken = fresh
         return fresh
     }
@@ -238,8 +238,8 @@ actor XboxAccount {
             headers: ["Content-Type": "application/json", "Cache-Control": "no-store, must-revalidate, no-cache",
                       "x-gssv-client": "XboxComBrowser"],
             body: XboxJSON.text(["offeringId": "xhome", "token": xsts.token])))
-        if r.status == 401 || r.status == 403 { throw XboxFailure(.needsSignIn, "ev yayını girişi: HTTP \(r.status)") }
-        let fresh = try StreamingLogin(response: r.object("ev yayını girişi"), receivedAt: now())
+        if r.status == 401 || r.status == 403 { throw XboxFailure(.needsSignIn, "home streaming sign-in: HTTP \(r.status)") }
+        let fresh = try StreamingLogin(response: r.object("home streaming sign-in"), receivedAt: now())
         streaming = fresh
         return fresh
     }
@@ -252,9 +252,9 @@ actor XboxAccount {
             method: "POST", url: Wire.liveTransfer, headers: ["Content-Type": Wire.form],
             body: xboxForm(["client_id": Wire.clientID, "scope": Wire.consoleTransferScope,
                             "grant_type": "refresh_token", "refresh_token": refresh])))
-        if r.status == 400 || r.status == 401 { throw XboxFailure(.needsSignIn, "aktarım jetonu reddedildi") }
-        let value = XboxJSON.string(try r.object("aktarım jetonu"), "access_token")
-        guard !value.isEmpty else { throw XboxFailure(.unexpected, "aktarım jetonu boş") }
+        if r.status == 400 || r.status == 401 { throw XboxFailure(.needsSignIn, "transfer token refused") }
+        let value = XboxJSON.string(try r.object("transfer token"), "access_token")
+        guard !value.isEmpty else { throw XboxFailure(.unexpected, "empty transfer token") }
         return value
     }
 

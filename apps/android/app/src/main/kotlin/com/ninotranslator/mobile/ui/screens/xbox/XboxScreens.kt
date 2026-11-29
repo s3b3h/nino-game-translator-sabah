@@ -48,7 +48,7 @@ import com.ninotranslator.mobile.ui.components.TileLabel
 import com.ninotranslator.mobile.ui.navigation.NinoNavigator
 import com.ninotranslator.mobile.ui.screens.Screens
 import com.ninotranslator.mobile.ui.screens.SmallNote
-import com.ninotranslator.mobile.ui.theme.NinoColors
+import com.ninotranslator.mobile.ui.theme.ninoColors
 import com.ninotranslator.mobile.ui.theme.NinoType
 import com.ninotranslator.mobile.xbox.XboxAccounts
 import com.ninotranslator.mobile.xbox.XboxErrorKind
@@ -109,14 +109,14 @@ fun MicrosoftSignInScreen(nav: NinoNavigator) {
         NinoTag(stringResource(R.string.beta))
         val code = state.code
         if (signedIn && code == null) StatusText(stringResource(R.string.xbox_login_done), good = true)
-        if (code == null && !state.waiting) Text(stringResource(R.string.xbox_login_how), style = NinoType.Body, color = NinoColors.InkSecondary)
+        if (code == null && !state.waiting) Text(stringResource(R.string.xbox_login_how), style = NinoType.Body, color = ninoColors.InkSecondary)
         if (code != null) {
             NinoTile {
                 TileLabel(stringResource(R.string.xbox_login_code))
                 Text(code.userCode, Modifier.clickable { Screens.copy(context, code.userCode); Screens.toast(context, copied) },
-                    fontSize = 32.sp, fontWeight = FontWeight.Bold, color = NinoColors.Accent, letterSpacing = 2.sp)
+                    fontSize = 32.sp, fontWeight = FontWeight.Bold, color = ninoColors.Accent, letterSpacing = 2.sp)
                 Text(code.verificationUri.removePrefix("https://"), Modifier.clickable { openPage(code.verificationUri, code.userCode) },
-                    style = NinoType.Body, color = NinoColors.Accent, textDecoration = TextDecoration.Underline)
+                    style = NinoType.Body, color = ninoColors.Accent, textDecoration = TextDecoration.Underline)
                 SmallNote(stringResource(R.string.xbox_login_steps))
                 if (state.waiting) SmallNote(stringResource(R.string.xbox_login_waiting))
             }
@@ -179,7 +179,7 @@ fun XboxPickScreen(nav: NinoNavigator) {
             NinoTile(selected = x.id == selectedId && x.streamingEnabled, onClick = if (x.streamingEnabled) { { selectedId = x.id } } else null) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Icon(if (x.streamingEnabled) Icons.Filled.CheckCircle else Icons.Filled.Warning, null, Modifier.size(24.dp),
-                        tint = if (x.streamingEnabled) NinoColors.Success else NinoColors.Warning)
+                        tint = if (x.streamingEnabled) ninoColors.Success else ninoColors.Warning)
                     Column(Modifier.weight(1f)) {
                         Text(x.name?.takeIf { it.isNotBlank() } ?: x.model ?: "Xbox", style = NinoType.Headline)
                         SmallNote(stringResource(if (x.streamingEnabled) R.string.xbox_console_ready else R.string.xbox_console_off))

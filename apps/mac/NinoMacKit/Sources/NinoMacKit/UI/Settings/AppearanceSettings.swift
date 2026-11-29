@@ -4,15 +4,16 @@
 import SwiftUI
 
 // Altyazı görünümü (ayarlar.md §6): canlı önizleme ve üç seçenekli kart (yazı boyu, arka plan, konuşanın adı).
-// Canlı önizleme kurulumda da kullanılır (§14a). Yazı tipi, renk, tema gibi görünüş seçimleri kalktı;
-// altyazı hep varsayılan görünümle çizilir (MacSettings+Coding.swift).
+// Canlı önizleme kurulumda da kullanılır (§14a). Yazı tipi, renk, tema gibi seçimler arayüzden kalktı;
+// kayıtlı değerleri yine kullanılır ve TV'ye gider.
 
 struct AppearanceSettings: View {
     let state: AppState
 
     var body: some View {
         HStack(alignment: .top, spacing: NinoSpacing.m) {
-            SubtitlePreview(style: state.settings.style, size: CGSize(width: 470, height: 264))
+            SubtitlePreview(style: state.settings.style, size: CGSize(width: 470, height: 264),
+                            language: state.settings.targetLanguage)
             SubtitleStyleCard(state: state)
         }
     }
@@ -32,7 +33,7 @@ public struct SubtitlePreview: View {
         }
     }
 
-    /// Demo satırları (çevrilmez).
+    /// Demo satırları (Türkçe).
     public static let demoLines: [Line] = [
         Line(source: "Someone has to keep an eye on this town.", translated: "Bu kasabaya birinin göz kulak olması lazım."),
         Line(source: "Here they come. Keep your head down.", translated: "Geliyorlar. Başını eğ, görünme."),
@@ -42,20 +43,55 @@ public struct SubtitlePreview: View {
         Line(source: "We're not done here.", translated: "Burada işimiz bitmedi."),
     ]
 
+    /// Demo satırlarının çeviri dilinde hâli (arayüz dillerinin hepsi). Bilinmeyen dil arayüz diline, o da yoksa
+    /// İngilizceye düşer. Eskiden her dilde Türkçe görünüyordu.
+    public static func demoLines(for language: String) -> [Line] {
+        let code = MainWindowView.interfaceLanguage(for: language)
+        guard let texts = demoTranslations[code] else { return demoLines.map { Line(source: $0.source, translated: $0.source) } }
+        return zip(demoLines, texts).map { Line(source: $0.source, translated: $1) }
+    }
+
+    static let demoTranslations: [String: [String]] = [
+        "tr": demoLines.map(\.translated),
+        "ar": ["لا بد أن يراقب أحدٌ هذه البلدة.", "ها هم قادمون. اخفض رأسك.", "هل يوجد أحد هناك؟",
+               "الضباب يبتلع كل صوت.", "إلى السطح. تحرّك!", "لم ننتهِ هنا بعد."],
+        "bn": ["এই শহরের দিকে কাউকে তো নজর রাখতে হবে।", "ওরা আসছে। মাথা নিচু করে থাকো।", "ওখানে কেউ আছে?",
+               "কুয়াশা সব শব্দ গিলে ফেলছে।", "ছাদে ওঠো। জলদি!", "আমাদের কাজ এখানে এখনও শেষ হয়নি।"],
+        "fil": ["Kailangang may magbantay sa bayang ito.", "Nandiyan na sila. Yumuko ka.", "May tao ba diyan?",
+                "Nilalamon ng hamog ang bawat tunog.", "Sa bubong. Bilis!", "Hindi pa tayo tapos dito."],
+        "hi": ["इस शहर पर किसी को तो नज़र रखनी होगी।", "वे आ रहे हैं। सिर नीचे रखो।", "क्या वहाँ कोई है?",
+               "धुंध हर आवाज़ निगल जाती है।", "छत पर चलो। जल्दी!", "हमारा काम यहाँ अभी खत्म नहीं हुआ।"],
+        "id": ["Harus ada yang mengawasi kota ini.", "Mereka datang. Tundukkan kepalamu.", "Ada orang di sana?",
+               "Kabut menelan setiap suara.", "Naik ke atap. Cepat!", "Urusan kita di sini belum selesai."],
+        "ms": ["Mesti ada orang yang mengawasi pekan ini.", "Mereka datang. Tundukkan kepala kamu.", "Ada sesiapa di sana?",
+               "Kabus menelan setiap bunyi.", "Naik ke bumbung. Cepat!", "Urusan kita di sini belum selesai."],
+        "nl": ["Iemand moet een oogje houden op dit stadje.", "Daar komen ze. Hou je hoofd omlaag.", "Is daar iemand?",
+               "De mist slokt elk geluid op.", "Naar het dak. Snel!", "We zijn hier nog niet klaar."],
+        "th": ["ต้องมีใครสักคนคอยเฝ้าเมืองนี้", "พวกมันมาแล้ว ก้มหัวไว้", "มีใครอยู่ตรงนั้นไหม",
+               "หมอกกลืนทุกเสียง", "ขึ้นไปบนหลังคา เร็ว!", "เรื่องที่นี่ยังไม่จบ"],
+        "ur": ["کسی کو تو اس قصبے پر نظر رکھنی ہوگی۔", "وہ آ رہے ہیں۔ سر نیچے رکھو۔", "کیا وہاں کوئی ہے؟",
+               "دھند ہر آواز نگل جاتی ہے۔", "چھت پر چلو۔ جلدی!", "ہمارا کام یہاں ابھی ختم نہیں ہوا۔"],
+        "vi": ["Phải có ai đó trông chừng thị trấn này.", "Chúng tới rồi. Cúi đầu xuống.", "Có ai ở đó không?",
+               "Sương mù nuốt chửng mọi âm thanh.", "Lên mái nhà. Nhanh!", "Chuyện ở đây chưa xong đâu."],
+    ]
+
     private enum Phase { case english, turkish, gap }
 
     private let style: SubtitleStyle
     private let size: CGSize
     private let line: Line?
+    private let lines: [Line]
     @State private var index = 0
     @State private var phase: Phase = .turkish
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.ninoStaticRendering) private var isStatic
 
-    public init(style: SubtitleStyle, size: CGSize = CGSize(width: 452, height: 254), line: Line? = nil) {
+    public init(style: SubtitleStyle, size: CGSize = CGSize(width: 452, height: 254), line: Line? = nil,
+                language: String = "tr") {
         self.style = style
         self.size = size
         self.line = line
+        self.lines = Self.demoLines(for: language)
     }
 
     private var looping: Bool { line == nil && !reduceMotion && !isStatic }
@@ -65,7 +101,7 @@ public struct SubtitlePreview: View {
         let fontSize = SettingsRules.previewFontSize(style, width: size.width)
         let bottom = style.placement == .fixed ? max(10, size.height * CGFloat(style.bottomPercent) / 100)
                                                : size.height * 0.08
-        let shown = line ?? Self.demoLines[index % Self.demoLines.count]
+        let shown = line ?? lines[index % lines.count]
         ZStack(alignment: .bottom) {
             GameSceneBackground()
             Group {

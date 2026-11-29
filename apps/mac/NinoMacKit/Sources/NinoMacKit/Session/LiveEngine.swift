@@ -61,6 +61,8 @@ public final class LiveEngine: AppEngine {
     var meter: SessionMeter?
     var lifecycleObservers: [NSObjectProtocol] = []
     var sleepActivity: NSObjectProtocol?
+    /// Mac ekranındaki deneme satırını kaldıran iş.
+    var overlayTestTask: Task<Void, Never>?
     /// Bağlı TV sayısı (ölçüm: bağlandı/koptu).
     private var lastDisplayCount = 0
     /// Otomatik teşhis bekçisi (DiagWatch.swift, DiagMonitor.swift; bağlantılar LiveEngine+Diag.swift).
@@ -199,6 +201,7 @@ public final class LiveEngine: AppEngine {
             return
         }
         Task { await checkPacks(.launch) }
+        refreshDownloadTotal()
         if let at = store.defaults.object(forKey: DefaultsKey.resumeAfterRelaunch) as? Double {
             store.defaults.removeObject(forKey: DefaultsKey.resumeAfterRelaunch)
             if Date().timeIntervalSince1970 - at <= 120, state.isSetupComplete, state.canStart {
@@ -246,17 +249,25 @@ public final class LiveEngine: AppEngine {
             poolQueue = PoolQueue(directory: env.folder.poolFolder, configuration: config, transport: transport,
                                   legacyQueueFile: env.folder.support.appendingPathComponent("pool.json"))
         }
-        if let packsBase = env.packsBaseURL {
-            let packConfig = PoolConfiguration(baseURL: packsBase, enabled: true, platform: "mac", appVersion: env.appVersion)
-            packUpdater = PackUpdater(packsDirectory: env.folder.packsFolder,
-                                      statusFile: env.folder.support.appendingPathComponent("packs-remote.json"),
-                                      configuration: packConfig, transport: transport)
+        makePackUpdater(language: lang)
+    }
+
+    /// Çeviri dilinin paket güncelleyicisi (dilin paketi yoksa yok).
+    private func makePackUpdater(language: String) {
+        guard let transport = env.poolTransport, let packsBase = env.packsBaseURL,
+              let lang = Self.packLanguage(language) else {
+            packUpdater = nil
+            return
         }
+        let packConfig = PoolConfiguration(baseURL: packsBase, enabled: true, platform: "mac", appVersion: env.appVersion)
+        packUpdater = PackUpdater(packsDirectory: Self.packsDirectory(env.folder, language: lang),
+                                  statusFile: Self.packsStatusFile(env.folder, language: lang),
+                                  configuration: packConfig, transport: transport, language: lang)
     }
 
     /// Veri klasöründeki paketleri okur (internet gerekmez).
     public func reloadLibrary() async {
-        let dir = env.folder.packsFolder
+        let dir = Self.packsDirectory(env.folder, language: Self.packLanguage(state.settings.targetLanguage) ?? "tr")
         let lib = await Task.detached { LegacyLibrary(directories: [dir]) }.value
         library = lib
         packGate.update(library: lib, enabled: Self.packsEnabled(state.settings))
@@ -328,6 +339,14 @@ public final class LiveEngine: AppEngine {
         if old.sourceLanguage != new.sourceLanguage || old.targetLanguage != new.targetLanguage {
             refreshReadiness()
             Task { await pool?.translations.switchLanguage(new.targetLanguage) }
+            if old.targetLanguage != new.targetLanguage {
+                // Yeni dilin paketleri: eldekiler hemen okunur, sunucudakiler kendiliğinden iner.
+                makePackUpdater(language: new.targetLanguage)
+                Task {
+                    await self.reloadLibrary()
+                    await self.checkPacks(.launch)
+                }
+            }
         }
         if old.sharePool != new.sharePool { Task { await self.poolSettingChanged(new.sharePool) } }
         // Görünüm her zaman hemen hub'a gider (ayarlar.md §6.3): çeviri kapalıyken de deneme altyazısını gösteren TV
@@ -358,7 +377,8 @@ public final class LiveEngine: AppEngine {
                 let on = new.subtitlesOnly
                 Task { await session.reader.setSubtitlesOnly(on) }
             }
-            if old.showSpeakerNames != new.showSpeakerNames || old.areaPreset != new.areaPreset {
+            if old.showSpeakerNames != new.showSpeakerNames || old.areaPreset != new.areaPreset
+                || old.translateSubtitles != new.translateSubtitles {
                 let o = sessionOptions(new)
                 Task { await session.setOptions(o) }
             }
@@ -448,7 +468,7 @@ public final class LiveEngine: AppEngine {
         for n in links.notes { remotePlayLog.write(n) }
         await links.hub.setSubtitlesOnTV(state.subtitlesOnTV)
         try? await links.hub.send(.style(NinoStyle(s.style)))
-        guard token == sessionToken else { return }
+        guard token == sessionToken else { return await dropTVsIfStopped() }
 
         // Oyun: elle seçilen ya da son oynanan hemen etkin (okuyucu, telefon kararı ve havuz bundan kurulur).
         games.startSession(at: Date())
@@ -459,6 +479,9 @@ public final class LiveEngine: AppEngine {
         readingTextReader = ReadingWatch(base: env.textReader, onText: { [weak self] in
             // Yazı tanıma bir metin döndürdü (otomatik teşhis `ocr.silent` sayacı; saniyede en çok bir).
             Task { @MainActor in self?.diag.record(.ocrText) }
+        }, onFirstError: { [weak self] error in
+            let text = String(describing: error).prefix(300)
+            Task { @MainActor in self?.subtitleLog.write("Okuma hatası başladı: \(text)") }
         }) { [weak self] failing in
             Task { @MainActor in self?.readingFailureChanged(failing, token: token) }
         }
@@ -505,13 +528,14 @@ public final class LiveEngine: AppEngine {
         self.source = source
         let tapped = support?.tap(source.frames.frames()) ?? source.frames.frames()
         let frames = quickTap(tapped, token: token)
-        sessionTask = Task.detached { await session.run(frames) }
+        // Okuma hattı kullanıcıya dönük iştir: düşük öncelikte Vision istekleri çok yavaşlar (arka plan önceliğinde 5–10 kat).
+        sessionTask = Task.detached(priority: .userInitiated) { await session.run(frames) }
         try? await links.hub.send(.started)
         guard token == sessionToken else {
             // Başlarken durduruldu: kaynak kapatılır, çeviri açılmaz.
             source.stop()
             sessionTask?.cancel()
-            return
+            return await dropTVsIfStopped()
         }
         state.translation = .on
         // TV uygulamasını bu Mac'in adresiyle açar ve açık tutar (LG/Samsung; eski TV uygulaması da).
@@ -581,6 +605,14 @@ public final class LiveEngine: AppEngine {
         lastStop = stopped
     }
 
+    /// Başlarken durduruldu ve yeniden başlatılmadı: durdurmanın kopardığı TV'lere bu arada yeniden bağlanıldıysa
+    /// bırakılır (fiş çıkıkken giden bağlantı olmaz; TV etkin göndericide kalır).
+    func dropTVsIfStopped() async {
+        await lastStop?.value
+        guard state.translation == .off else { return }
+        await links.disconnectTVs()
+    }
+
     /// Durdurma bitince (testler bekler).
     public private(set) var lastStop: Task<Void, Never>?
 
@@ -631,6 +663,7 @@ public final class LiveEngine: AppEngine {
     func sessionOptions(_ s: MacSettings) -> SubtitleSession.Options {
         var o = SubtitleSession.Options()
         o.showSpeakerNames = s.showSpeakerNames
+        o.translateSubtitles = s.translateSubtitles
         o.targetLanguage = s.targetLanguage
         o.position = s.areaPreset == .top || (s.region.bottom < 0.5) ? .top : .bottom
         if Self.packsEnabled(s) {
@@ -670,6 +703,22 @@ public final class LiveEngine: AppEngine {
         }
     }
 
+    /// Okuma hattı bu kadar süredir takılıysa (kareler gelirken) çeviri yeniden başlatılır.
+    static let readerStallRestartMs = 10_000
+    /// Takılmanın bildirildiği oturum (çözülünce nil).
+    private var readerStallSince: Int?
+
+    private func restartIfStillStalled(token: Int) {
+        guard token == sessionToken, readerStallSince == token, state.translation == .on else { return }
+        readerStallSince = nil
+        subtitleLog.write("Okuma hattı \(Self.readerStallRestartMs / 1000) sn'dir takılı; çeviri kendiliğinden yeniden başlatılıyor")
+        stopTranslation()
+        Task { [weak self] in
+            await self?.lastStop?.value
+            self?.startTranslation()
+        }
+    }
+
     private func handle(_ e: SessionEvent, token: Int) {
         guard token == sessionToken else { return }
         switch e {
@@ -697,6 +746,20 @@ public final class LiveEngine: AppEngine {
         case .readerStuck:
             subtitleLog.write("Okuma takıldı; hat sıfırlandı")
             diag.record(.ocrStuck)
+        case let .readerStalled(ms):
+            subtitleLog.write("Okuma hattı \(ms) ms'dir bir kareyi bitiremiyor; kareler geliyor")
+            diag.record(.readerStalled)
+            readerStallSince = token
+            // Okuma bekçisi (okuma başına 2,5 sn) bunu çoğu zaman kendi çözer; çözemezse çeviri kendiliğinden
+            // yeniden başlatılır (kaynak ve TV bağlantısı yeniden kurulur; kullanıcı bir şey yapmaz).
+            Task { [weak self] in
+                try? await Task.sleep(for: .milliseconds(Self.readerStallRestartMs - ms))
+                self?.restartIfStillStalled(token: token)
+            }
+        case let .readerResumed(ms):
+            subtitleLog.write("Okuma hattı yeniden akıyor (\(ms) ms takıldı)")
+            diag.record(.readerResumed)
+            readerStallSince = nil
         case let .frame(box):
             state.settingsStatus.lastFrame = box.image
             meter?.frameSeen()

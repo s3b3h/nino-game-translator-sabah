@@ -44,7 +44,9 @@ final class SheetsSnapshotTests: XCTestCase {
 
     func testAbout() throws {
         let state = sampleState()
-        XCTAssertEqual(AboutContent.versionLine(state.version), "V4.1 (4.1.0)")
+        XCTAssertEqual(AboutContent.versionLine(state.version), "V4.1.0")
+        XCTAssertEqual(AppVersionInfo.from(shortVersionString: "4.5.4"), AppVersionInfo(short: "V4.5.4", full: "4.5.4"))
+        XCTAssertEqual(AppVersionInfo.from(shortVersionString: nil).short, "V0.0")
         let sheet = CGSize(width: 520, height: AboutSheet.height)
         try render(AboutSheet(state: state), size: sheet, scheme: .light, name: "sheet-about-light")
         try render(AboutSheet(state: state), size: sheet, scheme: .dark, locale: "en", name: "sheet-about-dark-en")
@@ -57,6 +59,27 @@ final class SheetsSnapshotTests: XCTestCase {
         try render(AboutContent(state: ar).padding(32).frame(maxHeight: .infinity, alignment: .top).ninoScreen()
                        .environment(\.layoutDirection, .rightToLeft),
                    size: CGSize(width: 520, height: 860), scheme: .dark, locale: "ar", name: "sheet-about-full-dark-ar")
+    }
+
+    /// Güncellemeleri Denetle, eşli TV ile: Mac güncel + TV eski, her şey güncel, TV açık değil (tr ve ar).
+    func testAboutTVUpdate() throws {
+        let cases: [(String, TVUpdateStatus)] = [
+            ("tv-old", .outdated(installed: "4.0.2", bundled: "4.1.0", legacy: false)),
+            ("all-current", .upToDate(version: "4.1.0")),
+            ("tv-off", .unreachable),
+        ]
+        for (name, tv) in cases {
+            for (locale, scheme) in [("tr", ColorScheme.light), ("ar", ColorScheme.dark)] {
+                let state = sampleState()
+                state.update = .upToDate
+                state.tvUpdate = tv
+                var view = AnyView(AboutUpdateCard(state: state).padding(24).frame(maxHeight: .infinity, alignment: .top)
+                    .ninoScreen())
+                if locale == "ar" { view = AnyView(view.environment(\.layoutDirection, .rightToLeft)) }
+                try render(view, size: CGSize(width: 520, height: 200), scheme: scheme, locale: locale,
+                           name: "sheet-about-update-\(name)-\(locale)")
+            }
+        }
     }
 
     func testHealth() throws {
@@ -167,6 +190,30 @@ final class SheetsSnapshotTests: XCTestCase {
         await limited.sheetsStatus.chat.waitForReply()
         try render(AskNinoSheet(state: limited), size: CGSize(width: 540, height: 660), scheme: .light,
                    name: "sheet-ask-limit-light")
+    }
+
+    /// Teşhis sorusunun seçenek düğmeleri (tr ve RTL ar).
+    func testAskNinoOptions() async throws {
+        let samples: [(locale: String, question: String, reply: String, options: [String])] = [
+            ("tr", "TV'de altyazı çıkmıyor",
+             "Hangi TV'yi kullanıyorsunuz?\n\n1. Samsung TV\n2. LG TV\n3. Android TV / Google TV\n4. Bilgisayar monitörü",
+             ["Samsung TV", "LG TV", "Android TV / Google TV", "Bilgisayar monitörü"]),
+            ("ar", "الترجمة لا تظهر على التلفاز",
+             "أي تلفاز تستخدم؟\n\n1. تلفاز Samsung\n2. تلفاز LG\n3. Android TV / Google TV\n4. شاشة كمبيوتر",
+             ["تلفاز Samsung", "تلفاز LG", "Android TV / Google TV", "شاشة كمبيوتر"]),
+        ]
+        for sample in samples {
+            let state = sampleState()
+            let chat = state.sheetsStatus.chat
+            chat.send(text: sample.question) { _ in
+                .success(AssistantReply(text: sample.reply, reportID: nil, options: sample.options))
+            }
+            await chat.waitForReply()
+            let rtl = NinoL10n.isRightToLeft(languageCode: sample.locale)
+            try render(AskNinoSheet(state: state).environment(\.layoutDirection, rtl ? .rightToLeft : .leftToRight),
+                       size: CGSize(width: 540, height: 660), scheme: .light, locale: sample.locale,
+                       name: "sheet-ask-options-\(sample.locale)-light")
+        }
     }
 
     /// Oyun kendiliğinden tanınır: ana ekranda soru kartı ya da seçim yok.

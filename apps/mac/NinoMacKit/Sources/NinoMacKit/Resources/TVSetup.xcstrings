@@ -215,7 +215,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "nino-tv-helper uygulamanın içinde yok. Nino'yu yeniden indirip kurun."
+            "value": "nino-tv-helper uygulamanın içinde yok. Nino'yu yeniden indirip kurunuz."
           }
         },
         "ur": {
@@ -369,7 +369,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "App Store'dan indirilen Nino TV uygulamasını kuramıyorsa ilk kurulumu GitHub (DMG) yapısıyla yapın. Sonrasında bu kopya tek başına yeter."
+            "value": "App Store'dan indirilen Nino TV uygulamasını kuramıyorsa ilk kurulumu GitHub (DMG) yapısıyla yapınız. Sonrasında bu kopya tek başına yeter."
           }
         },
         "ur": {
@@ -446,7 +446,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Samsung imza sertifikasını göndermedi. Biraz bekleyip bir daha deneyin."
+            "value": "Samsung imza sertifikasını göndermedi. Biraz bekleyip bir daha deneyiniz."
           }
         },
         "ur": {
@@ -523,7 +523,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "TV'de, farklı bir bilgisayarın imzaladığı eski bir Nino uygulaması duruyor ve silinemedi. TV'de Uygulamalar menüsüne girin, Nino'yu bulup kaldırın, sonra yeniden deneyin."
+            "value": "TV'de, farklı bir bilgisayarın imzaladığı eski bir Nino uygulaması duruyor ve silinemedi. TV'de Uygulamalar menüsüne giriniz, Nino'yu bulup kaldırınız, sonra yeniden deneyiniz."
           }
         },
         "ur": {
@@ -600,7 +600,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "TV imza sertifikasını reddetti. TV'nin internette olduğunu (sertifikayı Samsung üzerinden doğrular) ve saatinin doğru ayarlandığını kontrol edin (Ayarlar › Genel › Sistem Yöneticisi › Saat); ardından yeniden deneyin. Nino yeni sertifika isteyeceğinden Samsung hesabınıza bir kez daha girmeniz istenecek."
+            "value": "TV imza sertifikasını reddetti. TV'nin internette olduğunu (sertifikayı Samsung üzerinden doğrular) ve saatinin doğru ayarlandığını kontrol ediniz (Ayarlar › Genel › Sistem Yöneticisi › Saat); ardından yeniden deneyiniz. Nino yeni sertifika isteyeceğinden Samsung hesabınıza bir kez daha girmeniz istenecek."
           }
         },
         "ur": {
@@ -677,7 +677,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kurulum sürerken TV ile bağlantı koptu. TV açık kalsın ve bu bilgisayarın ağına bağlı olsun; sonra yeniden deneyin."
+            "value": "Kurulum sürerken TV ile bağlantı koptu. TV açık kalsın ve bu bilgisayarın ağına bağlı olsun; sonra yeniden deneyiniz."
           }
         },
         "ur": {
@@ -754,7 +754,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "TV uygulaması kurulamadı. Lütfen tekrar deneyin."
+            "value": "TV uygulaması kurulamadı. Lütfen tekrar deneyiniz."
           }
         },
         "ur": {
@@ -831,7 +831,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "TV uygulaması kurulamadı. Lütfen yeniden deneyin; olmazsa aşağıdaki nedeni bizimle paylaşın."
+            "value": "TV uygulaması kurulamadı. Lütfen yeniden deneyiniz; olmazsa aşağıdaki nedeni bizimle paylaşınız."
           }
         },
         "ur": {
@@ -908,7 +908,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "TV anahtarı reddetti. Key Server'da passphrase'i bir daha girin."
+            "value": "TV anahtarı reddetti. Key Server'da passphrase'i bir daha giriniz."
           }
         },
         "ur": {
@@ -985,7 +985,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Key Server kapalı durumda. Developer Mode uygulamasında açın ve bu uygulamayı TV'de açık tutun."
+            "value": "Key Server kapalı durumda. Developer Mode uygulamasında açınız ve bu uygulamayı TV'de açık tutunuz."
           }
         },
         "ur": {
@@ -1062,7 +1062,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Samsung'a giriş yarıda kaldı. Yeniden deneyin ve yeni açılan sayfada oturumu tamamlayın."
+            "value": "Samsung'a giriş yarıda kaldı. Yeniden deneyiniz ve yeni açılan sayfada oturumu tamamlayınız."
           }
         },
         "ur": {
@@ -1139,7 +1139,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "TV'nin depolama alanı doldu. TV'den gerekmeyen bir uygulamayı silip yeniden deneyin."
+            "value": "TV'nin depolama alanı doldu. TV'den gerekmeyen bir uygulamayı silip yeniden deneyiniz."
           }
         },
         "ur": {
@@ -1216,7 +1216,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "TV hata ayıklamaya izin vermedi. Yeniden deneyin ve TV sorduğunda İzin ver düğmesine basın."
+            "value": "TV hata ayıklamaya izin vermedi. Yeniden deneyiniz ve TV sorduğunda İzin ver düğmesine basınız."
           }
         },
         "ur": {
@@ -1293,7 +1293,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Eski bir Nino kopyası TV'de hâlâ kayıtlı olduğu için TV yeni Nino'yu almıyor (Tizen kodu 118 / -22); uygulama listesinde görünmeyebilir. Nino'yu TV'nin uygulamalarında görüyorsanız kaldırıp yeniden deneyin. Görmüyorsanız Ayarlar › Destek › Cihaz Bakımı › Kendi Kendine Tanılama › Smart Hub'ı Sıfırla yolunu izleyin (adlar modelden modele biraz farklı olabilir), sıfırlayıp yeniden deneyin. Bu sıfırlama, sonradan yüklediğiniz başka uygulamaları da siler."
+            "value": "Eski bir Nino kopyası TV'de hâlâ kayıtlı olduğu için TV yeni Nino'yu almıyor (Tizen kodu 118 / -22); uygulama listesinde görünmeyebilir. Nino'yu TV'nin uygulamalarında görüyorsanız kaldırıp yeniden deneyiniz. Görmüyorsanız Ayarlar › Destek › Cihaz Bakımı › Kendi Kendine Tanılama › Smart Hub'ı Sıfırla yolunu izleyiniz (adlar modelden modele biraz farklı olabilir), sıfırlayıp yeniden deneyiniz. Bu sıfırlama, sonradan yüklediğiniz başka uygulamaları da siler."
           }
         },
         "ur": {
@@ -1447,7 +1447,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "TV'nin saati geri kaldığından yeni sertifikayı henüz geçerli saymıyor. TV'de tarih ve saati doğru ayarlayın (Ayarlar › Genel › Sistem Yöneticisi › Saat) veya birkaç dakika geçmesini bekleyin; sonra yeniden deneyin."
+            "value": "TV'nin saati geri kaldığından yeni sertifikayı henüz geçerli saymıyor. TV'de tarih ve saati doğru ayarlayınız (Ayarlar › Genel › Sistem Yöneticisi › Saat) veya birkaç dakika geçmesini bekleyiniz; sonra yeniden deneyiniz."
           }
         },
         "ur": {
@@ -1524,7 +1524,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "TV yanıt vermiyor. Açık olduğunu ve aynı ağa bağlı olduğunu kontrol edin."
+            "value": "TV yanıt vermiyor. Açık olduğunu ve aynı ağa bağlı olduğunu kontrol ediniz."
           }
         },
         "ur": {
@@ -1601,7 +1601,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "TV bu bilgisayarı engelledi. TV'deki Developer Mode ekranında Host PC IP alanı bu bilgisayarın adresini göstermeli; göstermiyorsa düzeltin, ardından TV'yi kapatıp açın."
+            "value": "TV bu bilgisayarı engelledi. TV'deki Developer Mode ekranında Host PC IP alanı bu bilgisayarın adresini göstermeli; göstermiyorsa düzeltiniz, ardından TV'yi kapatıp açınız."
           }
         },
         "ur": {
@@ -1678,7 +1678,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Passphrase hatalı. TV ekranında görünenle karşılaştırın."
+            "value": "Passphrase hatalı. TV ekranında görünenle karşılaştırınız."
           }
         },
         "ur": {
@@ -1755,7 +1755,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nino TV'de çalışırken TV kendi kendine başka bir girişe (örneğin HDMI 1) geçiyorsa Ayarlar › Tüm Ayarlar › Bağlantı › Harici Cihaz Yöneticisi altında Otomatik Kaynak Değiştirme ile Anynet+ (HDMI-CEC) seçeneklerini kapatın."
+            "value": "Nino TV'de çalışırken TV kendi kendine başka bir girişe (örneğin HDMI 1) geçiyorsa Ayarlar › Tüm Ayarlar › Bağlantı › Harici Cihaz Yöneticisi altında Otomatik Kaynak Değiştirme ile Anynet+ (HDMI-CEC) seçeneklerini kapatınız."
           }
         },
         "ur": {
@@ -1832,7 +1832,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ayarlar doğru görünüyor ama TV bağlantıyı kapattı. TV'yi prizden çekin, yaklaşık bir dakika sonra geri takın; açıldıktan sonra da bir dakika geçmesini bekleyin. TV hazır olunca Nino kendisi yeniden dener."
+            "value": "Ayarlar doğru görünüyor ama TV bağlantıyı kapattı. TV'yi prizden çekiniz, yaklaşık bir dakika sonra geri takınız; açıldıktan sonra da bir dakika geçmesini bekleyiniz. TV hazır olunca Nino kendisi yeniden dener."
           }
         },
         "ur": {
@@ -1909,7 +1909,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Samsung TV'yi baştan başlatmak için ekran kararana dek kumandadaki güç düğmesine 2 saniye kadar basılı tutun. Kısa bir basış TV'yi yalnızca beklemeye alır."
+            "value": "Samsung TV'yi baştan başlatmak için ekran kararana dek kumandadaki güç düğmesine 2 saniye kadar basılı tutunuz. Kısa bir basış TV'yi yalnızca beklemeye alır."
           }
         },
         "ur": {
@@ -1986,7 +1986,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "TV ekranında “Sunucu bakım altında” görüyorsanız Samsung'a bağlanamıyor demektir. İnternet bağlantısını ve TV saatini gözden geçirin; ardından TV'yi kapatıp açıp yeniden deneyin."
+            "value": "TV ekranında “Sunucu bakım altında” görüyorsanız Samsung'a bağlanamıyor demektir. İnternet bağlantısını ve TV saatini gözden geçiriniz; ardından TV'yi kapatıp açıp yeniden deneyiniz."
           }
         },
         "ur": {
@@ -2140,7 +2140,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sorun sürerse bize bu dosyayı gönderin: %@"
+            "value": "Sorun sürerse bize bu dosyayı gönderiniz: %@"
           }
         },
         "ur": {

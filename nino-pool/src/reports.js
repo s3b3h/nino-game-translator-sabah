@@ -69,6 +69,31 @@ export async function receiveReport(db, env, body, now) {
 }
 
 /**
+ * Yardımcının bildirimi: aynı kurulumun son 30 dakikadaki yardımcı bildirimi varsa yenisi açılmaz, o bildirimin metni
+ * sohbetin son hâliyle güncellenir. Eskiden model her cevapta yeni bildirim açıyordu (28 Kasım: bir kişi bir dakikada
+ * aynı sorun için 8 bildirim). Döner: receiveReport ile aynı biçim.
+ */
+export async function receiveAssistantReport(db, env, body, now) {
+  const install = typeof body?.install === "string" ? body.install : "";
+  if (install.length >= 8 && install.length <= 64) {
+    const hashed = await saltedDigest(install, env.INSTALL_SALT ?? "");
+    const recent = await db.prepare("SELECT id FROM reports WHERE install = ? AND created > ? AND text LIKE '[Yardımcı%' ORDER BY created DESC LIMIT 1")
+      .bind(hashed, now - ASSISTANT_REPORT_MERGE_SECONDS).first("id");
+    if (recent) {
+      const text = clip(body.text, REPORT_LIMITS.maxText).trim();
+      const log = clip(body.log, REPORT_LIMITS.maxLog);
+      if (text) await db.prepare("UPDATE reports SET text = ?, device = ?, status = 'new', log = CASE WHEN ? = '' THEN log ELSE ? END WHERE id = ?")
+        .bind(text, cleanDevice(body.device), log, log, recent).run();
+      return { status: 200, body: { ok: true, id: recent, merged: true } };
+    }
+  }
+  return receiveReport(db, env, body, now);
+}
+
+/** Aynı kurulumun yardımcı bildirimleri bu süre içinde tek bildirimde toplanır. */
+export const ASSISTANT_REPORT_MERGE_SECONDS = 1800;
+
+/**
  * Cihaz bilgileri (uygulamaların DeviceInfo özeti: "app: 3.4.0 (19) | device: Mac16,1 | system: macOS 27.0 | tv: …").
  * Tek satır, en çok 600 karakter; eski sürümler göndermez (boş kalır).
  */
@@ -93,7 +118,10 @@ export async function getReport(db, id) {
 }
 
 export async function getReportImage(db, id, idx) {
-  return db.prepare("SELECT mime, data FROM report_images WHERE report = ? AND idx = ?").bind(id, idx).first();
+  const row = await db.prepare("SELECT mime, data FROM report_images WHERE report = ? AND idx = ?").bind(id, idx).first();
+  if (!row) return null;
+  // D1 BLOB'u düz sayı dizisi olarak döndürür; Response onu boş gövdeye çeviriyordu (ekran görüntüleri 0 bayt iniyordu).
+  return { mime: row.mime, data: row.data instanceof ArrayBuffer || ArrayBuffer.isView(row.data) ? row.data : new Uint8Array(row.data ?? []) };
 }
 
 export async function setReportStatus(db, id, status) {

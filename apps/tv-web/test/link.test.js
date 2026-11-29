@@ -131,3 +131,12 @@ test('adres bilinmiyorsa ağ taranır ve gönderici bulunur', async (t) => {
     await s.close();
   }
 });
+
+test('TV kendi adresini veremezse yaygın ev ağları taranır', async () => {
+  const { link, stop } = makeLink({ platform: { localAddress: (cb) => cb(null) } });
+  try {
+    const nets = await new Promise((resolve) => link.subnets(resolve));
+    assert.deepEqual(nets.slice(0, 2), ['192.168.1', '192.168.0']);
+    assert.ok(nets.length >= 3);
+  } finally { stop(); }
+});

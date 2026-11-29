@@ -98,7 +98,20 @@ extension LiveEngine {
     /// denemenin kendisi görünüm taşımaz; TV bağlanınca hub son görünümü önce yollar).
     public func sendTestSubtitle() {
         pushStyle(state.settings.style)
+        if state.subtitlesOnComputer { showTestLineOnComputer() }
         tvSetup?.sendTestSubtitle(style: nil)
+    }
+
+    /// Altyazı bilgisayardaysa deneme satırı Mac'in altyazı penceresinde de görünür (önceden yalnız TV'ye
+    /// gidiyordu: çıkışı "bilgisayar" olan kurulumda "Altyazıyı göster" ekranda hiçbir şey göstermiyordu).
+    func showTestLineOnComputer() {
+        state.overlayTestLine = TVSetupController.testLine(language: state.settings.targetLanguage)
+        overlayTestTask?.cancel()
+        overlayTestTask = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(TVSetupController.testDurationMs))
+            guard !Task.isCancelled else { return }
+            self?.state.overlayTestLine = nil
+        }
     }
 
     // MARK: Çeviri anahtarları

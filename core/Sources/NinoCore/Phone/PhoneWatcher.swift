@@ -77,6 +77,11 @@ extension GameReading {
             public var subtitleHoldMs = 5_000
             public var textsRecentMs = 30_000
             public var seenRecentMs = 10_000
+            /// Telefon okumasının en uzun süresi: dönmeyen okuma terk edilir (süreç içi Vision takılınca `reading`
+            /// kalıcı kalıyor, telefon uygulama yeniden açılana dek hiç okunmuyordu; 23 Kasım 00:29–00:55).
+            public var readTimeoutMs = 10_000
+            /// Koyu temalı telefon bu kadar süre önce yazısı okunduysa (yeri örtüşüyorsa) pikselle de sayılır.
+            public var darkConfirmMs = 3_000
             public init() {}
         }
 
@@ -91,6 +96,8 @@ extension GameReading {
         private var menuSeenAt = Int.min / 2
         private var mapCardShown = false
         private var reading = false
+        /// Terk edilen (süresi dolan) okuma henüz dönmedi: yenisi gönderilmez (takılan iş parçacıkları birikmesin).
+        private var abandonedRead = false
         private var lastRound = Int.min / 2
         private var lastTrack = Int.min / 2
         private var track = PhoneTrack()
@@ -98,6 +105,8 @@ extension GameReading {
         private var panel = PhonePanel()
         private var phoneSeenAt = Int.min / 2
         private var textSeenAt = Int.min / 2
+        /// Yazısı en son okunan telefonun kutusu.
+        private var textBox: Box?
         private var recentTexts: [String] = []
         private var pendingShift: (dx: Double, dy: Double)?
         private var serial = 0
@@ -131,9 +140,18 @@ extension GameReading {
         /// Son `ms` içinde bulunan telefonun kutusu.
         public func phoneBox(withinMs ms: Int) -> Box? {
             let now = clock.nowMs
-            if let l = track.last, now - track.lastFoundAt <= ms { return l.box }
-            if let l = subtitleTrack.last, now - subtitleTrack.lastFoundAt <= ms { return l.box }
+            if let l = track.last, now - track.lastFoundAt <= ms, confirmed(l, now: now) { return l.box }
+            if let l = subtitleTrack.last, now - subtitleTrack.lastFoundAt <= ms, confirmed(l, now: now) { return l.box }
             return nil
+        }
+
+        /// Koyu temalı bulunuş yalnız pikselle telefon sayılmaz: koyu giysi/düz koyu alan da öyle görünür (23 Kasım 03:40,
+        /// kadının koyu üstü telefon sanıldı, maske altyazının ilk satırını kararttı). Telefon yazısı (sohbet/uygulama)
+        /// son 3 sn'de okunduysa ve yeri o telefonla örtüşüyorsa sayılır. Açık ekran olduğu gibi.
+        func confirmed(_ l: PhoneLocation, now: Int) -> Bool {
+            guard l.dark else { return true }
+            guard now - textSeenAt <= settings.darkConfirmMs, let t = textBox else { return false }
+            return t.intersects(l.box)
         }
         public var isPanelShown: Bool { panel.shown != nil }
 
@@ -149,10 +167,12 @@ extension GameReading {
             guard phoneGame else { return .none }
             var box: Box?
             if let image = frame.image, let px = PhonePixels.from(image, width: PhoneFinder.gridWidth, height: PhoneFinder.gridHeight) {
-                if let f = PhoneFinder.find(px) { _ = subtitleTrack.update(found: f, pixels: px, now: now); phoneSeenAt = max(phoneSeenAt, now) }
+                if let f = PhoneFinder.find(px), confirmed(f, now: now) {
+                    _ = subtitleTrack.update(found: f, pixels: px, now: now); phoneSeenAt = max(phoneSeenAt, now)
+                }
             }
-            if let l = subtitleTrack.last, now - subtitleTrack.lastFoundAt <= settings.subtitleHoldMs { box = l.box }
-            if box == nil, let l = track.last, now - track.lastFoundAt <= settings.subtitleHoldMs { box = l.box }
+            if let l = subtitleTrack.last, now - subtitleTrack.lastFoundAt <= settings.subtitleHoldMs, confirmed(l, now: now) { box = l.box }
+            if box == nil, let l = track.last, now - track.lastFoundAt <= settings.subtitleHoldMs, confirmed(l, now: now) { box = l.box }
             let textRecent = now - textSeenAt <= settings.textsRecentMs
             return PhoneContext(box: box, recentTexts: textRecent ? recentTexts : [], textSeenRecently: textRecent,
                                 seenWithin10s: now - phoneSeenAt <= settings.seenRecentMs,
@@ -200,9 +220,19 @@ extension GameReading {
             guard let loc = track.update(found: found, pixels: px, now: now) ?? track.last.flatMap({ now - track.lastFoundAt <= 2_000 ? $0 : nil }) else {
                 return unseen(now)
             }
-            if found != nil { phoneSeenAt = now }
-            guard let raw = try? await reader.read(frame, area: loc.box, scale: 1) else { return nil }
-            let lines = raw.map { $0.mapped(into: loc.box) }
+            if let f = found, !f.dark { phoneSeenAt = now }
+            guard let raw = await boundedRead(frame, area: loc.box) else { return nil }
+            var lines = raw.map { $0.mapped(into: loc.box) }
+            // Üst başlık çubuğu (kişi adı) gri olduğundan ekran kutusunun dışında kalabilir (eğik tutulan telefon,
+            // 23 Kasım 01:07 "Dunk"): başlık bulunamazsa kutunun hemen üstü (ekran boyunun %15'i) ayrıca okunur.
+            // Ana okuma alanı değişmez (kırpı değişince Vision balonları farklı okuyor).
+            if PhoneScreen.header(lines, phone: loc) == nil {
+                let strip = Box(left: loc.box.left, top: max(0, loc.box.top - loc.box.height * 0.15), right: loc.box.right,
+                                bottom: loc.box.top + loc.box.height * 0.04)
+                if strip.height > 0.02, let extra = await boundedRead(frame, area: strip) {
+                    lines += extra.map { $0.mapped(into: strip) }.filter { ($0.box?.bottom ?? 1) <= loc.box.top + 0.01 }
+                }
+            }
             if PhoneScreen.containsMapButton(lines) { return removePanel() }
             switch PhoneScreen.classify(lines, phone: loc) {
             case .empty, .notPhone: return unseen(now)
@@ -210,13 +240,43 @@ extension GameReading {
                 phoneSeenAt = now
                 return removePanel()
             case .screen(let r):
-                phoneSeenAt = now; textSeenAt = now
+                phoneSeenAt = now; textSeenAt = now; textBox = loc.box
                 recentTexts = r.messages.map(\.text)
                 let colors = image.flatMap { PhoneColorSampler(image: $0)?.illuminated(for: loc) }
                 var update = await build(r, phone: loc, colors: colors) ?? PhoneUpdate(elements: nil)
                 update.phoneTextSeen = true
                 return update
             }
+        }
+
+        /// Süreli okuma: `readTimeoutMs` içinde dönmezse `nil` (tur biter, `reading` bırakılır); terk edilen okuma
+        /// dönene dek yenisi yapılmaz.
+        private func boundedRead(_ frame: Frame, area: Box) async -> [Line]? {
+            guard !abandonedRead else { return nil }
+            let reader = self.reader
+            let once = Once()
+            let ms = settings.readTimeoutMs
+            let lines: [Line]?? = await withCheckedContinuation { cont in
+                Task.detached {
+                    let r = try? await reader.read(frame, area: area, scale: 1)
+                    if once.claim() { cont.resume(returning: .some(r)) } else { await self.lateRead() }
+                }
+                Task.detached {
+                    try? await Task.sleep(nanoseconds: UInt64(ms) * 1_000_000)
+                    if once.claim() { cont.resume(returning: .none) }
+                }
+            }
+            guard let done = lines else { abandonedRead = true; return nil }
+            return done
+        }
+
+        private func lateRead() { abandonedRead = false }
+
+        /// Tek kez `true` veren bayrak (okuma ile süre yarışı).
+        final class Once: @unchecked Sendable {
+            private let lock = NSLock()
+            private var done = false
+            func claim() -> Bool { lock.withLock { if done { return false }; done = true; return true } }
         }
 
         private func unseen(_ now: Int) -> PhoneUpdate? {

@@ -4,18 +4,16 @@
 #
 # PS5 Remote Play C kütüphanesini (chiaki-ng v1.10.1) ve bağımlılıklarını (OpenSSL libcrypto, json-c, libevent,
 # miniupnpc) Android NDK ile, kaynaktan ve statik olarak derler. Hiçbir şey indirmez: kaynaklar NinoCore'un
-# resmî depolardan aldığı kopyadır (NINO_RP_VENDOR, varsayılan deponun core/NinoRemotePlay/Vendor klasörü; yoksa ~/Desktop/NinoCore/...).
+# resmî depolardan aldığı kopyadır (NINO_RP_VENDOR, varsayılan ~/Desktop/NinoCore/NinoRemotePlay/Vendor).
 #   ./scripts/build-remoteplay.sh [arm64-v8a x86_64 ...]   (varsayılan: arm64-v8a)
 # Çıktı: apps/android/.remoteplay/<abi>/{include,lib}. Uygulamanın CMake'i buradan bağlar.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ROOT=$PWD
-RP_HOME=$(cd "$(dirname "$0")/../../../core/NinoRemotePlay" 2>/dev/null && pwd || true)
-[[ -n $RP_HOME && -d $RP_HOME/Vendor ]] || RP_HOME=$HOME/Desktop/NinoCore/NinoRemotePlay
-VENDOR=${NINO_RP_VENDOR:-$RP_HOME/Vendor}
+VENDOR=${NINO_RP_VENDOR:-$HOME/Desktop/NinoCore/NinoRemotePlay/Vendor}
 NDK=${ANDROID_NDK_HOME:-$HOME/Library/Android/sdk/ndk/27.0.12077973}
 API=26
-PY=${NINO_PYTHON:-$RP_HOME/.tools/venv/bin/python}
+PY=${NINO_PYTHON:-$HOME/Desktop/NinoCore/NinoRemotePlay/.tools/venv/bin/python}
 JOBS=$(sysctl -n hw.ncpu)
 TOOLCHAIN=$NDK/build/cmake/android.toolchain.cmake
 BIN=$NDK/toolchains/llvm/prebuilt/darwin-x86_64/bin

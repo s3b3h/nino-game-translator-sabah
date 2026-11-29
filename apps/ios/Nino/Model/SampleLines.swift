@@ -12,25 +12,25 @@ enum SampleLines {
 
     private static let six: [(en: String, tr: String, ar: String)] = [
         ("Are you listening to me?", "Beni dinliyor musun?", "هل تستمع إليّ؟"),
-        ("The bridge is out. Find another way.", "Köprü yıkılmış. Başka bir yol bul.", "الجسر مهدوم. ابحث عن طريق آخر."),
-        ("Stay close and watch your step.", "Yakınımda kal, adımına dikkat et.", "ابقَ قريبًا مني وانتبه لخطواتك."),
-        ("Wait for my signal at the old station.", "Eski istasyonda işaretimi bekle.", "انتظر إشارتي عند المحطة القديمة."),
-        ("No one moves until I say so.", "Ben söyleyene kadar kimse kımıldamıyor.", "لا أحد يتحرك حتى أقول ذلك."),
-        ("Relax, I know exactly what I'm doing.", "Rahat ol, ne yaptığımı çok iyi biliyorum.", "اهدأ، أعرف تمامًا ما أفعله."),
+        ("We need to get out of here, now.", "Hemen buradan çıkmamız lazım.", "علينا الخروج من هنا الآن."),
+        ("Keep your head down and follow me.", "Başını eğ ve beni takip et.", "اخفض رأسك واتبعني."),
+        ("I'll meet you at the docks tonight.", "Bu gece seninle limanda buluşuruz.", "سألقاك عند الميناء الليلة."),
+        ("Nobody leaves until the job is done.", "İş bitmeden kimse bir yere gitmiyor.", "لن يغادر أحد قبل انتهاء المهمة."),
+        ("Trust me, I've done this before.", "Bana güven, bunu daha önce yaptım.", "ثق بي، فعلت هذا من قبل."),
     ]
 
-    private static let threeSources = ["Who's there?", "Footsteps. Get behind the wall.", "Run for the boat. Go!"]
+    private static let threeSources = ["Who's there?", "They're coming. Stay out of sight.", "Get to the rooftop. Now!"]
 
     private static let three: [String: [String]] = [
-        "hi": ["वहाँ कौन है?", "कदमों की आहट। दीवार के पीछे छिपो।", "नाव की ओर भागो। चलो!"],
-        "id": ["Siapa di sana?", "Ada langkah kaki. Sembunyi di balik tembok.", "Lari ke perahu. Cepat!"],
-        "th": ["ใครอยู่ตรงนั้น?", "มีเสียงฝีเท้า หลบหลังกำแพง", "วิ่งไปที่เรือ ไปเลย!"],
-        "vi": ["Ai ở đó?", "Có tiếng bước chân. Nấp sau bức tường.", "Chạy ra thuyền. Đi!"],
-        "ur": ["وہاں کون ہے؟", "قدموں کی آہٹ۔ دیوار کے پیچھے چھپ جاؤ۔", "کشتی کی طرف بھاگو۔ چلو!"],
-        "bn": ["ওখানে কে?", "পায়ের শব্দ। দেয়ালের পেছনে লুকাও।", "নৌকার দিকে দৌড়াও। যাও!"],
-        "ms": ["Siapa di sana?", "Ada bunyi tapak kaki. Sembunyi di sebalik dinding.", "Lari ke bot. Pergi!"],
-        "tl": ["Sino'ng nandiyan?", "May yabag. Magtago ka sa likod ng pader.", "Tumakbo ka sa bangka. Bilis!"],
-        "nl": ["Wie is daar?", "Voetstappen. Ga achter de muur.", "Ren naar de boot. Nu!"],
+        "hi": ["वहाँ कौन है?", "वे आ रहे हैं। नज़रों से दूर रहो।", "छत पर जाओ। अभी!"],
+        "id": ["Siapa di sana?", "Mereka datang. Jangan sampai terlihat.", "Naik ke atap. Sekarang!"],
+        "th": ["ใครอยู่ตรงนั้น?", "พวกมันมาแล้ว อย่าให้ใครเห็น", "ขึ้นไปบนดาดฟ้า เดี๋ยวนี้!"],
+        "vi": ["Ai ở đó?", "Chúng đang đến. Đừng để bị nhìn thấy.", "Lên sân thượng. Ngay!"],
+        "ur": ["وہاں کون ہے؟", "وہ آ رہے ہیں۔ نظروں سے دور رہو۔", "چھت پر جاؤ۔ ابھی!"],
+        "bn": ["ওখানে কে?", "ওরা আসছে। চোখের আড়ালে থাকো।", "ছাদে যাও। এখনই!"],
+        "ms": ["Siapa di sana?", "Mereka datang. Jangan sampai dilihat.", "Naik ke bumbung. Sekarang!"],
+        "tl": ["Sino'ng nandiyan?", "Paparating na sila. Huwag kang magpapakita.", "Umakyat ka sa bubong. Ngayon na!"],
+        "nl": ["Wie is daar?", "Ze komen eraan. Blijf uit het zicht.", "Ga naar het dak. Nu!"],
     ]
 
     /// Hedef dilin örnekleri: üç satırlık listesi olan dillerde o, yoksa Türkçe ya da Arapça altılı liste.

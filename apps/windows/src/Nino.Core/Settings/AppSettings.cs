@@ -52,6 +52,25 @@ public sealed class AppSettings
     public HomeStyle HomeStyle { get; set; } = HomeStyle.LivingRoom;
     public bool AskGame { get; set; } = true;
     public bool ShowSpeakerNames { get; set; } = On;
+
+    /// <summary>
+    /// Altyazı çevirisi kapalı (Ayarlar › Çeviri). Yeni alan, ters adla saklanır: açıkken (varsayılan) dosyaya hiç yazılmaz,
+    /// eski dosyalarla bayt bayt aynı kalır.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool SubtitleTranslationOff { get; set; }
+
+    /// <summary>Oyun telefonu, harita ve görev çevirisi kapalı (Ayarlar › Çeviri). Yeni alan; açıkken dosyaya yazılmaz.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool GameScreenTranslationOff { get; set; }
+
+    /// <summary>Oyunun altyazısı çevrilir; kapalıysa yalnız telefon, harita ve görevler.</summary>
+    [JsonIgnore]
+    public bool TranslateSubtitles { get => !SubtitleTranslationOff; set => SubtitleTranslationOff = !value; }
+
+    /// <summary>GTA 6'da oyun telefonu, harita kartı, görev ve köşe yazıları da çevrilir.</summary>
+    [JsonIgnore]
+    public bool TranslateGameScreen { get => !GameScreenTranslationOff; set => GameScreenTranslationOff = !value; }
     public FrameSource FrameSource { get; set; } = FrameSource.Ps5;
     public bool XboxLegacyFrameRate { get; set; }
     public CaptureWindowChoice? CaptureWindow { get; set; }

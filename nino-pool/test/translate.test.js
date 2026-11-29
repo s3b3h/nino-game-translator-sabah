@@ -118,7 +118,7 @@ test("gözden geçirme: güçlü model sırayla okur, değişen çeviri güncell
   assert.equal(result.reviewed, 0);
   result = await reviewTranslations(env.DB, env, NOW + 3600, review);
   assert.deepEqual(result, { reviewed: 2, changed: 1, cost: 2000 });
-  assert.equal(seenBy[0].game, "gta-6");
+  assert.equal(seenBy[0].game, "gta-vi");
   const body = await (await get(`lang=tr&since=${NOW}`, NOW + 3600)).json();
   assert.deepEqual(body.items.map((i) => [i[1], i[3]]), [["Sakin ol be.", 2]]);
   // Ret: parça işaretlenir, bir daha gönderilmez.
@@ -184,7 +184,7 @@ test("oyun bildirilmese de GTA 6 satırlardan tanınır ve kurulum için hatırl
   assert.equal(body.limited, "game");
   // Bağlamda Lucia geçti: GTA 6 tanınır.
   body = await (await post(req(["Drive, drive!"], { game: "", install, context: ["Lucia, you okay?"] }))).json();
-  assert.equal(body.game, "gta-6");
+  assert.equal(body.game, "grand-theft-auto-vi");
   assert.equal(body.translations[0].text, "TR:Drive, drive!");
   // Sonraki isimsiz satır da aynı kurulumda GTA 6 sayılır.
   body = await (await post(req(["Hold on tight."], { game: "", install }, ), NOW + 600)).json();
@@ -202,12 +202,12 @@ test("oyun ekrandan tanınır, kurulum için hatırlanır ve çeviri o oyunla ya
   const res = await handle(new Request("http://pool/v1/identify", { method: "POST", body: JSON.stringify({ v: 1, install, image: "/9j/AAAA" }) }),
     env, NOW, undefined, undefined, identify);
   const body = await res.json();
-  assert.deepEqual([body.game, body.id], ["Grand Theft Auto VI", "gta-6"]);
+  assert.deepEqual([body.game, body.id], ["Grand Theft Auto VI", "grand-theft-auto-vi"]);
   const fake = async (_e, _l, lines) => { calls.push(lines); return { texts: lines.map((l) => "TR:" + l), cost: 1 }; };
   const t = await (await handle(new Request("http://pool/v1/translate", { method: "POST",
     body: JSON.stringify(req(["Hold on tight."], { game: "", install })) }), env, NOW + 60, undefined, fake)).json();
   assert.equal(t.translations[0].text, "TR:Hold on tight.");
-  assert.equal(t.game, "gta-6");
+  assert.equal(t.game, "grand-theft-auto-vi");
   // Emin değilse oyun yazılmaz.
   const unsure = async () => ({ game: "Some Game", confidence: 0.3, cost: 1 });
   const u = await (await handle(new Request("http://pool/v1/identify", { method: "POST", body: JSON.stringify({ v: 1, install: randomUUID(), image: "/9j/AAAA" }) }),
@@ -221,7 +221,7 @@ test("oyun havuzdaki satırdan da tanınır", async () => {
   const install = randomUUID();
   // Yeni oyuncu oyun adı göndermiyor; havuzda bilinen uzun satır geldi: GTA 6 tanınır.
   let body = await (await post(req(["We hit the jewelry store at midnight, Jason."], { game: "", install }))).json();
-  assert.equal(body.game, "gta-6");
+  assert.equal(body.game, "grand-theft-auto-vi");
   // Sonraki yeni satırı da Claude çevirir.
   body = await (await post(req(["Grab the duffel bag."], { game: "", install }), NOW + 30)).json();
   assert.equal(body.translations[0].text, "TR:Grab the duffel bag.");
@@ -232,9 +232,9 @@ test("havuz öncelikli oyunun satırı, uygulama başka oyun sansa da o oyunu d�
   const { post } = setup({ TRANSLATE_GAMES: "grand-theft-auto-vi" });
   const line = "I still can't believe I shacked up with a car thief.";
   let body = await (await post(req([line], { game: "grand-theft-auto-vi" }))).json();
-  assert.equal(body.game, "gta-6");
+  assert.equal(body.game, "grand-theft-auto-vi");
   body = await (await post(req([line], { game: "call-of-duty-modern-warfare-2019" }))).json();
-  assert.equal(body.game, "gta-6");
+  assert.equal(body.game, "grand-theft-auto-vi");
   assert.ok(body.translations[0].text);
   // Bilinmeyen satır ve başka oyun: oyun değişmez.
   body = await (await post(req(["A brand new line nobody has seen."], { game: "red-dead-redemption-2" }))).json();
@@ -244,7 +244,7 @@ test("havuz öncelikli oyunun satırı, uygulama başka oyun sansa da o oyunu d�
 test("GTA 6'ya özgü ad geçen satır, uygulama başka oyun sansa da GTA 6 sayılır", async () => {
   const { post } = setup({ TRANSLATE_GAMES: "grand-theft-auto-vi" });
   const body = await (await post(req(["Lucia, get in the car."], { game: "red-dead-redemption-2" }))).json();
-  assert.equal(body.game, "gta-6");
+  assert.equal(body.game, "grand-theft-auto-vi");
   assert.ok(body.translations[0].text);
 });
 
@@ -257,11 +257,11 @@ test("GTA VI oynayan kurulumda ekran GTA V sanılırsa GTA VI sayılır", async 
   const wrong = async () => ({ game: "Grand Theft Auto V", confidence: 0.9, cost: 1 });
   const body = await (await handle(new Request("http://pool/v1/identify", { method: "POST", body: JSON.stringify({ v: 1, install, image: "/9j/AAAA" }) }),
     env, NOW + 60, undefined, undefined, wrong)).json();
-  assert.equal(body.id, "gta-6");
+  assert.equal(body.id, "grand-theft-auto-vi");
   // Başka kurulumda gerçek GTA V olduğu gibi kalır.
   const other = await (await handle(new Request("http://pool/v1/identify", { method: "POST", body: JSON.stringify({ v: 1, install: randomUUID(), image: "/9j/AAAA" }) }),
     env, NOW + 60, undefined, undefined, wrong)).json();
-  assert.equal(other.id, "gta-v");
+  assert.equal(other.id, "grand-theft-auto-v");
 });
 
 test("çöp satırlar Claude'a gitmez, İngilizcesi havuza yazılır", async () => {

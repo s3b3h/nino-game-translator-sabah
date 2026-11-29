@@ -2,6 +2,7 @@
 // Copyright (C) 2026 Nino contributors
 package com.ninotranslator.mobile.tv.install.lg
 
+import com.ninotranslator.mobile.tv.install.TvTransferMeter
 import com.ninotranslator.mobile.tv.install.techDetail
 import com.jcraft.jsch.ChannelExec
 import com.jcraft.jsch.JSch
@@ -186,10 +187,10 @@ class LgInstaller(private val env: TvInstallEnv) {
             onStep(TvInstallStep.INSTALLING)
             val path = LgProtocol.ipkPath(pkg.fileName)
             sh.run(LgProtocol.cleanupCommand())
-            val up = sh.run("cat > ${LgProtocol.quote(path)}", ByteArrayInputStream(ipk))
+            val up = sh.run("cat > ${LgProtocol.quote(path)}", TvTransferMeter.wrap(ByteArrayInputStream(ipk), ipk.size.toLong()))
             if (up.exit != 0) throwInstall("yükleme: ${up.text}")
             val size = sh.run(LgProtocol.sizeCommand(path)).text.trim()
-            if (size.toLongOrNull() != null && size.toLong() != ipk.size.toLong()) throwInstall("TV'ye giden paketin boyutu tutmuyor ($size / ${ipk.size})")
+            if (size.toLongOrNull() != null && size.toLong() != ipk.size.toLong()) throwInstall("paket eksik ya da bozuk ulaştı ($size / ${ipk.size})")
             val raw = sh.run(LgProtocol.installScript(path, java.lang.Long.toHexString(env.now()))).text
             log("LG kurulum yanıtı: ${raw.take(2000)}")
             val outcome = LgProtocol.parseInstall(raw)

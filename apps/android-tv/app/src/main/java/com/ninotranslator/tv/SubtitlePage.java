@@ -66,6 +66,9 @@ final class SubtitlePage implements LinkHub.Viewer {
     private final List<String> waiting = new ArrayList<>();
     private boolean ready;
     private boolean closed;
+    private int appliedScale;
+    /** Son HDMI durumu: ölçek değişip sayfa yeniden yüklenince yeni sayfaya yeniden verilir. */
+    private Map<String, Object> lastHdmi;
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
     SubtitlePage(Context context, Mode mode, Host host) {
@@ -85,7 +88,11 @@ final class SubtitlePage implements LinkHub.Viewer {
         settings.setLoadWithOverviewMode(true);
         settings.setSupportZoom(false);
         // Sayfa 1920 piksel genişliğinde düzenlenir; WebView ekranın gerçek genişliğine ölçekler.
-        view.setInitialScale(scalePercent());
+        appliedScale = scalePercent();
+        view.setInitialScale(appliedScale);
+        // Ekran kipi değişince (HDR/4K'ya geçen TV'ler çözünürlüğü ya da yoğunluğu değiştirir) ölçek yeniden
+        // hesaplanır; yoksa sayfa 1920 yerine 960 ya da 3840 genişliğe düşer, altyazı büyür ya da küçülüp kayar.
+        view.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> rescaleIfNeeded());
         view.addJavascriptInterface(new Bridge(), "NinoNative");
         view.setWebViewClient(new android.webkit.WebViewClient() {
             @Override
@@ -174,6 +181,7 @@ final class SubtitlePage implements LinkHub.Viewer {
         e.put("port", (long) number);
         e.put("state", state);
         if (device != null) e.put("device", device);
+        lastHdmi = e;
         send(e);
     }
 
@@ -211,6 +219,60 @@ final class SubtitlePage implements LinkHub.Viewer {
 
     private void run(String json) {
         view.evaluateJavascript("window.ninoAndroid&&window.ninoAndroid.receive(" + json + ")", null);
+    }
+
+    private float appliedDensity = Float.NaN;
+
+    /** Ekranın genişliği ya da yoğunluğu değiştiyse sayfanın ölçeği yeniden 1920 piksele oturtulur. */
+    private void rescaleIfNeeded() {
+        if (closed) return;
+        float density = context.getResources().getDisplayMetrics().density;
+        int scale = scalePercent();
+        if (Float.isNaN(appliedDensity)) appliedDensity = density;
+        if (scale == appliedScale && density == appliedDensity) return;
+        android.util.Log.i("NinoPage", "ekran değişti: ölçek " + appliedScale + "→" + scale + ", yoğunluk " + appliedDensity + "→" + density);
+        appliedScale = scale;
+        appliedDensity = density;
+        view.setInitialScale(scale); // sayfa henüz yükleniyorsa yeni ölçekle açılır
+        // Kip art arda değişebilir (çözünürlük ve yoğunluk ayrı bildirilir): değişim durulunca sayfanın genişliğine
+        // bakılır. Yalnız 1920'den saptıysa yeniden yüklenir (yalnız çözünürlük değişince WebView kendisi uyduruyor).
+        main.removeCallbacks(check);
+        main.postDelayed(check, SETTLE_MS);
+    }
+
+    private static final long SETTLE_MS = 1_000;
+    private final Runnable check = this::checkWidth;
+
+    /** Sayfanın düzen genişliği 1920 değilse yeni ölçekle yeniden yüklenir. */
+    private void checkWidth() {
+        if (closed || !ready) return;
+        view.evaluateJavascript("window.innerWidth", width -> {
+            int w;
+            try {
+                w = Math.round(Float.parseFloat(width));
+            } catch (NumberFormatException | NullPointerException unknown) {
+                return;
+            }
+            if (Math.abs(w - 1920) <= 2) return;
+            android.util.Log.i("NinoPage", "sayfa genişliği " + w + ": yeni ölçekle yeniden yükleniyor");
+            reloadPage();
+        });
+    }
+
+    /**
+     * Yüklenmiş sayfada ölçek değişmez (denendi): sayfa yeni ölçekle yeniden yüklenir. Yeni yol (47800) LinkHub'da
+     * durduğu için yeniden izlenince gönderici durumu, biçim ve ekrandaki altyazı gelir; eski yol (8787) sayfanın
+     * içinde olduğundan sayfa onu yeniden kurar.
+     */
+    private void reloadPage() {
+        if (closed) return;
+        LinkHub.get(context).unwatch(this);
+        ready = false;
+        waiting.clear();
+        view.setInitialScale(appliedScale);
+        view.loadUrl(PAGE);
+        if (lastHdmi != null) send(lastHdmi);
+        LinkHub.get(context).watch(this);
     }
 
     private int scalePercent() {

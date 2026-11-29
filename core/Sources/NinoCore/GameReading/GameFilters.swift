@@ -482,11 +482,22 @@ extension GameReading.Filters {
             let starts = block[i].text.first(where: \.isLetter)
             let prev = block[i - 1].text.trimmingCharacters(in: .whitespaces)
             let ellipsis = prev.hasSuffix("...") || prev.hasSuffix("…")
-            if starts?.isLowercase == true, GameReading.Text.endsSentence(prev), !ellipsis {
+            if starts?.isLowercase == true, GameReading.Text.endsSentence(prev), !ellipsis,
+               !isWholeStackedLine(block[i], above: block[i - 1]) {
                 return Array(block.prefix(i))
             }
         }
         return block
+    }
+}
+
+extension GameReading.Filters {
+    /// Üst üste dizilen konuşmada (GTA 6: önceki satırlar yukarıda kalır) yeni konuşanın küçük harfle süren tam satırı
+    /// (`so everyone is up in everybody's business.`, 23 Kasım 00:20:43): en az 4 sözcük ve üstündeki satırla aynı
+    /// eksende ortalı (orta farkı ≤ 0,03). Kırpılmış kuyruk (`the best lcan.`) kısa ve eksenden kaymıştır.
+    static func isWholeStackedLine(_ line: GameReading.Line, above: GameReading.Line) -> Bool {
+        guard GameReading.Text.words(line.text).count >= 4, let b = line.box, let a = above.box else { return false }
+        return abs(b.midX - a.midX) <= 0.03
     }
 }
 

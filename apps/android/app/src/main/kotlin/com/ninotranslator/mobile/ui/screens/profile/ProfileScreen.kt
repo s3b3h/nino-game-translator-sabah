@@ -82,7 +82,11 @@ fun ProfileScreen(nav: NinoNavigator) {
         NinoTile(onClick = { nav.open(Routes.TARGET) }) {
             TileLabel(stringResource(R.string.profile_tvs))
             Text(
-                if (target == SubtitleTarget.TV) tvName ?: stringResource(R.string.main_target_tv) else stringResource(R.string.main_target_phone),
+                when (target) {
+                    SubtitleTarget.TV -> tvName ?: stringResource(R.string.main_target_tv)
+                    SubtitleTarget.PHONE -> stringResource(R.string.main_target_phone)
+                    SubtitleTarget.BOTH -> stringResource(R.string.set_connection_output_both)
+                },
                 style = NinoType.Title,
             )
             SmallNote(when {
@@ -105,12 +109,10 @@ fun ProfileScreen(nav: NinoNavigator) {
         ))
 
         val pool = remember(rev) { settings.sharePool }
-        val askGame = remember(rev) { settings.askGame }
         val speaker = remember(rev) { settings.showSpeakerNames }
         val fast = remember(rev) { settings.fastSubtitleDetection }
         RowList(rows = listOf(
             { SwitchRow(stringResource(R.string.settings_pool), stringResource(R.string.settings_pool_short), pool) { settings.sharePool = it } },
-            { SwitchRow(stringResource(R.string.settings_ask_game), stringResource(R.string.settings_ask_game_short), askGame) { settings.askGame = it } },
             { SwitchRow(stringResource(R.string.settings_speaker_names), stringResource(R.string.settings_speaker_names_short), speaker) { settings.showSpeakerNames = it } },
             { SwitchRow(stringResource(R.string.settings_fast_reading), stringResource(R.string.settings_fast_reading_short), fast) { settings.fastSubtitleDetection = it } },
             { NinoRow(stringResource(R.string.profile_privacy), value = stringResource(R.string.profile_telemetry),

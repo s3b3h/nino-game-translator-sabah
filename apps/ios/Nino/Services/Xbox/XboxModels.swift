@@ -22,6 +22,9 @@ enum XboxProblem: String, Sendable, Equatable {
     case offline
     /// Xbox yayını başlatamadı (`StartStreamingSession` hatası): çoğu zaman Xbox'ın yeniden başlatılması gerekir.
     case startFailed
+    /// Yayını başka bir cihaz aldı (Xbox `KickByNewSession` dedi: Xbox uygulaması, bilgisayar ya da başka bir Nino).
+    /// Yeniden denenmez: her deneme ötekini atar, o da bizi; TV'de "uzaktan oynatma başladı/durdu" döngüsü olur.
+    case takenOver
     /// Beklenmeyen yanıt.
     case unexpected
 
@@ -47,7 +50,7 @@ enum XboxJSON {
     static func object(_ data: Data) throws -> Object {
         if data.isEmpty { return [:] }
         guard let value = try? JSONSerialization.jsonObject(with: data), let object = value as? Object else {
-            throw XboxFailure(.unexpected, "JSON okunamadı")
+            throw XboxFailure(.unexpected, "JSON unreadable")
         }
         return object
     }
@@ -120,7 +123,7 @@ struct MicrosoftToken: @unchecked Sendable {
     /// Microsoft'un jeton yanıtından. Yanıtta yenileme jetonu yoksa eldeki korunur.
     init(response: XboxJSON.Object, receivedAt now: Date, keeping previous: MicrosoftToken? = nil) throws {
         guard !XboxJSON.string(response, "access_token").isEmpty else {
-            throw XboxFailure(.unexpected, "jeton yanıtında access_token yok")
+            throw XboxFailure(.unexpected, "no access_token in token reply")
         }
         var copy = response
         if XboxJSON.string(response, "refresh_token").isEmpty, let old = previous?.refreshToken, !old.isEmpty {
@@ -132,7 +135,7 @@ struct MicrosoftToken: @unchecked Sendable {
     }
 }
 
-/// Xbox Live'dan gelen jeton: kullanıcıya ait olan ya da XSTS.
+/// Xbox Live kullanıcı jetonu ya da XSTS jetonu.
 struct XboxLiveToken: Equatable, Sendable {
     let token: String
     let userHash: String
@@ -146,7 +149,7 @@ struct XboxLiveToken: Equatable, Sendable {
 
     init(response: XboxJSON.Object) throws {
         let token = XboxJSON.string(response, "Token")
-        guard !token.isEmpty else { throw XboxFailure(.unexpected, "Xbox Live yanıtında Token yok") }
+        guard !token.isEmpty else { throw XboxFailure(.unexpected, "no Token in Xbox Live reply") }
         let claims = (response["DisplayClaims"] as? XboxJSON.Object)?["xui"] as? [XboxJSON.Object]
         self.init(token: token, userHash: claims?.first.map { XboxJSON.string($0, "uhs") } ?? "",
                   notAfter: XboxTime.parse(response["NotAfter"] as? String) ?? .distantPast)
@@ -166,9 +169,9 @@ struct StreamingLogin: Equatable, Sendable {
         let region = regions.first { $0["isDefault"] as? Bool == true } ?? regions.first
         let base = (region.map { XboxJSON.string($0, "baseUri") } ?? "")
             .trimmingCharacters(in: CharacterSet(charactersIn: "/"))
-        guard !base.isEmpty else { throw XboxFailure(.unexpected, "ev yayını bölgesi yok") }
+        guard !base.isEmpty else { throw XboxFailure(.unexpected, "no home streaming region") }
         let token = XboxJSON.string(response, "gsToken")
-        guard !token.isEmpty else { throw XboxFailure(.unexpected, "ev yayını jetonu yok") }
+        guard !token.isEmpty else { throw XboxFailure(.unexpected, "no home streaming token") }
         let seconds = XboxJSON.number(response, "durationInSeconds") ?? 0
         baseURL = base
         self.token = token

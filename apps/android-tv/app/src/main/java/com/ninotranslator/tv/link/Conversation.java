@@ -27,6 +27,8 @@ public final class Conversation {
         public boolean close;
         /** Protokolün çekirdeğinde olmayan bir Nino uzantı mesajı (style, screen, started…); gösterici isterse kullanır. */
         public Wire.Message extension;
+        /** Gönderici etkin/boşta durumunu değiştirdi (`state` mesajı). */
+        public boolean stateChanged;
 
         boolean isEmpty() { return replies.isEmpty() && show == null && !clear && !ready && !close && extension == null; }
     }
@@ -36,12 +38,19 @@ public final class Conversation {
     private final String name;
     private Phase phase = Phase.HELLO;
     private String client = "";
+    /**
+     * Gönderici etkin mi (protokol "Gönderici durumu"): şu an bu TV için çeviri yapıyor. `hello` ve `state` taşır; alan
+     * yoksa etkin sayılır (eski göndericiler alanı bilmez).
+     */
+    private boolean senderActive = true;
 
     public Conversation(String name) { this.name = name; }
 
     public synchronized boolean isOpen() { return phase == Phase.OPEN; }
 
     public synchronized boolean isDone() { return phase == Phase.DONE; }
+
+    public synchronized boolean senderActive() { return senderActive; }
 
     /** Göndericinin kendini tanıttığı ad (`client`, yoksa `device`). */
     public String client() { return client; }
@@ -80,6 +89,14 @@ public final class Conversation {
                 else step.replies.add(Wire.pong(t));
                 break;
             }
+            case "state":
+                if (message.flag("active") != null) {
+                    boolean now = message.flag("active");
+                    step.stateChanged = now != senderActive;
+                    senderActive = now;
+                }
+                step.extension = message; // sayfa yok sayar; tutarlılık için iletilir
+                break;
             case "hello":
             case "welcome":
             case "info":
@@ -101,6 +118,8 @@ public final class Conversation {
         Long version = message.whole("version");
         if (version == null) return fail(step, Wire.ERR_HANDSHAKE);
         if (!Wire.supports(version)) return fail(step, Wire.ERR_VERSION);
+        Boolean active = message.flag("active");
+        senderActive = active == null || active;
         String who = message.text("client");
         if (who == null) who = message.text("device");
         client = who == null ? "" : who;

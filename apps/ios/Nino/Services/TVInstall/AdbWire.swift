@@ -208,6 +208,7 @@ enum SyncProtocol {
             let end = min(data.count, offset + 64 * 1024)
             try stream.write(packet("DATA", data[offset..<end]))
             offset = end
+            TVTransfer.shared.report(.upload, done: Int64(offset), total: Int64(data.count))
         }
         let stamp = UInt32(Date().timeIntervalSince1970)
         if doneCarriesLength {

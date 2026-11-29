@@ -45,7 +45,7 @@ import com.ninotranslator.mobile.ui.components.TileIcon
 import com.ninotranslator.mobile.ui.components.TileLabel
 import com.ninotranslator.mobile.ui.navigation.NinoNavigator
 import com.ninotranslator.mobile.ui.shell.rememberTranslationStarter
-import com.ninotranslator.mobile.ui.theme.NinoColors
+import com.ninotranslator.mobile.ui.theme.ninoColors
 import com.ninotranslator.mobile.ui.theme.NinoDimens
 import com.ninotranslator.mobile.ui.theme.NinoType
 import kotlinx.coroutines.launch
@@ -138,12 +138,12 @@ fun Ps5PairScreen(nav: NinoNavigator) {
         val list = found
         when {
             list == null -> NinoTile {
-                Text(stringResource(R.string.pair_searching), style = NinoType.Body, color = NinoColors.InkSecondary)
+                Text(stringResource(R.string.pair_searching), style = NinoType.Body, color = ninoColors.InkSecondary)
             }
             list.isEmpty() -> NinoTile {
                 Text(stringResource(R.string.pair_searching), style = NinoType.Headline)
                 Text(stringResource(R.string.pair_still_searching), style = NinoType.Caption.copy(fontWeight = null),
-                    color = NinoColors.InkSecondary)
+                    color = ninoColors.InkSecondary)
                 GhostButton(stringResource(R.string.pair_search_again), { found = null; scanKey++ })
             }
             else -> list.forEach { ps5 ->
@@ -151,11 +151,11 @@ fun Ps5PairScreen(nav: NinoNavigator) {
                     address = ps5.address; userChose = true; invalidAddress = false
                 }) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(NinoDimens.InnerGap)) {
-                        TileIcon(Icons.Filled.CheckCircle, tint = NinoColors.Success)
+                        TileIcon(Icons.Filled.CheckCircle, tint = ninoColors.Success)
                         Column(Modifier.weight(1f)) {
                             Text(stringResource(R.string.pair_found, ps5.name), style = NinoType.Headline)
                             Text(stringResource(R.string.pair_same_wifi, ps5.address), style = NinoType.Caption.copy(fontWeight = null),
-                                color = NinoColors.InkSecondary)
+                                color = ninoColors.InkSecondary)
                         }
                     }
                 }
@@ -171,10 +171,10 @@ fun Ps5PairScreen(nav: NinoNavigator) {
         NinoTile {
             TileLabel(stringResource(R.string.pair_code))
             CodeBoxes(code, { code = it }, contentDescription = stringResource(R.string.pair_code), enabled = !working)
-            Text(stringResource(R.string.pair_code_note), style = NinoType.Caption.copy(fontWeight = null), color = NinoColors.InkSecondary)
+            Text(stringResource(R.string.pair_code_note), style = NinoType.Caption.copy(fontWeight = null), color = ninoColors.InkSecondary)
         }
         error?.let { NoteTile(it) }
-        if (working) Text(stringResource(R.string.pair_working), style = NinoType.Body, color = NinoColors.InkSecondary)
+        if (working) Text(stringResource(R.string.pair_working), style = NinoType.Body, color = ninoColors.InkSecondary)
     }
 }
 

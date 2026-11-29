@@ -26,7 +26,7 @@ import com.ninotranslator.mobile.R
 import com.ninotranslator.mobile.ui.components.GhostButton
 import com.ninotranslator.mobile.ui.components.NinoTopBar
 import com.ninotranslator.mobile.ui.screens.Screens
-import com.ninotranslator.mobile.ui.theme.NinoColors
+import com.ninotranslator.mobile.ui.theme.ninoColors
 
 /**
  * Samsung girişi (kurulum giriş isteyince TV kurulum ekranının yerine geçer). Jeton telefonda dinleyen küçük sunucuya
@@ -41,7 +41,7 @@ fun SamsungSignIn(url: String, onClose: () -> Unit) {
         com.ninotranslator.mobile.ui.shell.AppSession.robotSuppressed.value = true
         onDispose { com.ninotranslator.mobile.ui.shell.AppSession.robotSuppressed.value = false }
     }
-    Column(Modifier.fillMaxSize().background(NinoColors.Background).safeDrawingPadding()) {
+    Column(Modifier.fillMaxSize().background(ninoColors.Background).safeDrawingPadding()) {
         Box(Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) {
             NinoTopBar(title = stringResource(R.string.tvinstall_signin_title), onClose = onClose, actions = {
                 GhostButton(stringResource(R.string.tvinstall_signin_browser), { Screens.openUrl(context, url) })

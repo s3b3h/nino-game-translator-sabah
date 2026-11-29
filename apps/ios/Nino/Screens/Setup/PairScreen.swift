@@ -22,16 +22,16 @@ struct PairScreen: View {
     @FocusState private var codeFocused: Bool
 
     private var address: String {
-        let m = manual.trimmingCharacters(in: .whitespacesAndNewlines)
+        let m = AddressInput.address(manual.trimmingCharacters(in: .whitespacesAndNewlines))
         return m.isEmpty ? (found.first?.address ?? "") : m
     }
 
     var body: some View {
-        NinoScreen {
+        SetupScreen {
             SetupHeader(step: 2, onBack: onBack, onSkip: onSkip)
         } content: {
-            HeroTitle(step: L("setup.step", 2), title: L("pair.title"), lead: L("pair.body"))
-            DarkStage {
+            SetupTitle(step: L("setup.step", 2), title: L("pair.title"), lead: L("pair.body"))
+            SetupStage {
                 GlassRow(symbol: "gamecontroller.fill", title: consoleTitle, detail: consoleDetail) {
                     if !address.isEmpty && !searching {
                         Circle().fill(Color(rgb: 0x30C578)).frame(width: 10, height: 10)
@@ -45,23 +45,23 @@ struct PairScreen: View {
             codeTile
             if pairing {
                 HStack(spacing: 8) {
-                    ProgressView().tint(DS.Palette.accent)
-                    Text(L("pair.connecting")).font(DS.Font.caption).foregroundStyle(DS.Palette.secondary)
+                    ProgressView().tint(SettingsStyle.accent)
+                    Text(L("pair.connecting")).font(DS.Font.caption).foregroundStyle(SettingsStyle.secondary)
                 }
             }
         } footer: {
-            HStack {
-                Button(L("pair.notfound")) { showManual = true }.buttonStyle(.ghost).minimumScaleFactor(0.75)
-                Spacer(minLength: 0)
-                TryWithoutPS5Button { showDemo = true }
+            SetupLinkRow {
+                Button(L("pair.notfound")) { showManual = true }.buttonStyle(.setupGhost)
+            } trailing: {
+                SetupTryButton { showDemo = true }
             }
             Button(L("pair.button")) { Task { await pair() } }
-                .buttonStyle(.primary)
+                .buttonStyle(.setupPrimary)
                 .disabled(pairing || code.count != 8 || address.isEmpty)
         }
         .task { await searchLoop() }
-        .sheet(isPresented: $showManual) { manualSheet }
-        .fullScreenCover(isPresented: $showDemo) { DemoPreview() }
+        .sheet(isPresented: $showManual) { manualSheet.withAppModel() }
+        .fullScreenCover(isPresented: $showDemo) { DemoPreview().withAppModel() }
     }
 
     private var consoleTitle: String {
@@ -78,8 +78,8 @@ struct PairScreen: View {
     }
 
     private var codeTile: some View {
-        Tile {
-            Text(L("pair.code")).font(DS.Font.caption).foregroundStyle(DS.Palette.secondary)
+        SetupCard {
+            Text(L("pair.code")).font(DS.Font.caption).foregroundStyle(SettingsStyle.secondary)
             ZStack {
                 TextField("", text: $code)
                     .keyboardType(.numberPad)
@@ -87,7 +87,7 @@ struct PairScreen: View {
                     .focused($codeFocused)
                     .opacity(0.01)
                     .onChange(of: code) { _, new in
-                        let digits = String(new.filter { $0.isASCII && $0.isNumber }.prefix(8))
+                        let digits = AddressInput.digits(new, limit: 8)
                         if digits != new { code = digits }
                     }
                 HStack(spacing: 6) {
@@ -97,33 +97,36 @@ struct PairScreen: View {
                         Text(i < chars.count ? String(chars[i]) : "")
                             .font(DS.Font.title)
                             .frame(maxWidth: .infinity, minHeight: 52)
-                            .background(RoundedRectangle(cornerRadius: DS.Radius.inner).fill(DS.Palette.surface2))
+                            .background(RoundedRectangle(cornerRadius: DS.Radius.inner).fill(SettingsStyle.surface2))
                             .overlay(RoundedRectangle(cornerRadius: DS.Radius.inner)
-                                .strokeBorder(next && codeFocused ? DS.Palette.accent : DS.Palette.secondary.opacity(0.4),
+                                .strokeBorder(next && codeFocused ? SettingsStyle.accent : SettingsStyle.secondary.opacity(0.4),
                                               lineWidth: next && codeFocused ? 2 : 1.5))
                     }
                 }
+                // PS5 kodu her dilde soldan sağa gösterir. Arapça arayüzde kutular sağdan sola diziliyor, ilk rakam en
+                // sağa yazılıyordu: kullanıcılar kodu "ters" görüp yanlış giriyordu (28 Kasım bildirimleri).
+                .environment(\.layoutDirection, .leftToRight)
                 .contentShape(Rectangle())
                 .onTapGesture { codeFocused = true }
             }
             if let error {
-                NoteLine(text: error)
+                SetupNote(text: error)
             } else {
-                Text(L("pair.code.note")).font(DS.Font.caption).foregroundStyle(DS.Palette.secondary)
+                Text(L("pair.code.note")).font(DS.Font.caption).foregroundStyle(SettingsStyle.secondary)
             }
         }
     }
 
     private var manualSheet: some View {
         SheetBody {
-            HeroTitle(title: L("pair.help.title"),
+            SetupTitle(title: L("pair.help.title"),
                       lead: L("pair.help.body"),
                       spacing: 4)
             TextField(L("ip.placeholder"), text: $manual)
-                .keyboardType(.decimalPad)
-                .textFieldStyle(NinoFieldStyle())
-            Button(L("common.searchagain")) { Task { await search() } }.buttonStyle(.secondary)
-            Button(L("common.done.alt")) { showManual = false }.buttonStyle(.primary)
+                .addressInput($manual)
+                .textFieldStyle(SetupFieldStyle())
+            Button(L("common.searchagain")) { Task { await search() } }.buttonStyle(.setupSecondary)
+            Button(L("common.done.alt")) { showManual = false }.buttonStyle(.setupPrimary)
         }
         .fittedSheet()
     }

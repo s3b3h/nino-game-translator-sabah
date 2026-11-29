@@ -17,7 +17,8 @@
     connectMs: 10000,        // bu sürede el sıkışma bitmezse bağlantı bırakılıp yeniden denenir
     legacySilenceMs: 25000,  // eski gönderici 15 sn'de bir ping yollar
     legacyStuckMs: 30000,    // eski akış bu kadar süre "bağlanıyor"da kalırsa baştan kurulur
-    watchMs: 5000
+    watchMs: 5000,
+    idleScanMs: 20000        // gönderici boştayken etkin gönderici arama aralığı
   };
   // Saha hatası (Samsung Tizen 8, eski 8787 düzeni, 22 Kasım): TV uygulaması arka plana düşüp geri gelince ya da
   // ağ bir an gidince bağlantı ölü kalıyor, TV geri bağlanmıyordu. Bekçi bu yüzden sessizliği, asılı kalan bağlantıyı
@@ -51,6 +52,11 @@
     this.pinged = false;
     this.tvAddress = null;
     this.problem = null;   // son kopmanın nedeni (ölçüm): timeout, resume, closed, tv.protocol.mismatch…
+    // Gönderici etkin mi (bu TV için çeviri yapıyor). Boşta derse bağlantı kalır, ama arka planda etkin bir gönderici
+    // aranır (iki gönderici: fişi çıkık Mac + çeviri yapan iPhone). Bkz. NinoCore protokol.md "Gönderici durumu".
+    this.senderActive = true;
+    this.idleTimer = null;
+    this.ports = { nino: (options.ports && options.ports.nino) || P.DEFAULT_PORT, legacy: (options.ports && options.ports.legacy) || P.LEGACY_PORT };
     this.openedAt = 0;
     this.ready = false;
     this.watcher = env.setInterval(function () { self.watch(); }, this.t.watchMs);
@@ -65,6 +71,7 @@
     var a = P.parseAddress(raw);
     if (!a) return false;
     if (this.address && this.address.url !== a.url) this.failures = 0;
+    if (!this.address || this.address.url !== a.url) this.setActive(true);
     this.address = a;
     this.o.store.set('server', a.kind === 'legacy' ? a.base : a.url);
     this.open();
@@ -116,7 +123,7 @@
         self.recovered();
         self.o.onStatus('ok');
       },
-      onCommand: function (cmd) { self.o.onCommand(cmd); },
+      onCommand: function (cmd) { self.command(cmd); },
       onPeerError: function (code) {
         if (code === 'replaced') self.problem = 'replaced';
       },
@@ -176,7 +183,7 @@
 
   // --- Eski gönderici (8787, EventSource) ---
 
-  var LEGACY_EVENTS = ['subtitle', 'clear', 'screen', 'screen-clear', 'region', 'region-clear', 'style', 'started', 'stopped'];
+  var LEGACY_EVENTS = ['subtitle', 'clear', 'screen', 'screen-clear', 'region', 'region-clear', 'style', 'started', 'stopped', 'state'];
 
   Link.prototype.openEvents = function () {
     var self = this;
@@ -210,7 +217,7 @@
         var data;
         try { data = JSON.parse(e.data); } catch (x) { return; }
         var cmd = P.fromLegacy(name, data);
-        if (cmd) self.o.onCommand(cmd);
+        if (cmd) self.command(cmd);
       });
     }
     for (var i = 0; i < LEGACY_EVENTS.length; i++) listen(LEGACY_EVENTS[i]);
@@ -264,7 +271,7 @@
   };
 
   Link.prototype.stop = function () {
-    if (this.env.clearInterval) this.env.clearInterval(this.watcher);
+    if (this.env.clearInterval) { this.env.clearInterval(this.watcher); this.env.clearInterval(this.idleTimer); }
     this.close();
     this.cancelScan();
   };
@@ -323,41 +330,67 @@
     try { platform.localAddress(finish); } catch (x) { finish(null); }
   };
 
-  // Tek adresi yoklar; done(true/false).
-  Link.prototype.probe = function (url, check, done) {
+  // Gelen komut: gönderici durumu bağlantı katmanında işlenir (ekrandaki hiçbir şeye dokunmaz), gerisi sayfaya.
+  Link.prototype.command = function (cmd) {
+    if (cmd.kind === 'state') return this.setActive(cmd.active);
+    this.o.onCommand(cmd);
+  };
+
+  // Boştaki göndericide kalınır ama 20 sn'de bir etkin gönderici aranır; bulunursa ona geçilir. Etkin olunca durur.
+  Link.prototype.setActive = function (active) {
+    var self = this;
+    this.senderActive = active;
+    this.env.clearInterval && this.env.clearInterval(this.idleTimer);
+    this.idleTimer = null;
+    if (active || !this.env.setInterval) return;
+    var look = function () { if (!self.senderActive && !self.scanning) self.scan('active'); };
+    this.idleTimer = this.env.setInterval(look, this.t.idleScanMs);
+    this.env.setTimeout(look, 1000);
+  };
+
+  // Tek adresi yoklar; done(cevap yazısı ya da null).
+  Link.prototype.probe = function (url, done) {
     var request = new this.env.XMLHttpRequest();
     var over = false;
-    function end(ok) { if (!over) { over = true; done(ok); } }
-    request.onload = function () { end(request.status === 200 && check(request.responseText || '')); };
-    request.onerror = request.ontimeout = function () { end(false); };
+    function end(text) { if (!over) { over = true; done(text); } }
+    request.onload = function () { end(request.status === 200 ? (request.responseText || '') : null); };
+    request.onerror = request.ontimeout = function () { end(null); };
     try {
       request.open('GET', url);
       request.timeout = SCAN_TIMEOUT_MS; // open'dan sonra (eski tarayıcılar)
       request.send();
     } catch (x) {
-      end(false);
+      end(null);
     }
   };
 
-  // Önce yeni protokol (47800), sonra eski gönderici (8787).
+  // Önce yeni protokol, sonra eski gönderici. done({url, active}) ya da done(null).
   Link.prototype.probeHost = function (host, done) {
     var self = this;
-    this.probe('http://' + host + ':' + P.DEFAULT_PORT + '/nino/info', P.isSenderInfo, function (ok) {
-      if (ok) return done('ws://' + host + ':' + P.DEFAULT_PORT + '/nino/ws');
-      self.probe('http://' + host + ':' + P.LEGACY_PORT + '/hello', function (t) { return t.indexOf('nino') >= 0; },
-        function (old) { done(old ? 'http://' + host + ':' + P.LEGACY_PORT : null); });
+    var np = this.ports.nino, lp = this.ports.legacy;
+    this.probe('http://' + host + ':' + np + '/nino/info', function (text) {
+      var info = text === null ? null : P.senderState(text, false);
+      if (info) return done({ url: 'ws://' + host + ':' + np + '/nino/ws', active: info.active });
+      self.probe('http://' + host + ':' + lp + '/hello', function (old) {
+        var st = old === null ? null : P.senderState(old, true);
+        done(st ? { url: 'http://' + host + ':' + lp, active: st.active } : null);
+      });
     });
   };
 
-  Link.prototype.scan = function () {
+  // Ağ taraması. mode:
+  //   (yok)   kopma ya da adres yokken: etkin gönderici bulunur bulunmaz ona; yalnız boştakiler varsa ilk bulunana
+  //   'active' boştaki göndericiye bağlıyken: yalnız etkin olana geçilir, şimdiki adres atlanır
+  Link.prototype.scan = function (mode) {
     if (this.scanning) return;
     var self = this;
-    this.cancelScan();
+    var onlyActive = mode === 'active';
+    if (!onlyActive) this.cancelScan();
     this.scanning = true;
     this.subnets(function (nets) {
       var hosts = [];
       for (var n = 0; n < nets.length; n++) for (var h = 1; h <= 254; h++) hosts.push(nets[n] + '.' + h);
-      var next = 0, busy = 0, found = false;
+      var next = 0, busy = 0, found = false, fallback = null;
       function pump() {
         while (!found && busy < SCAN_PARALLEL && next < hosts.length) {
           busy++;
@@ -365,19 +398,29 @@
         }
         if (!found && !busy && next >= hosts.length) {
           self.scanning = false;
-          self.scanLater(SCAN_AGAIN_MS);
+          if (fallback) return use(fallback);
+          if (!onlyActive) self.scanLater(SCAN_AGAIN_MS);
         }
       }
-      function landed(url) {
-        busy--;
-        if (found) return;
-        if (!url) return pump();
+      function current(url) { return !!self.address && P.parseAddress(url).url === self.address.url; }
+      function use(url) {
         found = true;
         self.scanning = false;
-        var same = self.address && P.parseAddress(url).url === self.address.url;
-        if (!same) self.connect(url);
+        if (onlyActive && self.senderActive) return; // bu arada şimdiki gönderici etkin oldu: geçilmez
+        if (!current(url)) self.connect(url);
         else if (!self.socket && !self.events) self.open();
         else if (self.events && self.events.readyState === 2) self.open();
+      }
+      function landed(res) {
+        busy--;
+        if (found) return;
+        if (!res) return pump();
+        if (onlyActive && (current(res.url) || !res.active)) return pump();
+        if (!res.active) {
+          if (!fallback) fallback = res.url;
+          return pump();
+        }
+        use(res.url);
       }
       pump();
     });

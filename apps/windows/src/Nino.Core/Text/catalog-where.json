@@ -1,5 +1,9 @@
 {
  "_": "Anahtar → tarifte göründüğü yer (yalnız geliştirici için; uygulamaya gömülmez).",
+ "settings.translate.all": "Ayarlar › Çeviri, en üstteki kart: neyin çevrileceği (Tümünü çevir / Altyazı / Oyun telefonu, harita, görevler)",
+ "settings.translate.gameScreen": "Ayarlar › Çeviri, en üstteki kart: neyin çevrileceği (Tümünü çevir / Altyazı / Oyun telefonu, harita, görevler)",
+ "settings.translate.gameScreen.detail": "Ayarlar › Çeviri, en üstteki kart: neyin çevrileceği (Tümünü çevir / Altyazı / Oyun telefonu, harita, görevler)",
+ "settings.translate.subtitles": "Ayarlar › Çeviri, en üstteki kart: neyin çevrileceği (Tümünü çevir / Altyazı / Oyun telefonu, harita, görevler)",
  "where": {
   "about.components": "Mac Sheets.xcstrings sheets.about.components (yan-pencereler: Hakkında, Mac ile aynı cümle)",
   "about.license": "Mac Sheets.xcstrings sheets.about.license (yan-pencereler: Hakkında, Mac ile aynı cümle)",

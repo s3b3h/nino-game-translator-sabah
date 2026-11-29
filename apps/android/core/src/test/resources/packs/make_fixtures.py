@@ -164,7 +164,7 @@ KEY_INPUTS = [
 
 SIGNATURE_INPUTS = [
     "We meet at the old lighthouse.",
-    "Stay low, keep quiet.",
+    "Keep your head down.",
     "The harbor lights went out right after midnight, and nobody saw the boat leave.",
     "Wh0 left the 1antern by the d00r?",
     "Çok güzel bir gün, değil mi?",
@@ -183,7 +183,7 @@ SIMILARITY_PAIRS = [
      "The harb0r lights went out rigbt after midnigt, and nobudy saw the boat leave"),
     ("The harbor lights went out right after midnight, and nobody saw the boat leave.",
      "Purple elephants keep dancing in the warm summer rain."),
-    ("Stay low, keep quiet and follow me.", "Stay low, keep quiet."),
+    ("Keep your head down and follow me.", "Keep your head down."),
 ]
 
 # Paket A: biçim 2, tam satırlar + parçalar + bulanık imzalar.
@@ -194,7 +194,7 @@ HARBOR = {
         ("The harbor lights went out right after midnight, and nobody saw the boat leave.",
          "Liman ışıkları gece yarısından hemen sonra söndü ve kimse teknenin ayrıldığını görmedi."),
         ("We meet at the old lighthouse.", "Eski deniz fenerinde buluşuyoruz."),
-        ("Stay low, keep quiet.", "Eğil ve sessiz ol."),
+        ("Keep your head down.", "Başını eğik tut."),
         ("Come here.", "Buraya gel."),
         ("Now!", "Hemen!"),
         ("Pass me the rope.", "Halatı uzat."),
@@ -214,7 +214,7 @@ GARDEN = {
     "title": "Garden of Ash",
     "entries": [
         ("The roots remember everything.", "Kökler her şeyi hatırlar."),
-        ("Stay low, keep quiet.", "Alçal, ses çıkarma."),
+        ("Keep your head down.", "Eğil, görünme."),
         ("Light the brazier and wait for dawn.", "Mangalı yak ve şafağı bekle."),
     ],
 }

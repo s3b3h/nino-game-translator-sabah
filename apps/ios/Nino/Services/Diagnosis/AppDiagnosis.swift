@@ -20,6 +20,8 @@ final class AppDiagnosis: @unchecked Sendable {
     private let queue = DispatchQueue(label: "nino.diag")
     private var path: NWPathMonitor?
     private var netKind = "wifi"
+    /// Oynanan oyunun asıl kimliği (bildirime eklenir).
+    private var game: String?
 
     // Kare bilgisi (görüntü bekçisi): saniyelik kare sayısı, ortalama parlaklık, kareler aynı mı.
     private var framesInWindow = 0
@@ -52,6 +54,7 @@ final class AppDiagnosis: @unchecked Sendable {
     // MARK: Girdiler (her iş parçacığından)
 
     func note(_ code: String, _ value: Int? = nil, detail: String? = nil) {
+        SessionLog.shared.add([code, value.map(String.init), detail].compactMap { $0 }.joined(separator: " "))
         run { $0.note(code, value, at: self.now, detail: detail) }
     }
 
@@ -86,6 +89,8 @@ final class AppDiagnosis: @unchecked Sendable {
         if due { note("ocr.text") }
     }
 
+    func setGame(_ id: String?) { lock.withLock { game = id } }
+
     func ocrStarted() { run { $0.ocrStarted(at: self.now); return [] } }
     func ocrFinished(ms: Int) { run { $0.ocrFinished(ms: ms, at: self.now); return [] } }
     func translated(totalMs: Int) { run { $0.translated(totalMs: totalMs, at: self.now) } }
@@ -105,11 +110,11 @@ final class AppDiagnosis: @unchecked Sendable {
 
     private func send(_ reports: [DiagReport]) {
         guard !reports.isEmpty else { return }
-        let day = lock.withLock { watch?.dayCount }
+        let (day, game) = lock.withLock { (watch?.dayCount, self.game) }
         if let day, let data = try? JSONEncoder().encode(day) { defaults.set(data, forKey: Self.dayKey) }
         for r in reports {
             AppTelemetry.record(.diag(rule: r.rule, cause: r.cause, severity: r.severity, state: r.state, trail: r.trail,
-                                      versions: ["app": AppInfo.version]))
+                                      game: game, versions: ["app": AppInfo.version]))
         }
     }
 
@@ -260,6 +265,7 @@ struct TimedProvider: TranslationProvider {
                 throw error
             }
             AppDiagnosis.shared.providerRequest(ms: ms(), failure: Self.code(error))
+            SessionLog.shared.add("translate.fail \(base.name) \(Self.code(error)) \(ms())ms")
             throw error
         }
     }

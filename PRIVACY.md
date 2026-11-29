@@ -1,6 +1,6 @@
 # Nino Gizlilik Politikası / Privacy Policy
 
-*Son güncelleme / Last updated: 2026-11-22*
+*Son güncelleme / Last updated: 2026-11-29*
 
 Bu politika **Nino Game Translator** (Nino) uygulamalarını kapsar: Android telefon (`com.ninotranslator.mobile`),
 iPhone, Mac, Windows ve TV uygulamaları. Nino ücretsiz ve açık kaynaklıdır (AGPL-3.0).
@@ -56,6 +56,11 @@ iPhone, Mac, Windows ve TV uygulamaları. Nino ücretsiz ve açık kaynaklıdır
   görebilirsiniz. Cihazın adı, seri numarası, IP adresi ya da hesap bilgisi eklenmez. Aşağıdaki otomatik bildirim
   dışında, bildirim göndermezseniz hiçbir yere gitmez. Bildirime TV uygulamasının söylediği TV modeli (ör. "Samsung
   QE65Q80C") ve tanındıysa oynanan oyunun adı da eklenir.
+- **Nino'ya Sor'da uygulama kayıtları (V4.6'dan beri):** Nino'ya Sor'a yazdığınız her mesajla birlikte uygulama
+  kayıtlarının son kısmı (bağlantı ve kurulum adımları, hata satırları; en çok 60 bin karakter) sunucumuza gider. Bu
+  kayıtlar yapay zekâ modeline gönderilmez. Yardımcı sorununuzu geliştiriciye iletmek için bir bildirim açarsa
+  kayıtlar o bildirime eklenir; bildirim açılmazsa saklanmadan atılır. Kayıtlardaki şifre, API anahtarı, oturum
+  belirteci ve e-posta adresleri saklanmadan önce silinir; TV ve PS5 gibi cihazların yerel ağ adresleri kalabilir.
 - **Otomatik sorun bildirimi (Mac uygulamasında V4.0.7'den beri, kapatılabilir):** Çeviri sürerken PS5 bağlantısı
   kopup birkaç dakika geri gelmezse ya da oturumda bir sorun olduysa (PS5 koptu, bilgisayarın ağı gitti, TV koptu,
   görüntü ya da çeviri çok yavaştı) Nino sunucumuza kısa bir özet gönderir: ne olduğu ve ne zaman, kopma sebebinin adı,
@@ -146,6 +151,11 @@ only to read a capture card's picture.
   info. The device's name, serial number, IP address or account details are not included. Apart from the automatic
   report below, if you never send a report it goes nowhere. The TV model reported by the TV app (e.g. "Samsung
   QE65Q80C") and, if recognised, the name of the game being played are also included.
+- **App log in Ask Nino (since V4.6):** each message you send to Ask Nino carries the last part of the app log
+  (connection and setup steps, error lines; at most 60,000 characters) to our server. The log is not sent to the AI
+  model. If the assistant opens a report to pass your problem to the developer, the log is attached to that report;
+  otherwise it is discarded without being stored. Passwords, API keys, session tokens and email addresses in the log
+  are removed before it is stored; local network addresses of devices such as the TV and PS5 may remain.
 - **Automatic problem reports (Mac app since V4.0.7, can be turned off):** if the PS5 connection drops during
   translation and does not come back within a few minutes, or a session had a problem (PS5 dropped, the computer lost
   its network, the TV disconnected, picture or translation was very slow), Nino sends a short summary to our server:

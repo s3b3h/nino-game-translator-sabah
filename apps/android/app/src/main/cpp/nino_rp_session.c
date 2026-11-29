@@ -187,7 +187,7 @@ Java_com_ninotranslator_mobile_remoteplay_RemotePlayNative_nativeOpenSession(JNI
 	if(!s->decoder)
 	{
 		free_session(env, s);
-		set_open_error("failed to open the H.264 decoder");
+		set_open_error("H.264 decoder could not be opened");
 		return 0;
 	}
 

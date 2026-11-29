@@ -19,8 +19,11 @@ public final class NinoAppModel {
         NinoFonts.registerBundledFonts()
         self.state = state
         self.engine = engine
-        self.ui = ui ?? HomeUIState()
+        self.ui = ui ?? HomeUIState(hintDefaults: .standard)
         self.overlay = SubtitleOverlayController(state: state)
+        if let live = engine as? LiveEngine {
+            overlay.log = { [weak live] line in live?.subtitleLog.write(line) }
+        }
         self.screenLayer = ComputerScreenPanelController(state: state)
         state.attach(engine)
         state.version = AppVersionInfo.from(bundle: .main)
@@ -69,7 +72,7 @@ public struct NinoScenes: Scene {
     }
 
     public var body: some Scene {
-        Window(Text(verbatim: "Nino"), id: NinoWindowID.main) {
+        Window(Text(verbatim: AdminModeRules.appName), id: NinoWindowID.main) {
             MainWindowView(state: state, ui: model.ui)
                 .background(WindowBridge(state: state, onAppear: {
                     model.overlay.start()
@@ -94,7 +97,7 @@ public struct NinoScenes: Scene {
             MenuBarContent(state: state, language: language)
         } label: {
             Image(systemName: NinoSymbol.menuBar)
-            Text(verbatim: "Nino")
+            Text(verbatim: AdminModeRules.appName)
         }
     }
 

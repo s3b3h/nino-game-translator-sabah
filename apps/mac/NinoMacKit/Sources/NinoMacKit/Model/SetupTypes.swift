@@ -12,6 +12,8 @@ public struct SetupDetail: Equatable, Sendable {
     public var welcome: WelcomeMode = .chooseConsole
     /// Yakalama kartı rehberi açık mı (§10); açıkken kart ve alt sıra yerine rehber görünür.
     public var captureGuideOpen: Bool = false
+    /// İlk kurulumda × (ya da Esc/⌘W) basıldı: "Kurulumdan çıkılsın mı?" sorusu açık.
+    public var exitQuestionOpen: Bool = false
     /// Geliştirici derlemesindeki tasarım bayrağı: her adımda Devam açık (§12).
     public var continueAlwaysEnabled: Bool = false
 
@@ -280,8 +282,10 @@ public extension AppState {
     /// Sihirbazı bitirir (ana ekran). "Bitti" kaydını motor yazar.
     func finishSetup() {
         setup.captureGuideOpen = false
+        setup.exitQuestionOpen = false
         setupStep = .done
         setupOpenedFromHome = false
+        setupPaused = false
         engine?.setupFinished()
     }
 

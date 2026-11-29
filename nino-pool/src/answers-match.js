@@ -8,6 +8,7 @@
 //   after       [girdi kimlikleri]: girdi yalnız önceki Nino mesajı bu hazır cevaplardan biriyse denenir
 //               (ör. "TV'nin markası ne?" → "TCL"). `after` olmayan girdiler yalnız sohbetin ilk sorusunda denenir.
 //   opener      selamlaşma: bu cevaptan sonraki mesaj ilk soru gibi eşlenir
+//   overTree    teşhis ağacından önce gelir (belirli, kısa cevaplı konu)
 //   anytime     sohbetin her yerinde denenir (sık takılma noktaları: "IP nerede", "Paket geçersiz"…); yalnız doğrudan
 //               eşleşmede verilir, ipucu olmaz
 //   maxExtra    tetikleyicinin dışında en çok kaç anlamlı sözcük olabilir (varsayılan 1)
@@ -93,6 +94,8 @@ function platformGroup(platform) {
 export function prepareLibrary(data) {
   const stop = new Set(Object.values(data.stop ?? {}).flat().map((w) => normalize(w)).filter(Boolean));
   const guards = new Set((data.guards?.words ?? []).map((w) => normalize(w)));
+  // "ama/fakat/but": yalnız zincir adımlarında ("yaptım ama…") engel; ilk soruda sorunun tarifidir ("telefonda var ama TV'de yok").
+  const afterGuards = new Set((data.guards?.afterOnly ?? []).map((w) => normalize(w)));
   const byReply = new Map();
   const byId = new Map((data.entries ?? []).map((e) => [e.id, e]));
   const entries = (data.entries ?? []).map((raw) => {
@@ -114,7 +117,7 @@ export function prepareLibrary(data) {
     return { ...entry, triggers, after: entry.after ? new Set(entry.after) : null };
   });
   const openers = new Set(entries.filter((e) => e.opener).map((e) => e.id));
-  return { entries, stop, guards, byReply, openers };
+  return { entries, stop, guards, afterGuards, byReply, openers };
 }
 
 /** Kullanıcının mesajı bir tetikleyiciyle ne kadar örtüşüyor. */
@@ -175,13 +178,17 @@ export function matchAnswer(library, input) {
     ? (previous?.lang ?? (top.entry.reply?.[appLang] ? appLang : null) ?? scriptLang(last.text, appLang) ?? "en")
     : top.trigger.lang;
   const group = platformGroup(input.platform);
-  const reply = top.entry.variants?.[group]?.[lang] ?? top.entry.reply?.[lang] ?? null;
-  const hintText = reply ?? top.entry.variants?.[group]?.en ?? top.entry.reply?.en ?? top.entry.reply?.tr ?? null;
+  // Platforma özel cevap varsa genel cevap o platformda yanlıştır (ör. iPhone'da olmayan ayar): o dilde yazılmamışsa
+  // hazır cevap verilmez, model platform cevabını ipucu alıp kullanıcının dilinde yazar.
+  const variant = top.entry.variants?.[group];
+  const reply = variant ? (variant[lang] ?? null) : (top.entry.reply?.[lang] ?? null);
+  const hintText = reply ?? (variant ? variant.en ?? variant.tr : null) ?? top.entry.reply?.en ?? top.entry.reply?.tr ?? null;
 
   const extraWords = top.extras;
   const unmatched = (w) => !top.trigger.words.some((t) => tokenMatch(t, w));
-  const blocked = all.some((w) => library.guards.has(w) && unmatched(w))
-    || (!top.entry.allowDigits && extraWords.some((w) => /\d/.test(w)))
+  const blocked = all.some((w) => (library.guards.has(w) || (top.entry.after && library.afterGuards.has(w))) && unmatched(w))
+    // Sayı (hata kodu, model numarası) ayrıntıdır; konsol adları (ps5, ps4) sayılmaz.
+    || (!top.entry.allowDigits && extraWords.some((w) => /\d/.test(w) && !/^ps\d$/.test(w)))
     // Yıl ("Samsung 2014 model"): desteğin yıl sınırı var, karar modele.
     || all.some((w) => /^(19|20)\d\d$/.test(w))
     || words.length > MAX_DIRECT_WORDS
@@ -189,7 +196,8 @@ export function matchAnswer(library, input) {
   // Başka bir girdi de aynı güçte eşleşiyorsa (ör. iki marka adı) karar modele kalır.
   const rival = candidates.find((c) => c.entry !== top.entry && c.coverage === 1 && c.value >= top.value - 0.01)
     // İlk mesajda marka adı da geçiyorsa ("PS5 iPhone Google TV") "markan ne?" diye soran cevap uymaz.
-    || (first && library.entries.some((e) => e.after && e !== top.entry
+    // (yalnız cevabı marka soran girdide, ör. öneri düğmeleri).
+    || (first && library.entries.some((e) => e.after?.has(top.entry.id)
       && e.triggers.some((t) => t.lang === "*" && score(t, words, joined).coverage === 1)));
   // Tek sözcüklü tetikleyici ilk mesajda yalnız tek başına yazılınca ("switch" evet, "switch user" hayır).
   const maxExtra = top.entry.maxExtra ?? (top.trigger.words.length === 1 && !top.entry.after ? 0 : 1);

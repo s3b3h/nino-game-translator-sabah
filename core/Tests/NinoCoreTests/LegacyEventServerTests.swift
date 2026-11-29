@@ -36,7 +36,14 @@ final class FakeLegacyTV: @unchecked Sendable {
         return out
     }
 
-    func names() -> [String] { events.map(\.name).filter { $0 != "ping" } }
+    /// Olay adları (canlı tutma `ping` ve gönderici durumu `state` hariç; durum `states()` ile okunur).
+    func names() -> [String] { events.map(\.name).filter { $0 != "ping" && $0 != "state" } }
+    /// Gelen `state` olaylarının `active` değerleri, sırayla.
+    func states() -> [Bool] {
+        events.filter { $0.name == "state" }.compactMap {
+            (try? JSONSerialization.jsonObject(with: Data($0.data.utf8)) as? [String: Any])?["active"] as? Bool
+        }
+    }
 
     func data(of name: String) -> [String: Any]? {
         events.last { $0.name == name }.flatMap { try? JSONSerialization.jsonObject(with: Data($0.data.utf8)) as? [String: Any] }
@@ -110,8 +117,9 @@ final class LegacyEventServerTests: XCTestCase {
     func testHelloObsOptionsAndNotFound() async throws {
         let (hello, r1) = try await URLSession.shared.data(from: URL(string: "http://127.0.0.1:\(port)/hello")!)
         let helloText = String(decoding: hello, as: UTF8.self)
-        let helloJSON = try XCTUnwrap(try JSONSerialization.jsonObject(with: hello) as? [String: String])
-        XCTAssertEqual(helloJSON["app"], "nino")
+        let helloJSON = try XCTUnwrap(try JSONSerialization.jsonObject(with: hello) as? [String: Any])
+        XCTAssertEqual(helloJSON["app"] as? String, "nino")
+        XCTAssertEqual(helloJSON["active"] as? Bool, false, "çeviri başlamadı: boşta")
         // Sahadaki eski TV uygulaması taramada cevabın içinde eski adı arar (yalnız alt dizge denetimi).
         XCTAssertTrue(helloText.contains(LegacyCompatName.lowercased))
         XCTAssertFalse(LegacyCompatName.lowercased.isEmpty)
@@ -221,5 +229,64 @@ final class LegacyEventServerTests: XCTestCase {
         try await hub.send(.style(NinoStyle(theme: "glass")))
         try await hub.show(ShowPayload(id: 3, text: "Hub'dan"))
         try await waitUntil { tv.names() == ["style", "subtitle"] }
+    }
+
+    /// Gönderici durumu: boştayken akış açık kalır, `/hello` ve `state` olayı `active:false` der; çeviri başlayınca
+    /// `true`. "Altyazı yalnız bilgisayarda" iken de boşta sayılır (TV'ye bir şey gitmiyor). Eski TV'ler `state`'i bilmez.
+    func testSenderStateIdleThenActive() async throws {
+        let hub = DisplayHub()
+        await hub.add(server, key: "legacy")
+        let tv = FakeLegacyTV(port: port)
+        defer { tv.close() }
+        try await waitUntil { tv.states() == [false] }
+        func helloActive() async throws -> Bool? {
+            let (data, _) = try await URLSession.shared.data(from: URL(string: "http://127.0.0.1:\(self.port)/hello")!)
+            XCTAssertTrue(String(decoding: data, as: UTF8.self).contains(LegacyCompatName.lowercased), "eski tarama bozulmaz")
+            return (try JSONSerialization.jsonObject(with: data) as? [String: Any])?["active"] as? Bool
+        }
+        let idle = try await helloActive()
+        XCTAssertEqual(idle, false)
+
+        try await hub.send(.started)
+        try await waitUntil { tv.states() == [false, true] }
+        let active = try await helloActive()
+        XCTAssertEqual(active, true)
+        // Aynı adresten ikinci TV akışı ilkinin yerine geçer; geç bağlananı OBS izleyicisiyle deneriz.
+        let late = FakeLegacyTV(port: port, query: "?viewer=obs")
+        defer { late.close() }
+        try await waitUntil { late.states() == [true] }
+
+        await hub.setSubtitlesOnTV(false)
+        try await waitUntil { tv.states() == [false, true, false] }
+        await hub.setSubtitlesOnTV(true)
+        try await hub.send(.stopped)
+        try await waitUntil { tv.states() == [false, true, false, true, false] }
+        XCTAssertEqual(tv.names(), ["started", "stopped"])
+        XCTAssertTrue(LegacyEvent.state(active: false).frame.starts(with: Data("event: state\n".utf8)))
+        XCTAssertFalse(LegacyEvent.state(active: false).isSubtitleEvent, "yalnız bilgisayarda iken de TV'ye gider")
+    }
+
+    /// Aynı TV yeni yoldan (47800) da bağlıyken eski akışına altyazı gitmez (iki kez çizilmesin); akış açık kalır,
+    /// `style`/`state` gider, OBS her şeyi alır. Adres serbest kalınca son `style` yollanır, altyazı yeniden gider.
+    func testMutedHostGetsNoSubtitlesUntilReleased() async throws {
+        server.setMutedHosts(["::ffff:127.0.0.1"])
+        XCTAssertEqual(server.mutedHosts, ["127.0.0.1"])
+        let tv = FakeLegacyTV(port: port)
+        let obs = FakeLegacyTV(port: port, query: "?viewer=obs")
+        defer { tv.close(); obs.close() }
+        try await waitUntil { self.server.viewers.count == 2 }
+        try await server.send(.style(NinoStyle(fontSize: 50)))
+        try await server.send(.started)
+        try await server.show(ShowPayload(id: 1, text: "Tek yol"))
+        try await server.send(.screen(ScreenPayload(items: [], durationMs: 1000)))
+        try await waitUntil { obs.names() == ["style", "started", "subtitle", "screen"] }
+        try await Task.sleep(for: .milliseconds(150))
+        XCTAssertEqual(tv.names(), ["style"], "yeni yoldan bağlı TV'nin eski akışına altyazı gitmez")
+        XCTAssertEqual(server.connectedTVs.count, 1, "akış açık kalır")
+
+        server.setMutedHosts([])
+        try await waitUntil { tv.names() == ["style", "style"] }
+        try await server.show(ShowPayload(id: 2, text: "Yeniden"))
+        try await waitUntil { tv.names() == ["style", "style", "subtitle"] }
     }
 }

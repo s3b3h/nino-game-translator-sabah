@@ -60,7 +60,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Düzelmezse bu dosyayı bizimle paylaşın: %@"
+            "value": "Düzelmezse bu dosyayı bizimle paylaşınız: %@"
           }
         },
         "ur": {
@@ -136,7 +136,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu hesap PS5'e yabancı. Kodu, Nino'daki PSN hesabının açık olduğu PS5 profilinden alın ya da Nino'da o profilin hesabına geçin."
+            "value": "Bu hesap PS5'e yabancı. Kodu, Nino'daki PSN hesabının açık olduğu PS5 profilinden alınız ya da Nino'da o profilin hesabına geçiniz."
           }
         },
         "ur": {
@@ -364,7 +364,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5'te Remote Play beklenmedik şekilde kapandı. PS5'i kapatıp açın, sonra taze bir kod yazın."
+            "value": "PS5'te Remote Play beklenmedik şekilde kapandı. PS5'i kapatıp açınız, sonra taze bir kod yazınız."
           }
         },
         "ur": {
@@ -440,7 +440,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Remote Play'i başka bir cihaz kullanıyor. Orada kapatın, sonra yeni bir kod girin."
+            "value": "Remote Play'i başka bir cihaz kullanıyor. Orada kapatınız, sonra yeni bir kod giriniz."
           }
         },
         "ur": {
@@ -516,7 +516,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5 isteği duydu ama geç yanıtladı. Cihazı Eşleştir ekranına PS5'te yeniden girip yeni kodu yazın."
+            "value": "PS5 isteği duydu ama geç yanıtladı. Cihazı Eşleştir ekranına PS5'te yeniden girip yeni kodu yazınız."
           }
         },
         "ur": {
@@ -592,7 +592,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "macOS, Nino'yu yerel ağdan uzak tutuyor. Sistem Ayarları › Gizlilik ve Güvenlik › Yerel Ağ bölümünde Nino'yu açın, ardından taze bir kod yazın."
+            "value": "macOS, Nino'yu yerel ağdan uzak tutuyor. Sistem Ayarları › Gizlilik ve Güvenlik › Yerel Ağ bölümünde Nino'yu açınız, ardından taze bir kod yazınız."
           }
         },
         "ur": {
@@ -668,7 +668,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nino'nun önce ikinci PSN hesabınıza ihtiyacı var. PlayStation Network'te oturum açın."
+            "value": "Nino'nun önce ikinci PSN hesabınıza ihtiyacı var. PlayStation Network'te oturum açınız."
           }
         },
         "ur": {
@@ -744,7 +744,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nino bir PS5 bulamadı. Konsol açık mı ve bu Mac'in ağına bağlı mı, kontrol edin. Adresi elle de girebilirsiniz."
+            "value": "Nino bir PS5 bulamadı. Konsol açık mı ve bu Mac'in ağına bağlı mı, kontrol ediniz. Adresi elle de girebilirsiniz."
           }
         },
         "ur": {
@@ -820,7 +820,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5'ten yanıt gelmedi. Konsol dinlenmede değil tam açık olmalı, bu Mac'in ağına bağlı olmalı ve Remote Play etkin olmalı. Sonra bir kez daha deneyin."
+            "value": "PS5'ten yanıt gelmedi. Konsol dinlenmede değil tam açık olmalı, bu Mac'in ağına bağlı olmalı ve Remote Play etkin olmalı. Sonra bir kez daha deneyiniz."
           }
         },
         "ur": {
@@ -896,7 +896,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5 bu kodu geri çevirdi. Cihazı Eşleştir ekranına PS5'te yeniden girip yeni kodu yazın."
+            "value": "PS5 bu kodu geri çevirdi. Cihazı Eşleştir ekranına PS5'te yeniden girip yeni kodu yazınız."
           }
         },
         "ur": {
@@ -972,7 +972,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu PS5 sistem yazılımı Nino'da henüz desteklenmiyor. Nino'nun son sürümünü kurup bir daha deneyin."
+            "value": "Bu PS5 sistem yazılımı Nino'da henüz desteklenmiyor. Nino'nun son sürümünü kurup bir daha deneyiniz."
           }
         },
         "ur": {
@@ -1048,7 +1048,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu kod hatalı ya da geçersiz hâle gelmiş. Cihazı Eşleştir ekranına PS5'te yeniden girip yeni kodu yazın."
+            "value": "Bu kod hatalı ya da geçersiz hâle gelmiş. Cihazı Eşleştir ekranına PS5'te yeniden girip yeni kodu yazınız."
           }
         },
         "ur": {
@@ -1200,7 +1200,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Giriş tamamlanamadı. Lütfen bir kez daha deneyin."
+            "value": "Giriş tamamlanamadı. Lütfen bir kez daha deneyiniz."
           }
         },
         "ur": {
@@ -1352,7 +1352,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nino, PlayStation giriş sayfasına bağlanamadı. Çevrimiçi olduğunuzdan emin olup bir kez daha oturum açın."
+            "value": "Nino, PlayStation giriş sayfasına bağlanamadı. Çevrimiçi olduğunuzdan emin olup bir kez daha oturum açınız."
           }
         },
         "ur": {
@@ -1428,7 +1428,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "PlayStation giriş sayfası yüklenmedi. Çevrimiçi olduğunuzdan emin olup bir kez daha oturum açın."
+            "value": "PlayStation giriş sayfası yüklenmedi. Çevrimiçi olduğunuzdan emin olup bir kez daha oturum açınız."
           }
         },
         "ur": {
@@ -1504,7 +1504,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sony girişi bitirmedi. Bir dakika bekleyin, Giriş Yap'a yeniden basın ve ikinci hesabı kullanın."
+            "value": "Sony girişi bitirmedi. Bir dakika bekleyiniz, Giriş Yap'a yeniden basınız ve ikinci hesabı kullanınız."
           }
         },
         "ur": {
@@ -1580,7 +1580,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "PlayStation giriş sayfasında bir hata oluştu. Biraz bekleyip bir kez daha oturum açın."
+            "value": "PlayStation giriş sayfasında bir hata oluştu. Biraz bekleyip bir kez daha oturum açınız."
           }
         },
         "ur": {
@@ -1656,7 +1656,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Şimdilik çok fazla oturum açma denemesi yapıldı. Yaklaşık 15 dakika geçince yeniden deneyin."
+            "value": "Şimdilik çok fazla oturum açma denemesi yapıldı. Yaklaşık 15 dakika geçince yeniden deneyiniz."
           }
         },
         "ur": {
@@ -1732,7 +1732,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nino, Sony'nin cevabını anlayamadı. Yeniden giriş yapın; tekrarlarsa Nino'yu güncelleyin."
+            "value": "Nino, Sony'nin cevabını anlayamadı. Yeniden giriş yapınız; tekrarlarsa Nino'yu güncelleyiniz."
           }
         },
         "ur": {
@@ -1808,7 +1808,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Giriş bitmeden pencere kapatıldı. Giriş Yap'a yeniden basıp girişi açılan pencerede bitirin."
+            "value": "Giriş bitmeden pencere kapatıldı. Giriş Yap'a yeniden basıp girişi açılan pencerede bitiriniz."
           }
         },
         "ur": {

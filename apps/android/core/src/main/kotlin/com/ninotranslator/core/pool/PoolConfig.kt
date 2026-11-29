@@ -3,6 +3,7 @@
 package com.ninotranslator.core.pool
 
 import com.ninotranslator.core.packs.GameIds
+import com.ninotranslator.core.update.UpdateBlock
 
 /** `GET /v1/config` cevabı (ceviri.md 6.1). Eksik alanlarda varsayılanlar. */
 data class PoolConfig(
@@ -15,6 +16,8 @@ data class PoolConfig(
     val poolFirstDeadlineMs: Long = 1_500,
     val poolFirstLangs: List<String> = listOf("tr"),
     val downloads: Long? = null,
+    /** Sürüm duyurusu (`update`); blok yoksa null. */
+    val update: UpdateBlock? = null,
 ) {
     val clampedMaxLines: Int get() = maxLines.coerceIn(1, 12)
     val clampedPoolFirstDeadlineMs: Long get() = poolFirstDeadlineMs.coerceIn(100, 10_000)
@@ -24,11 +27,15 @@ data class PoolConfig(
      * ("grand-theft-auto-vi"); iki taraf asıl kimliğe ([GameIds]) çevrilip de karşılaştırılır.
      */
     fun isPoolFirst(game: String?, language: String): Boolean {
-        if (!translateEnabled || game.isNullOrBlank()) return false
-        // NinoCore `isPoolFirstGame`: iki yan da asıl kimliğe çevrilir; kimliğin içinde geçmesi de sayılır.
-        val c = GameIds.id(game) ?: return false
-        if (poolFirstGames.none { e -> GameIds.id(e)?.let { k -> c.contains(k) || c.contains(e.lowercase()) } == true }) return false
+        if (!translateEnabled || !isPoolFirstGame(game)) return false
         return "*" in poolFirstLangs || language in poolFirstLangs
+    }
+
+    /** Yalnız oyun: listedeki oyunlardan biri mi (dil bakılmaz). NinoCore `isPoolFirstGame`: iki yan da asıl kimliğe çevrilir. */
+    fun isPoolFirstGame(game: String?): Boolean {
+        if (game.isNullOrBlank()) return false
+        val c = GameIds.id(game) ?: return false
+        return poolFirstGames.any { e -> GameIds.id(e)?.let { k -> c.contains(k) || c.contains(e.lowercase()) } == true }
     }
 
     companion object {
@@ -49,6 +56,7 @@ data class PoolConfig(
                 poolFirstDeadlineMs = num(p, "deadlineMs")?.toLong() ?: d.poolFirstDeadlineMs,
                 poolFirstLangs = (p?.get("langs") as? List<*>)?.filterIsInstance<String>() ?: d.poolFirstLangs,
                 downloads = num(root, "downloads")?.toLong()?.takeIf { it > 0 },
+                update = UpdateBlock.parse(root),
             )
         }
     }

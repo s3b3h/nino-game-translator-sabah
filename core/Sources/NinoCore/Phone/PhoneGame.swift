@@ -140,6 +140,14 @@ extension GameReading {
             cfg.cardsEnabled = cfg.cardsEnabled || phoneGame
             cfg.gameKey = Placement.gameKey(poolPriority: phoneGame, packGame: packGame)
             cfg.mapScreenCountsAsMenu = phoneGame
+            // Varsayılan alt alanın sağ kenarı (0,86) sağ alt bildirim kartını (BuckMe, ~0,70–0,99) kesiyordu: telefon
+            // oyununda varsayılan alan sağa 0,99'a uzar; kullanıcının kendi alanına dokunulmaz. Kart satırları süzgeç
+            // sırasının "mesaj köşesi" adımında karta gider, altyazı olmaz.
+            if phoneGame, cfg.region.preset == .bottom { cfg.region = Region(Self.phoneGameRegion) }
+            else if !phoneGame, cfg.region == Region(Self.phoneGameRegion) { cfg.region = Region(preset: .bottom) }
         }
+
+        /// Telefon oyununda varsayılan alt alan.
+        public static let phoneGameRegion = Box(left: 0.14, top: 0.62, right: 0.99, bottom: 0.97)
     }
 }

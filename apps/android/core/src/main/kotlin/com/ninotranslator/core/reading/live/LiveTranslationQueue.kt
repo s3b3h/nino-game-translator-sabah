@@ -185,8 +185,22 @@ class LiveTranslationQueue(
         if (gone != null && now - gone > LATE_LIMIT_MS) return
         if (!LiveStabilizer.shouldShow(req.text, result.text, result.fromPack)) return
         val duration = if (gone == null) ON_SCREEN_MS else lateDisplayMs(result.text)
+        val replaces = req.replaces || sameAsShown(req.text, now)
         last = Last(req.text, req.seq, now, result.fromPack).also { it.goneAt = gone }
-        onShow(LiveShow(req.text, result.text, duration, req.replaces, result.fromPack, LiveShowKind.NEW))
+        onShow(LiveShow(req.text, result.text, duration, replaces, result.fromPack, LiveShowKind.NEW))
+    }
+
+    /**
+     * Yeni çeviri, TV'de hâlâ duran son satırın aynı cümlesi mi (daha temiz yeniden okuma, büyüme ya da düzeltme)?
+     * Öyleyse yerine geçer: yoksa TV "eski satırları yukarıda tut" ile ilk çeviriyi küçültüp yukarı iter ve aynı cümle
+     * iki kez, farklı boylarda alt alta görünür (4.5.4). Satır bir an kaybolup biraz farklı okunarak geri gelince
+     * sabitleyici öncekini bilmez; kuyruk bilir.
+     */
+    private fun sameAsShown(text: String, now: Long): Boolean {
+        val l = last ?: return false
+        if (now - l.at > ON_SCREEN_MS) return false
+        l.goneAt?.let { if (now - it > LATE_LIMIT_MS) return false }
+        return isReread(text, l.source) || isReread(l.source, text) || LiveStabilizer.isGrowthOrCorrection(l.source, text)
     }
 
     private fun cancelRunningIfOlder(s: Long) {

@@ -16,11 +16,13 @@
 //   POST /v1/identify           oyunu ekrandan tanır (Remote Play karesi → oyun adı)
 //   POST /v1/events             ölçüm: hata ve hız istatistikleri (uygulamalar; isteğe bağlı gzip, OPTIONS ile CORS)
 //   GET  /v1/events/stats?days= panelin "Sağlık" bölümü (Authorization: Bearer EXPORT_TOKEN)
-//   GET  /v1/config             uygulamaların uzaktan ayarı (CORS açık: web TV'ler) (çeviri havuzu açık mı, bekleme süresi, en düşük sürüm)
+//   GET  /v1/config             uygulamaların uzaktan ayarı (CORS açık: web TV'ler) (çeviri havuzu açık mı, bekleme süresi, en düşük sürüm,
+//                               update: platform başına min/latest/url/size/notes, src/updates.js)
 //   GET  /v1/ping               uygulama çeviri sürerken dakikada bir "buradayım" (panelde şu an oynayan)
 //   GET  /v1/stats              panelin sayıları (Authorization: Bearer EXPORT_TOKEN)
 //   GET  /v1/free-check         ücretsiz çeviri servislerinin durumu (Authorization: Bearer EXPORT_TOKEN)
 //   POST /v1/batch-run?chunks=2[&lang=ar] toplu çeviriyi elle bir kez çalıştırır (Authorization: Bearer EXPORT_TOKEN)
+//   POST /v1/review-run?chunks=2[&lang=ar] ücretsiz gözden geçirmeyi (tier 1 → 3) elle bir kez çalıştırır (aynı anahtar)
 //   GET  /panel                 Nino paneli (veri içermez; anahtarla /v1/stats'tan çeker)
 //   GET  /reports               bildirimleri okuma sayfası (veri içermez; anahtarla /v1/reports'tan çeker)
 // IP adresi hiçbir yere yazılmaz.
@@ -30,8 +32,10 @@ import { LIMITS } from "./validate.js";
 import { REPORT_LIMITS, receiveReport, listReports, getReport, getReportImage, setReportStatus } from "./reports.js";
 import { REPORTS_PAGE } from "./reports-page.js";
 import { ASSISTANT_LIMITS, handleAssistant, assistantEnabled, askModel } from "./assistant.js";
+import { updateConfig } from "./updates.js";
 import { checkFree } from "./free.js";
 import { batchTranslate } from "./batch.js";
+import { freeReview } from "./freereview.js";
 import { touchInstall, handlePing, handleTv, collectStats, samplePlayers, storedDownloadTotal, refreshDownloads } from "./stats.js";
 import { ADMIN_PAGE } from "./admin-page.js";
 import { readEventsBody, receiveEvents, eventStats, pruneEvents, telemetryConfig, EVENTS_PREFLIGHT, EVENTS_CORS } from "./events.js";
@@ -105,7 +109,8 @@ export async function handle(request, env, now = Math.floor(Date.now() / 1000), 
   if (path === "/v1/events/stats" && request.method === "GET") {
     if (!env.EXPORT_TOKEN) return json(503, { ok: false, error: "export_disabled" });
     if (!authorized(request, env)) return json(401, { ok: false, error: "unauthorized" });
-    return json(200, await eventStats(env.DB, now, url.searchParams.get("days") ?? 7));
+    const days = url.searchParams.get("days") ?? 7;
+    return json(200, await cachedStats(`events-${days}`, () => eventStats(env.DB, now, days)));
   }
 
   // Otomatik teşhis: günlük özet (?day=YYYY-MM-DD, Türkiye günü) ve özetleri elle yazdırma.
@@ -160,10 +165,19 @@ export async function handle(request, env, now = Math.floor(Date.now() / 1000), 
     return json(200, { ok: true, lang, ...(await batchTranslate(env.DB, env, now, { maxChunks: chunks, lang })) });
   }
 
+  // Ücretsiz gözden geçirmeyi elle bir kez çalıştırır (src/freereview.js).
+  if (path === "/v1/review-run" && request.method === "POST") {
+    if (!env.EXPORT_TOKEN) return json(503, { ok: false, error: "export_disabled" });
+    if (!authorized(request, env)) return json(401, { ok: false, error: "unauthorized" });
+    const chunks = Math.min(10, Math.max(1, Number(url.searchParams.get("chunks")) || 2));
+    const lang = url.searchParams.get("lang") === "ar" ? "ar" : "tr";
+    return json(200, { ok: true, lang, ...(await freeReview(env.DB, env, now, { maxChunks: chunks, lang })) });
+  }
+
   if (path === "/v1/stats" && request.method === "GET") {
     if (!env.EXPORT_TOKEN) return json(503, { ok: false, error: "export_disabled" });
     if (!authorized(request, env)) return json(401, { ok: false, error: "unauthorized" });
-    return json(200, await collectStats(env.DB, env, now));
+    return json(200, await cachedStats("stats", () => collectStats(env.DB, env, now)));
   }
 
   if (path === "/panel" && request.method === "GET") {
@@ -182,7 +196,7 @@ export async function handle(request, env, now = Math.floor(Date.now() / 1000), 
   if (path === "/v1/config" && request.method === "GET") {
     // Nino: toplam indirme (ana ekrandaki sayaç); saklanan son değer, yoksa alan hiç gönderilmez.
     const downloads = await storedDownloadTotal(env.DB);
-    return json(200, { ...remoteConfig(env), telemetry: telemetryConfig(env), ...(downloads ? { downloads } : {}) },
+    return json(200, { ...remoteConfig(env), telemetry: telemetryConfig(env), update: updateConfig(env), ...(downloads ? { downloads } : {}) },
       { "cache-control": "public, max-age=300", ...EVENTS_CORS });
   }
 
@@ -340,7 +354,7 @@ export default {
     // Panel geçmişi: kimse oynamıyorken de o saat 0 olarak yazılsın (yarım saatte bir).
     await samplePlayers(env.DB, now, { force: true });
     // Uygulamalardaki "Toplam indirme" sayacı güncel kalsın (kimse paneli açmasa da).
-    if (env.STATS_GITHUB !== "0") await refreshDownloads(env.DB, now).catch(() => null);
+    if (env.STATS_GITHUB !== "0") await refreshDownloads(env.DB, now, fetch, env.DOWNLOADS_BEFORE).catch(() => null);
     // Gözden geçirme 30 dakikada bir (wrangler.toml), bakım günde bir.
     if (event?.cron === "17 3 * * *") {
       await prune(env.DB, now);
@@ -358,6 +372,40 @@ export default {
       // Türkçe öncelikli (oyuncuların çoğu); Arapça da çevrilir, payı küçük (aynı Gemini hakkı ve günlük dolar sınırı).
       console.log("toplu çeviri", JSON.stringify(await batchTranslate(env.DB, env, now, { maxChunks: 30 }).catch((e) => ({ error: String(e?.message ?? e) }))));
       console.log("toplu çeviri ar", JSON.stringify(await batchTranslate(env.DB, env, now, { lang: "ar", maxChunks: 10 }).catch((e) => ({ error: String(e?.message ?? e) }))));
+      // Claude kapalıyken tier 1'in ücretsiz gözden geçirmesi (tier 3); toplu çeviriden sonra, kalan ücretsiz hakla.
+      console.log("ücretsiz gözden geçirme", JSON.stringify(await freeReview(env.DB, env, now, { maxChunks: 8 }).catch((e) => ({ error: String(e?.message ?? e) }))));
+      console.log("ücretsiz gözden geçirme ar", JSON.stringify(await freeReview(env.DB, env, now, { lang: "ar", maxChunks: 4 }).catch((e) => ({ error: String(e?.message ?? e) }))));
     }
   },
 };
+
+/**
+ * Panel sayıları pahalıdır (bütün tabloları sayar; 23 Kasım'da günde ~9 milyar satır okuyup oyuncuların isteklerini
+ * yavaşlattı). Sonuç STATS_CACHE_SECONDS boyunca Cloudflare önbelleğinde (yoksa örnek belleğinde) tutulur.
+ */
+export const STATS_CACHE_SECONDS = 300;
+const statsMemo = new Map();
+async function cachedStats(name, compute, nowMs = Date.now()) {
+  // Testlerde (Node) Cloudflare önbelleği yok: her istek taze hesaplanır.
+  if (typeof caches === "undefined") return compute();
+  const memo = statsMemo.get(name);
+  if (memo && nowMs - memo.at < STATS_CACHE_SECONDS * 1000) return memo.value;
+  const cache = caches.default;
+  const key = new Request(`https://nino-stats.internal/${name}`);
+  if (cache) {
+    const hit = await cache.match(key).catch(() => null);
+    if (hit) {
+      const value = await hit.json();
+      statsMemo.set(name, { at: nowMs, value });
+      return value;
+    }
+  }
+  const value = await compute();
+  statsMemo.set(name, { at: nowMs, value });
+  if (cache) {
+    await cache.put(key, new Response(JSON.stringify(value), {
+      headers: { "content-type": "application/json", "cache-control": `max-age=${STATS_CACHE_SECONDS}` },
+    })).catch(() => {});
+  }
+  return value;
+}

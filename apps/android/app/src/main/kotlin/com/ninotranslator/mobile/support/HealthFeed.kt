@@ -4,7 +4,6 @@ package com.ninotranslator.mobile.support
 
 import android.content.Context
 import com.ninotranslator.mobile.data.Nino
-import com.ninotranslator.mobile.data.SubtitleTarget
 import com.ninotranslator.mobile.service.HealthSnapshot
 import com.ninotranslator.mobile.service.HealthWatch
 import com.ninotranslator.mobile.service.LiveSnapshot
@@ -45,7 +44,7 @@ object HealthFeed {
     }
 
     private fun inputOf(s: LiveSnapshot, now: Long): HealthInput {
-        val targetTv = Nino.settings.target == SubtitleTarget.TV
+        val targetTv = Nino.settings.expectsTv
         val h = s.health ?: HealthSnapshot(network = HealthWatch.network)
         val input = HealthInputs.of(h, now, running = s.running, streaming = s.streaming, targetTv = targetTv,
             tvConnected = s.connectedTvs, packLines = s.packLines)

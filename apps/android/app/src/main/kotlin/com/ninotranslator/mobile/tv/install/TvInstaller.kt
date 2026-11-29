@@ -17,7 +17,7 @@ enum class TvInstallError {
     SPACE, CONNECTION, PACKAGE_MISSING, FAILED, NOT_READY, ADDRESS_INVALID,
     // Samsung
     SAMSUNG_UNREACHABLE, SAMSUNG_TOO_OLD, SAMSUNG_LOGIN, SAMSUNG_CERTIFICATE, SAMSUNG_MISMATCH, SAMSUNG_REJECTED,
-    SAMSUNG_CLOCK, SAMSUNG_BLOCKED,
+    SAMSUNG_CLOCK, SAMSUNG_BLOCKED, SAMSUNG_DEV_OFF, SAMSUNG_OTHER_IP, SAMSUNG_IS_ANDROID_TV,
     // LG
     LG_UNREACHABLE, LG_KEY_SERVER, LG_PASSPHRASE, LG_KEY_REFUSED,
     // Android TV
@@ -36,6 +36,8 @@ class TvInstallException(
     val maintenanceHint: Boolean = false,
     val tvSays: String? = null,
     val note: String? = null,
+    /** Samsung: TV'nin geliştirici modunda yazılı Host PC IP (bu telefonun adresi değilse). */
+    val hostIp: String? = null,
 ) : Exception(listOfNotNull(note, detail).joinToString(": ").ifEmpty { error.name }) {
     /** Android TV'de "TV'deki kopyayı kaldırıp kur" düğmesi çıksın mı. */
     val replacePossible: Boolean get() = error == TvInstallError.ANDROID_PLAY_COPY || error == TvInstallError.ANDROID_OTHER_COPY

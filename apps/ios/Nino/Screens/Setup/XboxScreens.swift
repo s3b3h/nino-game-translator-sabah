@@ -21,61 +21,61 @@ struct XboxLoginScreen: View {
     @State private var job: Task<Void, Never>?
 
     var body: some View {
-        NinoScreen {
+        SetupScreen {
             SetupHeader(step: 1, onBack: onBack, onSkip: onSkip)
         } content: {
-            HeroTitle(step: L("setup.step", 1), title: L("xbox.signin.button"), lead: L("xbox.signin.body"))
+            SetupTitle(step: L("setup.step", 1), title: L("xbox.signin.button"), lead: L("xbox.signin.body"))
             HStack(spacing: DS.Space.inline) {
-                TagLabel(text: "Beta")
+                SetupTag(text: "Beta")
                 if model.xboxSignedIn && code == nil {
-                    StatusLabel(text: L("signin.status.done"), dotColor: DS.Palette.success)
+                    SetupStatus(text: L("signin.status.done"), dotColor: SettingsStyle.success)
                 }
             }
             if code == nil && !waiting {
                 Text(L("xbox.signin.hint"))
-                    .font(DS.Font.body).foregroundStyle(DS.Palette.secondary)
+                    .font(DS.Font.body).foregroundStyle(SettingsStyle.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if let code { codeTile(code) }
             if waiting {
                 HStack(spacing: DS.Space.inline) {
-                    ProgressView().tint(DS.Palette.accent)
-                    Text(L("xbox.signin.waiting")).font(DS.Font.caption).foregroundStyle(DS.Palette.secondary)
+                    ProgressView().tint(SettingsStyle.accent)
+                    Text(L("xbox.signin.waiting")).font(DS.Font.caption).foregroundStyle(SettingsStyle.secondary)
                 }
             }
-            if let error { NoteLine(text: L("xbox.signin.failed", error)) }
+            if let error { SetupNote(text: L("xbox.signin.failed", error)) }
         } footer: {
             if let code {
-                Button(L("xbox.code.open")) { openPage(code) }.buttonStyle(.ghost)
+                Button(L("xbox.code.open")) { openPage(code) }.buttonStyle(.setupGhost)
             }
             Button(L("xbox.signin.button")) { begin() }
-                .buttonStyle(.primary)
+                .buttonStyle(.setupPrimary)
                 .disabled(waiting)
         }
         .onDisappear { job?.cancel() }
     }
 
     private func codeTile(_ code: DeviceCodeChallenge) -> some View {
-        Tile(spacing: 10) {
-            Text(L("xbox.code.label")).font(DS.Font.caption).foregroundStyle(DS.Palette.secondary)
+        SetupCard(spacing: 10) {
+            Text(L("xbox.code.label")).font(DS.Font.caption).foregroundStyle(SettingsStyle.secondary)
             Button { copy(code) } label: {
                 Text(verbatim: code.userCode)
                     .font(DS.Font.display.monospaced())
-                    .foregroundStyle(DS.Palette.accent)
+                    .foregroundStyle(SettingsStyle.accent)
             }
             .buttonStyle(.plain)
             .accessibilityHint(Text(L("xbox.code.copy")))
             Button { openPage(code) } label: {
                 Text(verbatim: code.displayURL)
-                    .font(DS.Font.headline).foregroundStyle(DS.Palette.accent).underline()
+                    .font(DS.Font.headline).foregroundStyle(SettingsStyle.accent).underline()
             }
             .buttonStyle(.plain)
             .accessibilityHint(Text(L("xbox.code.open")))
             Text(L("xbox.code.steps"))
-                .font(DS.Font.caption).foregroundStyle(DS.Palette.secondary)
+                .font(DS.Font.caption).foregroundStyle(SettingsStyle.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             if copied {
-                Text(L("xbox.code.copied")).font(DS.Font.caption).foregroundStyle(DS.Palette.success)
+                Text(L("xbox.code.copied")).font(DS.Font.caption).foregroundStyle(SettingsStyle.success)
             }
         }
     }
@@ -134,33 +134,33 @@ struct XboxConsoleScreen: View {
     private var choice: XboxConsole? { consoles?.first { $0.id == selected && $0.streamingEnabled } }
 
     var body: some View {
-        NinoScreen {
+        SetupScreen {
             SetupHeader(step: 2, onBack: onBack, onSkip: onSkip)
         } content: {
-            HeroTitle(step: L("setup.step", 2), title: L("xbox.choose.title"), lead: L("xbox.choose.body"))
+            SetupTitle(step: L("setup.step", 2), title: L("xbox.choose.title"), lead: L("xbox.choose.body"))
             if let consoles {
                 if consoles.isEmpty && error == nil {
-                    NoteLine(text: L("xbox.choose.none"), color: DS.Palette.secondary)
+                    SetupNote(text: L("xbox.choose.none"), color: SettingsStyle.secondary)
                 }
                 ForEach(consoles, id: \.id) { row($0) }
             } else {
-                Tile {
-                    Text(L("xbox.choose.searching")).font(DS.Font.body).foregroundStyle(DS.Palette.secondary)
+                SetupCard {
+                    Text(L("xbox.choose.searching")).font(DS.Font.body).foregroundStyle(SettingsStyle.secondary)
                 }
             }
-            if let error { NoteLine(text: error) }
+            if let error { SetupNote(text: error) }
         } footer: {
             Button(L("common.searchagain")) { Task { await load() } }
-                .buttonStyle(.ghost)
+                .buttonStyle(.setupGhost)
                 .disabled(consoles == nil)
             if needsSignIn {
-                Button(L("xbox.signin.button"), action: onSignIn).buttonStyle(.primary)
+                Button(L("xbox.signin.button"), action: onSignIn).buttonStyle(.setupPrimary)
             } else {
                 Button(L("xbox.choose.use")) {
                     if let choice { model.chooseXbox(choice) }
                     onDone()
                 }
-                .buttonStyle(.primary)
+                .buttonStyle(.setupPrimary)
                 .disabled(choice == nil)
             }
         }
@@ -171,16 +171,16 @@ struct XboxConsoleScreen: View {
         Button {
             if console.streamingEnabled { selected = console.id }
         } label: {
-            Tile(selected: selected == console.id) {
+            SetupCard(selected: selected == console.id) {
                 HStack(spacing: DS.Space.gap) {
                     Image(systemName: console.streamingEnabled ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
                         .font(.system(size: 17, weight: .semibold))
-                        .foregroundStyle(console.streamingEnabled ? DS.Palette.accent : DS.Palette.danger)
+                        .foregroundStyle(console.streamingEnabled ? SettingsStyle.accent : SettingsStyle.danger)
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 4) {
                         Text(verbatim: console.displayName).font(DS.Font.headline)
                         Text(console.streamingEnabled ? L("xbox.choose.ready") : L("xbox.choose.off"))
-                            .font(DS.Font.caption).foregroundStyle(DS.Palette.secondary)
+                            .font(DS.Font.caption).foregroundStyle(SettingsStyle.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     Spacer(minLength: 0)
@@ -188,7 +188,7 @@ struct XboxConsoleScreen: View {
             }
         }
         .buttonStyle(.plain)
-        .foregroundStyle(DS.Palette.text)
+        .foregroundStyle(SettingsStyle.text)
     }
 
     private func load() async {
@@ -223,6 +223,7 @@ enum XboxText {
         case .noProfile: L("xbox.error.noprofile")
         case .offline: L("xbox.error.offline")
         case .startFailed: L("xbox.session.startfailed")
+        case .takenOver: L("xbox.session.takenover")
         case .unreachable, .busy, .timeout, .unexpected:
             L("xbox.error.unexpected", failure.detail.isEmpty ? failure.problem.rawValue : String(failure.detail.prefix(120)))
         }
@@ -234,6 +235,7 @@ enum XboxText {
         case .needsSignIn, .declined, .codeExpired: return L("xbox.error.signin")
         case .noProfile: return L("xbox.error.noprofile")
         case .startFailed: return L("xbox.session.startfailed")
+        case .takenOver: return L("xbox.session.takenover")
         default: break
         }
         guard willRetry else { return L("xbox.session.gaveup") }

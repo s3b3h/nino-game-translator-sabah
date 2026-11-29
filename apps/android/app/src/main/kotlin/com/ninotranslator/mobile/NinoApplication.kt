@@ -3,6 +3,12 @@
 package com.ninotranslator.mobile
 
 import android.app.Application
+import com.ninotranslator.core.translation.TargetLanguage
+import com.ninotranslator.mobile.translation.MlKitTranslator
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import com.ninotranslator.mobile.data.AppLocales
 import com.ninotranslator.mobile.data.Nino
 import com.ninotranslator.mobile.data.Settings
@@ -28,8 +34,15 @@ class NinoApplication : Application() {
         HealthWatch.install(this)
         // tv.md 3.4: kayıtlı TV'deki Nino sürümüne sessizce bakılır (açılışta ve TV bağlantısı değişince).
         TvAppVersionCheck.install(this)
+        // Cihaz çevirisi yedeği: seçili dilin ML Kit modeli Wi-Fi'de önceden iner.
+        prefetchModel()
         languageListener = settings.addListener { key ->
-            if (key == Settings.K.TARGET_LANGUAGE) AppLocales.apply(this, settings.uiLanguageTag)
+            if (key == Settings.K.TARGET_LANGUAGE) { AppLocales.apply(this, settings.uiLanguageTag); prefetchModel() }
         }
+    }
+
+    private fun prefetchModel() {
+        val target = TargetLanguage.of(Nino.settings.targetLanguage) ?: return
+        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch { runCatching { MlKitTranslator.prefetchOnWifi(target) } }
     }
 }

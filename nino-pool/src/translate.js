@@ -6,7 +6,6 @@
 // 30 dakikada bir Claude Opus son çevirileri oyunun bağlamıyla toplu işlemle (yarı fiyat) yeniden okur, daha iyi
 // olanları değiştirir. Uygulamalar oyun başlarken o oyunun bütün çevirilerini tek seferde, sonra yalnız değişenleri çeker.
 // Küfür ve argo sansürsüz: oyun diyaloğu olduğu gibi çevrilir.
-import { canonicalGame } from "./games.js";
 
 import Anthropic from "@anthropic-ai/sdk";
 import { lineKey, saltedDigest } from "./key.js";
@@ -15,6 +14,12 @@ import { navTranslation } from "./nav.js";
 import { blocks, bestMatch } from "./fuzzy.js";
 import { splitLine, joinParts } from "./compose.js";
 import { askFree, freeEnabled } from "./free.js";
+
+/** Canlı çeviride ücretsiz zincire verilen toplam süre (ms); uygulama sunucuyu ~3 sn bekler. FREE_LIVE_BUDGET_MS ile değişir. */
+export function liveBudget(env) {
+  const ms = Number(env?.FREE_LIVE_BUDGET_MS);
+  return Number.isFinite(ms) && ms > 0 ? ms : 3000;
+}
 
 export const TRANSLATE_LIMITS = Object.freeze({
   maxBodyBytes: 64 * 1024,
@@ -292,11 +297,9 @@ export async function addCost(db, now, micro, review = false) {
  * Öbür oyunlar hazır paket ve cihazın ücretsiz çevirisiyle devam eder; havuzdaki çeviriler yine okunur.
  */
 export function gameAllowed(env, game) {
-  // Listedeki takma adlar da asıl kimliğe çevrilir ("grand-theft-auto-vi" yazılı olsa da "gta-6" izinli olur).
-  const list = String(env.TRANSLATE_GAMES ?? "*").split(",").map((g) => g.trim().toLowerCase()).filter(Boolean)
-    .map((g) => (g === "*" ? g : canonicalGame(g)));
+  const list = String(env.TRANSLATE_GAMES ?? "*").split(",").map((g) => g.trim().toLowerCase()).filter(Boolean);
   if (list.includes("*")) return true;
-  const id = canonicalGame(String(game ?? "").toLowerCase());
+  const id = String(game ?? "").toLowerCase();
   return id !== "" && list.some((part) => id.includes(part));
 }
 
@@ -343,7 +346,7 @@ async function rememberEnglish(db, game, items, now) {
  * yazılır; o kurulumun sonraki satırları da o oyundan sayılır.
  */
 const GAME_SIGNATURES = [
-  ["gta-6", /\b(grand theft auto vi|gta ?(vi|6)|leonida|vice city|port gellhorn|ambrosia|grassrivers|kalaga|lucia|jason duval|dre'?quan|real dimez|boobie ike)\b/i],
+  ["grand-theft-auto-vi", /\b(grand theft auto vi|gta ?(vi|6)|leonida|vice city|port gellhorn|ambrosia|grassrivers|kalaga|lucia|jason duval|dre'?quan|real dimez|boobie ike)\b/i],
 ];
 export const GAME_MEMORY_SECONDS = 4 * 3600;
 
@@ -488,7 +491,7 @@ const installHits = new Map();
 export async function handleTranslate(db, env, body, now, live = askLive) {
   // Ücretsiz zincir açıksa Claude yerine o kullanılır (testler kendi taklidini verir).
   const free = live === askLive && freeEnabled(env);
-  if (free) live = (e, lang, lines, context) => askFree(e, lang, lines, context, { db, now });
+  if (free) live = (e, lang, lines, context) => askFree(e, lang, lines, context, { db, now, budget: liveBudget(e) });
   if (!body || typeof body !== "object" || body.v !== 1) return { status: 400, body: { ok: false, error: "bad_request" } };
   if (typeof body.install !== "string" || !UUID.test(body.install)) return { status: 400, body: { ok: false, error: "bad_install" } };
   const lang = typeof body.lang === "string" ? body.lang.toLowerCase().split(/[-_]/)[0] : "";
@@ -496,13 +499,12 @@ export async function handleTranslate(db, env, body, now, live = askLive) {
   if (!Array.isArray(body.lines) || body.lines.length === 0) return { status: 400, body: { ok: false, error: "no_lines" } };
   if (body.lines.length > TRANSLATE_LIMITS.maxLines) return { status: 413, body: { ok: false, error: "too_many_lines" } };
   // "Mafia: The Old Country" uygulamada "mafia--the-old-country" olur; aynı oyun tek adla tutulsun.
-  let game = typeof body.game === "string" && GAME.test(body.game) ? canonicalGame(body.game) : "";
+  let game = typeof body.game === "string" && GAME.test(body.game) ? body.game.replace(/-{2,}/g, "-") : "";
   const context = (Array.isArray(body.context) ? body.context : []).slice(-TRANSLATE_LIMITS.maxContext)
     .map(clean).filter((c) => c && [...c].length <= TRANSLATE_LIMITS.maxText);
   // Uygulama başka bir oyun sanıyorsa (benzer satırlı başka oyunun paketi) ama satırda havuz öncelikli oyunun (GTA 6)
   // kendine özgü bir adı geçiyorsa ("Lucia", "Vice City") o oyun geçerlidir.
-  const firstGame = (id) => poolFirstGames(env).some((part) => String(id ?? "").toLowerCase().includes(canonicalGame(part))
-    || String(id ?? "").toLowerCase().includes(part));
+  const firstGame = (id) => poolFirstGames(env).some((part) => String(id ?? "").toLowerCase().includes(part));
   if (game && !firstGame(game)) {
     const named = detectGame([...body.lines.map(clean), ...context]);
     if (named && firstGame(named)) game = "";
@@ -659,7 +661,7 @@ export async function handleTranslate(db, env, body, now, live = askLive) {
 export async function listTranslations(db, params, now) {
   const lang = (params.get("lang") ?? "").toLowerCase().split(/[-_]/)[0];
   if (!LANGUAGES[lang]) return { status: 400, body: { ok: false, error: "bad_lang" } };
-  const game = canonicalGame(params.get("game") ?? "");
+  const game = params.get("game") ?? "";
   if (game && !GAME.test(game)) return { status: 400, body: { ok: false, error: "bad_game" } };
   const since = Math.max(0, Number.parseInt(params.get("since") ?? "0", 10) || 0);
   const after = /^[0-9a-f]{16}$/.test(params.get("after") ?? "") ? params.get("after") : "";
@@ -902,8 +904,6 @@ export const POOL_FIRST_DEFAULT = Object.freeze(["grand-theft-auto-vi", "gta-vi"
 
 export function poolFirstGames(env) {
   if (env.POOL_FIRST_GAMES === undefined) return [...POOL_FIRST_DEFAULT];
-  // Takma adlar listede kalır: eski uygulamalar /v1/config'teki bu listeyi kendi kimlikleriyle ("grand-theft-auto-vi")
-  // karşılaştırıyor.
   return String(env.POOL_FIRST_GAMES).split(",").map((g) => g.trim().toLowerCase().replace(/-{2,}/g, "-")).filter(Boolean);
 }
 

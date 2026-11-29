@@ -41,6 +41,7 @@ import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.AddPhotoAlternate
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -57,6 +58,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -69,6 +71,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -86,7 +89,7 @@ import com.ninotranslator.mobile.ui.screens.Screens
 import com.ninotranslator.mobile.ui.screens.report.PhotoThumb
 import com.ninotranslator.mobile.ui.screens.report.rememberPhotoPicker
 import com.ninotranslator.mobile.ui.theme.LocalAnimationsEnabled
-import com.ninotranslator.mobile.ui.theme.NinoColors
+import com.ninotranslator.mobile.ui.theme.ninoColors
 import com.ninotranslator.mobile.ui.theme.NinoDimens
 import com.ninotranslator.mobile.ui.theme.NinoType
 import com.ninotranslator.mobile.ui.theme.ninoScreenBackground
@@ -121,7 +124,11 @@ fun AskNinoScreen(nav: NinoNavigator) {
             }
         }
     }
-    val count = chat.items.size + (if (chat.waiting) 1 else 0) + 1
+    // Seçenek düğmeleri son Nino mesajına aittir; kullanıcı yazmaya başlayınca o mesaj için kalkar.
+    val lastNino = (chat.items.lastOrNull() as? ChatItem.Nino)?.id
+    var optionsHiddenFor by rememberSaveable { mutableStateOf(-1L) }
+    val options = if (lastNino == null || optionsHiddenFor == lastNino) emptyList() else AssistantChat.optionsToShow(chat)
+    val count = chat.items.size + (if (chat.waiting) 1 else 0) + (if (options.isNotEmpty()) 1 else 0) + 1
     LaunchedEffect(count) { list.animateScrollToItem((count - 1).coerceAtLeast(0)) }
 
     fun send(text: String) {
@@ -130,7 +137,7 @@ fun AskNinoScreen(nav: NinoNavigator) {
     }
     val canSend = !chat.waiting && loading == 0 && (input.isNotBlank() || photos.isNotEmpty())
 
-    Box(Modifier.fillMaxSize().ninoScreenBackground(), contentAlignment = Alignment.TopCenter) {
+    Box(Modifier.fillMaxSize().ninoScreenBackground(ninoColors), contentAlignment = Alignment.TopCenter) {
         Column(Modifier.widthIn(max = NinoDimens.MaxContentWidth + 40.dp).fillMaxSize().safeDrawingPadding().imePadding()) {
             // Üst satır
             Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically,
@@ -139,7 +146,7 @@ fun AskNinoScreen(nav: NinoNavigator) {
                 Robot(44.dp, float = false, blink = true)
                 Column(Modifier.weight(1f)) {
                     Text(stringResource(R.string.assistant_name), style = NinoType.Headline)
-                    Text(stringResource(R.string.assistant_subtitle), fontSize = 13.sp, color = NinoColors.InkSecondary)
+                    Text(stringResource(R.string.assistant_subtitle), fontSize = 13.sp, color = ninoColors.InkSecondary)
                 }
                 if (chat.items.isNotEmpty()) {
                     NinoIconButton(Icons.AutoMirrored.Filled.NoteAdd, stringResource(R.string.assistant_new_chat), {
@@ -152,16 +159,9 @@ fun AskNinoScreen(nav: NinoNavigator) {
                 verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 item { NinoMessage(stringResource(R.string.assistant_greeting), false) }
                 if (chat.items.isEmpty()) item {
-                    FlowRow(Modifier.padding(start = 36.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf(R.string.assistant_chip_1, R.string.assistant_chip_2, R.string.assistant_chip_3, R.string.assistant_chip_4).forEach { id ->
-                            val t = stringResource(id)
-                            Box(Modifier.clip(RoundedCornerShape(50)).background(Color.White).border(1.dp, NinoColors.BorderStrong, RoundedCornerShape(50))
-                                .clickable { send(t) }.padding(horizontal = 14.dp, vertical = 9.dp)) {
-                                Text(t, fontSize = 13.sp, color = NinoColors.Accent)
-                            }
-                        }
-                    }
+                    val chips = listOf(R.string.assistant_chip_1, R.string.assistant_chip_2, R.string.assistant_chip_3, R.string.assistant_chip_4)
+                        .map { stringResource(it) }
+                    ChoiceChips(chips) { send(it) }
                 }
                 items(chat.items, key = { it.id }) { item ->
                     when (item) {
@@ -170,37 +170,57 @@ fun AskNinoScreen(nav: NinoNavigator) {
                         is ChatItem.Warning -> WarningMessage(item.kind) { nav.open(Routes.REPORT) }
                     }
                 }
+                if (options.isNotEmpty()) item(key = "options") { ChoiceChips(options) { send(it) } }
                 if (chat.waiting) item { TypingBubble() }
             }
             // Yazma alanı
-            Column(Modifier.fillMaxWidth().background(Color.White.copy(alpha = 0.7f)).padding(horizontal = 12.dp, vertical = 8.dp),
+            Column(Modifier.fillMaxWidth().background(ninoColors.Raised.copy(alpha = 0.7f)).padding(horizontal = 12.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 if (photos.isNotEmpty()) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         photos.forEachIndexed { i, p -> PhotoThumb(p, 64.dp, 12.dp, stringResource(R.string.report_remove_photo), 22.dp) { photos.removeAt(i) } }
                     }
                 }
-                if (photoFailed) Text(stringResource(R.string.report_photo_failed), fontSize = 13.sp, color = NinoColors.Warning)
+                if (photoFailed) Text(stringResource(R.string.report_photo_failed), fontSize = 13.sp, color = ninoColors.Warning)
                 Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     val full = photos.size + loading >= AssistantChat.MAX_IMAGES
                     NinoIconButton(Icons.Filled.AddPhotoAlternate, stringResource(R.string.assistant_attach),
                         { if (!full) { photoFailed = false; picker.pick(AssistantChat.MAX_IMAGES - photos.size) } },
-                        tint = if (full) NinoColors.InkSecondary else NinoColors.Accent, background = Color.Transparent, border = null)
+                        tint = if (full) ninoColors.InkSecondary else ninoColors.Accent, background = Color.Transparent, border = null)
                     var focused by remember { mutableStateOf(false) }
-                    Box(Modifier.weight(1f).heightIn(min = 44.dp).clip(RoundedCornerShape(22.dp)).background(Color.White)
-                        .border(1.dp, if (focused) NinoColors.Accent else NinoColors.BorderStrong, RoundedCornerShape(22.dp))
+                    Box(Modifier.weight(1f).heightIn(min = 44.dp).clip(RoundedCornerShape(22.dp)).background(ninoColors.Raised)
+                        .border(1.dp, if (focused) ninoColors.Accent else ninoColors.BorderStrong, RoundedCornerShape(22.dp))
                         .padding(horizontal = 16.dp, vertical = 11.dp)) {
-                        if (input.isEmpty()) Text(stringResource(R.string.assistant_hint), style = NinoType.Body, color = NinoColors.InkSecondary)
-                        BasicTextField(input, { input = it.take(AssistantChat.MAX_TEXT) }, Modifier.fillMaxWidth().onFocusChanged { focused = it.isFocused },
-                            textStyle = NinoType.Body, maxLines = 5)
+                        if (input.isEmpty()) Text(stringResource(R.string.assistant_hint), style = NinoType.Body, color = ninoColors.InkSecondary)
+                        BasicTextField(input, {
+                            input = it.take(AssistantChat.MAX_TEXT)
+                            if (input.isNotEmpty() && lastNino != null) optionsHiddenFor = lastNino
+                        }, Modifier.fillMaxWidth().onFocusChanged { focused = it.isFocused },
+                            textStyle = NinoType.Body.copy(color = ninoColors.Ink), maxLines = 5,
+                            cursorBrush = SolidColor(ninoColors.Accent))
                     }
                     val sendLabel = stringResource(R.string.assistant_send)
-                    Box(Modifier.size(44.dp).clip(CircleShape).background(if (canSend) NinoColors.Accent else NinoColors.Surface2)
+                    Box(Modifier.size(44.dp).clip(CircleShape).background(if (canSend) ninoColors.Accent else ninoColors.Surface2)
                         .semantics { contentDescription = sendLabel }
                         .clickable(enabled = canSend) { send(input) }, contentAlignment = Alignment.Center) {
-                        Icon(Icons.AutoMirrored.Filled.Send, null, Modifier.size(20.dp), tint = if (canSend) Color.White else NinoColors.InkSecondary)
+                        Icon(Icons.AutoMirrored.Filled.Send, null, Modifier.size(20.dp), tint = if (canSend) Color.White else ninoColors.InkSecondary)
                     }
                 }
+            }
+        }
+    }
+}
+
+/** Öneri ve seçenek düğmeleri; basınca etiket birebir kullanıcı mesajı olarak gider. Sağdan sola dilde sağdan dizilir. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ChoiceChips(labels: List<String>, onPick: (String) -> Unit) {
+    FlowRow(Modifier.padding(start = 36.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        labels.forEach { t ->
+            Box(Modifier.clip(RoundedCornerShape(50)).background(ninoColors.Raised).border(1.dp, ninoColors.BorderStrong, RoundedCornerShape(50))
+                .clickable { onPick(t) }.padding(horizontal = 14.dp, vertical = 9.dp)) {
+                Text(t, fontSize = 13.sp, color = ninoColors.Accent, style = LocalTextStyle.current.copy(textDirection = TextDirection.Content))
             }
         }
     }
@@ -226,7 +246,7 @@ private fun Robot(size: androidx.compose.ui.unit.Dp, float: Boolean, blink: Bool
 private fun NinoRowFrame(content: @Composable () -> Unit) {
     Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Robot(28.dp, float = false, blink = false)
-        Box(Modifier.widthIn(max = 300.dp).clip(NinoBubble).background(Color.White).border(1.dp, NinoColors.BorderStrong, NinoBubble)
+        Box(Modifier.widthIn(max = 300.dp).clip(NinoBubble).background(ninoColors.Raised).border(1.dp, ninoColors.BorderStrong, NinoBubble)
             .padding(horizontal = 14.dp, vertical = 10.dp)) { content() }
     }
 }
@@ -243,11 +263,11 @@ private fun NinoMessage(text: String, reportSent: Boolean) {
                     when (b) {
                         is ReplyBlock.Paragraph -> LinkText(b.text)
                         is ReplyBlock.Bullet -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Box(Modifier.padding(top = 7.dp).size(6.dp).clip(CircleShape).background(NinoColors.Accent))
+                            Box(Modifier.padding(top = 7.dp).size(6.dp).clip(CircleShape).background(ninoColors.Accent))
                             LinkText(b.text, Modifier.weight(1f))
                         }
                         is ReplyBlock.Step -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Box(Modifier.heightIn(min = 21.dp).widthIn(min = 21.dp).clip(RoundedCornerShape(50)).background(NinoColors.Accent)
+                            Box(Modifier.heightIn(min = 21.dp).widthIn(min = 21.dp).clip(RoundedCornerShape(50)).background(ninoColors.Accent)
                                 .padding(horizontal = if (b.number >= 10) 4.dp else 0.dp), contentAlignment = Alignment.Center) {
                                 Text(b.number.toString(), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
                             }
@@ -257,8 +277,8 @@ private fun NinoMessage(text: String, reportSent: Boolean) {
                 }
             }
             if (reportSent) {
-                Box(Modifier.clip(RoundedCornerShape(50)).background(NinoColors.Success.copy(alpha = 0.1f)).padding(horizontal = 10.dp, vertical = 4.dp)) {
-                    Text(stringResource(R.string.assistant_report_sent), fontSize = 13.sp, color = NinoColors.Success)
+                Box(Modifier.clip(RoundedCornerShape(50)).background(ninoColors.Success.copy(alpha = 0.1f)).padding(horizontal = 10.dp, vertical = 4.dp)) {
+                    Text(stringResource(R.string.assistant_report_sent), fontSize = 13.sp, color = ninoColors.Success)
                 }
             }
         }
@@ -270,16 +290,17 @@ private fun NinoMessage(text: String, reportSent: Boolean) {
 private fun LinkText(text: String, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val ranges = remember(text) { ReplyParser.links(text) }
-    val annotated: AnnotatedString = remember(text) {
+    val linkColor = ninoColors.Accent
+    val annotated: AnnotatedString = remember(text, linkColor) {
         buildAnnotatedString {
             append(text)
             ranges.forEach { r ->
-                addStyle(SpanStyle(color = NinoColors.Accent, textDecoration = TextDecoration.Underline), r.first, r.last + 1)
+                addStyle(SpanStyle(color = linkColor, textDecoration = TextDecoration.Underline), r.first, r.last + 1)
                 addStringAnnotation("url", text.substring(r.first, r.last + 1), r.first, r.last + 1)
             }
         }
     }
-    ClickableText(annotated, modifier, style = NinoType.Body) { off ->
+    ClickableText(annotated, modifier, style = NinoType.Body.copy(color = ninoColors.Ink)) { off ->
         annotated.getStringAnnotations("url", off, off).firstOrNull()?.let { Screens.openUrl(context, it.item) }
     }
 }
@@ -300,18 +321,18 @@ private fun UserMessage(item: ChatItem.User) {
             }
         }
         if (item.text.isNotEmpty()) {
-            Box(Modifier.widthIn(max = 300.dp).clip(UserBubble).background(NinoColors.Accent).padding(horizontal = 14.dp, vertical = 10.dp)) {
+            Box(Modifier.widthIn(max = 300.dp).clip(UserBubble).background(ninoColors.Accent).padding(horizontal = 14.dp, vertical = 10.dp)) {
                 Text(item.text, style = NinoType.Body, color = Color.White)
             }
         }
         when (item.status) {
             ChatItem.Status.FAILED_RETRY -> Row(Modifier.clickable { AssistantChat.retry(item.id) }, verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(stringResource(R.string.assistant_not_sent), fontSize = 13.sp, color = NinoColors.Danger)
-                Icon(Icons.Filled.Refresh, null, Modifier.size(16.dp), tint = NinoColors.Accent)
-                Text(stringResource(R.string.assistant_retry), fontSize = 13.sp, color = NinoColors.Accent)
+                Text(stringResource(R.string.assistant_not_sent), fontSize = 13.sp, color = ninoColors.Danger)
+                Icon(Icons.Filled.Refresh, null, Modifier.size(16.dp), tint = ninoColors.Accent)
+                Text(stringResource(R.string.assistant_retry), fontSize = 13.sp, color = ninoColors.Accent)
             }
-            ChatItem.Status.FAILED_FINAL -> Text(stringResource(R.string.assistant_not_sent), fontSize = 13.sp, color = NinoColors.InkSecondary)
+            ChatItem.Status.FAILED_FINAL -> Text(stringResource(R.string.assistant_not_sent), fontSize = 13.sp, color = ninoColors.InkSecondary)
             else -> {}
         }
     }
@@ -330,7 +351,7 @@ private fun WarningMessage(kind: AssistantWarning, onReport: () -> Unit) {
                 AssistantWarning.INVALID -> R.string.assistant_invalid
             }), style = NinoType.Body)
             if (kind == AssistantWarning.DISABLED) {
-                Box(Modifier.clip(RoundedCornerShape(50)).background(NinoColors.Accent).clickable(onClick = onReport)
+                Box(Modifier.clip(RoundedCornerShape(50)).background(ninoColors.Accent).clickable(onClick = onReport)
                     .padding(horizontal = 14.dp, vertical = 8.dp)) {
                     Text(stringResource(R.string.report_title), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
                 }
@@ -350,12 +371,12 @@ private fun TypingBubble() {
     } else -1f
     Row(Modifier.semantics { contentDescription = label }, verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Robot(28.dp, float = true, blink = false)
-        Row(Modifier.clip(NinoBubble).background(Color.White).border(1.dp, NinoColors.BorderStrong, NinoBubble)
+        Row(Modifier.clip(NinoBubble).background(ninoColors.Raised).border(1.dp, ninoColors.BorderStrong, NinoBubble)
             .padding(horizontal = 14.dp, vertical = 14.dp), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
             for (i in 0 until 3) {
                 val up = phase.toInt() == i
                 Box(Modifier.offset(y = if (up) (-4).dp else 0.dp).size(7.dp).clip(CircleShape)
-                    .background(if (up) NinoColors.Ink else NinoColors.InkSecondary.copy(alpha = 0.5f)))
+                    .background(if (up) ninoColors.Ink else ninoColors.InkSecondary.copy(alpha = 0.5f)))
             }
         }
     }

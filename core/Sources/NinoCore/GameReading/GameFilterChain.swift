@@ -258,14 +258,19 @@ extension GameReading {
                 // 18. Küçük harfle başlayan blok; cümleyi bitirmemiş altyazının aynı şeritteki devamı korunur.
                 if text.first?.isLowercase == true, !Self.continues(block, area: area, previous: c.openPrevious),
                    !(c.lowercaseWait && c.currentText.map { Similarity.isSameSubtitle(text, sentLines: Text.lines($0)) } == true) {
-                    let phoneActive = c.phone.box != nil || c.phone.textSeenRecently || c.phone.seenWithin10s
+                    // Telefon şu an ekrandaysa küçük harfli blok mesaj parçasıdır, hemen atılır. Telefon yalnız az önce
+                    // görüldüyse (10 sn) ortadaki satır daha uzun bekletilir: kararlıysa gerçek altyazıdır (29 Kasım GTA 6:
+                    // telefon kapandıktan sonraki "but then, I was like, we gotta think about the optics," 5,5 sn atıldı).
+                    let phoneOnScreen = c.phone.box != nil
+                    let phoneRecent = c.phone.textSeenRecently || c.phone.seenWithin10s
+                    let stableMs = phoneRecent ? lowercaseStableMs * 2 : lowercaseStableMs
                     let centered = Box.union(block.compactMap(\.box)).map { abs($0.mapped(into: area).midX - 0.5) <= 0.12 } ?? false
-                    if c.lowercaseWait, !phoneActive, centered {
+                    if c.lowercaseWait, !phoneOnScreen, centered {
                         // Satır belirirken sonu okunmuş olabilir (`breakfast.`): bekletilir, kısa aralıkla yeniden okunur;
                         // aynı metin `lowercaseStableMs` boyunca okunursa gerçek satırdır (`they'll have that here.`).
                         let key = Text.key(text)
                         if let p = lowercasePending, Text.ratio(p.key, key) >= 0.9 {
-                            if c.now - p.since < lowercaseStableMs { block = []; r.emptied = "lowercase-wait"; r.rereadSoon = true }
+                            if c.now - p.since < stableMs { block = []; r.emptied = "lowercase-wait"; r.rereadSoon = true }
                         } else {
                             lowercasePending = (key, c.now)
                             block = []; r.emptied = "lowercase-wait"; r.rereadSoon = true
@@ -275,7 +280,7 @@ extension GameReading {
                     }
                 }
                 // 19. Mesaj listesi.
-                else if Cards.isList(block) { block = []; r.emptied = "list" }
+                else if Cards.isList(block), !Self.isCenteredSubtitleStack(block, area: area, phone: c.phone) { block = []; r.emptied = "list" }
                 // 20. Arama ve mesaj kartı.
                 else if let call = r.call {
                     lastCall = (call.name, c.now); block = []; r.emptied = "call"
@@ -306,6 +311,16 @@ extension GameReading {
             r.localBox = Box.union(block.compactMap(\.box))
             r.box = r.localBox.map { Filters.centered($0.mapped(into: area)) }
             return r
+        }
+
+        /// Alt-ortadaki, satırları aynı eksende ortalanmış blok altyazıdır, mesaj listesi değil (GTA 6 üst üste dizilen
+        /// konuşma `Right. / But I'll tell you what... / if people…`, 23 Kasım 00:25). Telefon açıkken uygulanmaz.
+        static func isCenteredSubtitleStack(_ block: [Line], area: Box, phone: PhoneContext) -> Bool {
+            guard phone.box == nil, !phone.textSeenRecently else { return false }
+            let boxes = block.compactMap { $0.box?.mapped(into: area) }
+            guard boxes.count == block.count, let u = Box.union(boxes) else { return false }
+            guard u.top >= 0.6, abs(u.midX - 0.5) <= 0.12 else { return false }
+            return boxes.allSatisfy { abs($0.midX - u.midX) <= 0.04 }
         }
 
         /// Konuşmaya benzeyen satır: en az iki harfli sözcük ve küçük harf (teşhis notu için kaba ölçü).
@@ -354,6 +369,9 @@ extension GameReading {
             return Filters.dropClippedTail(block)
         }
 
+        /// "Açık zemin" sayılan en düşük ortanca parlaklık (0–255).
+        static let lightGroundMin = 150.0
+
         /// Satırın kutusunda 6 sıra nokta: açık zeminde koyu yazı mı?
         static func darkOnLight(_ image: CGImage, box: Box) -> Bool {
             guard let cut = ImageFrame(image).crop(box, scale: 1) else { return false }
@@ -363,7 +381,9 @@ extension GameReading {
             for i in 0..<(cols * rows) { v.append(0.299 * Double(px[i * 4]) + 0.587 * Double(px[i * 4 + 1]) + 0.114 * Double(px[i * 4 + 2])) }
             guard v.count >= 20 else { return false }
             let dark = Text.quantile(v, 0.05)!, mid = Text.median(v)!, bright = Text.quantile(v, 0.95)!
-            return mid - dark >= 25 && mid - dark > 2 * (bright - mid)
+            // Zemin gerçekten açık olmalı (telefon balonu ~200+). 29 Kasım spor salonu: orta tonlu mavi zeminde (ortanca
+            // ~95) ince beyaz altyazı noktalara az düştüğü için koyu yazı sanılıyor, altyazılar atılıyordu.
+            return mid >= Self.lightGroundMin && mid - dark >= 25 && mid - dark > 2 * (bright - mid)
         }
     }
 }

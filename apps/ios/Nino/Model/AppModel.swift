@@ -135,10 +135,27 @@ final class AppModel: ObservableObject {
         didSet {
             guard settings != oldValue else { return }
             if !ephemeral { settings.save(to: defaults) }
-            if settings.targetLanguage != oldValue.targetLanguage { applyInterfaceLanguage() }
+            if settings.targetLanguage != oldValue.targetLanguage {
+                applyInterfaceLanguage()
+                // Paketler dile göre: yeni dilin paketleri okunur ve (yoksa) hemen iner.
+                if !ephemeral, GamePackLibrary.packLanguage(settings.targetLanguage) != GamePackLibrary.packLanguage(oldValue.targetLanguage) {
+                    Task {
+                        await self.reloadPacks()
+                        await self.updatePacks(reason: .newGame, force: true)
+                    }
+                }
+            }
             if settings.style != oldValue.style, let link = tvLink {
                 let style = settings.style.ninoStyle
                 Task { await link.send(.style(style)) }
+            }
+            // Ayarlar › Çeviri: telefon/harita ve altyazı çevirisi oturum sürerken de hemen uygulanır.
+            if settings.translateCorners != oldValue.translateCorners || settings.translateSubtitles != oldValue.translateSubtitles {
+                let subtitles = settings.translateSubtitles
+                Task {
+                    await self.applyPhoneGame()
+                    await self.reading?.setSubtitles(subtitles)
+                }
             }
             if settings.output != oldValue.output, let link = tvLink {
                 let onTV = !settings.output.showsOnPhone
@@ -156,6 +173,20 @@ final class AppModel: ObservableObject {
     @Published private(set) var link: Link = .disconnected(.stopped)
     @Published private(set) var lastFailure: Reason?
     @Published private(set) var stack = SubtitleStack()
+    /// TV'ye giden ekran öğeleri (telefonun yatay altyazı ekranında sade kutular olarak da gösterilir).
+    @Published private(set) var screenElements: [GameReading.ScreenElement] = []
+    /// Kutuların görünme sırası (en yeni önce).
+    @Published private(set) var screenCardOrder = MobileCardOrder()
+
+    func showScreenElements(_ list: [GameReading.ScreenElement]) {
+        screenElements = list
+        screenCardOrder.update(list)
+    }
+
+    #if DEBUG
+    /// Ekran denemesi: altyazı yığınına örnek satır koyar.
+    func showSampleSubtitle(id: Int, text: String) { stack.show(id: id, text: text, source: nil) }
+    #endif
     @Published private(set) var recentLines: [RecentLine] = []
     @Published private(set) var sessionLines = 0
     @Published private(set) var sessionPackLines = 0
@@ -216,7 +247,16 @@ final class AppModel: ObservableObject {
         notifyPackUpdates = defaults.object(forKey: Keys.notifyPackUpdates) as? Bool ?? true
         downloadTotal = defaults.integer(forKey: Keys.downloadTotal)
         disabledPacks = defaults.stringArray(forKey: Keys.disabledPacks) ?? []
-        settings = AppSettings.load(from: defaults, preferredLanguages: preferredLanguages)
+        var loaded = AppSettings.load(from: defaults, preferredLanguages: preferredLanguages)
+        // 4.5'te "İkisi de" eklendi ve varsayılan oldu: eski "yalnız TV" seçimi bir kez "İkisi de"ye taşınır.
+        if !defaults.bool(forKey: Keys.outputBothMigrated) {
+            if loaded.output == .tv {
+                loaded.output = .both
+                loaded.save(to: defaults)
+            }
+            defaults.set(true, forKey: Keys.outputBothMigrated)
+        }
+        settings = loaded
 
         let accountID = store.load(Data.self, for: Keys.accountID)
         let console = store.load(PairedConsole.self, for: Keys.console)
@@ -249,14 +289,21 @@ final class AppModel: ObservableObject {
             step = .welcome
         }
         if !ephemeral {
+            Self.resetTranslationCacheOnce(folders: folders, defaults: defaults)
             history = SubtitleHistory.load(from: folders.historyFile)
             Task {
                 await self.loadTVPackageVersions()
                 await self.loadPacks()
-                if await GamePackLibrary.update(folders: self.folders) { await self.reloadPacks() }
+                await self.updatePacks(reason: .launch)
             }
         }
         applyInterfaceLanguage()
+        updateConfig = AppUpdate.cached(defaults)
+        updateTestMode = defaults.string(forKey: Keys.updateTestMode)
+        if !ephemeral {
+            Task { await self.refreshUpdateConfig() }
+            startConfigTimer()
+        }
         tokenChanged.handler = { [weak self] token in
             Task { @MainActor in self?.storeXboxToken(token) }
         }
@@ -347,7 +394,7 @@ final class AppModel: ObservableObject {
         store.save("", for: Keys.tvKey)
         tvKeySaved = true
         tvAppMissing = !reachable
-        if settings.output.showsOnPhone { settings.output = .tv }
+        if settings.output.showsOnPhone { settings.output = .both }
         return reachable
     }
 
@@ -471,6 +518,7 @@ final class AppModel: ObservableObject {
         guard !isRunning, !isStarting, canStart else { return }
         let ps5 = console, xbox = xboxConsole
         guard isXbox ? xbox != nil : ps5 != nil else { return }
+
         isStarting = true
         defer { isStarting = false }
         if notifyDisconnect && !ephemeral { ConnectionAlert.requestPermission() }
@@ -486,6 +534,7 @@ final class AppModel: ObservableObject {
             return
         }
         self.reading = reading
+        await reading.setSubtitles(settings.translateSubtitles)
         await openTVLink(output: output)
         await applyPhoneGame()
         if isXbox, let xbox {
@@ -495,6 +544,7 @@ final class AppModel: ObservableObject {
         }
         isRunning = true
         AppDiagnosis.shared.note("session.start")
+        Task { await self.updatePacks(reason: .newGame) }
         runningSince = Date()
         recentLines = []
         sessionLines = 0
@@ -528,7 +578,7 @@ final class AppModel: ObservableObject {
         if let since = runningSince {
             let seconds = Int(Date().timeIntervalSince(since))
             defaults.set(seconds, forKey: Keys.lastSessionSeconds)
-            AppTelemetry.record(.session(duration: seconds, game: nil, source: xboxSession != nil ? .xbox : .remoteplay,
+            AppTelemetry.record(.session(duration: seconds, game: currentGameID, source: xboxSession != nil ? .xbox : .remoteplay,
                                          lines: sessionLines))
         }
         runningSince = nil
@@ -558,21 +608,39 @@ final class AppModel: ObservableObject {
         lastFailure = nil
         link = .disconnected(.stopped)
         stack.removeAll()
+        showScreenElements([])
         lastFrame = nil
         keepScreenAwake(false)
         if !ephemeral { saveHistory() }
     }
 
-    /// Uygulama öne gelince: koptuysa yeniden bağlanır.
+    /// Uygulama öne gelince: koptuysa yeniden bağlanır. Arka planda geçen kısa sürede (iOS'un verdiği ek süre) görüntü
+    /// gelmeye devam ettiyse oturum bozulmaz.
     func becameActive(afterBackground: Bool) {
+        endBackgroundGrace()
+        if afterBackground, !ephemeral { Task { await refreshUpdateConfig(force: true) } }
         guard isRunning, afterBackground || link != .streaming, let reading else { return }
+        let fresh = lastFrameAt.map { Date().timeIntervalSince($0) < 3 } ?? false
+        if afterBackground, link == .streaming, fresh {
+            SessionLog.shared.add("foreground: oturum ayakta, yeniden bağlanılmadı")
+            return
+        }
         if let xboxSession {
-            // Bağlanmakta olan Xbox oturumu bozulmaz; yalnız arka plandan dönüşte ya da kopukken yeniden açılır.
+            // Bağlanmakta olan Xbox oturumu bozulmaz; görüntü akıyorsa da (yukarıda) dokunulmaz. Yalnız arka plandan
+            // dönüşte görüntü durmuşsa ya da kopukken yeniden açılır.
             if case .disconnected = link { xboxSession.reconnectNow() } else if afterBackground { xboxSession.reconnectNow() }
         } else if let console {
+            // Eski oturum PS5'te kapanmadan yenisi açılırsa PS5 "başka bir oturuma bağlı" diye reddeder (4.5.0
+            // bildirimleri). Önce eskisi kapatılır (kütüphane kapanırken takılabildiği için en çok 3 sn beklenir).
             let old = session
-            Task.detached { old?.stop() }
-            openSession(console: console, reading: reading)
+            session = nil
+            runTask?.cancel()
+            link = .connecting
+            Task {
+                await Self.stopWaiting(old, limit: 3)
+                guard self.isRunning, !self.userStopped, self.session == nil, let reading = self.reading else { return }
+                self.openSession(console: console, reading: reading)
+            }
         } else {
             return
         }
@@ -591,6 +659,39 @@ final class AppModel: ObservableObject {
 
     func enteredBackground() {
         if !ephemeral { saveHistory() }
+        beginBackgroundGrace()
+    }
+
+    // MARK: Arka plan ek süresi
+
+    /// Çeviri sürerken arka plana geçince iOS'tan ek süre istenir (genelde ~30 sn): kısa bir bakış (mesaj, bildirim)
+    /// oturumu koparmaz. Süre dolunca iOS uygulamayı askıya alır; öne dönünce yeniden bağlanılır.
+    private var backgroundGrace: UIBackgroundTaskIdentifier = .invalid
+
+    private func beginBackgroundGrace() {
+        guard isRunning, !ephemeral, backgroundGrace == .invalid else { return }
+        backgroundGrace = UIApplication.shared.beginBackgroundTask(withName: "nino.session") { [weak self] in
+            Task { @MainActor in
+                SessionLog.shared.add("background: ek süre bitti")
+                SessionLog.shared.flush()
+                self?.endBackgroundGrace()
+            }
+        }
+    }
+
+    private func endBackgroundGrace() {
+        guard backgroundGrace != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(backgroundGrace)
+        backgroundGrace = .invalid
+    }
+
+    /// Oturumu kapatır ve en çok `limit` sn bekler.
+    nonisolated static func stopWaiting(_ session: RemotePlaySession?, limit: Double) async {
+        guard let session else { return }
+        let done = LatestBox<Bool>()
+        Task.detached { session.stop(); done.set(true) }
+        let until = Date().addingTimeInterval(limit)
+        while done.get() == nil, Date() < until { try? await Task.sleep(for: .milliseconds(100)) }
     }
 
     private func makeReading(output: SubtitleOutput, textReader: GameReading.TextReader? = nil) throws -> ReadingSession {
@@ -599,9 +700,11 @@ final class AppModel: ObservableObject {
         let secrets = TranslationEngines.secrets(for: settings, store: store)
         let directories = NinoDirectories(root: ephemeral ? FileManager.default.temporaryDirectory.appendingPathComponent("nino-\(UUID())") : folders.support)
         try directories.prepare()
-        let providers = (providerOverride ?? core.makeProviders(secrets: secrets, onDevice: makeOnDeviceTranslationProvider()))
+        let providers = (providerOverride ?? core.makeProviders(secrets: secrets, onDevice: ResilientDeviceProvider.appleOnDevice()))
             .map { TimedProvider(base: $0) as TranslationProvider }
-        let chain = ProviderChain(providers: providers, timeout: .seconds(3))
+        // Tek çevirmen varsa (çoğu kullanıcıda yalnız Apple) 3 hatadan sonra 60 sn dinlenmek 60 sn hiç çeviri yok demek:
+        // o zaman yalnız 3 sn dinlenir. Yedek çevirmen varsa eskisi gibi.
+        let chain = ProviderChain(providers: providers, timeout: .seconds(3), cooldown: providers.count > 1 ? 60 : 3)
         let lookup: PackLookup? = settings.packsActive ? PackLookup(library: packs.enabled(excluding: disabledPacks)) { [weak self] title in
             Task { @MainActor in self?.packPlayed(title) }
         } : nil
@@ -633,10 +736,101 @@ final class AppModel: ObservableObject {
                                 onEvent: { [weak self] e in Task { @MainActor in self?.handle(e) } })
         var options = ReadingSession.Options()
         options.showSpeakerNames = settings.showSpeakerNames
-        options.position = r.bottom < 0.5 ? .top : .bottom
+        options.position = settings.areaPreset == .top || r.bottom < 0.5 ? .top : .bottom  // Mac ile aynı kural
+        options.language = target
         options.packLookup = packText
         return ReadingSession(reader: gameReader, translator: translator, output: output, clock: clock, options: options,
                               layer: layer, onEvent: { [weak self] e in Task { @MainActor in self?.handle(e) } })
+    }
+
+    // MARK: Uygulama güncellemesi (zorunlu ve isteğe bağlı)
+
+    /// Sunucunun son bildirdiği güncelleme bilgisi (ağ yoksa son bilinen; hiç yoksa nil → serbest).
+    @Published var updateConfig: UpdateConfig?
+    /// Kart bu açılışta kapatıldı (ertesi açılışta yeniden çıkar; saklanmaz).
+    @Published var updateCardDismissed = false
+    /// Gerçek cihazda deneme: "optional" ya da "required" (Hakkında'da sürüme 7 dokunuş).
+    @Published var updateTestMode: String? {
+        didSet { defaults.set(updateTestMode, forKey: Keys.updateTestMode) }
+    }
+    private var updateCheckedAt: Date?
+    private var configTimer: Task<Void, Never>?
+
+    var updateState: AppUpdateState {
+        if let mode = updateTestMode {
+            let sample = UpdateNotice(latest: "9.9.9", url: AppUpdate.storeURL, notes: [L("update.test.note")], sizeMB: 48)
+            return mode == "required" ? .required(sample) : .optional(sample)
+        }
+        return AppUpdate.evaluate(updateConfig, version: AppInfo.version, language: Loc.language)
+    }
+
+    /// Güncelleme kartı görünsün mü. Güncelleme hiçbir zaman uygulamayı kilitlemez: desteklenmeyen sürümde de yalnız
+    /// daha vurgulu bir kart çıkar. Kapatılan kart ertesi açılışta yeniden görünür.
+    var showsUpdateCard: Bool { updateState != .none && !updateCardDismissed }
+
+    func dismissUpdateCard() { updateCardDismissed = true }
+
+    /// Sunucudan okur (en çok saatte bir); gelmezse son bilinen kalır.
+    /// Sunucu ayarı: güncelleme bilgisi ve ana ekrandaki toplam indirme sayısı. Açılışta, arka plandan dönüşte ve
+    /// uygulama açıkken 10 dakikada bir (daha sık istenirse atlanır).
+    func refreshUpdateConfig(force: Bool = false) async {
+        if !force, let last = updateCheckedAt, Date().timeIntervalSince(last) < Self.configInterval - 5 { return }
+        updateCheckedAt = Date()
+        guard let response = await AppUpdate.fetch() else { return }
+        applyConfig(response)
+    }
+
+    static let configInterval: TimeInterval = 600
+
+    func applyConfig(_ response: AppUpdate.ConfigResponse) {
+        if let data = response.update {
+            defaults.set(data, forKey: AppUpdate.cacheKey)
+            updateConfig = AppUpdate.cached(defaults)
+        }
+        if let n = response.downloads {
+            defaults.set(n, forKey: Keys.downloadTotal)
+            if downloadTotal != n { downloadTotal = n }
+        }
+    }
+
+    /// Açıkken 10 dakikada bir sunucu ayarı (arka plandayken sorulmaz; dönüşte `becameActive` sorar).
+    private func startConfigTimer() {
+        configTimer?.cancel()
+        configTimer = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(Self.configInterval))
+                guard let self, !Task.isCancelled else { return }
+                if UIApplication.shared.applicationState == .active { await self.refreshUpdateConfig() }
+            }
+        }
+    }
+
+    /// TV markasının sunucudaki anahtarı.
+    static func updateKey(_ brand: PairedTV.Brand?) -> String? {
+        switch brand {
+        case .androidTV: "androidtv"
+        case .lg: "lg"
+        case .samsung: "samsung"
+        case nil: nil
+        }
+    }
+
+    /// TV'deki Nino sunucunun istediği en düşük sürümün altında mı (sürüm bilinmiyorsa hayır).
+    var tvBelowMinimum: Bool {
+        let brand = installedTVApp?.brand ?? tv?.brand
+        let known = tvAppSeenVersion ?? installedTVApp.flatMap { $0.version.isEmpty ? nil : $0.version }
+        return AppUpdate.tvBelowMinimum(updateConfig, brand: Self.updateKey(brand), tvVersion: known)
+    }
+
+    /// Eski sürümlerin önbelleğindeki bozuk harita/görev çevirileri ("ROB VİCKİ'NİN PATRONU", "A AÇIK BUCKME") bir kez
+    /// silinir; satırlar yeniden çevrilir (NinoCore 5990f11 emir kipi ve tuş simgesi düzeltmesiyle). Paketler etkilenmez.
+    static let translationCacheResetKey = "translationCacheReset-4.5.0-32"
+
+    static func resetTranslationCacheOnce(folders: AppFolders, defaults: UserDefaults) {
+        guard !defaults.bool(forKey: translationCacheResetKey) else { return }
+        let directories = NinoDirectories(root: folders.support)
+        try? FileManager.default.removeItem(at: directories.translationCacheFile)
+        defaults.set(true, forKey: translationCacheResetKey)
     }
 
     // MARK: Telefon oyunu (GTA 6; NinoCore telefon-harita.md §1)
@@ -652,6 +846,15 @@ final class AppModel: ObservableObject {
         GameReading.PhoneGame.decide(cornersEnabled: settings.translateCorners, sourceLanguage: settings.sourceLanguage,
                                      targetLanguage: Languages.normalized(settings.targetLanguage), game: phoneKnowledge,
                                      lastGameWasPoolPriority: defaults.bool(forKey: Keys.lastGamePoolFirst))
+    }
+
+    /// Oynanan oyunun asıl kimliği (sunucuya hep bu gider: GTA 6 → `gta-6`, GTA 5 → `gta-v`; NinoCore `GameIDs`).
+    /// Ekrandan tanınan oyun önce, yoksa paketin adı; bilinmiyorsa nil.
+    var currentGameID: String? {
+        for name in [screenGame, playingPack].compactMap({ $0 }) {
+            if let id = GameIDs.id(name), !id.isEmpty { return id }
+        }
+        return nil
     }
 
     /// Paketteki oyunun yer anahtarı için adı (bilinmiyorsa nil).
@@ -676,6 +879,7 @@ final class AppModel: ObservableObject {
     private func packPlayed(_ title: String) {
         guard playingPack != title else { return }
         playingPack = title
+        AppDiagnosis.shared.setGame(currentGameID)
         Task { await applyPhoneGame() }
     }
 
@@ -691,11 +895,26 @@ final class AppModel: ObservableObject {
 
     enum OnDeviceStatus: Equatable { case ready, needsDownload, unsupported, unavailable }
 
-    /// Apple'ın ücretsiz çevirisinin bu dil için durumu (iOS 26 öncesinde yok).
+    /// Apple'ın ücretsiz çevirisinin bu dil için durumu (iOS 18 öncesinde yok).
     @Published private(set) var onDeviceStatus: OnDeviceStatus = .ready
+    private var langPackForced = false
 
     func refreshTranslationStatus() async {
-        guard #available(iOS 26.0, *) else { onDeviceStatus = .unavailable; return }
+        #if DEBUG
+        // Ekran denemesi: NINO_SCREENSHOT_LANGPACK=1 ile dil paketi kartı ilk açılışta zorla görünür.
+        if ProcessInfo.processInfo.environment["NINO_SCREENSHOT_LANGPACK"] != nil, !langPackForced {
+            langPackForced = true
+            onDeviceStatus = .needsDownload
+            return
+        }
+        // Mağaza görüntüsü: NINO_SCREENSHOT_LANGREADY=1 ile simülatörde eksik dil paketi uyarısı çıkmaz.
+        if ProcessInfo.processInfo.environment["NINO_SCREENSHOT_LANGREADY"] != nil {
+            onDeviceStatus = .ready
+            return
+        }
+        #endif
+        // iOS 26+ çekirdeğin sağlayıcısı, iOS 18–25 kökteki köprü (`DeviceTranslationHost`); iOS 17'de yok.
+        guard #available(iOS 18.0, *) else { onDeviceStatus = .unavailable; return }
         let status = await LanguageAvailability().status(from: Locale.Language(identifier: settings.sourceLanguage),
                                                          to: Locale.Language(identifier: Languages.normalized(settings.targetLanguage)))
         switch status {
@@ -724,22 +943,35 @@ final class AppModel: ObservableObject {
         packsLoading = true
         defer { packsLoading = false }
         let folders = folders
-        let lib = await Task.detached(priority: .utility) { GamePackLibrary.load(folders: folders) }.value
+        let language = packLanguage
+        let lib = await Task.detached(priority: .utility) { GamePackLibrary.load(folders: folders, language: language) }.value
         packs = lib
         activeLookup?.setLibrary(lib.enabled(excluding: disabledPacks))
+    }
+
+    /// Çeviri dilinin paket dili ("tr", "ar"; başka dilde paket yok).
+    var packLanguage: String? { GamePackLibrary.packLanguage(settings.targetLanguage) }
+
+    /// Çeviri dilinin paketlerini sunucudan günceller; değiştiyse yeniden okur. Kullanıcı elle indirmek zorunda kalmaz:
+    /// açılışta (günde bir), çeviri başlarken ve oyun tanınınca (en çok 10 dakikada bir), dil değişince hemen.
+    func updatePacks(reason: PackUpdater.Reason, force: Bool = false) async {
+        guard !ephemeral, settings.gamePacks, let language = packLanguage else { return }
+        if await GamePackLibrary.update(folders: folders, language: language, reason: reason, force: force) { await reloadPacks() }
     }
 
     /// Paketleri yeniden okur (sunucudan yeni paket inince).
     func reloadPacks() async {
         let folders = folders
-        let lib = await Task.detached(priority: .utility) { GamePackLibrary.load(folders: folders) }.value
+        let language = packLanguage
+        let lib = await Task.detached(priority: .utility) { GamePackLibrary.load(folders: folders, language: language) }.value
         packs = lib
         activeLookup?.setLibrary(lib.enabled(excluding: disabledPacks))
     }
 
     /// "Paketleri şimdi güncelle".
     func updatePacksNow() async {
-        if await GamePackLibrary.update(folders: folders, force: true) { await reloadPacks() }
+        guard let language = packLanguage else { return }
+        if await GamePackLibrary.update(folders: folders, language: language, force: true) { await reloadPacks() }
     }
 
     func togglePack(_ id: String) {
@@ -789,6 +1021,7 @@ final class AppModel: ObservableObject {
                             self?.link = .streaming
                             self?.lastFailure = nil
                         case let .quit(reason):
+                            SessionLog.shared.add("ps5.quit \(reason)")
                             quit.set(reason)
                         case let .loginPINRequested(incorrect):
                             guard let self else { break }
@@ -801,8 +1034,9 @@ final class AppModel: ObservableObject {
                                 self.pinFailure = .loginPasscode
                                 Task.detached { session.stop() }
                             }
-                        case .log:
-                            break
+                        case let .log(message):
+                            // Remote Play kütüphanesinin iletileri (PS5'in ret sebebi burada) bildirime girer.
+                            SessionLog.shared.add("rp " + message)
                         }
                     }
                 }
@@ -942,6 +1176,9 @@ final class AppModel: ObservableObject {
         if t.contains("server shut down") { return .asleep }
         if t.contains("ctrl failed to connect") || t.contains("connection refused") { return .notFound(host) }
         if t.contains("remote has disconnected") { return .network }
+        // "Unknown Session Request Error": oturum isteği PS5'e hiç ulaşmadı (Android günlüğünde "No route to host"; Mac
+        // bunu "bulunamadı" sayar). Eskiden "PS5 reddetti" deniyor, kullanıcı yanlış yere bakıyordu (28 Kasım bildirimleri).
+        if t.contains("unknown session request") { return .notFound(host) }
         if t.contains("crashed") || t.contains("session request") { return .rejected(code: nil) }
         return .other(text)
     }
@@ -995,9 +1232,13 @@ final class AppModel: ObservableObject {
         case let .screenGame(name):
             guard screenGame != name else { return }
             screenGame = name
-            Task { await applyPhoneGame() }
-        case .elements:
-            break
+            AppDiagnosis.shared.setGame(currentGameID)
+            Task {
+                await applyPhoneGame()
+                await self.updatePacks(reason: .newGame)
+            }
+        case let .elements(list):
+            showScreenElements(list)
         }
     }
 
@@ -1009,10 +1250,11 @@ final class AppModel: ObservableObject {
         history.add(source: source, translation: translation, origin: fromPack ? .pack : .engine)
     }
 
-    private func handle(_ event: LiveOutput.Event) {
+    /// Çıkıştan gelen altyazı. Çıkış TV olsa da telefonun yığınına yazılır: telefon yan çevrilince aynı altyazı
+    /// (ve ekran öğeleri) telefonda da görünür; dikey ana ekran zaten son satırı gösteriyor.
+    func handle(_ event: LiveOutput.Event) {
         switch event {
         case let .show(p):
-            guard settings.output.showsOnPhone || !isRunning else { return }
             stack.show(id: p.id, text: p.text, source: p.source)
         case let .clear(id):
             stack.clear(id: id)

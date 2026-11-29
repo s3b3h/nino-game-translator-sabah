@@ -44,6 +44,7 @@ extension MacSettings {
         sharePool = r.bool("sharePool") ?? sharePool
         autoReport = r.bool("autoReport") ?? autoReport
         translateCorners = r.bool("translateCorners") ?? translateCorners
+        translateSubtitles = r.bool("translateSubtitles") ?? translateSubtitles
         askGame = r.bool("askGame") ?? askGame
         showSpeakerNames = r.bool("showSpeakerNames") ?? showSpeakerNames
         fastSubtitleDetection = r.bool("fastSubtitleDetection") ?? fastSubtitleDetection
@@ -53,6 +54,8 @@ extension MacSettings {
         homeStyle = r.choice("homeStyle") ?? homeStyle
         frameSource = r.string("frameSource") ?? frameSource
         remotePlayApp = r.choice("remotePlayApp") ?? remotePlayApp
+        roomSign = r.bool("roomSign") ?? roomSign
+        roomName = r.string("roomName").map(RoomSign.clean) ?? roomName
         unknownFields = r.leftovers
     }
 
@@ -79,6 +82,7 @@ extension MacSettings {
         f["sharePool"] = .bool(sharePool)
         f["autoReport"] = .bool(autoReport)
         f["translateCorners"] = .bool(translateCorners)
+        f["translateSubtitles"] = .bool(translateSubtitles)
         f["askGame"] = .bool(askGame)
         f["showSpeakerNames"] = .bool(showSpeakerNames)
         f["fastSubtitleDetection"] = .bool(fastSubtitleDetection)
@@ -88,6 +92,8 @@ extension MacSettings {
         f["homeStyle"] = .string(homeStyle.rawValue)
         f["frameSource"] = .string(frameSource)
         f["remotePlayApp"] = .string(remotePlayApp.rawValue)
+        f["roomSign"] = .bool(roomSign)
+        f["roomName"] = .string(roomName)
         return f
     }
 }
@@ -125,12 +131,15 @@ extension SubtitleStyle {
         bottomPercent = r.int("bottomPercent") ?? bottomPercent
         placement = r.choice("placement") ?? placement
         background = r.int("background") ?? background
+        backgroundShape = r.choice("backgroundShape") ?? backgroundShape
+        bold = r.bool("bold") ?? bold
+        textColor = r.choice("textColor") ?? textColor
         displayMode = r.choice("displayMode") ?? displayMode
         stackPrevious = r.bool("stackPrevious") ?? stackPrevious
+        theme = r.choice("theme") ?? theme
         autoSize = r.bool("autoSize") ?? autoSize
-        // Görünüş ayarları sadeleşti: yazı tipi, kalınlık, renk, tema, zemin şekli ve Nino işareti artık
-        // seçilmiyor, hep varsayılanda. Kayıtlı değerleri okunmaz; `unknownFields`'ta olduğu gibi kalır ve
-        // yazarken geri konur (eski sürüme dönen kullanıcı seçimini bulur).
+        font = r.choice("font") ?? font
+        watermark = r.bool("watermark") ?? watermark
         unknownFields = r.leftovers
     }
 
@@ -140,9 +149,15 @@ extension SubtitleStyle {
         f["bottomPercent"] = .number(Double(bottomPercent))
         f["placement"] = .string(placement.rawValue)
         f["background"] = .number(Double(background))
+        f["backgroundShape"] = .string(backgroundShape.rawValue)
+        f["bold"] = .bool(bold)
+        f["textColor"] = .string(textColor.rawValue)
         f["displayMode"] = .string(displayMode.rawValue)
         f["stackPrevious"] = .bool(stackPrevious)
+        f["theme"] = .string(theme.rawValue)
         f["autoSize"] = .bool(autoSize)
+        f["font"] = .string(font.rawValue)
+        f["watermark"] = .bool(watermark)
         return .object(f)
     }
 }

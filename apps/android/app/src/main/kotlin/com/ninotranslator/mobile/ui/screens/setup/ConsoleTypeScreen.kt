@@ -28,7 +28,7 @@ import com.ninotranslator.mobile.ui.components.SelectableGlassBox
 import com.ninotranslator.mobile.ui.components.StageCard
 import com.ninotranslator.mobile.ui.navigation.NinoNavigator
 import com.ninotranslator.mobile.ui.screens.SmallNote
-import com.ninotranslator.mobile.ui.theme.NinoColors
+import com.ninotranslator.mobile.ui.theme.ninoColors
 
 /** Konsol seçimi (ekranlar-2 "Konsol seçimi"): PS5 ya da Xbox; varsayılan PlayStation. */
 @Composable
@@ -54,7 +54,7 @@ fun ConsoleTypeScreen(nav: NinoNavigator) {
             }
         }
         Text(stringResource(if (kind == ConsoleKind.XBOX) R.string.console_xbox_body else R.string.console_ps5_body),
-            fontSize = 15.sp, lineHeight = 21.sp, color = NinoColors.InkSecondary)
+            fontSize = 15.sp, lineHeight = 21.sp, color = ninoColors.InkSecondary)
         if (kind == ConsoleKind.XBOX) SmallNote(stringResource(R.string.xbox_beta_note))
     }
 }

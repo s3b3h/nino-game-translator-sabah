@@ -117,7 +117,8 @@ final class SessionEndToEndTests: XCTestCase {
         // Eski 8787 izleyicisi (SSE).
         let legacyPort = try XCTUnwrap(engine.links.legacyPort)
         let sse = Collected()
-        let url = URL(string: "http://127.0.0.1:\(legacyPort)/events?model=Deneme")!
+        // TV de 127.0.0.1'de (47800): aynı adresin eski akışı susturulur (tek yol kuralı); 8787 yolunu OBS izleyicisiyle sına.
+        let url = URL(string: "http://127.0.0.1:\(legacyPort)/events?viewer=obs")!
         let reader = Task {
             guard let (bytes, _) = try? await URLSession.shared.bytes(from: url) else { return }
             var event = ""

@@ -136,7 +136,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Greenlight dosyası bozuk indi. Lütfen bir kez daha deneyin."
+            "value": "Greenlight dosyası bozuk indi. Lütfen bir kez daha deneyiniz."
           }
         },
         "ur": {
@@ -212,7 +212,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Greenlight'ın indirilmesi tamamlanamadı. İnternet bağlantınıza bakıp yeniden deneyin."
+            "value": "Greenlight'ın indirilmesi tamamlanamadı. İnternet bağlantınıza bakıp yeniden deneyiniz."
           }
         },
         "ur": {
@@ -288,7 +288,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Greenlight'ın en yeni sürümüne ulaşılamadı. Lütfen internet bağlantınıza bakın."
+            "value": "Greenlight'ın en yeni sürümüne ulaşılamadı. Lütfen internet bağlantınıza bakınız."
           }
         },
         "ur": {

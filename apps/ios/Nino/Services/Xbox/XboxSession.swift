@@ -9,7 +9,11 @@ import os
 /// Xbox günlüğü (Xcode konsolunda ve Konsol uygulamasında "xbox" kategorisi). Jeton ve kod yazılmaz.
 enum XboxLog {
     private static let logger = Logger(subsystem: "com.ninotranslator.ios", category: "xbox")
-    static let write: @Sendable (String) -> Void = { text in logger.info("\(text, privacy: .public)") }
+    static let write: @Sendable (String) -> Void = { text in
+        logger.info("\(text, privacy: .public)")
+        // Sorun bildirimine de girer (4.5.0'da Xbox günlüğü yalnız konsoldaydı; "Xbox'a bağlanamıyorum" sebepsiz kalıyordu).
+        SessionLog.shared.add("xbox " + text)
+    }
 }
 
 /// Görüntü bağlantısının WebRTC tarafı. Gerçeği `WebRTCXboxPeer`; testlerde sahtesi.
@@ -23,7 +27,13 @@ protocol XboxPeer: AnyObject, Sendable {
     func addRemoteCandidates(_ candidates: [XboxCandidate]) async -> Int
     /// Bağlantı kapandıysa nedeni.
     var closedReason: String? { get }
+    /// Çözülen kare sayısı (resme çevrilemeyenler dahil).
+    var decodedFrames: Int { get }
     func close()
+}
+
+extension XboxPeer {
+    var decodedFrames: Int { 0 }
 }
 
 /// Peer'in görüntü karelerini verdiği yer.
@@ -160,6 +170,7 @@ final class XboxSession: FrameSource, @unchecked Sendable {
         lock.withLock { restartWanted = false }
         statusOut.yield(.connecting)
         var id = ""
+        var lastLoggedState = ""
         do {
             while !Task.isCancelled {
                 switch next {
@@ -171,14 +182,18 @@ final class XboxSession: FrameSource, @unchecked Sendable {
                 case let .askState(after):
                     if after > 0 { try await Task.sleep(for: .seconds(after)) }
                     let state = try await cloud.state(id)
+                    if state.state != lastLoggedState || state.errorDetails != nil {
+                        lastLoggedState = state.state
+                        log("durum: \(state.state)\(state.errorDetails.map { " (\($0))" } ?? "")")
+                    }
                     let at = now
                     next = decide { $0.observed(state, at: at) }
-                    if next.endsAttempt { report(state.errorDetails ?? "durum: \(state.state)", next) }
+                    if next.endsAttempt { report(state.errorDetails ?? "state: \(state.state)", next) }
                 case .connect:
                     try await cloud.connect(id)
                     let at = now
                     next = decide { $0.connectAccepted(at: at) }
-                    if next.endsAttempt { report("Xbox hazır olmadı", next) }
+                    if next.endsAttempt { report("Xbox did not become ready", next) }
                 case .negotiate:
                     return try await negotiateAndWatch(id)
                 case .retry, .end, .nothing:
@@ -212,7 +227,7 @@ final class XboxSession: FrameSource, @unchecked Sendable {
         log("ICE: \(local.count) yerel aday")
         let remote = try await cloud.exchangeICE(id, local: local)
         let added = await peer.addRemoteCandidates(remote)
-        log("ICE: \(added)/\(remote.count) Xbox adayı alındı")
+        log("ICE: Xbox'tan \(remote.count) aday, \(added) eklendi")
 
         let started = now
         var lastKeepAlive = started
@@ -223,9 +238,12 @@ final class XboxSession: FrameSource, @unchecked Sendable {
                 await closeAttempt()
                 return decide { $0.restartNow() }
             }
-            if let reason = peer.closedReason { throw XboxFailure(.offline, reason) }
-            if framesReceived == 0, now - started > timing.firstFrameTimeout {
-                throw XboxFailure(.unreachable, "\(Int(timing.firstFrameTimeout)) sn içinde görüntü gelmedi")
+            if let reason = peer.closedReason {
+                throw XboxFailure(reason.contains(XboxChannelMessages.takenOverReason) ? .takenOver : .offline, reason)
+            }
+            // Çözülen kare de sayılır: resme çevirme bir cihazda başarısız olsa bile yayın "görüntü yok" diye kesilmez.
+            if framesReceived == 0, peer.decodedFrames == 0, now - started > timing.firstFrameTimeout {
+                throw XboxFailure(.unreachable, "no picture within \(Int(timing.firstFrameTimeout)) s")
             }
             if now - lastKeepAlive >= timing.keepAliveEvery {
                 lastKeepAlive = now

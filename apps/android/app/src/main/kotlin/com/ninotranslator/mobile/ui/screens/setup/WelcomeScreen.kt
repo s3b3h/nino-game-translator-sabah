@@ -48,7 +48,7 @@ import com.ninotranslator.mobile.ui.components.PrimaryButton
 import com.ninotranslator.mobile.ui.components.ScreenHeader
 import com.ninotranslator.mobile.ui.components.StageCard
 import com.ninotranslator.mobile.ui.navigation.NinoNavigator
-import com.ninotranslator.mobile.ui.theme.NinoColors
+import com.ninotranslator.mobile.ui.theme.ninoColors
 import com.ninotranslator.mobile.ui.theme.NinoDimens
 import kotlinx.coroutines.launch
 
@@ -145,7 +145,7 @@ fun PageDots(count: Int, current: Int, modifier: Modifier = Modifier) {
             val active = i == current
             val w by animateDpAsState(if (active) 24.dp else 8.dp, label = "dot")
             Box(Modifier.size(width = w, height = 8.dp).clip(RoundedCornerShape(50))
-                .background(if (active) NinoColors.Ink else NinoColors.Ink.copy(alpha = 0.18f)))
+                .background(if (active) ninoColors.Ink else ninoColors.Ink.copy(alpha = 0.18f)))
         }
     }
 }

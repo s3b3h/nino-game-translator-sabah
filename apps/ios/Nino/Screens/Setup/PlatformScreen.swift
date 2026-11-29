@@ -11,14 +11,14 @@ struct PlatformScreen: View {
     @State private var choice: ConsoleKind = .playstation
 
     var body: some View {
-        NinoScreen {
+        SetupScreen {
             HStack {
-                if let onBack { SquareIconButton(symbol: "chevron.left", label: L("common.back"), action: onBack) }
+                if let onBack { SetupIconButton(symbol: "chevron.backward", label: L("common.back"), action: onBack) }
                 Spacer(minLength: 0)
             }
             .frame(height: DS.Size.icon)
         } content: {
-            HeroTitle(title: L("console.title"),
+            SetupTitle(title: L("console.title"),
                       lead: L("console.choose.body"),
                       spacing: 4)
             ChoiceTile(title: "PlayStation 5", detail: L("console.ps5.detail"),
@@ -27,15 +27,15 @@ struct PlatformScreen: View {
                        detail: L("console.xbox.detail"),
                        selected: choice == .xbox) { choice = .xbox }
             if choice == .xbox {
-                NoteLine(text: L("xbox.beta.note"),
-                         color: DS.Palette.secondary)
+                SetupNote(text: L("xbox.beta.note"),
+                         color: SettingsStyle.secondary)
             }
         } footer: {
             Button(L("common.next")) {
                 model.choosePlatform(choice)
                 onDone()
             }
-            .buttonStyle(.primary)
+            .buttonStyle(.setupPrimary)
         }
         .onAppear { choice = model.platform }
     }

@@ -8,11 +8,11 @@
    "bloom": "80105304e0081000080040104800001c"
   },
   {
-   "input": "Stay low, keep quiet.",
-   "folded": "stayiowkeepquiet",
+   "input": "Keep your head down.",
+   "folded": "keepyourheaddown",
    "length": 16,
    "bits": 64,
-   "bloom": "40000c2361210424"
+   "bloom": "0044b0b240092002"
   },
   {
    "input": "The harbor lights went out right after midnight, and nobody saw the boat leave.",
@@ -98,9 +98,9 @@
    "similarity": -6.666666666666667
   },
   {
-   "query": "Stay low, keep quiet and follow me.",
-   "entry": "Stay low, keep quiet.",
-   "similarity": 61.6
+   "query": "Keep your head down and follow me.",
+   "entry": "Keep your head down.",
+   "similarity": 49.91304347826087
   }
  ]
 }

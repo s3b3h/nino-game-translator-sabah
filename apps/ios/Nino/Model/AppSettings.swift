@@ -129,11 +129,15 @@ enum TranslationEngine: String, Codable, CaseIterable {
     case deepL = "deepl", gemini, openAI = "openai", claude, local
 }
 
-/// Altyazının gösterildiği yer. `computer`: "TV'm yok", altyazı bu telefonda.
-enum SubtitleOutputTarget: String, Codable {
-    case tv, computer
+/// Altyazının gösterildiği yer. `tv`: yalnız TV; `computer`: "TV'm yok", yalnız bu telefon (kayıttaki adı eskisiyle
+/// aynı); `both`: TV'ye gider, telefon yan çevrilince telefonda da görünür (varsayılan).
+enum SubtitleOutputTarget: String, Codable, CaseIterable {
+    case tv, computer, both
 
+    /// Yalnız telefonda (TV'ye hiçbir şey gitmez).
     var showsOnPhone: Bool { self == .computer }
+    /// Telefon yan çevrilince yatay altyazı ekranı açılır.
+    var showsSideways: Bool { self != .tv }
 }
 
 /// Kullanıcı ayarları. UserDefaults `settings` anahtarında önceki sürümle aynı JSON olarak durur. Bu sürümün
@@ -152,11 +156,13 @@ struct AppSettings: Equatable {
     var claudeModel = "claude-haiku-5-5"
     var localAIBaseURL = "http://localhost:11434/v1"
     var localAIModel = "translategemma:4b"
-    var output = SubtitleOutputTarget.tv
+    var output = SubtitleOutputTarget.both
     var gamePacks = true
     var sharePool = true
-    var autoReport = true
+    /// Oyun telefonu, harita kartı, görev ve köşe yazıları çevrilir (Ayarlar › Çeviri).
     var translateCorners = true
+    /// Oyunun altyazısı çevrilir (Ayarlar › Çeviri); kapalıysa yalnız telefon, harita ve görevler.
+    var translateSubtitles = true
     var askGame = true
     var showSpeakerNames = true
     var fastSubtitleDetection = false
@@ -164,6 +170,9 @@ struct AppSettings: Equatable {
     /// Xbox görüntüsü 720p (zayıf Wi-Fi'de daha az kopma; okuma için yeterli).
     var xboxLowResolution = false
     var homeStyle = "livingRoom"
+    /// Ana ekranda TV'nin üstündeki oyun odası tabelası.
+    var roomSign = false
+    var roomName = ""
 
     /// Kayıtta olup bu sürümün bilmediği alanlar.
     fileprivate var unknown: [String: Any] = [:]
@@ -174,11 +183,12 @@ struct AppSettings: Equatable {
             && a.onlineTranslation == b.onlineTranslation && a.onlineEngine == b.onlineEngine
             && a.geminiModel == b.geminiModel && a.openAIModel == b.openAIModel && a.claudeModel == b.claudeModel
             && a.localAIBaseURL == b.localAIBaseURL && a.localAIModel == b.localAIModel && a.output == b.output
-            && a.gamePacks == b.gamePacks && a.sharePool == b.sharePool && a.autoReport == b.autoReport
-            && a.translateCorners == b.translateCorners && a.askGame == b.askGame
+            && a.gamePacks == b.gamePacks && a.sharePool == b.sharePool
+            && a.translateCorners == b.translateCorners && a.translateSubtitles == b.translateSubtitles && a.askGame == b.askGame
             && a.showSpeakerNames == b.showSpeakerNames && a.fastSubtitleDetection == b.fastSubtitleDetection
             && a.xboxAudioOnDevice == b.xboxAudioOnDevice && a.homeStyle == b.homeStyle
             && a.xboxLowResolution == b.xboxLowResolution
+            && a.roomSign == b.roomSign && a.roomName == b.roomName
     }
 
     /// İlk açılış ayarları: çeviri dili sistem dilinden.
@@ -198,8 +208,8 @@ struct AppSettings: Equatable {
         areaPreset = .custom
     }
 
-    /// Paketler yalnız İngilizce→Türkçe çalışır.
-    var packsActive: Bool { gamePacks && sourceLanguage == "en" && Languages.isTurkish(targetLanguage) }
+    /// Paketler yalnız İngilizceden Türkçeye ve Arapçaya çalışır (sunucuda yalnız bu dillerin paketi var).
+    var packsActive: Bool { gamePacks && sourceLanguage == "en" && GamePackLibrary.packLanguage(targetLanguage) != nil }
 }
 
 // MARK: Kayıt biçimi
@@ -208,8 +218,8 @@ extension AppSettings: Codable {
     private enum K: String, CodingKey, CaseIterable {
         case region, areaPreset, extraAreas, style, sourceLanguage, targetLanguage, onlineTranslation, onlineEngine,
              geminiModel, openAIModel, claudeModel, localAIBaseURL, localAIModel, output, gamePacks, sharePool,
-             autoReport, translateCorners, askGame, showSpeakerNames, fastSubtitleDetection, xboxAudioOnDevice,
-             homeStyle, xboxLowResolution
+             translateCorners, translateSubtitles, askGame, showSpeakerNames, fastSubtitleDetection, xboxAudioOnDevice,
+             homeStyle, xboxLowResolution, roomSign, roomName
     }
 
     /// Kurallar (önceki sürümle aynı): "zorunlu" alanın tipi yanlışsa çözme başarısız olur (bütün ayar sıfırlanır);
@@ -237,11 +247,11 @@ extension AppSettings: Codable {
         localAIModel = try c.decodeIfPresent(String.self, forKey: .localAIModel) ?? d.localAIModel
         if localAIModel == "qwen2.5:7b" || localAIModel.isEmpty { localAIModel = d.localAIModel }
         let outputRaw = (try? c.decodeIfPresent(String.self, forKey: .output)) ?? nil
-        output = outputRaw == "computer" ? .computer : .tv
+        output = outputRaw.flatMap(SubtitleOutputTarget.init(rawValue:)) ?? d.output
         gamePacks = try c.decodeIfPresent(Bool.self, forKey: .gamePacks) ?? d.gamePacks
         sharePool = try c.decodeIfPresent(Bool.self, forKey: .sharePool) ?? d.sharePool
-        autoReport = ((try? c.decodeIfPresent(Bool.self, forKey: .autoReport)) ?? nil) ?? d.autoReport
         translateCorners = ((try? c.decodeIfPresent(Bool.self, forKey: .translateCorners)) ?? nil) ?? d.translateCorners
+        translateSubtitles = ((try? c.decodeIfPresent(Bool.self, forKey: .translateSubtitles)) ?? nil) ?? d.translateSubtitles
         askGame = try c.decodeIfPresent(Bool.self, forKey: .askGame) ?? d.askGame
         showSpeakerNames = try c.decodeIfPresent(Bool.self, forKey: .showSpeakerNames) ?? d.showSpeakerNames
         fastSubtitleDetection = try c.decodeIfPresent(Bool.self, forKey: .fastSubtitleDetection) ?? d.fastSubtitleDetection
@@ -249,6 +259,8 @@ extension AppSettings: Codable {
         xboxLowResolution = ((try? c.decodeIfPresent(Bool.self, forKey: .xboxLowResolution)) ?? nil) ?? d.xboxLowResolution
         let home = (try? c.decodeIfPresent(String.self, forKey: .homeStyle)) ?? nil
         homeStyle = ["livingRoom", "toggle"].contains(home ?? "") ? home! : d.homeStyle
+        roomSign = ((try? c.decodeIfPresent(Bool.self, forKey: .roomSign)) ?? nil) ?? d.roomSign
+        roomName = RoomSign.cleaned(((try? c.decodeIfPresent(String.self, forKey: .roomName)) ?? nil) ?? d.roomName)
         // Önceki sürümün zorunlu tuttuğu, bu sürümün kullanmadığı alanların tipi de denetlenir.
         let raw = try decoder.singleValueContainer().decode(AnyJSON.self)
         guard case let .object(dict) = raw else { throw DecodingError.dataCorrupted(.init(codingPath: [], debugDescription: "nesne değil")) }
@@ -275,14 +287,16 @@ extension AppSettings: Codable {
         try c.encode(output, forKey: .output)
         try c.encode(gamePacks, forKey: .gamePacks)
         try c.encode(sharePool, forKey: .sharePool)
-        try c.encode(autoReport, forKey: .autoReport)
         try c.encode(translateCorners, forKey: .translateCorners)
+        try c.encode(translateSubtitles, forKey: .translateSubtitles)
         try c.encode(askGame, forKey: .askGame)
         try c.encode(showSpeakerNames, forKey: .showSpeakerNames)
         try c.encode(fastSubtitleDetection, forKey: .fastSubtitleDetection)
         try c.encode(xboxAudioOnDevice, forKey: .xboxAudioOnDevice)
         try c.encode(xboxLowResolution, forKey: .xboxLowResolution)
         try c.encode(homeStyle, forKey: .homeStyle)
+        try c.encode(roomSign, forKey: .roomSign)
+        try c.encode(roomName, forKey: .roomName)
     }
 
     /// UserDefaults'tan okur; yoksa ya da açılamazsa ilk açılış ayarları.

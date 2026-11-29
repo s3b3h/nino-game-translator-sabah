@@ -22,6 +22,14 @@ extension NinoLink {
         public static let screenClear = "screen-clear"
         public static let region = "region"
         public static let regionClear = "region-clear"
+        /// Gönderici durumu: `{"app":"nino","type":"state","active":false}` (bkz. `senderStateMessage`).
+        public static let state = "state"
+    }
+
+    /// Gönderici durumu mesajı. `active`: gönderici şu an bu TV için çeviri yapıyor (çeviri açık ve altyazı TV'ye
+    /// gidiyor). Boştaki gönderici `false` der; TV etkin bir gönderici varsa onu tercih eder. Bilmeyen TV yok sayar.
+    public static func senderStateMessage(active: Bool) -> String {
+        String(decoding: LinkNumber.encode(["app": "nino", "type": ExtensionType.state, "active": active]), as: UTF8.self)
     }
 }
 
@@ -434,9 +442,12 @@ public struct NinoInfo: Equatable, Sendable {
     public var appVersion: String?
     /// `"sender"`: cevap veren bir göndericidir (TV değil).
     public var role: String?
+    /// Yalnız göndericide: şu an bu TV için çeviri yapıyor mu (`state` mesajıyla aynı anlam). Yoksa bilinmiyor
+    /// (eski gönderici: etkin sayılır).
+    public var active: Bool?
 
     public init(version: Int = NinoLink.version, versions: [Int] = NinoLink.supportedVersions, name: String, id: String,
-                model: String? = nil, appVersion: String? = nil, role: String? = nil) {
+                model: String? = nil, appVersion: String? = nil, role: String? = nil, active: Bool? = nil) {
         self.version = version
         self.versions = versions
         self.name = name
@@ -444,6 +455,7 @@ public struct NinoInfo: Equatable, Sendable {
         self.model = model
         self.appVersion = appVersion
         self.role = role
+        self.active = active
     }
 
     public var isSender: Bool { role == NinoLink.senderRole }
@@ -455,6 +467,7 @@ public struct NinoInfo: Equatable, Sendable {
         o["model"] = model
         o["appVersion"] = appVersion
         o["role"] = role
+        o["active"] = active
         return o
     }
 
@@ -464,7 +477,7 @@ public struct NinoInfo: Equatable, Sendable {
         guard case let .info(v, vs, name, id) = try NinoMessage(data: data) else { throw NinoMessage.DecodeError.missingField("type") }
         let o = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] ?? [:]
         self.init(version: v, versions: vs, name: name, id: id, model: o["model"] as? String,
-                  appVersion: o["appVersion"] as? String, role: o["role"] as? String)
+                  appVersion: o["appVersion"] as? String, role: o["role"] as? String, active: LinkNumber.bool(o["active"]))
     }
 
     /// `GET /nino/info` ile ek alanlarıyla birlikte okur.

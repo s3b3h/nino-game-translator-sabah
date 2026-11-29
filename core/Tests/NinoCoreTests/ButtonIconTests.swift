@@ -103,6 +103,33 @@ final class ButtonIconTests: XCTestCase {
         XCTAssertEqual(provider.calls.first, "Hold ⟦T1⟧ to interact with ⟦0⟧")
     }
 
+    /// Mac'in gerçek zinciri (paket → havuz → önbellek → sağlayıcı): sağlayıcıya yer tutuculu metin gider, ikinci
+    /// soru önbellekten gelir, havuz kuyruğuna yer tutuculu metin önerilir; hiçbir halka `⟦T1⟧`'i silmez.
+    func testLibraryTranslatorKeepsPlaceholderThroughCacheAndPool() async throws {
+        let dir = try makeLibraryTempDirectory("nino-tus")
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let clock = PoolTestClock()
+        let source = "Hold ⟦T1⟧ to interact with your partner"
+        let provider = FakeProvider("p", .dictionary([source: "Ortağınla etkileşime geçmek için ⟦T1⟧ basılı tut"]))
+        let transport = FakePoolTransport()
+        let config = PoolConfiguration(baseURL: poolTestServer, appVersion: "1.0")
+        let pool = PoolClient(configuration: config, transport: transport,
+                              translations: PoolTranslations(root: dir, language: "tr"), install: "i", environment: clock.environment)
+        let queue = PoolQueue(directory: dir.appendingPathComponent("pool"), configuration: config, transport: transport,
+                              environment: clock.environment)
+        let lt = LibraryTranslator(translator: Translator(chain: ProviderChain(providers: [provider])),
+                                   library: LegacyLibrary(directories: []), pool: pool, queue: queue)
+        var r = await lt.translate(source)
+        XCTAssertEqual(r.text, "Ortağınla etkileşime geçmek için ⟦T1⟧ basılı tut")
+        XCTAssertEqual(r.origin, .translator(.provider("p")))
+        r = await lt.translate(source)
+        XCTAssertEqual(r.text, "Ortağınla etkileşime geçmek için ⟦T1⟧ basılı tut")
+        XCTAssertEqual(r.origin, .translator(.cache))
+        XCTAssertEqual(provider.calls, [source])
+        let pending = (try? String(contentsOf: dir.appendingPathComponent("pool/pending.jsonl"), encoding: .utf8)) ?? ""
+        XCTAssertTrue(pending.contains("⟦T1⟧"), pending)
+    }
+
     func testAccentMarkKeepsIconPlaceholder() {
         let out = GameReading.Accent.mark("⟦T1⟧ ile arabana bin", term: "arabana")
         XCTAssertEqual(out, "⟦T1⟧ ile ⟦arabana⟧ bin")
@@ -140,13 +167,18 @@ final class ButtonIconTests: XCTestCase {
             for _ in 0..<word { ctx.fill(CGRect(x: x, y: base, width: 9, height: 16)); x += 12 }
             x += 10
             if word == 5 {
-                ctx.setStrokeColor(iconColor ?? CGColor(red: 0.6, green: 0.6, blue: 0.6, alpha: 1))
+                // PS rozeti: renksiz halka, içinde renkli simge (üçgen); renk yoksa içi boş halka (tanınmaz).
+                ctx.setStrokeColor(CGColor(red: 0.85, green: 0.85, blue: 0.85, alpha: 1))
                 ctx.setLineWidth(3)
                 ctx.strokeEllipse(in: CGRect(x: x, y: base - 6, width: 30, height: 30))
                 if let iconColor {
-                    ctx.setFillColor(iconColor)
-                    ctx.fill(CGRect(x: x + 9, y: base + 3, width: 12, height: 12))
-                    ctx.setFillColor(CGColor(red: 1, green: 1, blue: 1, alpha: 1))
+                    ctx.setStrokeColor(iconColor)
+                    ctx.setLineWidth(3)
+                    ctx.move(to: CGPoint(x: x + 15, y: base + 17))
+                    ctx.addLine(to: CGPoint(x: x + 7, y: base + 3))
+                    ctx.addLine(to: CGPoint(x: x + 23, y: base + 3))
+                    ctx.closePath()
+                    ctx.strokePath()
                 }
                 x += 40
             }
@@ -230,6 +262,20 @@ final class ButtonIconRealFrameTests: XCTestCase {
         XCTAssertEqual(f.box.midX, 0.42, accuracy: 0.01)
         let png = try XCTUnwrap(GameReading.ButtonIcons.png(img, box: f.box))
         XCTAssertLessThanOrEqual(png.count, GameReading.ButtonIcons.maxPNGBytes)
+    }
+
+    /// Renkli ama rozet biçiminde olmayan simgeler (harita işaretleri) tuş adı almaz: kesilmiş görüntü gider.
+    func testColoredMapMarkersAreNotNamedAsButtons() async throws {
+        for (name, contains) in [("moses-declasse-22-56", "C"), ("gta6-harita-buckme", "Save for the Future")] {
+            let img = try GameReadingMenuExitTests.image(name, dir: "gta6-map")
+            let lines = try await GameReading.VisionTextReader().read(GameReading.ImageFrame(img), area: .full, scale: 1)
+            for l in lines where l.text.contains(contains) {
+                let p = GameReading.ButtonIcons.prepare([l], image: img)
+                for icon in p.icons where icon.name != nil {
+                    XCTAssertFalse(["cross", "circle", "square", "triangle"].contains(icon.name!), "\(name): \(l.text) → \(icon)")
+                }
+            }
+        }
     }
 
     /// Simgesiz altyazı satırlarında (gerçek GTA 6 kareleri) simge bulunmaz.

@@ -33,6 +33,9 @@ final class TVPageWeb: NSObject, WKNavigationDelegate {
         let config = WKWebViewConfiguration()
         config.websiteDataStore = .nonPersistent()
         config.suppressesIncrementalRendering = false
+        // Sayfa çoğu zaman görünmez (ekran dışı bileşik kare) ya da arka plandaki bir pencerede: WebKit zamanlayıcıları
+        // kısarsa önceki satırın 1,5 sn'de solması gibi süreli işler gecikir, satırlar üst üste kalır. Kısma kapalı.
+        config.preferences.inactiveSchedulingPolicy = .none
         let parts = hidden.isEmpty ? Self.tvOnlyParts : Self.tvOnlyParts + "," + hidden
         let css = "\(parts){display:none!important}html,body{background:transparent!important}"
         let js = "var s=document.createElement('style');s.textContent=\(DebugTextJS.quote(css));document.documentElement.appendChild(s);"

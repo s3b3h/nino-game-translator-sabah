@@ -53,8 +53,12 @@ struct LivingRoomScene: View {
     let badge: String
     var gtaMode = false
     var downloads: Int = 0
+    /// Fiş balonunun metni (Mac `hintKey`). iPad'de balon prizin üstünde çizilir; telefonda ana ekran onu sahnenin
+    /// altına koyar.
+    var hint: String? = nil
     let onToggle: () -> Void
     let onOpenTV: () -> Void
+    @Environment(\.layoutDirection) private var interfaceDirection
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Açılış gösterisi süreç başına bir kez oynar.
@@ -84,6 +88,7 @@ struct LivingRoomScene: View {
                 hitArea(at: point(g.socket, s), size: 60)
                     .onTapGesture { haptic(); onToggle() }
                 plugHandle(s)
+                hintInside(geo.size.width)
             }
         }
         .aspectRatio(SceneGeometry.width / SceneGeometry.height, contentMode: .fit)
@@ -93,6 +98,7 @@ struct LivingRoomScene: View {
         .accessibilityLabel(Text(plugged ? L("scene.stop") : L("scene.start")))
         .accessibilityValue(Text(verbatim: plugged && streaming ? (line ?? "") : ""))
         .accessibilityAddTraits(.isButton)
+        .accessibilityHint(Text(verbatim: hint ?? ""))
         .accessibilityAction { onToggle() }
         .task { await playIntro() }
         .onChange(of: plugged) { _, now in
@@ -112,6 +118,25 @@ struct LivingRoomScene: View {
     }
 
     private func haptic() { UIImpactFeedbackGenerator(style: .light).impactOccurred() }
+
+    /// Geniş sahnede (iPad) Mac'teki gibi prizin üstünde fiş balonu; ok ucu prize bağlı.
+    @ViewBuilder private func hintInside(_ width: CGFloat) -> some View {
+        if let hint, !dragging, !introPending, DS.isPad {
+            let place = PlugHintPlacement.box(geometry: g, width: width)
+            ZStack(alignment: .topLeading) {
+                PlugHintBubble(text: hint, showsArrow: false, direction: interfaceDirection)
+                    .frame(width: place.box.width, height: place.box.height, alignment: .bottomTrailing)
+                    .position(x: place.box.midX, y: place.box.midY)
+                Image(systemName: "arrow.down")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(HomeStyle.accent)
+                    .frame(width: 18, height: 18)
+                    .position(x: place.tip.x, y: place.tip.y - 9)
+            }
+            .allowsHitTesting(false)
+            .transition(.opacity)
+        }
+    }
 
     // MARK: Işıklar
 
@@ -308,7 +333,7 @@ struct LivingRoomScene: View {
                 }
             }
             .rotationEffect(plugAngle(s))
-            .scaleEffect(dragging ? 1.1 : 1)
+            .scaleEffect(dragging ? 1.08 : 1)
             .shadow(color: .black.opacity(0.3), radius: 2, y: 1.5)
             .position(p)
             .allowsHitTesting(false)
@@ -337,7 +362,7 @@ struct LivingRoomScene: View {
                     .onEnded { v in
                         let base = plugged ? g.socket : g.hangingPlug
                         let end = CGPoint(x: base.x + v.translation.width / s, y: base.y + v.translation.height / s)
-                        let inSocket = hypot(end.x - g.socket.x, end.y - g.socket.y) < 160
+                        let inSocket = hypot(end.x - g.socket.x, end.y - g.socket.y) < 140
                         withAnimation(reduceMotion ? nil : .spring(response: 0.45, dampingFraction: 0.75)) {
                             dragging = false
                             drag = .zero
@@ -354,7 +379,7 @@ private struct TVStandby: View {
     let downloads: Int
 
     var body: some View {
-        let text = L("scene.plug").uppercased(with: Loc.locale)
+        let text = L("home.scene.standby").uppercased(with: Loc.locale)
         ZStack(alignment: .topTrailing) {
             Color.black
             Text(text)
@@ -443,7 +468,7 @@ private struct TVLive: View {
             .id(line)
             .transition(.opacity.combined(with: .offset(y: 5)))
         } else {
-            Text(L("home.stage.waiting")).font(.system(size: 13, weight: .medium)).foregroundStyle(.white.opacity(0.55))
+            Text(L("home.tv.waiting")).font(.system(size: 13, weight: .medium)).foregroundStyle(.white.opacity(0.55))
         }
     }
 }
@@ -473,13 +498,19 @@ struct DownloadCounter: View {
 
     private var arabic: Bool { Languages.isRightToLeft(Loc.language) }
 
+    /// Mac'teki Impact yazısının karşılığı: iOS'ta Impact yok; uygulamayla gelen dar ve kalın Barlow Condensed.
+    static func impact(_ size: CGFloat) -> Font {
+        SubtitleFonts.registerOnce()
+        return .custom("BarlowCondensed-Bold", fixedSize: size)
+    }
+
     var body: some View {
         VStack(alignment: .trailing, spacing: 1) {
-            outlined(Text(L("scene.downloads").uppercased(with: Loc.locale))
-                .font(.custom("Impact", size: 7.5).weight(.black))
+            outlined(Text(L("home.tv.totalDownloads").uppercased(with: Loc.locale))
+                .font(Self.impact(8))
                 .tracking(arabic ? 0 : 0.6), width: 0.6)
             outlined(Text(shown.formatted(.number.locale(Loc.locale)))
-                .font(.custom("Impact", size: 18).weight(.black).monospacedDigit()), width: 1, color: Color(red: 0.48, green: 0.91, blue: 0.48))
+                .font(Self.impact(19).monospacedDigit()), width: 1, color: Color(red: 0.48, green: 0.91, blue: 0.48))
                 .scaleEffect(hit ? 1.32 : 1, anchor: .trailing)
                 .shadow(color: Color(red: 0.48, green: 0.91, blue: 0.48).opacity(hit ? 1 : 0), radius: 9)
         }

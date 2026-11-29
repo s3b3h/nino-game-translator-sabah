@@ -150,6 +150,7 @@ public sealed partial class NinoController
                 App = version,
                 Language = language,
                 Device = device.Length == 0 ? null : device,
+                Log = LogCollector.Collect(folder),
             };
             var client = new AssistantClient(PanelHttp, SupportEndpoints.RootFromDataFolder(folder));
             return await client.AskAsync(context, messages, cancellationToken).ConfigureAwait(false);

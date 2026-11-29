@@ -94,7 +94,7 @@ fun LiveTvScreen(
                     when {
                         !live.streaming -> Text(live.phaseText ?: stringResource(R.string.nino_connecting_ps5), fontSize = 15.sp,
                             fontWeight = FontWeight.Medium, color = Color.White.copy(alpha = 0.7f), textAlign = TextAlign.Center)
-                        shown.isNullOrBlank() -> Text(stringResource(R.string.nino_waiting_next), fontSize = 15.sp,
+                        shown.isNullOrBlank() -> Text(stringResource(R.string.home_tv_waiting), fontSize = 15.sp,
                             fontWeight = FontWeight.Medium, color = Color.White.copy(alpha = 0.55f), textAlign = TextAlign.Center)
                         else -> Text(
                             shown,
@@ -152,7 +152,7 @@ fun DownloadCounter(total: Int, countUp: Boolean, language: String, modifier: Mo
     }
     LaunchedEffect(total) { if (!countUp || !animations) shown = total }
 
-    val label = stringResource(R.string.nino_total_downloads)
+    val label = stringResource(R.string.home_tv_total_downloads).uppercase(java.util.Locale.forLanguageTag(language))
     val number = remember(shown) { NumberFormat.getIntegerInstance().format(shown) }
     val skew = if (arabic) null else TextGeometricTransform(skewX = -0.12f)
     Column(

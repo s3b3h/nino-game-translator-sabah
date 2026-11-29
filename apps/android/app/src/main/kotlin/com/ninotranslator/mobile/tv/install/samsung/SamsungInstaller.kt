@@ -2,6 +2,7 @@
 // Copyright (C) 2026 Nino contributors
 package com.ninotranslator.mobile.tv.install.samsung
 
+import com.ninotranslator.mobile.tv.install.TvTransferMeter
 import com.ninotranslator.mobile.tv.install.techDetail
 import com.ninotranslator.mobile.data.TvBrand
 import com.ninotranslator.mobile.tv.install.TvAppIds
@@ -64,7 +65,7 @@ class SamsungInstaller(private val env: TvInstallEnv, private val port: Int = Sa
         return null
     }
 
-    private fun intermediateCas(): List<ByteArray> = listOf("author_ca.pem", "vd_tizen_dev_author_ca.pem", "public2.pem", "vd_tizen_dev_public2.pem")
+    private fun intermediateCas(): List<ByteArray> = listOf("vd_tizen_dev_author_ca.pem", "author_ca.pem", "vd_tizen_dev_public2.pem", "public2.pem")
         .flatMap { n -> env.packages.open("tv/samsung-ca/$n")?.use { SamsungCertificates.parsePemCertificates(it.readBytes().toString(Charsets.US_ASCII)) }.orEmpty() }
 
     private fun signIn(onStep: (TvInstallStep) -> Unit): SamsungCertificates.Account {
@@ -119,6 +120,9 @@ class SamsungInstaller(private val env: TvInstallEnv, private val port: Int = Sa
             }
             onStep(TvInstallStep.SIGNING)
             val cas = intermediateCas()
+            log("ara sertifika: ${cas.size}")
+            log(SamsungCertificates.describeChain("yazar", profile.author, cas))
+            log(SamsungCertificates.describeChain("dağıtıcı", profile.distributor, cas))
             val signed = WidgetSigner.sign(wgt, PrivateKeyFactory.createKey(profile.key.encoded),
                 SamsungCertificates.chain(profile.author, cas), SamsungCertificates.chain(profile.distributor, cas))
             onStep(TvInstallStep.INSTALLING)
@@ -149,7 +153,7 @@ class SamsungInstaller(private val env: TvInstallEnv, private val port: Int = Sa
             }
             val now = readVersion(c)
             if (now == null || TvVersions.compare(now, pkg.version) < 0) {
-                throw TvInstallException(TvInstallError.FAILED, now, note = "kurulum tamamlanmış göründü, fakat TV'deki sürüm hâlâ ${now ?: "eski sürüm"}")
+                throw TvInstallException(TvInstallError.FAILED, now, note = "kurulumu bitirdi ama TV'de hâlâ ${now ?: "eski sürüm"} var")
             }
             launch(c)
             return TvInstallResult(now, alreadyInstalled = false, host = host)
@@ -163,7 +167,7 @@ class SamsungInstaller(private val env: TvInstallEnv, private val port: Int = Sa
     private fun installOnce(c: AdbConnection, toolPath: String, signed: ByteArray): Pair<SamsungProtocol.InstallClass, String> {
         val name = "nino-" + ByteArray(4).also { SecureRandom().nextBytes(it) }.joinToString("") { "%02x".format(it) } + ".wgt"
         val path = "$toolPath/$name"
-        c.push(path, null, ByteArrayInputStream(signed))
+        c.push(path, null, TvTransferMeter.wrap(ByteArrayInputStream(signed), signed.size.toLong()))
         val out = c.shell("0 vd_appinstall ${TvAppIds.SAMSUNG_APP} $path")
         log("vd_appinstall: ${out.take(3000)}")
         return SamsungProtocol.classify(out) to out

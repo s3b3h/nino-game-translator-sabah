@@ -67,6 +67,16 @@ Oyun terimleri (karakter, yer, eşya adları) çevrilmez ya da sabit karşılık
 4. Bir yer tutucu çeviride kaybolduysa o sağlayıcının sonucu geçersiz sayılır
    ve sıradakine geçilir.
 
+## Tuş simgesi yer tutucusu (`⟦T1⟧`)
+
+Satırdaki kumanda simgesi çevirmene `⟦T1⟧` … yer tutucusuyla gider (`Hold ⟦T1⟧ to interact with your partner`;
+oyun-okuma.md §4.4). Önbellek, havuz ve kuyruk anahtarı bu yer tutuculu metindir: aynı cümle başka tuşla gelirse aynı
+çeviri kullanılır, simge ayrı taşınır (protokol.md "Tuş simgeleri"). Terim koruyucu yalnız `⟦sayı⟧`'ya bakar,
+`⟦T1⟧`'e dokunmaz; yapay zekâ istemi yer tutucuyu olduğu gibi korumasını ister. Yer tutucu çeviride kaybolursa
+(cihaz içi çeviri) `IconPlaceholders.ensure` yerine koyar: Türkçede tuşu anlatan genel sözcüğün (`tuşu`, `tuşuna`,
+`düğmeyi` …) yerine, yoksa ilk fiilin (`bas…`, `tıkla`, `dokun` …) önüne, o da yoksa satır sonuna; başka dillerde genel
+tuş sözcüğünün yerine ya da satır başına.
+
 ## Yalnız terimden oluşan cümle
 
 `Osk!` gibi yalnız terim ve noktalamadan oluşan cümle çevirmene gitmez; terim

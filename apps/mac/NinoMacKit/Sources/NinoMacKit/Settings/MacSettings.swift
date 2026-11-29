@@ -30,7 +30,10 @@ public struct MacSettings: Equatable, Sendable {
     public var gamePacks: Bool = true
     public var sharePool: Bool = true
     public var autoReport: Bool = true
+    /// Oyun telefonu, harita kartı, görev ve köşe yazıları çevrilir (Ayarlar › Çeviri).
     public var translateCorners: Bool = true
+    /// Oyunun altyazısı çevrilir (Ayarlar › Çeviri); kapalıysa yalnız telefon, harita ve görevler.
+    public var translateSubtitles: Bool = true
     public var askGame: Bool = true
     public var showSpeakerNames: Bool = true
     public var fastSubtitleDetection: Bool = false
@@ -41,6 +44,9 @@ public struct MacSettings: Equatable, Sendable {
     public var homeStyle: HomeStyle = .livingRoom
     public var frameSource: String = "ps5"
     public var remotePlayApp: RemotePlayApp = .automatic
+    /// Oyun odası tabelası (salonda TV'nin üstü). Eski kayıtta yoksa kapalı, ad boş.
+    public var roomSign: Bool = false
+    public var roomName: String = ""
 
     /// Bu sürümün tanımadığı alanlar (ör. kaldırılmış dublaj ayarı). Yazarken geri konur.
     public var unknownFields: [String: JSONValue] = [:]
@@ -207,8 +213,8 @@ public struct SubtitleStyle: Equatable, Sendable {
     public var bottomPercent: Int = 7
     public var placement: Placement = .cover
     public var background: Int = 100
-    // Aşağıdaki altısı (backgroundShape, bold, textColor, theme, font, watermark) artık ayarlanmıyor ve
-    // kaydedilmiyor: hep bu varsayılanlarla çizilir ve TV'ye gider (kayıttaki eski değerler `unknownFields`'ta).
+    // Aşağıdaki altısı (backgroundShape, bold, textColor, theme, font, watermark) arayüzde gösterilmiyor ama
+    // kayıtlı değerleri okunur, yazılır ve TV'ye eskisi gibi gider (görünüm deneme-4 ile birebir aynı kalsın).
     public var backgroundShape: Shape = .fit
     public var bold: Bool = false
     public var textColor: TextColor = .white

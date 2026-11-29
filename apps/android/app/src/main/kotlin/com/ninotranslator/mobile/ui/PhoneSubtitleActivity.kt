@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
@@ -34,7 +35,11 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Text
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -47,7 +52,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
@@ -64,6 +73,8 @@ import com.ninotranslator.mobile.data.AppLocales
 import com.ninotranslator.mobile.data.Nino
 import com.ninotranslator.mobile.data.TextColor
 import com.ninotranslator.mobile.service.LiveStatus
+import com.ninotranslator.mobile.service.ScreenMirror
+import com.ninotranslator.mobile.service.SpeakerName
 import com.ninotranslator.mobile.service.PlacedText
 import com.ninotranslator.mobile.service.TranslationControl
 import com.ninotranslator.mobile.ui.components.NinoIconButton
@@ -76,6 +87,7 @@ import com.ninotranslator.mobile.ui.theme.SubtitleFonts
 import com.ninotranslator.mobile.ui.screens.home.forUi
 import com.ninotranslator.mobile.ui.screens.home.uiNow
 import com.ninotranslator.mobile.ui.screens.home.uiState
+import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
 /**
@@ -209,10 +221,26 @@ private fun PhoneSubtitleContent(onClose: () -> Unit) {
                 }
                 NinoIconButton(Icons.Filled.Close, stringResource(R.string.close), onClose)
             }
-            Box(Modifier.weight(1f).fillMaxWidth().padding(vertical = 40.dp), contentAlignment = Alignment.Center) {
+            // Üst alan: TV'ye giden ekran öğeleri (telefon paneli, harita kartı…) sade kutularda; süresi dolunca kalkar.
+            val mirror by ScreenMirror.state.collectAsState()
+            var expired by remember(mirror.boxesUntilMs) { mutableStateOf(false) }
+            LaunchedEffect(mirror.boxesUntilMs) {
+                val wait = mirror.boxesUntilMs - ScreenMirror.nowMs()
+                if (wait > 0) delay(wait)
+                expired = true
+            }
+            val boxScale = scalePct / 100f
+            val boxes = if (expired) emptyList() else mirror.boxes
+            // Kutu varken altyazı biraz küçülür (36 → 30), yumuşakça.
+            val subtitleBase by animateFloatAsState(if (boxes.isEmpty()) 36f else 30f, tween(300), label = "altyazı boyu")
+            MirrorBoxesArea(boxes, boxScale, rtl, Modifier.weight(1f).fillMaxWidth().padding(top = 8.dp, bottom = 10.dp))
+            // Alt ~%35 altyazının: kutu oraya taşmaz.
+            Box(Modifier.fillMaxWidth().heightIn(min = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp.dp * 0.35f)
+                .padding(bottom = 8.dp), contentAlignment = Alignment.BottomCenter) {
                 val current = live.currentLine?.takeIf { it.isNotBlank() }
                 val text = current ?: if (!live.running) "Nino" else null
-                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    MirrorStrips(mirror.strips, boxScale, rtl)
                     val prev = live.previousLine
                     // Hizmet satırı zaten böldüyse onun ölçeği, değilse burada bölünür.
                     val (body, ratio) = remember(text, live.currentLineScale) {
@@ -222,18 +250,19 @@ private fun PhoneSubtitleContent(onClose: () -> Unit) {
                             else -> SubtitleSplit.split(text)
                         }
                     }
-                    val baseSp = 36f * scalePct / 100f * ratio
+                    val baseSp = subtitleBase * scalePct / 100f * ratio
                     if (stack && current != null && !prev.isNullOrBlank() && prev != current && current.length < 90) {
-                        Text(prev, style = subtitleStyle(font, color.copy(alpha = 0.4f), baseSp * 0.8f, rtl), maxLines = 2,
+                        Text(withKeys(prev), style = subtitleStyle(font, MirrorColors.Previous, baseSp * 0.8f, rtl), maxLines = 2,
+                            inlineContent = keyInline(MirrorColors.Previous),
                             overflow = TextOverflow.Ellipsis)
                     }
-                    if (text != null) FittedSubtitle(body, subtitleStyle(font, color, baseSp, rtl))
+                    if (text != null) FittedSubtitle(withSpeaker(body), subtitleStyle(font, color, baseSp, rtl))
                 }
             }
             Text(stringResource(R.string.subtitle_screen_note), Modifier.align(Alignment.CenterHorizontally), fontSize = 13.sp,
                 color = Color.White.copy(alpha = 0.45f))
         }
-        PlacedOverlays(live.screenTranslations, live.extraTranslations)
+        PlacedOverlays(live.screenTranslations)
     }
 }
 
@@ -242,21 +271,32 @@ private fun subtitleStyle(font: androidx.compose.ui.text.font.FontFamily, color:
     textAlign = TextAlign.Center, textDirection = if (rtl) TextDirection.Rtl else TextDirection.Content,
 )
 
+/** Konuşan adı ("KIRK:") sarı; tuş işaretleri satır içinde. */
+private fun withSpeaker(text: String): AnnotatedString {
+    val n = SpeakerName.length(text)
+    if (n == 0) return withKeys(text)
+    return buildAnnotatedString {
+        withStyle(SpanStyle(color = MirrorColors.Speaker)) { append(text.substring(0, n)) }
+        append(withKeys(text.substring(n)))
+    }
+}
+
 /** Sığmazsa her denemede %10 küçülür, en çok yarı boya kadar. */
 @Composable
-private fun FittedSubtitle(text: String, style: TextStyle) {
+private fun FittedSubtitle(text: AnnotatedString, style: TextStyle) {
     var shrink by remember(text, style.fontSize) { mutableFloatStateOf(1f) }
     Text(
         text,
         style = style.copy(fontSize = style.fontSize * shrink, lineHeight = style.lineHeight * shrink),
+        inlineContent = keyInline(style.color),
         onTextLayout = { r -> if (r.hasVisualOverflow && shrink > 0.5f) shrink = (shrink * 0.9f).coerceAtLeast(0.5f) },
     )
 }
 
-/** Ekran çevirisi ve ek alan çevirileri: oyundaki yerinde (görüntüye oranla). */
+/** "Ekranı çevir" sonuçları: oyundaki yerinde (görüntüye oranla). Ek alanlar altyazının üstünde ince satırdır. */
 @Composable
-private fun PlacedOverlays(screen: List<PlacedText>, extras: List<PlacedText>) {
-    if (screen.isEmpty() && extras.isEmpty()) return
+private fun PlacedOverlays(screen: List<PlacedText>) {
+    if (screen.isEmpty()) return
     val density = LocalDensity.current
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val w = constraints.maxWidth.toFloat()
@@ -270,16 +310,6 @@ private fun PlacedOverlays(screen: List<PlacedText>, extras: List<PlacedText>) {
                 modifier = Modifier.offset { IntOffset(l.roundToInt(), t.roundToInt()) }
                     .widthIn(min = 60.dp, max = with(density) { maxOf(bw, 60.dp.toPx()).toDp() })
                     .clip(RoundedCornerShape(4.dp)).background(Color.Black.copy(alpha = 0.85f)).padding(4.dp))
-        }
-        extras.forEach { p ->
-            val hasPos = p.left != null && p.top != null
-            val l = (p.left ?: 0.60f) * w; val t = (p.top ?: 0.05f) * h
-            val areaW = if (hasPos) ((p.right ?: 1f) - (p.left ?: 0f)) * w else 0.35f * w
-            val maxW = with(density) { maxOf(areaW, 120.dp.toPx()).toDp() }
-            Text(p.text, fontSize = 13.sp, color = Color.White,
-                modifier = Modifier.offset { IntOffset(l.roundToInt(), t.roundToInt()) }
-                    .widthIn(min = 120.dp, max = maxW)
-                    .clip(RoundedCornerShape(6.dp)).background(Color.Black.copy(alpha = 0.8f)).padding(6.dp))
         }
     }
 }

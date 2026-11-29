@@ -16,6 +16,8 @@ public struct LegacyEvent: Equatable, Sendable {
         public static let region = "region"
         public static let regionClear = "region-clear"
         public static let ping = "ping"
+        /// Gönderici durumu (`{"active":false}`); eski TV uygulamaları bilmez, yok sayar.
+        public static let state = "state"
     }
 
     public let name: String
@@ -29,11 +31,14 @@ public struct LegacyEvent: Equatable, Sendable {
 
     /// "Altyazı olayı" mı? ("altyazı yalnız bilgisayarda" iken TV'lere gitmeyenler.)
     public var isSubtitleEvent: Bool {
-        ![Name.started, Name.stopped, Name.ping].contains(name)
+        ![Name.started, Name.stopped, Name.ping, Name.state].contains(name)
     }
 
     /// SSE çerçevesi: `event: <ad>\ndata: <JSON>\n\n`.
     public var frame: Data { Data("event: \(name)\ndata: \(data)\n\n".utf8) }
+
+    /// Gönderici durumu: etkin (çeviri açık, altyazı TV'de) ya da boşta.
+    public static func state(active: Bool) -> LegacyEvent { LegacyEvent(name: Name.state, body: ["active": active]) }
 
     /// 15 sn'de bir yollanan canlı tutma çerçevesi.
     public static let pingFrame = Data(": ping\nevent: ping\ndata: {}\n\n".utf8)

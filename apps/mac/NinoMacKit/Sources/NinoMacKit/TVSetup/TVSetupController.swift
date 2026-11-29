@@ -329,7 +329,7 @@ public final class TVSetupController {
     /// kalır). LG'de gerekirse geliştirici modu ve parola kartları çıkar.
     public func upgradeLegacyTVApp() {
         upgradeLegacy = true
-        env.log.write("Eski TV uygulaması için yeni sürüm kurulumu istendi (eskisi kaldırılmaz).")
+        env.log.write("Eski TV uygulaması için yeni sürüm kurulumu istendi (Android TV'de eskisi kaldırılır).")
         recheckTVApp(force: true)
     }
 
@@ -704,7 +704,15 @@ public final class TVSetupController {
         if let token = try? await remote.connect(token: key) {
             try? env.records.setTVKey(token)
             let appID = await samsungAppToLaunch(host: tv.host)
-            if (try? await remote.launchApp(server: await serverURL(), appID: appID)) != nil { samsungLastLaunchedID = appID }
+            let server = await serverURL()
+            if (try? await remote.launchApp(server: server, appID: appID)) != nil {
+                samsungLastLaunchedID = appID
+                env.log.write("Samsung: TV uygulaması açıldı (\(Self.samsungIDName(appID)), \(samsungAppConfirmed ? "kesin" : "tahmin"), sunucu \(server)).")
+            } else {
+                env.log.write("Samsung: TV uygulaması açılamadı (\(Self.samsungIDName(appID))).")
+            }
+        } else {
+            env.log.write("Samsung: TV'ye uzaktan bağlanılamadı (\(tv.host)).")
         }
         await remote.close()
         lastSamsungKeepAlive = env.clock.now()
@@ -717,13 +725,13 @@ public final class TVSetupController {
         return id
     }
 
-    /// Açılacak Samsung kimliği. Kesin bilgi: yardımcının `vd_applist` sonucu, kayıtlı yeni sürüm, uzak sorgu
+    /// Açılacak Samsung kimliği. Kesin bilgi: yardımcının `vd_applist` sonucu, kurulumun sonucu, uzak sorgu
     /// (`SamsungAppQuery`). Bilgi yoksa tahmin (önce yeni); açılmazsa açık tutma bir sonraki turda öbürünü dener.
     func samsungAppToLaunch(host: String) async -> String {
         if samsungAppConfirmed, let id = samsungAppID { return id }
-        if let saved = savedTV(), saved.brand == .samsung, saved.host == host, ((try? env.records.tvAppVersion()) ?? nil) != nil {
-            return samsungConfirm(TVApp.samsungID)
-        }
+        // Anahtarlıktaki TV uygulaması sürümü kesin bilgi sayılmaz: hesap adı eski uygulamayla aynı olduğundan eski
+        // TV uygulamasının sürümü de olabilir (TV'de yalnız eski uygulama varken yeni kimlik açılıp hiç
+        // bağlanmıyordu, 22 Kasım). Karar TV'nin cevabıyla verilir; cevap yoksa tahmin ve açık tutmada sıra.
         let new = await SamsungAppQuery.isInstalled(env.http, host: host, appID: TVApp.samsungID)
         if new == true { return samsungConfirm(TVApp.samsungID) }
         let old = await SamsungAppQuery.isInstalled(env.http, host: host, appID: TVApp.legacySamsungID)
@@ -734,6 +742,11 @@ public final class TVSetupController {
             samsungAppID = TVApp.samsungID
         }
         return samsungAppID ?? TVApp.samsungID
+    }
+
+    /// Günlük için kimliğin adı (kimliğin kendisi eski adı taşıdığı için yazılmaz).
+    nonisolated static func samsungIDName(_ id: String) -> String {
+        id == TVApp.legacySamsungID ? "eski uygulama" : id == TVApp.samsungID ? "yeni uygulama" : "bilinmeyen"
     }
 
     /// TV'de yalnız eski Samsung uygulaması olduğu kesin mi.
@@ -877,8 +890,13 @@ public final class TVSetupController {
         keeperTask = nil
     }
 
-    /// Mac uykudan uyanınca bağlantı hemen yenilenir.
+    /// TV uygulaması açık tutuluyor mu (çeviri sürerken; testler).
+    public var isKeepingAppOpen: Bool { keeperTask != nil }
+
+    /// Mac uykudan uyanınca bağlantı hemen yenilenir. Yalnız açık tutarken (çeviri sürerken): boştaki Mac uyanınca TV
+    /// uygulamasını kendi adresiyle açıp TV'yi başka bir göndericiden (ör. telefondaki Nino) çalmasın.
     public func systemDidWake() {
+        guard keeperTask != nil else { return }
         let k = lgKeeper
         lgKeeper = nil
         lastSamsungKeepAlive = nil
@@ -938,6 +956,7 @@ public final class TVSetupController {
         // Tahminle açılan uygulama 30 sn'de bağlanmadıysa öbür kimlik denenir (kesin bilgi varsa değişmez).
         if !samsungAppConfirmed, let last = samsungLastLaunchedID {
             samsungAppID = last == TVApp.samsungID ? TVApp.legacySamsungID : TVApp.samsungID
+            env.log.write("Samsung: açılan TV uygulaması bağlanmadı; öbürü denenecek (\(Self.samsungIDName(samsungAppID ?? ""))).")
         }
         let remote = SamsungRemote(host: tv.host, sockets: env.sockets, clock: env.clock, timing: env.timing.samsung)
         let key = (try? env.records.tvKey()) ?? nil
@@ -945,9 +964,12 @@ public final class TVSetupController {
             let token = try await remote.connect(token: key)
             try? env.records.setTVKey(token)
             let appID = await samsungAppToLaunch(host: tv.host)
-            try await remote.launchApp(server: await serverURL(), appID: appID)
+            let server = await serverURL()
+            try await remote.launchApp(server: server, appID: appID)
             samsungLastLaunchedID = appID
+            env.log.write("Samsung: TV uygulaması yeniden açıldı (\(Self.samsungIDName(appID)), sunucu \(server)).")
         } catch {
+            env.log.write("Samsung: açık tutma başarısız (\(type(of: error))); TV adresi yeniden aranıyor.")
             await rediscoverAddress()
         }
         await remote.close()

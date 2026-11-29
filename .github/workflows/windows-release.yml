@@ -10,7 +10,7 @@ on:
       version:
         description: "Paket sürümü (ör. 4.5.0)"
         required: true
-        default: "4.5.4"
+        default: "4.6.0"
       tv_release:
         description: "TV paketlerinin (Nino-TV.apk/.ipk/.wgt) alınacağı sürüm etiketi"
         required: true
@@ -121,6 +121,14 @@ jobs:
             $releases = gh api "repos/${{ github.repository }}/releases?per_page=100" | ConvertFrom-Json
             $rel = $releases | Where-Object { $_.draft -and $_.name -eq $draft } | Select-Object -First 1
             if (-not $rel) { throw "taslak sürüm yok: $draft" }
+            # Taslakta LG/Samsung paketleri de varsa onlar kullanılır (TV web uygulaması da yenilendiğinde).
+            foreach ($pair in @(@("Nino-TV.ipk", "com.ninotranslator.tv_${v}_all.ipk"), @("Nino-TV.wgt", "nino-samsung_${v}.wgt"))) {
+              $web = $rel.assets | Where-Object { $_.name -eq $pair[0] } | Select-Object -First 1
+              if ($web) {
+                Invoke-WebRequest -Uri $web.url -Headers @{ Authorization = "Bearer $env:GITHUB_TOKEN"; Accept = "application/octet-stream" } -OutFile "$dir/$($pair[1])"
+                Write-Host "Taslaktan: $($pair[0]) $((Get-FileHash "$dir/$($pair[1])" -Algorithm SHA256).Hash.ToLowerInvariant())"
+              }
+            }
             $asset = $rel.assets | Where-Object { $_.name -eq "Nino-TV.apk" } | Select-Object -First 1
             if (-not $asset) { throw "taslakta Nino-TV.apk yok" }
             $apk = "$dir/nino-androidtv_${av}.apk"

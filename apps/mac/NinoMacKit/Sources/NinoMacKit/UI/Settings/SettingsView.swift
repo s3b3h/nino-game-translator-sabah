@@ -10,10 +10,12 @@ import SwiftUI
 public enum SettingsSection: String, CaseIterable, Identifiable, Sendable {
     case connection, passcode, appearance, translation, obs, health, updates, askNino, report, about, reset
     case interface, language, packs, area
+    /// Ana ekran: oyun odası tabelası (gizli Arayüz bölümünden ayrı, görünür).
+    case homeScreen
 
     public var id: String { rawValue }
 
-    var titleKey: String { "settings.section.\(rawValue)" }
+    var titleKey: String { self == .homeScreen ? "settings.interface.home" : "settings.section.\(rawValue)" }
 
     var symbol: String {
         switch self {
@@ -32,6 +34,7 @@ public enum SettingsSection: String, CaseIterable, Identifiable, Sendable {
         case .language: return "character.bubble"
         case .packs: return "shippingbox"
         case .area: return "rectangle.dashed"
+        case .homeScreen: return "house"
         }
     }
 
@@ -52,6 +55,7 @@ public enum SettingsSection: String, CaseIterable, Identifiable, Sendable {
         case .language: return NinoRGB(0.20, 0.70, 0.40)
         case .packs: return NinoRGB(0.98, 0.55, 0.10)
         case .area: return NinoRGB(0.35, 0.40, 0.95)
+        case .homeScreen: return NinoRGB(0.78, 0.36, 0.95)
         }
     }
 
@@ -66,7 +70,7 @@ public enum SettingsSection: String, CaseIterable, Identifiable, Sendable {
     /// Listenin grupları (gizliler dahil sıra; gizliler süzülür).
     static let groups: [[SettingsSection]] = [
         [.connection, .passcode],
-        [.appearance, .translation, .interface, .language, .packs, .area],
+        [.appearance, .translation, .homeScreen, .interface, .language, .packs, .area],
         [.obs],
         [.health, .updates, .askNino, .report, .about],
         [.reset],
@@ -272,6 +276,7 @@ struct SettingsSectionContent: View {
         case .language: NinoCard { LanguageRows(state: state) }
         case .packs: GamePackSettings(state: state)
         case .area: SubtitleAreaSettings(state: state)
+        case .homeScreen: HomeScreenSettings(state: state)
         // Hakkında Ayarlar'ın içinde bölüm olarak açılır: üstte "‹ Ayarlar" ve "Bitti" (menüden açılınca sayfadır).
         case .about: AboutContent(state: state).frame(maxWidth: 560).frame(maxWidth: .infinity)
         case .health, .report:

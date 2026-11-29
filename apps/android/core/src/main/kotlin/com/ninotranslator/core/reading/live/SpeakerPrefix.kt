@@ -8,14 +8,12 @@ object SpeakerPrefix {
 
     const val MAX_NAME = 24
     private val TITLES = setOf(
-        // Görev ve oyun ekranı başlıkları
-        "mission", "quest", "task", "goal", "objective", "objectives", "chapter", "level", "location", "status",
-        "reward", "rewards", "result", "results", "update", "new", "info", "time",
-        // İpucu ve eğitim kutuları
-        "tutorial", "tip", "hint", "note", "warning", "remember", "example", "question", "answer", "controls",
-        "press", "hold", "tap",
-        // Cümle başı sözcükler (konuşan adı değil)
-        "yes", "no", "ok", "okay", "well", "so", "now", "then", "and", "but", "wait", "look", "listen",
+        "note", "warning", "tip", "hint", "objective", "objectives", "quest", "goal", "new", "reward", "rewards",
+        "location", "chapter", "mission", "task", "tutorial", "update", "info", "status", "level", "controls", "press",
+        "hold", "tap", "remember", "example", "question", "answer", "result", "results", "time", "listen", "look",
+        "wait", "okay", "ok", "well", "so", "yes", "no", "now", "then", "and", "but",
+        // Mac GameReading.Speaker.titleWords ile aynı liste.
+        "bonus", "score", "unlocked", "completed", "failed", "use",
     )
 
     fun parse(text: String): Parsed? {

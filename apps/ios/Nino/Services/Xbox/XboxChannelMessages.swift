@@ -25,6 +25,42 @@ enum XboxChannelMessages {
         XboxJSON.text(["message": "gamepadChanged", "gamepadIndex": 0, "wasAdded": true] as XboxJSON.Object),
     ]
 
+    /// Görüntü gelmezse `control` kanalına: Xbox'tan anahtar kare ister (tarayıcı istemcileri de böyle yapar).
+    static let keyframeRequest = XboxJSON.text(["message": "videoKeyframeRequested", "ifrRequested": true] as XboxJSON.Object)
+
+    /// Xbox'ın yayını kendisi kapattığı ileti (`/streaming/sessionLifetimeManagement/serverInitiatedDisconnect`):
+    /// dönüş nedeni (ör. "KickByNewSession"); başka bir ileti ise nil.
+    static func serverDisconnectReason(_ text: String) -> String? {
+        guard let message = try? XboxJSON.object(text),
+              XboxJSON.string(message, "target").hasSuffix("/serverInitiatedDisconnect") else { return nil }
+        let content = (try? XboxJSON.object(XboxJSON.string(message, "content"))) ?? [:]
+        let reason = XboxJSON.string(content, "reason")
+        return reason.isEmpty ? "serverInitiatedDisconnect" : reason
+    }
+
+    /// Yayını başka bir cihazın aldığını söyleyen neden.
+    static let takenOverReason = "KickByNewSession"
+
+    /// Cevap SDP'sindeki görüntü kodekleri (günlük için: "H264/90000 profile-level-id=4d0033").
+    static func videoCodecs(_ sdp: String) -> [String] {
+        var inVideo = false
+        var names: [String: String] = [:], params: [String: String] = [:], order: [String] = []
+        for raw in sdp.split(whereSeparator: \.isNewline) {
+            let line = String(raw)
+            if line.hasPrefix("m=") { inVideo = line.hasPrefix("m=video") }
+            guard inVideo else { continue }
+            if line.hasPrefix("a=rtpmap:"), let sp = line.firstIndex(of: " ") {
+                let pt = String(line[line.index(line.startIndex, offsetBy: 9)..<sp])
+                let name = String(line[line.index(after: sp)...])
+                if !["rtx", "red", "ulpfec"].contains(where: { name.lowercased().hasPrefix($0) }) { names[pt] = name; order.append(pt) }
+            } else if line.hasPrefix("a=fmtp:"), let sp = line.firstIndex(of: " ") {
+                let pt = String(line[line.index(line.startIndex, offsetBy: 7)..<sp])
+                params[pt] = String(line[line.index(after: sp)...])
+            }
+        }
+        return order.compactMap { pt in names[pt].map { n in params[pt].map { "\(n) \($0)" } ?? n } }
+    }
+
     /// İstenen görüntü boyu: 1080p ya da (ayarla) 720p.
     static func screenSize(lowResolution: Bool) -> (width: Int, height: Int) {
         lowResolution ? (1280, 720) : (1920, 1080)

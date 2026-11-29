@@ -3,6 +3,7 @@
 package com.ninotranslator.mobile.ui.screens.home
 
 import android.graphics.BlurMaskFilter
+import android.os.Build
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.VectorConverter
@@ -125,6 +126,21 @@ private class RoomGeometry(
     }
 }
 
+/** Sahnenin dışından gereken ölçüler (oyun odası tabelası TV'nin üstüne hizalanır). */
+object LivingRoomGeometry {
+    private fun geo(kind: ConsoleKind) = if (kind == ConsoleKind.XBOX) RoomGeometry.XBOX else RoomGeometry.PS5
+    private const val TOTAL = RoomGeometry.WIDTH + HomeLayout.CANVAS_MARGIN
+
+    /** TV çerçevesinin yatay ortası, sahne genişliğinin oranı olarak (sehpa ortalama kayması dahil). */
+    fun tvCenterFraction(kind: ConsoleKind): Float {
+        val g = geo(kind)
+        return (g.frame.center.x + HomeLayout.centeringShift(g.stand.center.x)) / TOTAL
+    }
+
+    /** TV çerçevesinin genişliği, sahne genişliğinin oranı olarak. */
+    fun tvWidthFraction(kind: ConsoleKind): Float = geo(kind).frame.width / TOTAL
+}
+
 private fun Offset.norm(): Offset { val l = hypot(x, y); return if (l == 0f) this else Offset(x / l, y / l) }
 
 /**
@@ -137,6 +153,7 @@ fun LivingRoomScene(
     model: HomeModel,
     onToggle: () -> Unit,
     showReady: Boolean,
+    hint: PlugHintState,
     modifier: Modifier = Modifier,
 ) {
     val geo = if (model.consoleKind == ConsoleKind.XBOX) RoomGeometry.XBOX else RoomGeometry.PS5
@@ -145,14 +162,17 @@ fun LivingRoomScene(
     val running = model.running
     val toggle by rememberUpdatedState(onToggle)
     val runningNow by rememberUpdatedState(running)
-    val label = if (running) stringResource(R.string.nino_unplug_to_stop)
-    else stringResource(R.string.nino_plug_to_start, languageDisplayName(model.language))
+    // Fiş balonunun metni (Mac §4.9); ekran okuyucu da sahneyi bununla okur.
+    val label = stringResource(HomeStripText.plugHint(running, model.paired, model.consoleKind == ConsoleKind.XBOX).res)
+    val hintState by rememberUpdatedState(hint)
 
     // Arapça arayüzde de aynalanmaz.
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         BoxWithConstraints(modifier.fillMaxWidth()) {
             val widthPx = constraints.maxWidth.toFloat()
-            val scale = widthPx / (RoomGeometry.WIDTH + 40f)
+            val scale = HomeLayout.scale(widthPx)
+            // Sehpanın ortası sahnenin ortasında (Mac `centeringShift`).
+            val shiftPx = (HomeLayout.centeringShift(geo.stand.center.x) * scale).roundToInt()
             val dpPerImagePx = scale / density.density
             val magnify = (0.3f / dpPerImagePx).coerceIn(1f, 1.6f)
             val heightPx = max(RoomGeometry.HEIGHT, geo.rest.y + 46f * magnify) * scale + with(density) { 6.dp.toPx() }
@@ -199,6 +219,7 @@ fun LivingRoomScene(
 
             Box(
                 Modifier.fillMaxWidth().height(heightDp)
+                    .offset { IntOffset(shiftPx, 0) }
                     .semantics { contentDescription = label; role = Role.Button; onClick { toggle(); true } }
                     .pointerInput(geo, scale) {
                         awaitEachGesture {
@@ -210,6 +231,7 @@ fun LivingRoomScene(
                             val nearSocket = (down.position - geo.socket * scale).getDistance() <= touchPx
                             if (!nearPlug && !nearSocket) return@awaitEachGesture
                             down.consume()
+                            hintState.touch(true)
                             var moved = 0f
                             var drag = false
                             val start = plug.value
@@ -240,6 +262,7 @@ fun LivingRoomScene(
                             } else {
                                 toggle()
                             }
+                            hintState.touch(false)
                         }
                     },
             ) {
@@ -265,6 +288,11 @@ fun LivingRoomScene(
                 }
                 // 5–6: kablo ve fiş.
                 Canvas(Modifier.fillMaxSize()) { drawCableAndPlug(geo, scale, magnify, plug.value, plugged, dragging) }
+                // 7: fiş balonu, prizin kapağının hemen üstünde; sürüklerken ve açılış gösterisinde gizli.
+                if (!dragging && !showing) {
+                    PlugHintBubble(label, hint.visible, tipX = geo.socket.x * scale + shiftPx, tipY = (geo.socket.y - 54f) * scale,
+                        onTouch = hint::touch, modifier = Modifier.fillMaxSize().offset { IntOffset(-shiftPx, 0) })
+                }
             }
         }
     }
@@ -275,7 +303,7 @@ fun LivingRoomScene(
 private fun TvContent(model: HomeModel, plugged: Boolean, hideCounter: Boolean, screenWidthDp: Float, aspect: Float) {
     var bootDone by remember { mutableStateOf(false) }
     LaunchedEffect(plugged) { if (!plugged) bootDone = false }
-    val virtualW = 420f
+    val virtualW = HomeLayout.tvVirtualWidth(screenWidthDp)
     val factor = screenWidthDp / virtualW
     Box(
         Modifier.wrapContentSize(Alignment.TopStart, unbounded = true)
@@ -304,7 +332,7 @@ private fun TvContent(model: HomeModel, plugged: Boolean, hideCounter: Boolean, 
 private fun IdleTv(model: HomeModel, counter: Int?) {
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         Text(
-            stringResource(R.string.nino_plug_drag_hint),
+            stringResource(R.string.home_tv_drag_plug).uppercase(java.util.Locale.forLanguageTag(model.language)),
             style = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 16.sp, lineHeight = 23.sp, fontWeight = FontWeight.SemiBold,
                 letterSpacing = letterSpacingFor(model.language, 2.5f), color = Color.White.copy(alpha = 0.45f), textAlign = TextAlign.Center),
             modifier = Modifier.align(Alignment.Center).padding(horizontal = 56.dp),
@@ -327,8 +355,40 @@ private fun mix(a: Color, b: Color, t: Float) = Color(
 private fun ledBrush(base: Color, pool: List<Color>, mixT: Float, left: Float, right: Float): Brush =
     Brush.horizontalGradient(pool.map { mix(base, it, mixT) }, startX = left, endX = right)
 
-/** TV arkası duvar ışığı ve sehpa şeridi. */
+/**
+ * TV arkası duvar ışığı ve sehpa şeridi (Mac `LEDLights`): dört bulanık şekil, soldan sağa degrade. Bulanıklık
+ * donanım çiziminde Android 9'dan itibaren çalışır; daha eskide katmanlı yarı saydam şekillerle yaklaşılır.
+ */
 private fun DrawScope.drawLeds(g: RoomGeometry, s: Float, alpha: Float, poolMix: Float) {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) { drawLedsLayered(g, s, alpha, poolMix); return }
+    val f = g.frame
+    val st = g.stand
+    val wide = PoolWide.map { mix(LedWideMac, it, poolMix) }
+    val narrow = PoolThin.map { mix(LedNarrowMac, it, poolMix) }
+    val strip = PoolThin.map { mix(LedStripMac, it, poolMix) }
+    fun light(colors: List<Color>, l: Float, t: Float, r: Float, b: Float, corner: Float, blur: Float) {
+        drawIntoCanvas { canvas ->
+            val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+                shader = android.graphics.LinearGradient(l * s, 0f, r * s, 0f, colors.map { it.toArgb() }.toIntArray(), null,
+                    android.graphics.Shader.TileMode.CLAMP)
+                this.alpha = (alpha * 255f).roundToInt().coerceIn(0, 255)
+                maskFilter = BlurMaskFilter((blur * s).coerceAtLeast(0.5f), BlurMaskFilter.Blur.NORMAL)
+            }
+            canvas.nativeCanvas.drawRoundRect(l * s, t * s, r * s, b * s, corner * s, corner * s, paint)
+        }
+    }
+    light(wide, f.left - 20f, f.top - 20f, f.right + 20f, f.bottom + 20f, 30f, 46f)
+    light(narrow, f.left - 5f, f.top - 5f, f.right + 5f, f.bottom + 5f, 10f, 12f)
+    light(wide, st.left + 30f, st.bottom - 14f, st.right - 30f, st.bottom + 26f, 20f, 26f)
+    light(strip, st.left + 45f, st.bottom - 4f, st.right - 45f, st.bottom + 4f, 4f, 4f)
+}
+
+private val LedWideMac = Color(0.12f, 0.36f, 1.0f)
+private val LedNarrowMac = Color(0.30f, 0.55f, 1.0f)
+private val LedStripMac = Color(0.45f, 0.65f, 1.0f)
+
+/** Bulanıklık olmayan eski sürümler için katmanlı yaklaşık ışık. */
+private fun DrawScope.drawLedsLayered(g: RoomGeometry, s: Float, alpha: Float, poolMix: Float) {
     val f = g.frame
     val wide = ledBrush(LedWide, PoolWide, poolMix, f.left * s, f.right * s)
     val thin = ledBrush(LedThin, PoolThin, poolMix, f.left * s, f.right * s)

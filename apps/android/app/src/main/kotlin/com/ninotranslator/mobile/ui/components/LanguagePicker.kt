@@ -40,7 +40,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ninotranslator.mobile.R
-import com.ninotranslator.mobile.ui.theme.NinoColors
+import com.ninotranslator.mobile.ui.theme.ninoColors
 
 /** Çeviri dili: kod, bayrak, kendi dilindeki adı (§10). Sıra tarifteki gibidir. */
 data class TargetLanguageItem(val code: String, val flag: String, val nativeName: String)
@@ -109,7 +109,7 @@ fun LanguagePicker(
             Modifier.height(36.dp).clip(shape).background(Color.White.copy(alpha = 0.10f))
                 .border(1.dp, Color.White.copy(alpha = 0.18f), shape)
         } else {
-            Modifier.fillMaxWidth().height(44.dp).clip(shape).background(NinoColors.Surface2)
+            Modifier.fillMaxWidth().height(44.dp).clip(shape).background(ninoColors.Surface2)
         }
         Row(
             base.semantics { contentDescription = item.nativeName }
@@ -119,23 +119,23 @@ fun LanguagePicker(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(item.flag, fontSize = if (style == LanguagePickerStyle.PILL) 18.sp else 20.sp)
-            Text(item.nativeName, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = NinoColors.Ink, maxLines = 1,
+            Text(item.nativeName, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = ninoColors.Ink, maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = if (style == LanguagePickerStyle.ROW) Modifier.weight(1f) else Modifier)
-            Icon(Icons.Filled.KeyboardArrowDown, null, Modifier.size(20.dp), tint = NinoColors.InkSecondary)
+            Icon(Icons.Filled.KeyboardArrowDown, null, Modifier.size(20.dp), tint = ninoColors.InkSecondary)
         }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }, containerColor = NinoColors.Raised) {
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }, containerColor = ninoColors.Raised) {
             TargetLanguages.ALL.forEach { lang ->
                 DropdownMenuItem(
                     text = {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(lang.flag, fontSize = 20.sp)
                             Spacer(Modifier.width(12.dp))
-                            Text(lang.nativeName, fontSize = 15.sp, color = NinoColors.Ink)
+                            Text(lang.nativeName, fontSize = 15.sp, color = ninoColors.Ink)
                         }
                     },
                     trailingIcon = if (lang.code == selectedCode) {
-                        { Icon(Icons.Filled.Check, stringResource(R.string.selected), tint = NinoColors.Accent) }
+                        { Icon(Icons.Filled.Check, stringResource(R.string.selected), tint = ninoColors.Accent) }
                     } else null,
                     onClick = { open = false; if (lang.code != selectedCode) onSelect(lang.code) },
                 )

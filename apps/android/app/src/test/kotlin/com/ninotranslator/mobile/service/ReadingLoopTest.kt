@@ -261,4 +261,37 @@ class ReadingLoopTest {
         feed(r, 64, 4)
         assertEquals("We ride at dawn.", r.shown.single().source)
     }
+
+    /**
+     * Altyazıda tuş (Mac `SubtitleSession`): satır `⟦T1⟧` yer tutucusuyla tek parça çevrilir; TV'ye yer tutuculu metin
+     * ve `icons`, telefona okunur biçim (`[L2]`). Çevirmen yer tutucuyu düşürürse yerine konur.
+     */
+    @Test fun inlineButtonGoesToTvAsIcon() = run {
+        val src = "Alright, wait for it and then hold L2 to aim."
+        val asked = ArrayList<String>()
+        val r = Rig(this, mapOf(32 to src), { t -> asked += t; LineResult(t, "Goed, wacht en richt dan.", LineResult.Origin.ON_DEVICE, "mlkit-p3") }, box = box)
+        feed(r, 32, 12)
+        assertEquals(listOf("Alright, wait for it and then hold ⟦T1⟧ to aim."), asked)
+        val line = r.shown.single()
+        assertEquals(src, line.source)
+        assertEquals("[L2] Goed, wacht en richt dan.", line.text)
+        assertEquals("⟦T1⟧ Goed, wacht en richt dan.", line.tvText)
+        val p = r.tv.shows.single()
+        assertEquals("⟦T1⟧ Goed, wacht en richt dan.", p.text)
+        assertEquals(src, p.source)
+        assertEquals(listOf(mapOf("id" to "T1", "name" to "L2")), p.extras["icons"])
+        assertEquals("[L2] Goed, wacht en richt dan.", r.status.currentLine)
+    }
+
+    /** Simge okunmayan, kırıntı ortada ve kırıntı başta okumalar aynı altyazı: tek çeviri, tek gösterim. */
+    @Test fun readingsWithAndWithoutIconAreOneSubtitle() = run {
+        val asked = ArrayList<String>()
+        val r = Rig(this, mapOf(
+            32 to "Hold ) to interact with your partner, okay?", 33 to "Hold to interact with your partner, okay?",
+            34 to "OC Hold to interact with your partner, okay?", 35 to "Hold OC ) to interact with your partner, okay?",
+        ), { t -> asked += t; LineResult(t, "Houd vast om met je partner te praten, oké?", LineResult.Origin.ON_DEVICE, "mlkit-p3") }, box = box)
+        for (v in listOf(32, 33, 34, 35, 32)) feed(r, v, 3)
+        assertEquals(asked.toString(), 1, asked.size)
+        assertEquals(1, r.shown.size)
+    }
 }

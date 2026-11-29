@@ -36,10 +36,12 @@ public actor LibraryTranslator {
     public var askInBackground: Bool
     /// Konsoldan ya da oyun tanımadan bilinen oyun.
     private var knownGame: String?
+    /// Kütüphanedeki paketlerin dili; paket yalnız hedef dil buysa kullanılır.
+    public let packsLanguage: String
 
     public init(translator: Translator, library: LegacyLibrary, pool: PoolClient? = nil, queue: PoolQueue? = nil,
                 sourceLanguage: String = "en", targetLanguage: String = "tr",
-                packsEnabled: Bool = true, askInBackground: Bool = false) {
+                packsEnabled: Bool = true, askInBackground: Bool = false, packsLanguage: String = "tr") {
         self.translator = translator
         self.library = library
         self.pool = pool
@@ -48,6 +50,7 @@ public actor LibraryTranslator {
         self.targetLanguage = targetLanguage
         self.packsEnabled = packsEnabled
         self.askInBackground = askInBackground
+        self.packsLanguage = packsLanguage
     }
 
     /// Paketler yeniden okundu (güncelleyici yeni paket indirdi). Kapsam sıfırlanır.
@@ -72,7 +75,7 @@ public actor LibraryTranslator {
     public func translate(_ sentence: String) async -> LibraryTranslation {
         let source = sentence.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !source.isEmpty else { return LibraryTranslation(source: sentence, text: sentence, origin: .translator(.none)) }
-        let enToTr = sourceLanguage == "en" && targetLanguage == "tr"
+        let packsMatch = sourceLanguage == "en" && targetLanguage == packsLanguage
         // Satır anahtarı ve havuz yalnız İngilizce kaynak içindir.
         let pool = sourceLanguage == "en" ? self.pool : nil
         let queue = sourceLanguage == "en" ? self.queue : nil
@@ -81,16 +84,23 @@ public actor LibraryTranslator {
         await pool?.noteSeen(source)
 
         // 1. Paket (havuz öncelikli oyunda bakılmaz).
-        if !poolFirst, packsEnabled, enToTr, let m = scope.lookup(source, in: library) {
+        if !poolFirst, packsEnabled, packsMatch, let m = scope.lookup(source, in: library) {
             return LibraryTranslation(source: source, text: m.text, origin: m.legacy ? .legacyPack(m.packID) : .newPack(m.packID))
         }
         // 2. Havuz deposu.
         if let pool, let hit = await pool.translations.lookup(source) {
             return LibraryTranslation(source: source, text: hit, origin: .pool)
         }
-        // 3. Havuz öncelikli oyun: süreli soru.
+        // 2b. Havuz öncelikli oyunda da yerel paket ağdan önce gelir (havuz deposunda yoksa): ağa yalnız pakette
+        // olmayan satır sorulur.
+        if poolFirst, packsEnabled, packsMatch, let m = scope.lookup(source, in: library) {
+            return LibraryTranslation(source: source, text: m.text, origin: m.legacy ? .legacyPack(m.packID) : .newPack(m.packID))
+        }
+        // 3. Havuz öncelikli oyun: süreli soru. En çok 1,5 sn beklenir (sunucu daha uzun verse de); geç gelen cevap
+        // arka planda depoya yazılır, satır bu arada cihaz çevirisiyle gösterilir.
         if poolFirst, let pool {
-            if let text = await pool.ask(source, game: game, poolFirst: true, deadline: await pool.poolFirstDeadline) {
+            let deadline = min(await pool.poolFirstDeadline, Self.maxPoolWait)
+            if let text = await pool.ask(source, game: game, poolFirst: true, deadline: deadline) {
                 return LibraryTranslation(source: source, text: text, origin: .pool)
             }
         } else if askInBackground, let pool {
@@ -103,6 +113,9 @@ public actor LibraryTranslator {
         let t = await translator.translate(source)
         return LibraryTranslation(source: t.source, text: t.text, origin: .translator(t.origin))
     }
+
+    /// Havuz öncelikli oyunda süreli sorunun en uzun beklemesi.
+    public static let maxPoolWait: Duration = .milliseconds(1500)
 
     public func flush() async {
         await translator.flush()

@@ -24,37 +24,56 @@ struct GamePack: Identifiable, Equatable {
 }
 
 /// Paketler: sunucudan inenler ve içe aktarılanlar (aynı kimlik sonra okunanla değişir). Uygulamaya paket gömülmez;
-/// hepsi Nino sunucusundan (`/v1/packs`) iner. Okuma ve arama NinoCore'un eski biçim kütüphanesiyle yapılır.
+/// hepsi Nino sunucusundan (`/v1/packs?lang=`) iner. Sunucuda Türkçe ve Arapça paketler var; ikisinin kimlikleri aynı
+/// olduğu için her dilin kendi klasörü ve durum dosyası vardır, yalnız çeviri dilinin paketleri okunur.
 struct GamePackLibrary {
     private(set) var library = LegacyLibrary()
 
-    static func downloadDirectory(folders: AppFolders) -> URL {
-        folders.support.appendingPathComponent("Packs/files", isDirectory: true)
+    /// Sunucuda paketi olan diller (çeviri dili bunlardan biri değilse paket yok).
+    static let languages = ["tr", "ar"]
+
+    /// Çeviri dilinin paket dili ("tr", "ar"), yoksa nil.
+    static func packLanguage(_ target: String) -> String? {
+        let l = Languages.normalized(target)
+        return languages.contains(l) ? l : nil
     }
 
-    static func directories(folders: AppFolders) -> [URL] {
-        [downloadDirectory(folders: folders),
+    /// Türkçe eski klasörde kalır (önceki sürümlerin indirdikleri yeniden inmesin).
+    static func downloadDirectory(folders: AppFolders, language: String = "tr") -> URL {
+        folders.support.appendingPathComponent(language == "tr" ? "Packs/files" : "Packs/files-\(language)", isDirectory: true)
+    }
+
+    static func statusFile(folders: AppFolders, language: String = "tr") -> URL {
+        folders.support.appendingPathComponent(language == "tr" ? "Packs/packs-remote.json" : "Packs/packs-remote-\(language).json")
+    }
+
+    static func directories(folders: AppFolders, language: String = "tr") -> [URL] {
+        [downloadDirectory(folders: folders, language: language),
          folders.support.appendingPathComponent("Packs/imported", isDirectory: true)]
     }
 
-    /// Sunucudaki paketleri indirir (açılışta ve 24 saatte bir). Dönüş: kütüphane yeniden okunmalı mı.
-    static func update(folders: AppFolders, force: Bool = false) async -> Bool {
-        guard let base = NinoServer.base else { return false }
-        let dir = downloadDirectory(folders: folders)
+    /// Çeviri dilinin paketlerini indirir. `.launch`: günde bir; `.newGame`: oturum başında ve oyun tanınınca, en çok
+    /// 10 dakikada bir; `force`: hemen. Dönüş: kütüphane yeniden okunmalı mı.
+    static func update(folders: AppFolders, language: String, reason: PackUpdater.Reason = .launch,
+                       force: Bool = false) async -> Bool {
+        guard let base = NinoServer.base, languages.contains(language) else { return false }
+        let dir = downloadDirectory(folders: folders, language: language)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         let updater = PackUpdater(packsDirectory: dir,
-                                  statusFile: folders.support.appendingPathComponent("Packs/packs-remote.json"),
+                                  statusFile: statusFile(folders: folders, language: language),
                                   configuration: PoolConfiguration(baseURL: base, platform: "ios", appVersion: AppInfo.version),
-                                  transport: URLSessionPoolTransport(session: .shared))
-        let result = force ? await updater.check() : await updater.checkIfDue(.launch)
+                                  transport: URLSessionPoolTransport(session: .shared), language: language)
+        let result = force ? await updater.check() : await updater.checkIfDue(reason)
         for id in result?.failed ?? [] { AppDiagnosis.shared.packResult(id, ok: false) }
         for id in result?.downloaded ?? [] { AppDiagnosis.shared.packResult(id, ok: true) }
         return result?.changed ?? false
     }
 
-    static func load(folders: AppFolders) -> GamePackLibrary {
+    /// Çeviri dilinin paketleri (dilin paketi yoksa boş).
+    static func load(folders: AppFolders, language: String?) -> GamePackLibrary {
         var lib = GamePackLibrary()
-        lib.library = LegacyLibrary(directories: directories(folders: folders))
+        guard let language else { return lib }
+        lib.library = LegacyLibrary(directories: directories(folders: folders, language: language))
         return lib
     }
 

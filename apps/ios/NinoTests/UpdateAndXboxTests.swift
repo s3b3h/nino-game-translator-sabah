@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 Nino contributors
 
+import AVFoundation
 import NinoCore
 import XCTest
 @testable import Nino
@@ -88,6 +89,15 @@ final class UpdateAndXboxTests: XCTestCase {
         XCTAssertFalse(old.xboxLowResolution, "eski kayıtta yoksa kapalı")
     }
 
+    /// Xbox sesi kulaklığa/AirPlay'e gidebilmeli; ahize kipi (görüşme) ve düşük kaliteli HFP yok.
+    func testXboxSoundRouteOptions() {
+        let o = WebRTCXboxPeer.soundOptions
+        XCTAssertTrue(o.contains(.allowBluetoothA2DP))
+        XCTAssertTrue(o.contains(.allowAirPlay))
+        XCTAssertTrue(o.contains(.defaultToSpeaker))
+        XCTAssertFalse(o.contains(.allowBluetooth))
+    }
+
     func testStartStreamingSessionFailureHasItsOwnAdvice() {
         XCTAssertEqual(XboxSessionPlan.refusal(#"{"code":"StartStreamingSessionFailed"}"#), .startFailed)
         XCTAssertEqual(XboxSessionPlan.refusal("Console is busy"), .busy)
@@ -95,5 +105,26 @@ final class UpdateAndXboxTests: XCTestCase {
         let text = XboxText.session(.startFailed, willRetry: false)
         XCTAssertEqual(text, L("xbox.session.startfailed"))
         XCTAssertNotEqual(text, L("xbox.session.gaveup"))
+    }
+
+    // MARK: Oyun kimliği
+
+    /// Sunucuya hep asıl kimlik gider (NinoCore `GameIDs`): takma adlar ve okunur adlar asıla çevrilir.
+    func testGameIDsAreCanonical() {
+        XCTAssertEqual(GameIDs.id("Grand Theft Auto VI"), "gta-6")
+        XCTAssertEqual(GameIDs.id("pool-gta-6"), "gta-6")
+        XCTAssertEqual(GameIDs.id("gta5"), "gta-v")
+        let m = model()
+        XCTAssertNil(m.currentGameID, "oyun bilinmiyor")
+        let event = TelemetryEvent.session(duration: 60, game: "gta6", source: .remoteplay, lines: 3)
+        XCTAssertEqual(event.fields["game"], .string("gta-6"))
+    }
+
+    // MARK: Nino'ya Sor seçenekleri
+
+    func testAssistantOptionsParsing() {
+        XCTAssertEqual(AssistantChat.options(from: ["options": ["Samsung TV", " LG TV ", "", 3]]), ["Samsung TV", "LG TV"])
+        XCTAssertEqual(AssistantChat.options(from: ["reply": "x"]), [])
+        XCTAssertEqual(AssistantChat.options(from: ["options": (1...12).map { "s\($0)" }]).count, 8)
     }
 }

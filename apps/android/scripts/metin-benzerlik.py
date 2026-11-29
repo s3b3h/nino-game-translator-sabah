@@ -16,9 +16,10 @@ LANGS = ['tr', 'en', 'ar', 'bn', 'hi', 'in', 'ms', 'nl', 'th', 'tl', 'b+fil', 'u
 def resdir(lang):
     return 'values' if lang == 'tr' else f'values-{lang}'
 
-# Ayni kalabilen en cok uc sozcukluk genel UI sozcukleri, urun adlari, cihaz menu adlari.
+# Ayni kalabilen en cok dort sozcukluk genel UI sozcukleri, urun adlari, cihaz menu adlari.
 # Anahtar: strings.xml'deki ad (dil bagimsiz). Yalniz 8-24 karakterlik metinlere uygulanir.
 GENEL = {
+    'update_card_ready', 'update_card_ready_size',                            # kullanıcının kendi istediği metin
     'settings', 'next', 'next_continue', 'selected', 'nino_interface',       # Ayarlar / Devam / Secili / Arayuz
     'packs_free', 'engine_free_short', 'nino_packs',                          # Ucretsiz / Paketler
     'capture_card', 'tvinstall_brand_android', 'tvinstall_android_mode_wireless',  # urun / cihaz menu adlari
@@ -29,6 +30,16 @@ GENEL = {
     'assistant_screenshot', 'nino_net_cellular', 'device_info_system', 'settings_font',  # cihaz menu adlari
     'psn_retry', 'assistant_retry', 'tvinstall_retry',                        # Yeniden dene
     'home_full_screen', 'area_full', 'nino_fps',                              # Tam ekran / kare/sn
+    # Mac ile ortak ayar/ana ekran basliklari ve durum sozcukleri (1-4 sozcuk, herkesin yazacagi ifade):
+    'set_section_connection', 'set_section_translation', 'set_section_ask_nino',  # Baglanti / Ceviri / Ask Nino
+    'set_section_appearance', 'set_section_health', 'set_section_report',     # Altyazi gorunumu / Sistem durumu / Sorun bildir
+    'set_translation_target_language', 'set_style_background', 'home_translation',  # Ceviri dili / Arka plan / Ceviri
+    'set_key_testing', 'set_key_remove', 'set_key_save_and_test', 'set_api_saved',  # Deneniyor / Anahtari kaldir / Kaydet ve dene / Kaydedildi
+    'set_tv_connected', 'set_library_now', 'set_library_more',               # Bagli / Simdi: %s / +%d daha
+    'sheet_about_update_checking', 'home_update_checking', 'home_update_up_to_date',  # Denetleniyor / Guncel
+    'sheet_report_sending', 'home_update_downloading', 'home_source_ready',  # Gonderiliyor / %s indiriliyor / %s · hazir
+    'home_tv_total_downloads',                                                # Toplam indirme
+    'set_section_updates', 'set_updates_checking', 'set_updates_download', 'set_done',  # Guncellemeler / Denetleniyor / Indir / Bitti
 }
 
 def load(path):
@@ -85,6 +96,9 @@ def main():
         oldnorm = {norm(v) for v in oldvals}
         # Istisna anahtarlarin eski metinleri (cihaz menu adlari vb.) uzun metinlerin icinde gecebilir; sayilmaz.
         oldgenel = {old[k] for k in GENEL if k in old}
+        # Bosluksuz dilde istisna metinlerin (cihaz menu adlari: "Hata ayiklama" gibi) parcalari ortak sayilmaz:
+        # TV'nin gosterdigi menu adi degistirilemez; kisa eski bir baslikla yalanci ortusme vermesin. Payda ayni kalir.
+        menugrams = set().union(*(grams(v, lang=lang) for v in oldgenel)) if lang in NOSPACE and oldgenel else set()
         oldgrams = [(v, grams(v, lang=lang)) for v in oldvals if v not in oldgenel]
         exact, normed, gram, genel = [], [], [], []
         for k, v in new.items():
@@ -93,7 +107,7 @@ def main():
             hit = v in oldset or norm(v) in oldnorm
             # Bosluksuz Tayca'da kisa sinir 40, hece hece yazilan Vietnamcada sozcuk siniri 4.
             kisa_genel = len(v) < (40 if lang in NOSPACE else 25)
-            if kisa_genel and hit and k in GENEL and len(norm(v).split()) <= (4 if lang == 'vi' else 3):
+            if kisa_genel and hit and k in GENEL and len(norm(v).split()) <= 4:
                 genel.append((k, v)); continue
             if v in oldset: exact.append((k, v)); continue
             if norm(v) in oldnorm: normed.append((k, v)); continue
@@ -103,7 +117,7 @@ def main():
             best, bo = 0, None
             for ov, og in oldgrams:
                 if not og or (lang in NOSPACE and len(og) < 20): continue  # kisa eski metin her seye "uymasin"
-                r = len(g & og) / min(len(g), len(og))
+                r = len((g & og) - menugrams) / min(len(g), len(og))
                 if r > best: best, bo = r, ov
             if best >= 0.5: gram.append((k, v, round(best, 2), bo))
         result[lang] = {'exact': exact, 'norm': normed, 'gram': gram, 'genel': genel}

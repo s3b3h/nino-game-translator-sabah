@@ -55,7 +55,7 @@ import com.ninotranslator.mobile.data.Nino
 import com.ninotranslator.mobile.data.Region
 import com.ninotranslator.mobile.service.LiveStatus
 import com.ninotranslator.mobile.service.TranslationControl
-import com.ninotranslator.mobile.ui.theme.NinoColors
+import com.ninotranslator.mobile.ui.theme.ninoColors
 import java.util.UUID
 import kotlin.math.roundToInt
 
@@ -78,13 +78,14 @@ fun RegionPreview(region: Region, onChange: (Region) -> Unit, modifier: Modifier
         onDispose { TranslationControl.setPreviewActive(context, false) }
     }
     val shape = RoundedCornerShape(16.dp)
+    val accent = ninoColors.Accent
     Box(modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(shape).background(Color.Black)) {
         val frame = live.lastFrame
         if (live.running && frame != null) {
             Image(frame.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
         } else {
             Text(stringResource(R.string.area_preview_empty), Modifier.align(Alignment.Center).padding(16.dp), fontSize = 13.sp,
-                color = NinoColors.InkSecondary, textAlign = TextAlign.Center)
+                color = ninoColors.InkSecondary, textAlign = TextAlign.Center)
         }
         Canvas(
             Modifier.fillMaxSize().pointerInput(Unit) {
@@ -114,9 +115,9 @@ fun RegionPreview(region: Region, onChange: (Region) -> Unit, modifier: Modifier
         ) {
             val l = (region.left * size.width).toFloat(); val t = (region.top * size.height).toFloat()
             val w = ((region.right - region.left) * size.width).toFloat(); val h = ((region.bottom - region.top) * size.height).toFloat()
-            drawRect(NinoColors.Accent.copy(alpha = 0.15f), Offset(l, t), Size(w, h))
-            drawRect(NinoColors.Accent, Offset(l, t), Size(w, h), style = Stroke(2.dp.toPx()))
-            drawCircle(NinoColors.Accent, 7.dp.toPx(), Offset(l + w, t + h))
+            drawRect(accent.copy(alpha = 0.15f), Offset(l, t), Size(w, h))
+            drawRect(accent, Offset(l, t), Size(w, h), style = Stroke(2.dp.toPx()))
+            drawCircle(accent, 7.dp.toPx(), Offset(l + w, t + h))
         }
     }
 }
@@ -125,8 +126,8 @@ fun RegionPreview(region: Region, onChange: (Region) -> Unit, modifier: Modifier
 private fun AreaSlider(label: String, value: Int, range: ClosedFloatingPointRange<Float>, onChange: (Int) -> Unit) {
     Column {
         Row {
-            Text(label, Modifier.weight(1f), fontSize = 15.sp, color = NinoColors.Ink)
-            Text(stringResource(R.string.area_percent, value), fontSize = 15.sp, color = NinoColors.InkSecondary)
+            Text(label, Modifier.weight(1f), fontSize = 15.sp, color = ninoColors.Ink)
+            Text(stringResource(R.string.area_percent, value), fontSize = 15.sp, color = ninoColors.InkSecondary)
         }
         NinoSlider(value.toFloat(), { onChange(it.roundToInt()) }, valueRange = range)
     }
@@ -162,7 +163,7 @@ fun SubtitleAreaTile(modifier: Modifier = Modifier) {
                 settings.setCustomRegion(region.copy(top = t, bottom = t + h))
             }
         }
-        Text(stringResource(R.string.area_drag_note), fontSize = 13.sp, color = NinoColors.InkSecondary)
+        Text(stringResource(R.string.area_drag_note), fontSize = 13.sp, color = ninoColors.InkSecondary)
     }
 }
 
@@ -181,10 +182,10 @@ fun ExtraAreasTile(modifier: Modifier = Modifier) {
 
     NinoTile(modifier) {
         TileLabel(stringResource(R.string.extra_title))
-        Text(stringResource(R.string.extra_note), fontSize = 13.sp, color = NinoColors.InkSecondary)
+        Text(stringResource(R.string.extra_note), fontSize = 13.sp, color = ninoColors.InkSecondary)
         areas.forEach { area ->
             Column(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(NinoColors.Surface2).padding(12.dp),
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(ninoColors.Surface2).padding(12.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -202,7 +203,7 @@ fun ExtraAreasTile(modifier: Modifier = Modifier) {
             var open by remember { mutableStateOf(false) }
             Box {
                 SecondaryButton(stringResource(R.string.extra_add), { open = true })
-                DropdownMenu(open, { open = false }, containerColor = NinoColors.Raised) {
+                DropdownMenu(open, { open = false }, containerColor = ninoColors.Raised) {
                     val titles = listOf(R.string.extra_quest_title, R.string.extra_notification_title, R.string.extra_phone_title)
                     ExtraKind.entries.forEachIndexed { i, kind ->
                         DropdownMenuItem(text = { Text(stringResource(titles[i]), fontSize = 15.sp) }, onClick = {

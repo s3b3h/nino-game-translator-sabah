@@ -220,10 +220,20 @@
       return connect.call(web, raw);
     };
     if (typeof web.probe === 'function') {
-      var port = P.LEGACY_PORT || 8787;
       web.probeHost = function (host, done) {
-        web.probe('http://' + host + ':' + port + '/hello', function (t) { return String(t).indexOf('nino') >= 0; },
-          function (ok) { done(ok ? 'http://' + host + ':' + port : null); });
+        var port = (web.ports && web.ports.legacy) || P.LEGACY_PORT || 8787;
+        var base = 'http://' + host + ':' + port;
+        if (P.senderState && web.probe.length < 3) {
+          // Ortak sayfanın yoklaması: metni verir; sonuç {url, active} (gönderici etkin mi, protokol "Gönderici durumu").
+          web.probe(base + '/hello', function (text) {
+            var st = text === null || text === undefined ? null : P.senderState(text, true);
+            done(st ? { url: base, active: st.active } : null);
+          });
+        } else {
+          // Eski biçim: probe(url, denetim, sonuç) ve sonuç adres.
+          web.probe(base + '/hello', function (t) { return String(t).indexOf('nino') >= 0; },
+            function (ok) { done(ok ? base : null); });
+        }
       };
     }
   }

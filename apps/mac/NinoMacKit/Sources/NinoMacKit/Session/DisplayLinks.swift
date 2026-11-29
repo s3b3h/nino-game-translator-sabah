@@ -10,7 +10,8 @@ import NinoCore
 /// - eski 8787 sunucusu (`LegacyEventServer`): eski TV uygulamaları ve OBS.
 ///
 /// Sunucular yalnız `start()` ile (çeviri başlarken) açılır: açılışta port tutulmaz, yanında açık başka bir Nino'nun
-/// TV'si çalınmaz.
+/// TV'si çalınmaz. Çeviri durunca (`disconnectTVs`) giden bağlantı kalmaz, yeniden kurulmaz; sunucular açık kalır ve
+/// bağlanan TV'ye boşta olduğumuzu söyler (`DisplayHub.senderActive`, protokol.md "Gönderici durumu").
 public final class DisplayLinks: @unchecked Sendable {
     public struct Ports: Sendable, Equatable {
         /// Gelen TV'ler (0: sistem seçer; testler).
@@ -54,6 +55,11 @@ public final class DisplayLinks: @unchecked Sendable {
     private var ingressCount = 0
     private var legacyCount = 0
     private var senderConnected: Set<String> = []
+    /// `disconnectTVs`/`stop` her çağrıda artar: öncesinde başlamış bir bağlanma bittiğinde bağlantıyı tutmaz
+    /// (durdurulmuş çeviride kendi kendine yeniden bağlanan yetim bağlantı kalmasın).
+    private var tvGeneration = 0
+    /// 47800'den (gelen) bağlı TV'lerin adresleri (yerel kopya hariç).
+    private var ingressHosts: Set<String> = []
     private var watch: Task<Void, Never>?
     private var countHandler: (@Sendable (Int) -> Void)?
     private var linkHandler: DisplayLinkEventHandler?
@@ -86,6 +92,8 @@ public final class DisplayLinks: @unchecked Sendable {
             guard let self else { return }
             let h = self.lock.withLock { self.linkHandler }
             h?(e)
+            // Giden bağlantı açılınca/kopunca çift yol hemen kapatılsın (bekçinin 2 sn'sini beklemeden).
+            if e.route == .outgoing { Task { await self.refreshSenders() } }
         }
     }
 
@@ -95,9 +103,10 @@ public final class DisplayLinks: @unchecked Sendable {
 
     /// Sunucuları açar ve dinleyen TV'lere bağlanır. Açılamayan sunucu not edilir, ötekiler sürer.
     public func start(tvHosts: [String]) async {
+        let generation = lock.withLock { tvGeneration }
         await startServers()
         // Dinleyen TV kapalıysa bağlanma beklemesi kaynağı geciktirmesin.
-        for host in tvHosts { Task { await self.connect(tvHost: host) } }
+        for host in tvHosts { Task { await self.connect(tvHost: host, port: nil, generation: generation) } }
         startWatch()
     }
 
@@ -111,7 +120,12 @@ public final class DisplayLinks: @unchecked Sendable {
             let options = NinoSenderIngress.Options(name: senderName, port: ports.ingress, device: "Mac",
                                                     client: "nino-mac", appVersion: appVersion)
             let server = NinoSenderIngress(options: options)
-            server.onDisplaysChange = { [weak self] list in self?.update { $0.ingressCount = list.count } }
+            server.onDisplaysChange = { [weak self] list in
+                // Yerel kopya (127.0.0.1: Mac'in kendi TV sayfası paneli / bileşik kare) TV sayılmaz.
+                let tvs = list.filter { !DisplayLinks.isLoopback($0.host) }
+                self?.update { $0.ingressCount = tvs.count; $0.ingressHosts = Set(tvs.map(\.host)) }
+                self?.syncMutedHosts()
+            }
             server.onLinkEvent = forwardLinkEvent
             do {
                 ingressPort = try await server.start()
@@ -141,28 +155,48 @@ public final class DisplayLinks: @unchecked Sendable {
 
     /// Dinleyen bir TV'ye bağlanır (kopunca kendisi yeniden dener).
     public func connect(tvHost host: String, port: UInt16? = nil) async {
+        await connect(tvHost: host, port: port, generation: lock.withLock { tvGeneration })
+    }
+
+    private func connect(tvHost host: String, port: UInt16?, generation: Int) async {
         let key = "tv:\(host)"
-        guard lock.withLock({ senders[key] }) == nil else { return }
         let sender = NinoSender(host: host, port: port ?? ports.tv, device: "Mac", client: "nino-mac")
-        lock.withLock { senders[key] = sender }
+        let claimed = lock.withLock { () -> Bool in
+            guard tvGeneration == generation, senders[key] == nil else { return false }
+            senders[key] = sender
+            return true
+        }
+        guard claimed else { return }
         await sender.setLinkEventHandler(forwardLinkEvent)
         _ = try? await sender.connect()
+        guard isCurrent(sender, key: key) else { return await sender.disconnect() }
         await sender.startKeepAlive()
         await hub.add(sender, key: key)
+        // Bu arada TV'lerden kopulduysa (çeviri durdu) bağlantı ve hub'daki yeri bırakılır.
+        guard isCurrent(sender, key: key) else {
+            await sender.disconnect()
+            await hub.remove(key: key, only: sender)
+            return
+        }
         await refreshSenders()
     }
+
+    private func isCurrent(_ sender: NinoSender, key: String) -> Bool { lock.withLock { senders[key] === sender } }
+
+    /// Giden bağlantı sayısı (yeniden bağlanmaya çalışanlar dahil; testler).
+    public var outgoingCount: Int { lock.withLock { senders.count } }
 
     /// Dinleyen TV'lerden kopar (sunucular açık kalır: TV kurulumu ve yeniden bağlanan TV'ler için).
     public func disconnectTVs() async {
         watch?.cancel()
         watch = nil
         let all = lock.withLock { () -> [(String, NinoSender)] in
-            defer { senders = [:]; senderConnected = [] }
+            defer { senders = [:]; senderConnected = []; tvGeneration += 1 }
             return Array(senders)
         }
         for (key, s) in all {
             await s.disconnect()
-            await hub.remove(key: key)
+            await hub.remove(key: key, only: s)
         }
         emitCount()
     }
@@ -171,12 +205,12 @@ public final class DisplayLinks: @unchecked Sendable {
         watch?.cancel()
         watch = nil
         let all = lock.withLock { () -> [(String, NinoSender)] in
-            defer { senders = [:]; senderConnected = []; ingressCount = 0; legacyCount = 0 }
+            defer { senders = [:]; senderConnected = []; ingressCount = 0; legacyCount = 0; tvGeneration += 1 }
             return Array(senders)
         }
         for (key, s) in all {
             await s.disconnect()
-            await hub.remove(key: key)
+            await hub.remove(key: key, only: s)
         }
         if let ingress {
             await hub.remove(key: "ingress")
@@ -212,6 +246,24 @@ public final class DisplayLinks: @unchecked Sendable {
             if case .connected = await s.state { connected.insert(key) }
         }
         update { $0.senderConnected = connected }
+        syncMutedHosts()
+    }
+
+    /// Aynı TV'ye aynı anda tek yol: yeni yoldan (47800, giden ya da gelen) bağlı adreslerden gelen eski 8787
+    /// akışlarına altyazı gitmez (TCL'de eski ve yeni TV uygulaması birlikte kuruluyken her satır iki kez çiziliyordu).
+    func syncMutedHosts() {
+        let (hosts, legacy) = lock.withLock { () -> (Set<String>, LegacyEventServer?) in
+            let out = senderConnected.compactMap { $0.hasPrefix("tv:") ? String($0.dropFirst(3)) : nil }
+            // Gelen yerel bağlantılar (Mac'in kendi TV sayfası paneli, bileşik kare: 127.0.0.1'den 47800'e) TV değildir;
+            // bunlar yüzünden aynı makinedeki 8787 izleyicileri (ör. OBS tarayıcı kaynağı, yerel deneme) susturulmaz.
+            return (ingressHosts.filter { !DisplayLinks.isLoopback($0) }.union(out), self.legacy)
+        }
+        legacy?.setMutedHosts(hosts)
+    }
+
+    static func isLoopback(_ host: String) -> Bool {
+        let h = host.lowercased()
+        return h == "::1" || h.hasPrefix("127.") || h.hasPrefix("::ffff:127.")
     }
 
     private func update(_ change: (DisplayLinks) -> Void) {
@@ -245,7 +297,8 @@ extension DisplayLinks: TVSubtitleServer {
 
     public func connectedTVApps() async -> [String?] {
         var out: [String?] = []
-        if let ingress { out += ingress.displays.map(\.appVersion) }
+        // Yerel kopya (127.0.0.1) TV değildir: LG/Samsung açık tutma onu "TV uygulaması bağlı" sanmasın.
+        if let ingress { out += ingress.displays.filter { !Self.isLoopback($0.host) }.map(\.appVersion) }
         if let legacy { out += legacy.connectedTVs.map(\.appVersion) }
         out += Array(repeating: nil, count: lock.withLock { senderConnected.count })
         return out

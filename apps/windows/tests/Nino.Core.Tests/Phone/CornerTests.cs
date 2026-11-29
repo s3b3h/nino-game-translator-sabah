@@ -61,6 +61,28 @@ public class CornerTests
     static OcrReading Hint() => R(L("Use cover to avoid taking damage from", 0.03, 0.10, 0.30, 0.13),
         L("enemy fire while you reload your weapon.", 0.03, 0.135, 0.31, 0.165));
 
+    /// <summary>Oyunun altyazı bandı (alt orta) hiçbir köşe öğesi sayılmaz; ikinci kutu çizilmez.</summary>
+    [Fact]
+    public async Task SubtitleBandIsNeverACornerItem()
+    {
+        var rig = new Rig();
+        OcrReading[] readings =
+        [
+            R(L("You still get a Manifestick even if you're not a member.", 0.33, 0.86, 0.71, 0.89),
+                L("Open the Manifestick kit", 0.42, 0.92, 0.58, 0.945)),
+            R(L("Bitch, do I look like a cop to you?", 0.36, 0.88, 0.69, 0.91)),
+            R(L("Donnie", 0.47, 0.84, 0.53, 0.865), L("Where are you at? We need to talk.", 0.38, 0.875, 0.62, 0.9)),
+            R(L("Kirk", 0.48, 0.86, 0.52, 0.885), L("Calling...", 0.47, 0.89, 0.53, 0.91)),
+            R(L("Yes.", 0.48, 0.88, 0.52, 0.91)),
+        ];
+        foreach (var r in readings)
+        {
+            await rig.ReadTwice(r);
+            Assert.Empty(rig.Reader.Items);
+        }
+        Assert.Equal(0, rig.Own.Calls);
+    }
+
     [Fact]
     public async Task BuckMeNotificationTranslatedBottomRight()
     {

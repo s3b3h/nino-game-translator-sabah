@@ -261,6 +261,30 @@ final class GameReadingReaderTests: XCTestCase {
         XCTAssertTrue(next.contains { if case let .corner(.topLeft, lines) = $0 { return lines.isEmpty }; return false }) // menü açık
     }
 
+    /// Sol üstte yeni ipucu görülünce ikinci okuma 1,5 sn değil 0,4 sn sonra yapılır (iki okumada aynıysa çevrilir);
+    /// yazı değişmeyince olağan aralığa dönülür (29 Kasım: sol üst ipuçları 1,5–3 sn geç çevriliyordu).
+    func testNewTopLeftTextIsConfirmedQuickly() async {
+        let clock = GameReading.ManualClock()
+        let reader = ScriptedReader { call in
+            if call.area == GameReading.Corners.topLeftBox {
+                return [gline("Press the button to switch characters.", gbox(0.05, 0.1, 0.8, 0.16))]
+            }
+            return []
+        }
+        let r = GameReading.Reader(textReader: reader, clock: clock)
+        let first = await r.readCorners(FakeFrame(1))
+        XCTAssertFalse(first.isEmpty)
+        clock.advance(400)
+        let second = await r.readCorners(FakeFrame(1))
+        XCTAssertTrue(second.contains { if case let .corner(.topLeft, lines) = $0 { return lines.count == 1 }; return false })
+        clock.advance(400)
+        let third = await r.readCorners(FakeFrame(1))
+        XCTAssertEqual(third, [], "aynı yazı: olağan aralık")
+        clock.advance(1_100)
+        let fourth = await r.readCorners(FakeFrame(1))
+        XCTAssertFalse(fourth.isEmpty)
+    }
+
     func testElementsBoard() {
         var b = GameReading.ElementsBoard()
         b.set(.init(kind: .hint, id: "a", box: .full, text: "x"))

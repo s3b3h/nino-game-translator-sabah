@@ -289,6 +289,20 @@ public sealed class ProblemWatcherTests
     }
 
     [Fact]
+    public void TvDropped_NotRecordedWhenNoPictureEither()
+    {
+        var w = new World();
+        w.Watcher.TvCountChanged(1);
+        w.Host.ConnectedTvs = 0;
+        w.Host.IsPictureArriving = false;
+        w.Watcher.TvCountChanged(0);
+        w.Delays.FinishAll();
+        Thread.Sleep(20);
+        Assert.Empty(w.Problems.All);
+        Assert.Equal(0, w.Recorder.Snapshot().TvDrops);
+    }
+
+    [Fact]
     public void NotTranslating_RecordsNothing()
     {
         var w = new World();

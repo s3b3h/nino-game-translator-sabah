@@ -15,8 +15,16 @@ import kotlin.math.abs
 /** Görüntü kaynağı; konsol türünün tek doğru kaynağı. */
 enum class VideoSource { REMOTE_PLAY, CAPTURE_CARD, XBOX }
 
-/** Altyazının gösterildiği yer. */
-enum class SubtitleTarget { TV, PHONE }
+/** Altyazının gösterildiği yer (Gösterim). BOTH: TV'ye gider, telefonda da görünür. */
+enum class SubtitleTarget {
+    TV, PHONE, BOTH;
+
+    /** Altyazı olayları TV'ye gider mi. */
+    val showsOnTv: Boolean get() = this != PHONE
+
+    /** Telefon ekranı da altyazıyı gösterir mi. */
+    val showsOnPhone: Boolean get() = this != TV
+}
 
 enum class HomeStyle { LIVING_ROOM, TOGGLE }
 

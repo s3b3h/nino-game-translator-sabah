@@ -51,6 +51,8 @@ public sealed partial class NinoController
         var rebuild = false;
         if (previous.GamePacks != next.GamePacks && _pipeline is not null) rebuild = true;
         if (previous.ShowSpeakerNames != next.ShowSpeakerNames && _pipeline is not null) rebuild = true;
+        // Altyazı çevirisi kapanınca ekranda kalan satır kalksın diye hat baştan kurulur.
+        if (previous.TranslateSubtitles != next.TranslateSubtitles && _pipeline is not null) rebuild = true;
         if ((previous.MisreadWaitMs != next.MisreadWaitMs || previous.PartialWaitMs != next.PartialWaitMs) && _pipeline is not null)
             rebuild = true;
         if (previous.SharePool != next.SharePool)

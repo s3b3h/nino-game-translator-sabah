@@ -60,9 +60,9 @@ test("liste biçimi, sha256 ve gzip'li gövde istemcinin anahtarıyla eşleşir"
   const list = await (await get("/v1/packs")).json();
   assert.equal(list.packs.length, 1);
   const p = list.packs[0];
-  assert.equal(p.id, "pool-gta-6");
+  assert.equal(p.id, "pool-grand-theft-auto-vi");
   assert.match(p.id, ID);
-  assert.equal(p.title, "GTA 6");
+  assert.equal(p.title, "Grand Theft Auto VI");
   assert.equal(p.version, NOW);
   assert.match(p.sha256, /^[0-9a-f]{64}$/);
   assert.equal(p.entries, 3);
@@ -80,7 +80,7 @@ test("liste biçimi, sha256 ve gzip'li gövde istemcinin anahtarıyla eşleşir"
   const pack = JSON.parse(gunzipSync(file).toString("utf8"));
   assert.equal(pack.format, 1);
   assert.equal(pack.id, p.id);
-  assert.equal(pack.title, "GTA 6");
+  assert.equal(pack.title, "Grand Theft Auto VI");
   for (const [source, text] of lines) assert.equal(pack.entries[await lineKey(source)], text);
   // İstemcinin belgesindeki örnek anahtar (docs/tarif/kutuphane.md).
   assert.equal(await lineKey("It’s his mother, she passed."), "15014c246455f36c");
@@ -95,8 +95,8 @@ test("liste biçimi, sha256 ve gzip'li gövde istemcinin anahtarıyla eşleşir"
 
 test("seçim kuralı: tek kurulum, tohum, eski kopya, boş, ret, çöp ve oyunsuz satırlar girmez", async () => {
   const { env } = setup();
-  const ok = await put(env, { source: "Keep your head down until dark.", text: "Buradan çıkmamız lazım." });
-  const copy = await put(env, { source: "Keep your head d0wn until dark.", text: "Buradan çıkmamız lazım.", copyOf: ok });
+  const ok = await put(env, { source: "We need to get out of here.", text: "Buradan çıkmamız lazım." });
+  const copy = await put(env, { source: "We need to get out of hete.", text: "Buradan çıkmamız lazım.", copyOf: ok });
   const single = await put(env, { source: "Only one player saw this line.", text: "Bunu bir kişi gördü.", installs: 1 });
   const seed = await put(env, { source: "This came from a seed pack.", text: "Tohumdan geldi.", copyOf: "seed" });
   const old = await put(env, { source: "Old copy with unknown origin.", text: "Eski kopya.", copyOf: "?" });
@@ -107,7 +107,7 @@ test("seçim kuralı: tek kurulum, tohum, eski kopya, boş, ret, çöp ve oyunsu
   const other = await put(env, { lang: "ar", source: "Arabic only line here.", text: "سطر" });
 
   await buildPacks(env.DB, env, NOW);
-  const { data } = await (await import("../src/packs.js")).readPack(env.DB, "tr", "pool-gta-6");
+  const { data } = await (await import("../src/packs.js")).readPack(env.DB, "tr", "pool-grand-theft-auto-vi");
   const entries = JSON.parse(gunzipSync(data).toString("utf8")).entries;
   assert.equal(entries[ok], "Buradan çıkmamız lazım.");
   assert.equal(entries[copy], "Buradan çıkmamız lazım.");
@@ -141,7 +141,44 @@ test("aynı kimliğe düşen oyunlar birleşir; en az satır sınırı", async (
   const result = await buildPacks(env.DB, env, NOW);
   assert.equal(result.packs, 1);
   const { results } = await env.DB.prepare("SELECT id, entries FROM packs").all();
-  assert.deepEqual(results, [{ id: "pool-gta-6", entries: 2 }]);
+  assert.deepEqual(results, [{ id: "pool-grand-theft-auto-vi", entries: 2 }]);
+});
+
+test("GTA 6 kimlikleri tek pakette: tek kurulumlu satırlar kimlikler arasında toplanır; eski satır görülme sayısıyla girer", async () => {
+  const { env } = setup();
+  const shared = await put(env, { game: "grand-theft-auto-vi", source: "Both ids saw this once.", text: "İkisi de bir kez gördü.", installs: 1 });
+  await put(env, { game: "gta-6", source: "Both ids saw this once.", text: "İkisi de bir kez gördü.", installs: 1 });
+  const lonely = await put(env, { game: "gta-6", source: "Only one install anywhere.", text: "Tek kurulum.", installs: 1 });
+  const strong = await put(env, { game: "gta6", source: "Two installs here.", text: "İki kurulum.", installs: 2 });
+  const oldKey = await lineKey("Old line from before counting.");
+  env.DB.raw.prepare("INSERT INTO lines (game, key, text, seen, installs, first_seen, last_seen) VALUES ('gta-6', ?, 'Old line from before counting.', 5, 0, 0, 0)").run(oldKey);
+  env.DB.raw.prepare("INSERT INTO translations (key, lang, game, source, text, tier, created, updated) VALUES (?, 'tr', 'gta-6', 'Old line from before counting.', 'Saymadan önceki satır.', 1, 0, 0)").run(oldKey);
+  const rareKey = await lineKey("Old line seen twice.");
+  env.DB.raw.prepare("INSERT INTO lines (game, key, text, seen, installs, first_seen, last_seen) VALUES ('gta-6', ?, 'Old line seen twice.', 2, 0, 0, 0)").run(rareKey);
+  env.DB.raw.prepare("INSERT INTO translations (key, lang, game, source, text, tier, created, updated) VALUES (?, 'tr', 'gta-6', 'Old line seen twice.', 'İki kez.', 1, 0, 0)").run(rareKey);
+  // Birleşmeyen oyunda tek kurulum yetmez.
+  const rdr = await put(env, { game: "red-dead-redemption-2", source: "Howdy, partner.", text: "Selam, ortak.", installs: 1 });
+  await buildPacks(env.DB, env, NOW);
+  const { results } = await env.DB.prepare("SELECT id, title, game FROM packs").all();
+  assert.deepEqual(results, [{ id: "pool-grand-theft-auto-vi", title: "Grand Theft Auto VI", game: "grand-theft-auto-vi" }]);
+  const { data } = await (await import("../src/packs.js")).readPack(env.DB, "tr", "pool-grand-theft-auto-vi");
+  const entries = JSON.parse(gunzipSync(data).toString("utf8")).entries;
+  assert.equal(entries[shared], "İkisi de bir kez gördü.");
+  assert.equal(entries[strong], "İki kurulum.");
+  assert.equal(entries[oldKey], "Saymadan önceki satır.");
+  assert.equal(entries[lonely], undefined);
+  assert.equal(entries[rareKey], undefined);
+  assert.equal(entries[rdr], undefined);
+});
+
+test("GTA 5 kimlikleri de tek pakette (grand-theft-auto-v), gta-v paketi kalkar", async () => {
+  const { env } = setup();
+  const a = await put(env, { game: "gta-v", source: "Michael, get in.", text: "Michael, bin.", installs: 2 });
+  const b = await put(env, { game: "grand-theft-auto-v", source: "Franklin, move.", text: "Franklin, yürü.", installs: 2 });
+  await buildPacks(env.DB, env, NOW);
+  const { results } = await env.DB.prepare("SELECT id, title, entries FROM packs").all();
+  assert.deepEqual(results, [{ id: "pool-grand-theft-auto-v", title: "Grand Theft Auto V", entries: 2 }]);
+  assert.ok(a && b);
 });
 
 test("içerik değişmezse sürüm ve sha aynı; değişince sürüm artar; kuraldan düşen paket kalkar", async () => {
@@ -212,4 +249,17 @@ test("veritabanı hatası boş liste değil 503 verir (istemci paketleri silmesi
   const worker = (await import("../src/worker.js")).default;
   const res = await worker.fetch(new Request("http://pool/v1/packs"), env, {});
   assert.equal(res.status, 503);
+});
+
+test("seçim kuralı: ekran okuması bozuk (\"anlamsız\") ama çevrilmiş satır pakete girer, bozuk okuma girmez", async () => {
+  const { env } = setup();
+  const ok = await put(env, { source: "We need to get out of here.", text: "Buradan çıkmamız lazım." });
+  const ocr = await put(env, { source: "Luaa Ths. tas place haS tDo Imarny dogrs, Man.", text: "Lucia, burada çok fazla köpek var, adamım." });
+  const junk = await put(env, { source: "Received: 2741607799 Dropped: 3343 Width: 2560", text: "Alındı" });
+  await buildPacks(env.DB, env, NOW);
+  const { data } = await (await import("../src/packs.js")).readPack(env.DB, "tr", "pool-grand-theft-auto-vi");
+  const entries = JSON.parse(gunzipSync(data).toString("utf8")).entries;
+  assert.equal(entries[ok], "Buradan çıkmamız lazım.");
+  assert.equal(entries[ocr], "Lucia, burada çok fazla köpek var, adamım.");
+  assert.equal(entries[junk], undefined);
 });

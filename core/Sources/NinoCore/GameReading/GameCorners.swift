@@ -18,6 +18,8 @@ extension GameReading {
 
         /// Köşe turu aralığı.
         public static func intervalMs(menuOpen: Bool) -> Int { menuOpen ? 600 : 1_500 }
+        /// Köşede yeni yazı görüldükten sonraki tur (yazı iki turda aynı okununca çevrilir).
+        public static let confirmIntervalMs = 400
 
         /// Bu turda okunacak yerler (`round` 0'dan sayar).
         public static func places(round: Int, questLine: Double?, menuSeenRecently: Bool) -> [(Place, Box)] {
@@ -56,9 +58,19 @@ extension GameReading {
             return parts.joined(separator: " ")
         }
 
+        /// Duraklatma menüsünün görev seçenekleri (GTA 6 sağ sütunu). Sol sütun (`Map / Game / Store`) 1920 karede
+        /// 0,667 ölçekte çoğu kez okunmuyor; sağ sütun okunuyor (23 Kasım 04:58: menü tanınmayınca `Retry Checkpoint`
+        /// sağ üst bildirim sanılıp birkaç saniyede bir çevriliyordu).
+        static let pauseOptions: Set<String> = [
+            "retry checkpoint", "restart checkpoint", "restart mission", "quit mission", "abandon mission", "quit to main menu",
+        ]
+
+        public static func isPauseOption(_ text: String) -> Bool { pauseOptions.contains(cleanMenuLine(text).lowercased()) }
+
         public static func isMenuScreen(_ lines: [String]) -> Bool {
             let cleaned = lines.map { cleanMenuLine($0).lowercased() }
             if cleaned.filter({ menuWords.contains($0) }).count >= 2 { return true }
+            if cleaned.filter({ pauseOptions.contains($0) }).count >= 2 { return true }
             if cleaned.filter({ Set(Text.keyWords($0)).intersection(shopWords).isEmpty == false }).count >= 2 { return true }
             return cleaned.contains { Set(Text.keyWords($0)).intersection(["map", "brief", "progress"]).count >= 2 }
         }
@@ -144,6 +156,8 @@ extension GameReading {
         /// oranında) sağ üst bölgede (x ≥ 0,70, y 0,12–0,45) küçük harfli, 2–8 sözcüklü tek satır. Baştaki/sondaki
         /// simge kırıntıları atılır; para (`$9,335`) ve rakamlı satırlar sayılmaz. Menü açıkken çağrılmaz (menü çevrilmez).
         public static func topRightNotice(_ lines: [Line]) -> Line? {
+            // Duraklatma menüsünün satırları bildirim değildir (menü tanınmasa da).
+            if lines.contains(where: { isPauseOption($0.text) }) { return nil }
             let found = lines.compactMap { l -> Line? in
                 guard let b = l.box, b.left >= 0.70, b.top >= 0.12, b.bottom <= 0.45 else { return nil }
                 var words = Text.words(l.text)

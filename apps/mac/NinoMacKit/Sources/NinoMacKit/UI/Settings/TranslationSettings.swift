@@ -12,11 +12,44 @@ struct TranslationSettings: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: NinoSpacing.m) {
+            WhatToTranslateCard(state: state)
             SettingsLibraryCard(state: state)
             NinoCard { LanguageRows(state: state) }
             ProviderCard(state: state, ui: ui)
         }
     }
+}
+
+// MARK: - Neyin çevrileceği
+
+/// "Tümünü çevir" ikisini birden açar/kapatır; biri kapalıysa o da kapalı görünür. Yalnız altyazı ya da yalnız oyun
+/// telefonu/haritası isteyen diğerini kapatır (29 Kasım: telefon/görev çevirisini kapatma seçeneği isteniyordu).
+struct WhatToTranslateCard: View {
+    let state: AppState
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        NinoCard {
+            VStack(alignment: .leading, spacing: NinoSpacing.s) {
+                SettingsSwitch(title: text("settings.translate.all"), isOn: Binding(
+                    get: { state.settings.translateSubtitles && state.settings.translateCorners },
+                    set: { on in state.settings.translateSubtitles = on; state.settings.translateCorners = on }))
+                Divider().padding(.vertical, 4)
+                SettingsSwitch(title: text("settings.translate.subtitles"), isOn: Binding(
+                    get: { state.settings.translateSubtitles }, set: { state.settings.translateSubtitles = $0 }))
+                SettingsSwitch(title: text("settings.translate.gameScreen"), isOn: Binding(
+                    get: { state.settings.translateCorners }, set: { state.settings.translateCorners = $0 }))
+                Text(text("settings.translate.gameScreen.detail"))
+                    .font(.system(size: 11))
+                    .foregroundStyle(NinoColor.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .font(.nino(.callout))
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    private func text(_ key: String) -> String { SettingsText.string(key, locale) }
 }
 
 // MARK: - Kütüphane kartı

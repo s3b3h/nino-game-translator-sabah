@@ -114,7 +114,7 @@ final class GameReadingSkipNotesTests: XCTestCase {
         func ctx(_ now: Int, phone: Bool = false) -> GR.FilterChain.Context {
             var c = GR.FilterChain.Context(now: now, area: .full)
             c.cardsEnabled = true; c.phoneGame = true; c.questLine = nil; c.lowercaseWait = true
-            if phone { c.phone = GR.PhoneContext(textSeenRecently: true) }
+            if phone { c.phone = GR.PhoneContext(box: gbox(0.40, 0.30, 0.60, 0.80), textSeenRecently: true) }
             return c
         }
         var chain = GR.FilterChain()
@@ -122,6 +122,17 @@ final class GameReadingSkipNotesTests: XCTestCase {
         XCTAssertNil(r.text)
         XCTAssertEqual(r.notes.first?.reason, .lowercase)
         XCTAssertEqual(r.notes.first?.text, "bring the car keys")
+        // Telefon az önce görüldü ama artık ekranda yok: ortadaki satır daha uzun (800 ms) bekletilir, sonra okunur
+        // (29 Kasım: telefon kapandıktan sonraki "but then, I was like, we gotta think about the optics,").
+        func recent(_ now: Int) -> GR.FilterChain.Context {
+            var c = ctx(now); c.phone = GR.PhoneContext(textSeenRecently: true, seenWithin10s: true); return c
+        }
+        chain = GR.FilterChain()
+        let optics = [gline("but then, I was like, we gotta think about the optics,", gbox(0.30, 0.85, 0.70, 0.9))]
+        r = chain.run(optics, recent(0))
+        XCTAssertNil(r.text); XCTAssertEqual(r.notes.first?.reason, .lowercaseWaiting)
+        XCTAssertNil(chain.run(optics, recent(450)).text)
+        XCTAssertEqual(chain.run(optics, recent(850)).text, "but then, I was like, we gotta think about the optics,")
         // Ortada değil: telefon oyununun orta şartı atar (sessiz süzgeç notu).
         chain = GR.FilterChain()
         r = chain.run([gline("bring the car keys", gbox(0.70, 0.55, 0.95, 0.62))], ctx(0))

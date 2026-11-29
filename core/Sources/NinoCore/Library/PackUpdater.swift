@@ -48,16 +48,21 @@ public actor PackUpdater {
     private let configuration: PoolConfiguration
     private let transport: PoolTransport
     private let environment: PoolEnvironment
+    /// İstenen çeviri dili (`?lang=`); nil ise sunucunun varsayılanı (Türkçe). Her dilin paketleri ayrı klasörde durur.
+    public let language: String?
 
     /// `configuration.baseURL`: paket sunucusunun adresi; yoksa özellik kapalı.
     public init(packsDirectory: URL, statusFile: URL, configuration: PoolConfiguration,
-                transport: PoolTransport, environment: PoolEnvironment = PoolEnvironment()) {
+                transport: PoolTransport, environment: PoolEnvironment = PoolEnvironment(), language: String? = nil) {
         self.packsDirectory = packsDirectory
         self.statusFile = statusFile
         self.configuration = configuration
         self.transport = transport
         self.environment = environment
+        self.language = language
     }
+
+    private var languageQuery: [(String, String)] { language.map { [("lang", $0)] } ?? [] }
 
     public func status() -> Status {
         (try? Data(contentsOf: statusFile)).flatMap { try? JSONDecoder().decode(Status.self, from: $0) } ?? Status()
@@ -78,7 +83,7 @@ public actor PackUpdater {
 
     public func check() async -> Result {
         var result = Result()
-        guard let listRequest = configuration.request("/v1/packs", timeout: 30),
+        guard let listRequest = configuration.request("/v1/packs", query: languageQuery, timeout: 30),
               let (data, http) = try? await transport.send(listRequest), http.statusCode == 200,
               let json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
               let list = json["packs"] as? [[String: Any]] else {
@@ -86,6 +91,8 @@ public actor PackUpdater {
             return result
         }
         let remote: [RemotePack] = list.compactMap { p in
+            // Sunucu dili bildiriyorsa başka dilin paketi alınmaz.
+            if let language, let lang = p["lang"] as? String, lang != language { return nil }
             guard let id = p["id"] as? String, Self.isValidID(id),
                   let sha = (p["sha256"] as? String)?.lowercased(), Self.isSHA(sha) else { return nil }
             return RemotePack(id: id, title: p["title"] as? String ?? id,
@@ -150,7 +157,7 @@ public actor PackUpdater {
     func fileURL(_ id: String) -> URL { packsDirectory.appendingPathComponent("\(id).json.gz") }
 
     private func download(_ pack: RemotePack) async -> Bool {
-        guard let request = configuration.request("/v1/packs/\(pack.id)", timeout: 60),
+        guard let request = configuration.request("/v1/packs/\(pack.id)", query: languageQuery, timeout: 60),
               let (data, http) = try? await transport.send(request), http.statusCode == 200,
               data.count <= Self.maxPackBytes, Self.sha256(data) == pack.sha256 else { return false }
         let temp = packsDirectory.appendingPathComponent(".\(pack.id).download")

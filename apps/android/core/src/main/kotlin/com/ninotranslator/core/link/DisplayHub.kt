@@ -194,7 +194,10 @@ class DisplayHub(val config: Config) {
     }
 
     suspend fun show(payload: ShowPayload) {
-        val p = LinkFormat.fitShow(payload.copy(extras = LinkFormat.normalizeMap(payload.extras)))
+        val ex = LinkFormat.normalizeMap(payload.extras).let { m ->
+            if ("speaker" !in m) m else LinkFormat.cleanSpeaker(m["speaker"] as? String)?.let { m + ("speaker" to it) } ?: (m - "speaker")
+        }
+        val p = LinkFormat.fitShow(payload.copy(extras = ex))
         val json = NinoMessage.Show(p).encode()
         synchronized(lock) {
             if (p.durationMs == 0) { shown = json; shownId = p.id } else { shown = null; shownId = null }

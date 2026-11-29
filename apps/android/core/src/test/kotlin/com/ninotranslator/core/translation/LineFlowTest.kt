@@ -59,6 +59,39 @@ class LineFlowTest {
         assertTrue(t.lastFailure != null)
     }
 
+    @Test fun arabicPackIsUsedOnlyForArabic() = runBlocking {
+        val ar = LegacyPackLibrary(listOf(LegacyPack.parse("""{"format":1,"id":"pool-oyun","lang":"ar","entries":{"${PackKey.of("Come here.")}":"تعال هنا."}}""", "pool-oyun")))
+        val t = LineTranslator(ar, FakePool(), onDevice(FakeOnDevice()), null, RecentLines(clock.now), CoroutineScope(SupervisorJob() + Dispatchers.Default))
+        t.packLanguage = TargetLanguage.AR
+        val r = t.translate("Come here.", TranslationSettings(target = TargetLanguage.AR))!!
+        assertEquals(LineResult.Origin.PACK, r.origin)
+        assertEquals("تعال هنا.", r.text)
+        // Türkçe hedefte Arapça paket kullanılmaz.
+        assertEquals(LineResult.Origin.ON_DEVICE, t.translate("Come here.", TranslationSettings())!!.origin)
+    }
+
+    @Test fun poolFirstUsesPoolPackWithoutAsking() = runBlocking {
+        val lib = LegacyPackLibrary(listOf(LegacyPack.parse("""{"format":1,"id":"pool-gta-6","entries":{"${PackKey.of("Come here.")}":"Gel buraya."}}""", "pool-gta-6")))
+        val pool = FakePool(poolFirst = true, answer = "Sunucu")
+        val t = LineTranslator(lib, pool, onDevice(FakeOnDevice()), null, RecentLines(clock.now), CoroutineScope(SupervisorJob() + Dispatchers.Default))
+        val r = t.translate("Come here.", TranslationSettings())!!
+        assertEquals(LineResult.Origin.PACK, r.origin)
+        assertEquals("Gel buraya.", r.text)
+        assertTrue(pool.asked.isEmpty())
+    }
+
+    @Test fun poolFirstWaitsAtMostOneAndHalfSeconds() = runBlocking {
+        val pool = object : PoolAccess by FakePool(poolFirst = true, answer = "Çok geç", delayMs = 5_000) {
+            override val poolFirstDeadlineMs = 10_000L
+        }
+        val t = LineTranslator(pack, pool, onDevice(FakeOnDevice()), null, RecentLines(clock.now), CoroutineScope(SupervisorJob() + Dispatchers.Default))
+        val started = System.nanoTime()
+        val r = t.translate("Fresh line", TranslationSettings())!!
+        val ms = (System.nanoTime() - started) / 1_000_000
+        assertEquals(LineResult.Origin.ON_DEVICE, r.origin)
+        assertTrue("bekleme $ms ms", ms < 3_000)
+    }
+
     @Test fun poolFirstAsksEvenWhenSharingOffAndSkipsKeyedEngine() = runBlocking {
         val pool = FakePool(poolFirst = true, answer = "Sunucu çevirisi")
         val dev = FakeOnDevice()
@@ -100,8 +133,8 @@ class LineFlowTest {
         val g = Glossary.parse("""{"terms":{"flare gun":"işaret fişeği"},"lines":{"climbing up":"Yukarı tırmanıyorum"}}""")
         val dev = FakeOnDevice(hashMapOf(
             "Fire the Zarmon now!" to "Zarmonu şimdi ateşle",
-            "Who fixed the radio? *** Here." to "Telsizi kim onardı? *** Burada.",
-            "Who fixed the radio?" to "Telsizi kim onardı",
+            "Where is the boat? *** Here." to "Tekne nerede? *** Burada.",
+            "Where is the boat?" to "Tekne nerede",
             "Wait for me." to "Beni bekleyin.",
             "I really need you." to "Sana gerçekten ihtiyacım var.",
         ))
@@ -111,7 +144,7 @@ class LineFlowTest {
         assertEquals("Yukarı tırmanıyorum!", od.translate("Climbing up!", TargetLanguage.TR))
         assertEquals(0, dev.calls.count { it.contains("Climbing", true) })
         // Kısa cümle önceki cümleyle çevrilir.
-        assertEquals("Telsizi kim onardı? Burada.", od.translate("Who fixed the radio? Here.", TargetLanguage.TR))
+        assertEquals("Tekne nerede? Burada.", od.translate("Where is the boat? Here.", TargetLanguage.TR))
         // Hitap birliği.
         assertEquals("Beni bekle. Sana gerçekten ihtiyacım var.", od.translate("Wait for me. I really need you.", TargetLanguage.TR))
         // Önbellek: ikinci kez çevirmene gitmez.

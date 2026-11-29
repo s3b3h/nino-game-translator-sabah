@@ -72,5 +72,24 @@ class MlKitTranslator : OnDeviceTranslator, AutoCloseable {
 
     override fun close() = synchronized(clients) { clients.values.forEach { it.close() }; clients.clear() }
 
-    private companion object { const val TAG = "Nino" }
+    companion object {
+        private const val TAG = "Nino"
+
+        /**
+         * Açılışta, çeviri başlamadan: seçili dilin modeli Wi-Fi'deyse sessizce indirilir (yoksa ML Kit Wi-Fi gelince
+         * indirir). Böylece ilk oturumda havuz ve paket cevap vermezse satır cihazda hemen çevrilir. Hata yutulur;
+         * oturumdaki [ensureModel] yine dener.
+         */
+        suspend fun prefetchOnWifi(target: TargetLanguage) {
+            val lang = TranslateLanguage.fromLanguageTag(target.code) ?: return
+            val c = Translation.getClient(TranslatorOptions.Builder().setSourceLanguage(TranslateLanguage.ENGLISH).setTargetLanguage(lang).build())
+            try {
+                withTimeout(ModelRetry.ATTEMPT_TIMEOUT_MS) { c.downloadModelIfNeeded(DownloadConditions.Builder().requireWifi().build()).await() }
+            } catch (e: CancellationException) {
+                if (e !is kotlinx.coroutines.TimeoutCancellationException) throw e
+            } catch (e: Exception) {
+                Log.i(TAG, "çeviri modeli açılışta inmedi: ${e.message}")
+            } finally { c.close() }
+        }
+    }
 }

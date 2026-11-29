@@ -8,12 +8,14 @@ import NinoCore
 // Uyku engeli ve uyanınca yeniden bağlanma (kaynaklar.md başı: "Çeviri başlarken sistem uykusu engellenir, Mac uykudan
 // uyanınca kaynağa 'hemen yeniden bağlan' ve TV bekçisine 'yeniden bağlan' denir"; tv-kurulumu.md §4).
 extension LiveEngine {
-    /// Çeviri açıkken sistem uykusu engellenir (ekran kararabilir; ekran uykusu için ayar yok).
+    /// Çeviri açıkken sistem uykusu engellenir. Altyazı bu Mac'in ekranındaysa ekran uykusu da engellenir: oyun
+    /// TV'de oynanırken Mac'e dokunulmuyor, ekran birkaç dakikada kararıp altyazı görünmez oluyordu.
     func holdSleepAssertion(_ on: Bool) {
         if on {
             guard sleepActivity == nil, env.preventsSleep else { return }
-            sleepActivity = ProcessInfo.processInfo.beginActivity(options: [.idleSystemSleepDisabled, .userInitiated],
-                                                                  reason: "Nino çeviriyor")
+            var options: ProcessInfo.ActivityOptions = [.idleSystemSleepDisabled, .userInitiated]
+            if state.subtitlesOnComputer { options.insert(.idleDisplaySleepDisabled) }
+            sleepActivity = ProcessInfo.processInfo.beginActivity(options: options, reason: "Nino çeviriyor")
         } else if let a = sleepActivity {
             ProcessInfo.processInfo.endActivity(a)
             sleepActivity = nil
@@ -40,9 +42,13 @@ extension LiveEngine {
         var hosts: [String] = []
         if let tv = state.pairedTV, tv.brand == .androidTV, state.subtitlesOnTV { hosts.append(tv.host) }
         let links = self.links
+        let token = sessionToken
         Task {
             await links.disconnectTVs()
+            // Bu arada çeviri durduysa yeniden bağlanılmaz (boştaki Mac TV'ye bağlanmaz).
+            guard token == self.sessionToken, self.state.isTranslating else { return }
             await links.start(tvHosts: hosts)
+            if token != self.sessionToken || !self.state.isTranslating { await self.dropTVsIfStopped() }
         }
     }
 

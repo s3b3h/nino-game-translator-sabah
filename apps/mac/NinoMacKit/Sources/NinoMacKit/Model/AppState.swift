@@ -30,6 +30,10 @@ public final class AppState {
     public var isSetupComplete: Bool { setupStep == .done }
     /// Ana ekrandan kurulumun belli bir adımına gidilince (konsol, TV) dönüş yeri.
     public var setupOpenedFromHome: Bool = false
+    /// İlk kurulumdan bitirmeden çıkıldı: ana ekran görünür, adım saklanır (`resumeSetup` kaldığı yerden açar).
+    public var setupPaused: Bool = false
+    /// Ana pencerede ana ekran mı görünüyor (kurulum bitti ya da yarıda bırakıldı).
+    public var showsHome: Bool { isSetupComplete || setupPaused }
     public var psnAccount: PSNAccountState = .signedOut
     public var pairing: PairingState = .idle
     public var pairedConsole: PairedConsole?
@@ -55,6 +59,8 @@ public final class AppState {
     // MARK: Pencereler
 
     public var overlayAdjusting: Bool = false
+    /// Kurulumdaki "Altyazıyı göster" denemesinin Mac ekranındaki satırı (birkaç saniye görünür); yoksa nil.
+    public var overlayTestLine: String?
     public var cardFullScreen: Bool = false
     public var xboxStep: XboxStep = .notStarted
     public var activeSheet: Sheet?
@@ -72,6 +78,8 @@ public final class AppState {
     // MARK: Uygulama
 
     public var update: UpdateStatus = .idle
+    /// Eşli TV'deki Nino'nun güncelleme durumu ("Güncellemeleri Denetle" ile birlikte bakılır).
+    public var tvUpdate: TVUpdateStatus = .none
     public var downloadTotal: Int?
     /// Başlıktaki sürüm hapı ve Hakkında.
     public var version: AppVersionInfo = AppVersionInfo(short: "V4.1", full: "4.1.0")
@@ -134,6 +142,12 @@ public final class AppState {
     public func stopTranslation() { engine?.stopTranslation() }
     public func toggleTranslation() { translation == .off ? startTranslation() : stopTranslation() }
     public func openSetup(at step: SetupStep) {
+        setup.exitQuestionOpen = false
+        // Yarıda bırakılmış ilk kurulum: kaldığı adımdan sürer.
+        if setupPaused {
+            setupPaused = false
+            return
+        }
         setupOpenedFromHome = isSetupComplete
         setupStep = step
     }

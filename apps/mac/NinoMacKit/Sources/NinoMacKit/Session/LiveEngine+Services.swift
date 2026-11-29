@@ -21,12 +21,26 @@ extension LiveEngine {
     public func forceCheckForUpdates() { runUpdateCheck(force: true) }
 
     private func runUpdateCheck(force: Bool) {
+        checkTVUpdate()
         guard let updater else { return }
         let previous = state.update
         state.update = .checking
         Task {
             let result = await updater.check(force: force)
             self.state.update = UpdateStatus.from(result, previous: previous)
+        }
+    }
+
+    /// Eşli TV'deki Nino'nun sürümü (yalnız okur; kurulum `installTVUpdate` ile).
+    func checkTVUpdate() {
+        guard let tvSetup, state.pairedTV != nil else {
+            state.tvUpdate = .none
+            return
+        }
+        state.tvUpdate = .checking
+        Task {
+            let status = await tvSetup.tvUpdateStatus()
+            self.state.tvUpdate = status
         }
     }
 
@@ -50,8 +64,12 @@ extension LiveEngine {
     public func askAssistant(_ chat: [AssistantMessage]) async -> Result<AssistantReply, AssistantError> {
         guard let network = env.network else { return .failure(.noAddress) }
         let client = AssistantClient(network: network, baseURL: env.poolBaseURL, appVersion: env.appVersion)
+        let facts = state.sheetsStatus.deviceFacts
+        let log = await Task.detached(priority: .userInitiated) { [folder = state.sheetsStatus.dataFolder] in
+            folder.map { ReportLogs.collect(folder: $0, facts: facts) } ?? ""
+        }.value
         let context = AssistantContext(install: installID, app: env.appVersion, language: state.settings.targetLanguage,
-                                       device: state.sheetsStatus.deviceFacts.model)
+                                       device: facts.model, log: log)
         return await client.ask(chat, context: context)
     }
 

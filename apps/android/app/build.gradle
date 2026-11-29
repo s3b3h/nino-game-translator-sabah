@@ -30,10 +30,10 @@ android {
         applicationId 'com.ninotranslator.mobile'
         minSdk 26
         targetSdk 36
-        // Öntanımlı değerler yayındaki Android sürümünden (kod 60) büyük (kullanıcı kararı: 4.5.0); böylece düz bir derleme
+        // Öntanımlı değerler yayındaki Android sürümünden (kod 60) büyük (kullanıcı kararı: 4.5.1); böylece düz bir derleme
         // de eskisinin üstüne kurulur. Yayında -Pnino.versionCode / -Pnino.versionName ile verilir.
-        versionCode((findProperty('nino.versionCode') ?: '61').toString().toInteger())
-        versionName((findProperty('nino.versionName') ?: '4.5.0').toString())
+        versionCode((findProperty('nino.versionCode') ?: '68').toString().toInteger())
+        versionName((findProperty('nino.versionName') ?: '4.6.0').toString())
         ndk { abiFilters(*abis) }
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
         if (!skipNative) {
@@ -57,6 +57,13 @@ android {
                 keyPassword releaseSigning.getProperty('keyPassword')
             }
         }
+    }
+    // Dağıtım türleri: `play` (Play Store; uygulama içi APK kurulumu ve REQUEST_INSTALL_PACKAGES yok) ve `sideload`
+    // (GitHub APK'sı; yeni sürüm uygulama içinde iner ve kurulum penceresi açılır). Kimlik, sürüm adı ve kodu ikisinde aynı.
+    flavorDimensions 'store'
+    productFlavors {
+        play { dimension 'store'; buildConfigField 'boolean', 'APK_UPDATES', 'false' }
+        sideload { dimension 'store'; buildConfigField 'boolean', 'APK_UPDATES', 'true' }
     }
     buildTypes {
         release {
@@ -83,7 +90,7 @@ android {
 // listesi Nino'nun kendi dosyaları olarak src/main/assets içinde. Sync: klasörde eski dosya kalmaz.
 tasks.register('copyNinoAssets', Sync) {
     into layout.buildDirectory.dir('generated/nino-assets')
-    from("$repoRoot/apps/tv-web/src/fonts") { include '*.ttf', 'OFL-*.txt'; into 'fonts' }
+    from("$repoRoot/tv-webos/fonts") { include '*.ttf', 'OFL-*.txt'; into 'fonts' }
     // Lisans atfı: Ayarlar'daki telif satırı NOTICE'tan okunur (metin tek yerde durur).
     from(repoRoot) { include 'NOTICE' }
 }
@@ -122,7 +129,7 @@ def pickNewest = { List<File> dirs, java.util.regex.Pattern pattern ->
 }
 tasks.register('copyTvPackages') {
     def out = layout.buildDirectory.dir('generated/nino-tv-packages/tv')
-    def caDir = new File(repoRoot, 'apps/windows/src/Nino.TvInstall/Samsung/ca')
+    def caDir = new File(repoRoot, 'windows/src/Nino.TvInstall/Samsung/ca')
     outputs.dir(out)
     outputs.upToDateWhen { false }
     doLast {
@@ -195,7 +202,7 @@ dependencies {
     implementation 'com.github.mwiede:jsch:0.2.25'
 
     testImplementation 'junit:junit:4.13.2'
-    // Android'in org.json'u testte gövdesiz gelir; JVM testleri için asıl kütüphane eklenir.
+    // android.jar'daki org.json yalnız iskelettir; JVM testleri gerçeğini kullanır.
     testImplementation 'org.json:json:20240303'
 }
 

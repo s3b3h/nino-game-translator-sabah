@@ -219,6 +219,13 @@ final class AppSupportTests: XCTestCase {
         XCTAssertFalse(AdminModeRules.autoStarts(flavor: .development, flag: true, setupComplete: true, translation: .off))
         XCTAssertFalse(AdminModeRules.autoStarts(flavor: .testing, flag: true, setupComplete: true, translation: .off))
         XCTAssertTrue(AdminModeRules.autoStarts(flavor: .release, flag: true, setupComplete: true, translation: .off))
+        XCTAssertFalse(AdminModeRules.autoStarts(flavor: .release, flag: true, setupComplete: true, translation: .off,
+                                                 userUnplugged: true), "fişi kullanıcı çıkardıysa açılışta başlamaz")
+        // Nino Admin kopyası (NinoAdminForced): ayar kapalı olsa da admin açık; normal kopya (NinoAdminDisabled) hep kapalı.
+        XCTAssertTrue(AdminModeRules.isOn(flavor: .release, flag: false, disabled: false, forced: true))
+        XCTAssertFalse(AdminModeRules.isOn(flavor: .release, flag: true, disabled: true, forced: false))
+        XCTAssertTrue(AdminModeRules.autoStarts(flavor: .release, flag: false, setupComplete: true, translation: .off,
+                                                disabled: false, forced: true))
         XCTAssertFalse(AdminModeRules.autoStarts(flavor: .release, flag: true, setupComplete: false, translation: .off))
         XCTAssertFalse(AdminModeRules.autoStarts(flavor: .release, flag: true, setupComplete: true, translation: .on))
         XCTAssertTrue(AdminModeRules.shouldWakeTV(subtitlesOnTV: true, tvPaired: true, connectedDisplays: 0, translation: .on))

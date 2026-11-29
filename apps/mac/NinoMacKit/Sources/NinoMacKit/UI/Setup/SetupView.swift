@@ -8,6 +8,7 @@ import SwiftUI
 public struct SetupView: View {
     private let state: AppState
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.locale) private var locale
 
     public init(state: AppState) {
         self.state = state
@@ -26,7 +27,14 @@ public struct SetupView: View {
             }
             .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: state.setup.captureGuideOpen)
         }
+        .disabled(state.setup.exitQuestionOpen)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .overlay {
+            if state.setup.exitQuestionOpen {
+                SetupExitQuestion(state: state).transition(.opacity)
+            }
+        }
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: state.setup.exitQuestionOpen)
     }
 
     private var topBar: some View {
@@ -34,6 +42,10 @@ public struct SetupView: View {
             NinoLogo(size: 26)
             NinoWordmark(size: 16)
             Spacer(minLength: 0)
+            // Her zaman görünür: tek adım için açıldıysa ana ekrana döner, ilk kurulumda önce sorar.
+            NinoRoundIconButton(systemName: "xmark", label: SetupText.string("setup.close", locale)) {
+                state.closeSetup()
+            }
         }
         .padding(.horizontal, NinoSpacing.xl)
         .padding(.top, 12)
@@ -165,13 +177,24 @@ struct SetupBottomRow: View {
                     .buttonStyle(.nino(.ghost, size: .large))
                 }
                 Spacer()
-                forward
+                HStack(spacing: NinoSpacing.m) {
+                    forward
+                    if SetupFlow.showsDone(state) {
+                        Button { state.returnHomeFromSetup() } label: {
+                            KText("setup.doneHere").frame(minWidth: 120 - 2 * NinoSpacing.l)
+                        }
+                        .buttonStyle(.nino(.primary, size: .large))
+                        .keyboardShortcut(.defaultAction)
+                    }
+                }
             }
         }
         .frame(minHeight: NinoSize.buttonHeightLarge)
     }
 
     @ViewBuilder private var forward: some View {
+        // Tek adım için açıldıysa "Bitti" ana eylemdir; Devam ikincil kalır (Enter "Bitti"ye gider).
+        let done = SetupFlow.showsDone(state)
         switch SetupFlow.forwardButton(state) {
         case .none:
             EmptyView()
@@ -179,12 +202,73 @@ struct SetupBottomRow: View {
             Button { SetupFlow.goNext(state) } label: { KText("setup.skip") }
                 .buttonStyle(.nino(.secondary, size: .large))
         case .proceed:
-            Button { SetupFlow.goNext(state) } label: {
-                KText("setup.continue").frame(minWidth: 120 - 2 * NinoSpacing.l)
+            if done {
+                Button { SetupFlow.goNext(state) } label: {
+                    KText("setup.continue").frame(minWidth: 120 - 2 * NinoSpacing.l)
+                }
+                .buttonStyle(.nino(.secondary, size: .large))
+                .disabled(!SetupFlow.canContinue(state))
+            } else {
+                Button { SetupFlow.goNext(state) } label: {
+                    KText("setup.continue").frame(minWidth: 120 - 2 * NinoSpacing.l)
+                }
+                .buttonStyle(.nino(.primary, size: .large))
+                .keyboardShortcut(.defaultAction)
+                .disabled(!SetupFlow.canContinue(state))
             }
-            .buttonStyle(.nino(.primary, size: .large))
-            .keyboardShortcut(.defaultAction)
-            .disabled(!SetupFlow.canContinue(state))
+        }
+    }
+}
+
+/// İlk kurulumda × sorusu: pencerenin üstünde soluk zemin ve küçük cam kart (sistem uyarısı değil;
+/// ekran görüntüsünde de çizilir). Esc "Kurulumda Kal" sayılır (`AppState.handleCloseKey`).
+struct SetupExitQuestion: View {
+    let state: AppState
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        ZStack {
+            Color.black.opacity(scheme == .dark ? 0.45 : 0.25)
+                .ignoresSafeArea()
+                .contentShape(Rectangle())
+                .onTapGesture { state.stayInSetup() }
+                .accessibilityHidden(true)
+            VStack(spacing: NinoSpacing.l) {
+                Image(systemName: "rectangle.portrait.and.arrow.right")
+                    .font(.system(size: 30, weight: .semibold))
+                    .foregroundStyle(NinoColor.accentText)
+                    .accessibilityHidden(true)
+                KText("setup.exit.title")
+                    .font(.nino(.title))
+                    .multilineTextAlignment(.center)
+                    .accessibilityAddTraits(.isHeader)
+                KText("setup.exit.message")
+                    .font(.nino(.callout))
+                    .foregroundStyle(NinoColor.textSecondary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: NinoSpacing.m) {
+                    Button { state.leaveSetupForNow() } label: {
+                        KText("setup.exit.leave").frame(minWidth: 110 - 2 * NinoSpacing.l)
+                    }
+                    .buttonStyle(.nino(.secondary, size: .large))
+                    Button { state.stayInSetup() } label: {
+                        KText("setup.exit.stay").frame(minWidth: 110 - 2 * NinoSpacing.l)
+                    }
+                    .buttonStyle(.nino(.primary, size: .large))
+                    .keyboardShortcut(.defaultAction)
+                }
+                .padding(.top, NinoSpacing.s)
+            }
+            .padding(NinoSpacing.xxl)
+            .frame(maxWidth: 420)
+            // Düz zemin: alttaki kart yazısı soru kartının içinden görünmesin.
+            .background(NinoRadius.shape(NinoRadius.card).fill(NinoColor.background))
+            .overlay(NinoRadius.shape(NinoRadius.card).strokeBorder(NinoColor.glassEdge, lineWidth: 1))
+            .clipShape(NinoRadius.shape(NinoRadius.card))
+            .shadow(color: .black.opacity(0.18), radius: 24, y: 10)
+            .accessibilityElement(children: .contain)
+            .accessibilityAddTraits(.isModal)
         }
     }
 }

@@ -1,14 +1,26 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
+## Nino V4.6 (güncel sürüm, 29 Kasım 2026)
+
+- Mac, Windows, iPhone/iPad, Android telefon ve TV uygulamaları (Android TV, Samsung, LG) 4.6.0'dır. Aşağıdaki V4.5
+  bilgileri 4.6'da da geçerlidir; ana ekrandaki sürüm "V4.6.0" görünür.
+- Yeni: Ayarlar › Çeviri bölümünde "Tümünü çevir" (varsayılan açık), altında "Altyazı çevirisi" ve "Oyun telefonu, harita
+  ve görevleri çevir" anahtarları. Kullanıcı yalnız altyazıyı ya da yalnız telefon/harita/görevleri çevirtebilir; GTA 6'da
+  telefon/görev çevirisi istemeyen bu anahtarı kapatır.
+- Nino'ya Sor'a yazılan sorunlarda uygulama günlüğü kendiliğinden eklenir (kişisel bilgi ve anahtarlar gizlenir).
+- Mac'te "macOS ekrandaki yazıları okuyamıyor" uyarısı artık yalnız okuma bir dakikadan uzun süre hiç olmazsa çıkar;
+  kısa aksaklıkta Nino kendiliğinden yeniden dener. Uyarı kalıcıysa Mac'i yeniden başlatmak önerilir.
+- Samsung TV kurulum hatalarında sebep yazılır (Geliştirici modu kapalı, Geliştirici modunda başka IP, TV aslında Android TV).
+
 ## Nino V4.5 uygulamaları (güncel)
 
 Yeniden yazılan V4.5 uygulamaları. Menü adı eski bilgilerle çelişirse buradaki doğrudur. Adlar platforma göre değişir;
 kullanıcının cihazını sorup o cihazın adını söyle.
 
 ### Sürüm
-- Mac, Windows, iPhone/iPad, Android telefon ve TV uygulamaları (Android TV, Samsung, LG) 4.5.0'dır.
+- 4.5 sürümünde uygulamalar 4.5.x idi (bkz. V4.6 bölümü).
 - Mac: ana ekranın sol üstünde "V4.5". Ayarlar › "Nino hakkında": "V4.5 (4.5.0)". Ayarlar › "Yeni Sürümler": "Sürüm 4.5.0".
 - Windows: Ayarlar › "Nino Hakkında" › "Nino Hakkında" düğmesi (4.5.0); "Bağlantı durumu" › "Bu cihaz" › "Nino sürümü".
-- iPhone/iPad: Ayarlar › "Hakkında" satırı; "Cihaz ayrıntıları" › "Sürüm". Android: Ayarlar › "Hakkında"; "Sistem durumu".
+- iPhone/iPad: Ayarlar › "Nino hakkında"; "Yeni Sürümler" › "Sürüm 4.5.x"; "Sistem durumu" › "Cihaz ayrıntıları" › "Sürüm". Android: Ayarlar › "Hakkında"; "Sistem durumu".
 - TV uygulamasının sürümü telefonda/bilgisayarda görünür:
   - Mac: TV kartında "TV uygulaması kurulu, sürüm X.".
   - Windows: "TV'deki Nino hazır (sürüm X).".
@@ -82,24 +94,43 @@ kullanıcının cihazını sorup o cihazın adını söyle.
 - Windows (sağ üstte "Ayarlar"): "Arayüz", "Bağlantı", "Altyazının görünüşü", "Çeviri", "Paketler", "Dil", "Altyazının
   yeri", "Kısayollar", "OBS katmanı", "Görüntü nereden", "PS5 parolası", "Bağlantı durumu", "Nino Hakkında", "Sıfırla".
   "Bir sorun bildir" ve "Nino'ya Sor", "Nino Hakkında" bölümündedir. Günlükler %LOCALAPPDATA%\Nino\ klasöründedir.
-- iPhone: "Çeviri dili", "Çeviri hizmeti", "Altyazı görünüşü", "Altyazı bölgesi", "PS5 oturum şifresi", "Oyun Paketleri",
-  "Altyazı nerede", "TV uygulamasını bu telefonla yükle", "PS5 ve Bağlantı", "Nino'ya Sor", "Sorunu Bildir", "Hakkında",
-  "Cihaz ayrıntıları", "Deneme Altyazısı Yolla". iPhone'da güncelleme ve sistem durumu ekranı yoktur.
+  - Windows'ta "Altyazının yeri" bölümü Nino'nun İngilizce altyazıyı OKUDUĞU bölgedir (Alt kısım / Üst kısım / Tüm ekran /
+    Özel, "Dikey konum"); çevirinin göründüğü yeri DEĞİŞTİRMEZ.
+  - Çevirinin göründüğü yer Windows'ta "Altyazının görünüşü" kartındadır (altyazı TV'ye gidiyorsa kartın başlığı "TV'de"):
+    "Yerleşim" (İngilizce satırın yerine / üstünde / altında / Sabit yerde); "Sabit yerde" seçilince "Konumu" kaydırıcısı
+    çıkar, TV kumandasındaki ▲ ▼ tuşları da altyazıyı taşır. Bu satırlar YALNIZ altyazı TV'ye gidiyorsa görünür.
+  - Altyazı bilgisayar ekranında gösteriliyorsa yer seçeneği yoktur: "Altyazı penceresini yerleştir" düğmesine basılır,
+    pencere fareyle sürüklenerek istenen yere konur. Kullanıcı "yer seçeneği yok" derse önce altyazının TV'ye mi
+    bilgisayara mı gittiğini sor.
+- iPhone/iPad (yayındaki 4.5.x; Ayarlar Mac düzenindedir, her satır kendi sayfasını açar): "Bağlantı", "PS5 oturum açma
+  şifresi" | "Altyazının görünüşü", "Çeviri" | "Gösterim" | "Sistem durumu", "Yeni Sürümler", "Nino'ya Sor", "Hata Bildir",
+  "Nino hakkında" | "Sıfırla".
+  - "Bağlantı": "PS5 ve Bağlantı" (Xbox'ta "Xbox ve Bağlantı"), "PSN hesabı", "Altyazı nerede", "Bağlantı kesilirse haber
+    ver", "Televizyon" kutusu, "Görüntü gelmiyorsa: Katman kipi", "TV uygulamasını bu telefonla yükle".
+  - "Altyazının görünüşü": "Otomatik yazı boyu", "Yazı boyu" (Küçük–Büyük), "Arka plan" (… "Tam koyu"), "Metin rengi"
+    (Beyaz / Sarı), "Konuşanın adı", "Altyazı bölgesi" (Alt kısım / Üst kısım / Tüm ekran / Özel; "Dikey yer", "Boyut"),
+    "Deneme Altyazısı Yolla". iPhone'da yazı tipi seçimi ve TV'deki Nino işaretini kapatma ayarı YOKTUR.
+  - "Çeviri": "Nino Game Translator Kütüphanesi Aktif" kartı (kütüphanedeki oyunlar), "Çeviri dili", "Kendi API anahtarın"
+    kartı (kapalı gelir; dokununca açılır: Ücretsiz / DeepL / Gemini / Başka (OpenAI, Claude); seçince "Gemini API anahtarı"
+    alanı çıkar, yapıştırıp "Kaydet"), "Oyun Paketleri", "Ortak havuza destek ol", "Bildirimler", "Değişmeyen altyazı alanını
+    daha sık oku". iPhone'da "Çeviri hizmeti" diye bir menü YOKTUR.
+  - "Sistem durumu": bağlantılar ve "Cihaz ayrıntıları" ("Cihaz ayrıntılarını kopyala").
 - Android: "Görüntü Girişi", "Arayüz", "Hedef dil", "Sistem durumu", "Çeviri servisi", "Altyazının görünüşü", "PS5 oturum
   şifresi", "Nino'ya Danış", "Sorunu Anlat", "Sürüm", "Hakkında", "TV tarafı", "TV'de dene".
 - Altyazı görünüşü:
   - Yazı boyutu ve renk (beyaz / sarı).
   - Arka plan "Yok"tan "Opak"a; "Yok" seçilince siyah kutu kalkar.
   - Yerleşim (İngilizce yazının üstü / yukarısı / aşağısı / sabit yer) ve Android TV için gösterim modu (içinde / katman).
-  - Yazı tipi: "Aksiyon (GTA gibi)", "Modern", "Yuvarlak", "Sade". iPhone'da "Sade" yerine "Standart", Android'de
+  - Yazı tipi: "Aksiyon (GTA gibi)", "Modern", "Yuvarlak", "Sade" (iPhone'da yazı tipi seçimi yok). Android'de
     "Yuvarlak" yerine "Yumuşak köşeli" yazar.
-- TV'deki küçük Nino işaretinin ayarı: Mac ve iPhone'da "TV'de Nino işaretini göster", Windows'ta "TV'de küçük Nino
+- TV'deki küçük Nino işaretinin ayarı (iPhone'da YOK; iPhone'dan bağlanınca işaret görünür): Mac'te "TV'de Nino işaretini göster", Windows'ta "TV'de küçük Nino
   işaretini göster", Android'de "Nino işaretini TV ekranında göster".
 - Çeviri motoru:
   - Mac: ücretsiz Nino havuzu ya da Gemini; "Başka çeviri motorları" altında DeepL, OpenAI, Claude ve yerel model.
   - Windows ("Çeviriyi yapan"): "Ücretsiz (bilgisayarınızda)", DeepL, Gemini, OpenAI, Claude ya da "Kendi modeliniz
     (Ollama, LM Studio)".
-  - iPhone ve Android: "Ücretsiz", DeepL, Gemini, OpenAI ya da Claude.
+  - iPhone: Ayarlar › "Çeviri" › "Kendi API anahtarın" kartı: "Ücretsiz" (varsayılan), DeepL, Gemini, "Başka" (OpenAI, Claude).
+  - Android: "Ücretsiz", DeepL, Gemini, OpenAI ya da Claude.
 - Sıfırla: TV bağlantısını baştan kurmak için Mac'te "Kurulumu TV adımından yinele", Windows'ta "TV adımından yeniden kur".
   PS5 eşleşmesi kalır. "Tümünü sıfırla" her şeyi baştan başlatır.
 - Güncelleme:

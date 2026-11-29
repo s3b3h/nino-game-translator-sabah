@@ -21,7 +21,8 @@ enum class AssistantWarning(val retryable: Boolean) {
 sealed interface ChatItem {
     val id: Long
 
-    data class Nino(override val id: Long, val text: String, val reportSent: Boolean) : ChatItem
+    /** [options] teşhis sorusunun seçenekleri (sunucu `options`); [text] aynı seçenekleri numaralı liste olarak da içerir. */
+    data class Nino(override val id: Long, val text: String, val reportSent: Boolean, val options: List<String> = emptyList()) : ChatItem
 
     enum class Status { PENDING, SENT, FAILED_RETRY, FAILED_FINAL }
 
@@ -58,6 +59,15 @@ object AssistantChat {
     /** Cihaz özeti; her mesajda yeniden okunur. */
     @Volatile var device: () -> String = { DeviceSummary.line() }
 
+    /**
+     * Günlüğün sonu: modele gitmez, yalnız yardımcı bir bildirim açarsa ona eklenir (yardımcı bildirimlerinde günlük
+     * yoktu, sorunlar sebepsiz kalıyordu). Gizlilik metninde yazılı. Testte değiştirilir.
+     */
+    @Volatile var log: () -> String = { runCatching { AppLog.collect() }.getOrNull().orEmpty().takeLast(60_000) }
+
+    /** Gövdenin ortak alanları; testte değiştirilir. */
+    @Volatile var base: () -> LinkedHashMap<String, Any?> = { NinoServer.baseBody() }
+
     fun newChat() {
         if (_state.value.waiting) return
         _state.value = ChatState()
@@ -86,7 +96,8 @@ object AssistantChat {
     private fun launch(msg: ChatItem.User) {
         scope.launch {
             val history = _state.value.items.filter { it.id != msg.id }
-            val body = AssistantRequest.build(history, msg, device())
+            val withLog = { base().also { b -> log().takeIf { it.isNotEmpty() }?.let { b["log"] = it } } }
+            val body = AssistantRequest.build(history, msg, device(), withLog)
             val outcome = if (body == null) AssistantOutcome.Failed(AssistantWarning.TOO_LARGE)
             else try { AssistantRequest.parse(transport(body)) } catch (e: Exception) { AssistantOutcome.Failed(AssistantWarning.NETWORK) }
             _state.update { s ->
@@ -97,7 +108,7 @@ object AssistantChat {
                     })
                 }
                 val extra = when (outcome) {
-                    is AssistantOutcome.Reply -> ChatItem.Nino(id(), outcome.text, outcome.reportSent)
+                    is AssistantOutcome.Reply -> ChatItem.Nino(id(), outcome.text, outcome.reportSent, outcome.options)
                     is AssistantOutcome.Failed -> ChatItem.Warning(id(), outcome.kind, msg.id)
                 }
                 ChatState(items + extra, waiting = false)
@@ -106,10 +117,14 @@ object AssistantChat {
     }
 
     @Synchronized private fun id() = nextId++
+
+    /** Seçenek düğmeleri: yalnız son öğe Nino ise ve yanıt beklenmiyorsa onun seçenekleri. */
+    fun optionsToShow(s: ChatState): List<String> =
+        if (s.waiting) emptyList() else (s.items.lastOrNull() as? ChatItem.Nino)?.options.orEmpty()
 }
 
 sealed interface AssistantOutcome {
-    data class Reply(val text: String, val reportSent: Boolean) : AssistantOutcome
+    data class Reply(val text: String, val reportSent: Boolean, val options: List<String> = emptyList()) : AssistantOutcome
     data class Failed(val kind: AssistantWarning) : AssistantOutcome
 }
 
@@ -118,23 +133,25 @@ object AssistantRequest {
     const val SCREENSHOT = "[screenshot]"
 
     /** Gövde; sığmazsa null ("çok büyük"). */
-    fun build(history: List<ChatItem>, current: ChatItem.User, device: String): String? {
+    fun build(history: List<ChatItem>, current: ChatItem.User, device: String,
+              base: () -> LinkedHashMap<String, Any?> = { NinoServer.baseBody() }): String? {
         val msgs = (history.filter { it is ChatItem.Nino || (it is ChatItem.User && it.status == ChatItem.Status.SENT) } + current)
             .filter { it !is ChatItem.User || it.text.isNotEmpty() || it.images.isNotEmpty() }
             .takeLast(AssistantChat.MAX_MESSAGES)
         // Kaç fotoğraflı mesaj fotoğrafıyla gitsin: 2 → 1 → 0.
         for (keep in intArrayOf(2, 1, 0)) {
-            val body = encode(msgs, keep, device)
+            val body = encode(msgs, keep, device, base())
             if (body.toByteArray(Charsets.UTF_8).size <= AssistantChat.MAX_BODY) return body
         }
         return null
     }
 
-    private fun encode(msgs: List<ChatItem>, keepImages: Int, device: String): String {
+    private fun encode(msgs: List<ChatItem>, keepImages: Int, device: String, body: LinkedHashMap<String, Any?>): String {
         val withImages = msgs.filterIsInstance<ChatItem.User>().filter { it.images.isNotEmpty() }.takeLast(keepImages).map { it.id }.toSet()
         val list = msgs.map { m ->
             when (m) {
-                is ChatItem.Nino -> linkedMapOf<String, Any?>("role" to "assistant", "text" to m.text.take(AssistantChat.MAX_TEXT))
+                // Nino'nun metni birebir gider (numaralı seçenekler dahil); sunucu cevabı buna göre eşler.
+                is ChatItem.Nino -> linkedMapOf<String, Any?>("role" to "assistant", "text" to m.text.trim())
                 is ChatItem.User -> {
                     val send = m.id in withImages
                     val text = if (m.images.isNotEmpty() && !send) (m.text + " " + SCREENSHOT).trim() else m.text
@@ -145,7 +162,6 @@ object AssistantRequest {
                 is ChatItem.Warning -> error("uyarı gitmez")
             }
         }
-        val body = NinoServer.baseBody()
         body["messages"] = list
         if (device.isNotEmpty()) body["device"] = device
         return Json.write(body)
@@ -158,7 +174,8 @@ object AssistantRequest {
         return when {
             status in 200..299 -> {
                 val reply = (m?.get("reply") as? String)?.takeIf { it.isNotBlank() }
-                if (m?.get("ok") == true && reply != null) AssistantOutcome.Reply(reply, m["report"] != null)
+                val options = (m?.get("options") as? List<*>).orEmpty().filterIsInstance<String>().filter { it.isNotBlank() }
+                if (m?.get("ok") == true && reply != null) AssistantOutcome.Reply(reply, m["report"] != null, options)
                 else AssistantOutcome.Failed(AssistantWarning.NETWORK)
             }
             status == 503 && (error == "assistant_disabled" || text.contains("assistant_disabled")) -> AssistantOutcome.Failed(AssistantWarning.DISABLED)

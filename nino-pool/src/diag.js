@@ -3,7 +3,6 @@
 // ölçüm kanalıyla ("k": "diag") kural, sebep kodu, sayısal durum ve kodlu iz gönderir. Burada: doğrulama, sınırlar,
 // imzaya göre gruplama, panel listeleri (en sık, yeni çıkan, sürüm sonrası artış), günlük özet ve yardımcı modelle
 // kısa Türkçe özet. Serbest metin alınmaz.
-import { canonicalGame, gameName } from "./games.js";
 
 import { localDayStart } from "./stats.js";
 
@@ -141,7 +140,7 @@ export function cleanDiag(e) {
       if (KEY.test(k) && match(v, VERSION)) ver[k] = v;
     }
   }
-  return { rule, cause, sev, state, trail, tv, game: canonicalGame(match(e.game, GAME)), ver };
+  return { rule, cause, sev, state, trail, tv, game: match(e.game, GAME), ver };
 }
 
 /** İmzadaki model: TV kurallarında TV modeli, öbürlerinde cihaz modeli. */
@@ -328,7 +327,7 @@ export async function diagDaily(db, now, day = localDayStart(now)) {
       const g = out.get(key(s));
       if (!g || g.samples.length >= 3) continue;
       const parse = (v) => { try { return JSON.parse(v); } catch { return {}; } };
-      g.samples.push({ ...s, gameName: gameName(s.game), text: diagText(s.rule, s.cause), tv: parse(s.tv), state: parse(s.state), trail: parse(s.trail), ver: parse(s.ver) });
+      g.samples.push({ ...s, text: diagText(s.rule, s.cause), tv: parse(s.tv), state: parse(s.state), trail: parse(s.trail), ver: parse(s.ver) });
     }
     const list = [...out.values()].map((g) => {
       const i = info.get(key(g));

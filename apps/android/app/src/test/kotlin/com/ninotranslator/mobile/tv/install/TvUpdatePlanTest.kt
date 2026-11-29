@@ -111,4 +111,24 @@ class TvUpdatePlanTest {
         assertEquals(TvUpdateCardPhase.Failed(e, true), TvUpdatePlan.phase("10.0.0.9", "10.0.0.9", false, null, null, e))
         assertEquals("fe80::1", TvUpdatePlan.hostOf("fe80::1"))
     }
+
+    @Test fun runningPhaseCarriesTransferBytes() {
+        assertEquals(TvUpdateCardPhase.Running(TvInstallStep.INSTALLING, 12L shl 20, 28L shl 20),
+            TvUpdatePlan.phase("10.0.0.9", "10.0.0.9:5555", true, TvInstallStep.INSTALLING, null, null, 12L shl 20, 28L shl 20))
+    }
+
+    @Test fun transferMeterCountsSentBytes() {
+        val seen = ArrayList<Pair<Long, Long>>()
+        TvTransferMeter.listener = { s, t -> seen += s to t }
+        try {
+            val data = ByteArray(100_000) { 1 }
+            TvTransferMeter.wrap(java.io.ByteArrayInputStream(data), data.size.toLong()).use { it.readBytes() }
+        } finally { TvTransferMeter.listener = null }
+        assertEquals(0L to 100_000L, seen.first())
+        assertEquals(100_000L to 100_000L, seen.last())
+        assertTrue(seen.zipWithNext().all { (a, b) -> b.first >= a.first })
+        // Dinleyici yokken akış olduğu gibi döner.
+        val raw = java.io.ByteArrayInputStream(ByteArray(1))
+        assertTrue(TvTransferMeter.wrap(raw, 1) === raw)
+    }
 }

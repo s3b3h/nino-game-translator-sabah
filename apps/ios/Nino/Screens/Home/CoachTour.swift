@@ -12,7 +12,7 @@ enum TourTarget: Int, CaseIterable {
         case .start: L("home.start.here")
         case .target: L("target.title.alt")
         case .packs: L("packs.ready")
-        case .profile: L("settings.profile.title")
+        case .profile: L("settings.title")
         }
     }
 
@@ -117,21 +117,23 @@ struct CoachTour: View {
     }
 }
 
-/// Sağ altta yüzen "Nino'ya Sor" robotu.
+/// Yüzen "Nino'ya Sor" robotu (ana ekranda sol altta, kurulumda sağ altta).
 struct AskNinoButton: View {
+    /// Telefon ana ekranındaki durum kartında küçük.
+    var compact = false
     @State private var open = false
 
     var body: some View {
         Button { open = true } label: {
-            BotFace(size: 46, floating: true)
-                .frame(width: 62, height: 62)
+            BotFace(size: compact ? 32 : 46, floating: !compact)
+                .frame(width: compact ? 44 : 62, height: compact ? 44 : 62)
                 .background(Circle().fill(Color.white.opacity(0.95)))
                 .overlay(Circle().strokeBorder(Color.white.opacity(0.75), lineWidth: 1))
-                .shadow(color: DS.Palette.pro.opacity(0.22), radius: 14, y: 6)
+                .shadow(color: DS.Palette.pro.opacity(compact ? 0.15 : 0.22), radius: compact ? 6 : 14, y: compact ? 2 : 6)
         }
         .buttonStyle(BotButtonStyle())
         .accessibilityLabel(Text(L("ask.title")))
-        .sheet(isPresented: $open) { AskNinoSheet() }
+        .sheet(isPresented: $open) { AskNinoSheet().preferredColorScheme(.dark).withAppModel() }
     }
 }
 

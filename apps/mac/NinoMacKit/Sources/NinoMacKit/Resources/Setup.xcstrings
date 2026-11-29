@@ -61,7 +61,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kolu açtıktan sonra PS5'te ANA profilinizi seçin. Nino'nun ikinci hesabı yalnız ekranı okumak içindir; onunla oynarsanız kol oyunda tepki vermez."
+            "value": "Kolu açtıktan sonra PS5'te ANA profilinizi seçiniz. Nino'nun ikinci hesabı yalnız ekranı okumak içindir; onunla oynarsanız kol oyunda tepki vermez."
           }
         },
         "ur": {
@@ -215,7 +215,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "playstation.com'da başka bir e-posta adresiyle ücretsiz bir PSN hesabı açın."
+            "value": "playstation.com'da başka bir e-posta adresiyle ücretsiz bir PSN hesabı açınız."
           }
         },
         "ur": {
@@ -292,7 +292,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5'in Kullanıcı Ekle bölümünden yeni hesapla bir kere oturum açın."
+            "value": "PS5'in Kullanıcı Ekle bölümünden yeni hesapla bir kere oturum açınız."
           }
         },
         "ur": {
@@ -369,7 +369,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "O yeni profildeyken Ayarlar › Sistem › Uzaktan Oynatma'yı açın. Uzaktan Oynatmayı Etkinleştir seçeneğini, aşağıdaki Bağlantı Durumunu Gizle seçeneğini de açık konuma getirin; oyunun üzerinde Uzaktan Oynatma bildirimi belirmez."
+            "value": "O yeni profildeyken Ayarlar › Sistem › Uzaktan Oynatma'yı açınız. Uzaktan Oynatmayı Etkinleştir seçeneğini, aşağıdaki Bağlantı Durumunu Gizle seçeneğini de açık konuma getiriniz; oyunun üzerinde Uzaktan Oynatma bildirimi belirmez."
           }
         },
         "ur": {
@@ -446,7 +446,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Her zamanki profilinize geçin, Ayarlar › Bildirimler içinde uyarıları susturun; altyazıların üstüne hiçbir şey açılmasın."
+            "value": "Her zamanki profilinize geçiniz, Ayarlar › Bildirimler içinde uyarıları susturunuz; altyazıların üstüne hiçbir şey açılmasın."
           }
         },
         "ur": {
@@ -985,7 +985,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "İkinci hesabınız yoksa Remote Play penceresini kullanın"
+            "value": "İkinci hesabınız yoksa Remote Play penceresini kullanınız"
           }
         },
         "ur": {
@@ -1075,6 +1075,468 @@
           "stringUnit": {
             "state": "translated",
             "value": "Quay lại"
+          }
+        }
+      }
+    },
+    "setup.close": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إغلاق والعودة إلى الشاشة الرئيسية"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "বন্ধ করে মূল স্ক্রিনে ফিরুন"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close and return home"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Isara at bumalik sa home screen"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बंद करें, होम स्क्रीन पर लौटें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutup dan kembali ke layar utama"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutup dan kembali ke skrin utama"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sluiten en terug naar het beginscherm"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ปิดและกลับไปหน้าหลัก"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kapat ve ana ekrana dön"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بند کریں اور مرکزی اسکرین پر واپس جائیں"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đóng và quay lại trang chính"
+          }
+        }
+      }
+    },
+    "setup.doneHere": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "হয়ে গেছে"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tapos na"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "हो गया"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selesai"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selesai"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gereed"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เสร็จสิ้น"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bitti"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ہو گیا"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xong"
+          }
+        }
+      }
+    },
+    "setup.exit.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هل تريد الخروج من الإعداد؟"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "সেটআপ থেকে বের হবেন?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leave setup?"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Umalis sa setup?"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सेटअप से बाहर निकलें?"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keluar dari penyiapan?"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keluar dari persediaan?"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installatie verlaten?"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ออกจากการตั้งค่าไหม"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurulumdan çıkılsın mı?"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سیٹ اپ سے باہر نکلیں؟"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thoát thiết lập?"
+          }
+        }
+      }
+    },
+    "setup.exit.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لن يضيع ما قمت به. يمكنك متابعة الإعداد من الشاشة الرئيسية في أي وقت."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনার করা কিছুই হারাবে না। যেকোনো সময় মূল স্ক্রিন থেকে সেটআপ চালিয়ে যেতে পারবেন।"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing you've done is lost. You can continue setup from the home screen any time."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Walang mawawala sa mga nagawa mo. Puwede mong ituloy ang setup mula sa home screen kahit kailan."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपने जो किया है वह नहीं खोएगा। आप कभी भी मुख्य स्क्रीन से सेटअप जारी रख सकते हैं।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yang sudah Anda lakukan tidak hilang. Anda bisa melanjutkan penyiapan dari layar utama kapan saja."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apa yang telah anda lakukan tidak hilang. Anda boleh meneruskan persediaan dari skrin utama bila-bila masa."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wat je al hebt gedaan blijft bewaard. Je kunt altijd verder met de installatie vanaf het beginscherm."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "สิ่งที่ทำไปแล้วจะไม่หายไป คุณกลับมาตั้งค่าต่อจากหน้าหลักได้ทุกเมื่อ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yaptıklarınız kaybolmaz. Kuruluma ana ekrandan istediğiniz zaman devam edebilirsiniz."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آپ نے جو کیا ہے وہ ضائع نہیں ہوگا۔ جب چاہیں، مرکزی اسکرین سے سیٹ اپ وہیں سے آگے بڑھائیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Những gì bạn đã làm vẫn được giữ lại. Lúc nào muốn, hãy quay lại thiết lập từ trang chính."
+          }
+        }
+      }
+    },
+    "setup.exit.leave": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خروج"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "বের হন"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leave"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Umalis"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बाहर निकलें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keluar"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keluar"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verlaten"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ออก"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çık"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "باہر نکلیں"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thoát"
+          }
+        }
+      }
+    },
+    "setup.exit.stay": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "البقاء في الإعداد"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "সেটআপে থাকুন"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep setting up"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manatili sa setup"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सेटअप में रहें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tetap di penyiapan"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kekal dalam persediaan"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verder met installeren"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ตั้งค่าต่อ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurulumda kal"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سیٹ اپ میں رہیں"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiếp tục thiết lập"
           }
         }
       }
@@ -1293,7 +1755,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Capture Card takılı ama görüntü yok. PS5'i açıp HDCP'yi kapatın (bir önceki adım)."
+            "value": "Capture Card takılı ama görüntü yok. PS5'i açıp HDCP'yi kapatınız (bir önceki adım)."
           }
         },
         "ur": {
@@ -1832,7 +2294,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mac, Capture Card'ı kamera gibi görür. Nino'ya kamera izni verin: Sistem Ayarları › Gizlilik ve Güvenlik › Kamera. Sonra Nino'yu kapatıp yeniden açın."
+            "value": "Mac, Capture Card'ı kamera gibi görür. Nino'ya kamera izni veriniz: Sistem Ayarları › Gizlilik ve Güvenlik › Kamera. Sonra Nino'yu kapatıp yeniden açınız."
           }
         },
         "ur": {
@@ -1909,7 +2371,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kartı bu Mac'teki USB 3 yuvalarından birine doğrudan takın. Arada bir çoklayıcı kullanıyorsanız Mac'in üstündeki bir yuvayı deneyin."
+            "value": "Kartı bu Mac'teki USB 3 yuvalarından birine doğrudan takınız. Arada bir çoklayıcı kullanıyorsanız Mac'in üstündeki bir yuvayı deneyiniz."
           }
         },
         "ur": {
@@ -2525,7 +2987,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "HDCP kapalıyken Netflix ve benzeri yayın uygulamaları PS5'te çalışmaz. İzlemek istediğinizde HDCP'yi tekrar açın."
+            "value": "HDCP kapalıyken Netflix ve benzeri yayın uygulamaları PS5'te çalışmaz. İzlemek istediğinizde HDCP'yi tekrar açınız."
           }
         },
         "ur": {
@@ -2602,7 +3064,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bir süreliğine PS5'i kart olmadan, doğrudan bir ekrana bağlayın; bu seçeneğe kart üzerinden ulaşılamıyor."
+            "value": "Bir süreliğine PS5'i kart olmadan, doğrudan bir ekrana bağlayınız; bu seçeneğe kart üzerinden ulaşılamıyor."
           }
         },
         "ur": {
@@ -2679,7 +3141,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5'in Ayarlar › Sistem › HDMI bölümünü açın."
+            "value": "PS5'in Ayarlar › Sistem › HDMI bölümünü açınız."
           }
         },
         "ur": {
@@ -2756,7 +3218,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "HDCP'yi Etkinleştir seçeneğini kapatın; sonra PS5'in kablosunu kartın HDMI girişine bağlayın."
+            "value": "HDCP'yi Etkinleştir seçeneğini kapatınız; sonra PS5'in kablosunu kartın HDMI girişine bağlayınız."
           }
         },
         "ur": {
@@ -2987,7 +3449,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Oyun bu Mac'te sesiyle birlikte tüm ekranı kaplar, çeviri üzerine yerleşir. Mac'ten ekranınıza bir HDMI kablosu takın."
+            "value": "Oyun bu Mac'te sesiyle birlikte tüm ekranı kaplar, çeviri üzerine yerleşir. Mac'ten ekranınıza bir HDMI kablosu takınız."
           }
         },
         "ur": {
@@ -3064,7 +3526,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5'in kablosunu kartın HDMI girişine, kartın USB kablosunu bu Mac'e takın. En son Mac'ten ekranınıza bir kablo çekin."
+            "value": "PS5'in kablosunu kartın HDMI girişine, kartın USB kablosunu bu Mac'e takınız. En son Mac'ten ekranınıza bir kablo çekiniz."
           }
         },
         "ur": {
@@ -3218,7 +3680,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5'in kablosunu kartın HDMI girişine, kartın HDMI çıkışını TV'ye, USB kablosunu bu Mac'e takın."
+            "value": "PS5'in kablosunu kartın HDMI girişine, kartın HDMI çıkışını TV'ye, USB kablosunu bu Mac'e takınız."
           }
         },
         "ur": {
@@ -3757,7 +4219,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nino'nun yerleşik çevirmeni internet olmadan da çalışır, fakat cümleleri sık sık kaskatı kalır. Google Gemini çok daha akıcı çeviri yapar; bunun için bedava bir anahtar yeterli. Dilerseniz bu adımı atlayın."
+            "value": "Nino'nun yerleşik çevirmeni internet olmadan da çalışır, fakat cümleleri sık sık kaskatı kalır. Google Gemini çok daha akıcı çeviri yapar; bunun için bedava bir anahtar yeterli. Dilerseniz bu adımı atlayınız."
           }
         },
         "ur": {
@@ -4527,7 +4989,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "“Ücretsiz Anahtar Oluştur”a tıklayıp Google'a giriş yapın."
+            "value": "“Ücretsiz Anahtar Oluştur”a tıklayıp Google'a giriş yapınız."
           }
         },
         "ur": {
@@ -4604,7 +5066,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "“Create API key” düğmesine tıklayın, çıkan anahtarı kopyalayın."
+            "value": "“Create API key” düğmesine tıklayınız, çıkan anahtarı kopyalayınız."
           }
         },
         "ur": {
@@ -4681,7 +5143,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kopyaladığınız anahtarı aşağıya yapıştırıp “Kaydet ve Sına”ya tıklayın."
+            "value": "Kopyaladığınız anahtarı aşağıya yapıştırıp “Kaydet ve Sına”ya tıklayınız."
           }
         },
         "ur": {
@@ -5374,7 +5836,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5'in ekranındaki sekiz haneli kodu girin."
+            "value": "PS5'in ekranındaki sekiz haneli kodu giriniz."
           }
         },
         "ur": {
@@ -5451,7 +5913,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "İlk olarak ek PSN hesabıyla oturum açın."
+            "value": "İlk olarak ek PSN hesabıyla oturum açınız."
           }
         },
         "ur": {
@@ -5682,7 +6144,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nino bir PS5 bulamadı. PS5 açık mı, bu Mac'in ağına bağlı mı, kontrol edin; isterseniz IP adresini elle yazın. Nino'nun Sistem Ayarları › Gizlilik ve Güvenlik › Yerel Ağ bölümünde de açık olması gerekir."
+            "value": "Nino bir PS5 bulamadı. PS5 açık mı, bu Mac'in ağına bağlı mı, kontrol ediniz; isterseniz IP adresini elle yazınız. Nino'nun Sistem Ayarları › Gizlilik ve Güvenlik › Yerel Ağ bölümünde de açık olması gerekir."
           }
         },
         "ur": {
@@ -6452,7 +6914,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sekiz haneli kodu aşağıya girin. Her kod 5 dakika boyunca çalışır."
+            "value": "Sekiz haneli kodu aşağıya giriniz. Her kod 5 dakika boyunca çalışır."
           }
         },
         "ur": {
@@ -6606,7 +7068,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5 eşlendi: %1$@ (%2$@). Devam'a basın."
+            "value": "PS5 eşlendi: %1$@ (%2$@). Devam'a basınız."
           }
         },
         "ur": {
@@ -7145,7 +7607,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "PlayStation oturum sayfası açılmıyor mu? Bazı internet şirketleri onu engelliyor. Bunun yerine ikinci hesabın PSN kimliğini base64 biçiminde yazın; 12 karakterdir, örneğin AbCdEfGhIjk=."
+            "value": "PlayStation oturum sayfası açılmıyor mu? Bazı internet şirketleri onu engelliyor. Bunun yerine ikinci hesabın PSN kimliğini base64 biçiminde yazınız; 12 karakterdir, örneğin AbCdEfGhIjk=."
           }
         },
         "ur": {
@@ -7299,7 +7761,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Oturum sayfası gelmiyor mu? Kimliği kendiniz yazın"
+            "value": "Oturum sayfası gelmiyor mu? Kimliği kendiniz yazınız"
           }
         },
         "ur": {
@@ -7453,7 +7915,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Yeni açtığınız ek PSN hesabıyla oturum açın. Nino altyazıları bu hesapla izler, sakladığı tek şey hesabın kimliğidir."
+            "value": "Yeni açtığınız ek PSN hesabıyla oturum açınız. Nino altyazıları bu hesapla izler, sakladığı tek şey hesabın kimliğidir."
           }
         },
         "ur": {
@@ -8146,7 +8608,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ayarları doğru göründüğü hâlde TV bağlantıyı kopardı. TV'yi prizden çekin, yaklaşık bir dakika sonra geri takın; açıldıktan sonra da bir dakika daha tanıyın. TV döndüğünde Nino kendisi yeniden bağlanmayı dener."
+            "value": "Ayarları doğru göründüğü hâlde TV bağlantıyı kopardı. TV'yi prizden çekiniz, yaklaşık bir dakika sonra geri takınız; açıldıktan sonra da bir dakika daha tanıyınız. TV döndüğünde Nino kendisi yeniden bağlanmayı dener."
           }
         },
         "ur": {
@@ -8223,7 +8685,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "TV'ye girilen adresin önünde fazladan sıfırlar var (%1$@); TV bu yüzden bu bilgisayarı reddediyor. Sıfırları atıp tekrar girin: %2$@."
+            "value": "TV'ye girilen adresin önünde fazladan sıfırlar var (%1$@); TV bu yüzden bu bilgisayarı reddediyor. Sıfırları atıp tekrar giriniz: %2$@."
           }
         },
         "ur": {
@@ -8300,7 +8762,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "TV'nizdeki Host PC IP değeri 127.0.0.1. Bu değer yalnız TV'nin içinde çalışan kurucular için geçerlidir; Nino ise kurulumu bu bilgisayardan yapar. Değeri %@ olarak değiştirin."
+            "value": "TV'nizdeki Host PC IP değeri 127.0.0.1. Bu değer yalnız TV'nin içinde çalışan kurucular için geçerlidir; Nino ise kurulumu bu bilgisayardan yapar. Değeri %@ olarak değiştiriniz."
           }
         },
         "ur": {
@@ -8531,7 +8993,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ardından bir Samsung hesabıyla (ücretsizdir) tek bir kez oturum açın. Samsung, Nino'yu sizin TV'niz için imzalarken bu hesabı kullanır."
+            "value": "Ardından bir Samsung hesabıyla (ücretsizdir) tek bir kez oturum açınız. Samsung, Nino'yu sizin TV'niz için imzalarken bu hesabı kullanır."
           }
         },
         "ur": {
@@ -8685,7 +9147,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "TV açık mı, bu bilgisayarın ağına bağlı mı, kontrol edin. Bu ekran kendiliğinden ilerler."
+            "value": "TV açık mı, bu bilgisayarın ağına bağlı mı, kontrol ediniz. Bu ekran kendiliğinden ilerler."
           }
         },
         "ur": {
@@ -8762,7 +9224,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "TV bu bilgisayarı reddetti. TV'nin Developer Mode ekranında Host PC IP değerinin bu bilgisayarın adresiyle aynı olduğunu doğrulayın, sonra TV'yi kapatıp açın."
+            "value": "TV bu bilgisayarı reddetti. TV'nin Developer Mode ekranında Host PC IP değerinin bu bilgisayarın adresiyle aynı olduğunu doğrulayınız, sonra TV'yi kapatıp açınız."
           }
         },
         "ur": {
@@ -8916,7 +9378,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Samsung logosunu görene dek kumandadaki güç tuşunu bırakmayın ya da TV'yi prizden çekip yaklaşık bir dakika bekleyin. Kısa bir basış TV'yi sadece beklemeye geçirir. Bu ekran kendiliğinden ilerler."
+            "value": "Samsung logosunu görene dek kumandadaki güç tuşunu bırakmayınız ya da TV'yi prizden çekip yaklaşık bir dakika bekleyiniz. Kısa bir basış TV'yi sadece beklemeye geçirir. Bu ekran kendiliğinden ilerler."
           }
         },
         "ur": {
@@ -9147,7 +9609,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kısa bir basış Samsung TV'yi sadece beklemeye geçirir. Tam yeniden başlatma için ekran kararana dek kumandadaki güç tuşunu iki saniye kadar bırakmayın."
+            "value": "Kısa bir basış Samsung TV'yi sadece beklemeye geçirir. Tam yeniden başlatma için ekran kararana dek kumandadaki güç tuşunu iki saniye kadar bırakmayınız."
           }
         },
         "ur": {
@@ -9224,7 +9686,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "TV adresi tersine çevirip saklamış (%1$@). TV'nin arayüz dili Arapça gibi sağdan sola bir dilse bu olur. Önce Developer mode ayarını Off, sonra On yapın; adresi sondan başa doğru yazın ki TV %2$@ olarak saklasın."
+            "value": "TV adresi tersine çevirip saklamış (%1$@). TV'nin arayüz dili Arapça gibi sağdan sola bir dilse bu olur. Önce Developer mode ayarını Off, sonra On yapınız; adresi sondan başa doğru yazınız ki TV %2$@ olarak saklasın."
           }
         },
         "ur": {
@@ -9609,7 +10071,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gönderildi. Pencere TV'de açılmadıysa başka bir yolu deneyin."
+            "value": "Gönderildi. Pencere TV'de açılmadıysa başka bir yolu deneyiniz."
           }
         },
         "ur": {
@@ -9686,7 +10148,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "TV'ye erişilemedi. TV açık mı, bakıp tekrar deneyin."
+            "value": "TV'ye erişilemedi. TV açık mı, bakıp tekrar deneyiniz."
           }
         },
         "ur": {
@@ -9840,7 +10302,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "1. TV'nizde Uygulamalar ekranına gidin, en aşağıya inip Uygulama Ayarları'na girin."
+            "value": "1. TV'nizde Uygulamalar ekranına gidiniz, en aşağıya inip Uygulama Ayarları'na giriniz."
           }
         },
         "ur": {
@@ -9917,7 +10379,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "1. TV'nizde Uygulamalar ekranına gidin. En aşağıda Uygulama Ayarları görüyorsanız oraya girin."
+            "value": "1. TV'nizde Uygulamalar ekranına gidiniz. En aşağıda Uygulama Ayarları görüyorsanız oraya giriniz."
           }
         },
         "ur": {
@@ -9994,7 +10456,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "2. Şu kodu girin: 1 2 3 4 5. Kumandanızda rakam tuşları yoksa 123 tuşunu kullanın, rakamlar ekranda belirir. Beşinci rakamı girince Developer Mode kutusu açılır."
+            "value": "2. Şu kodu giriniz: 1 2 3 4 5. Kumandanızda rakam tuşları yoksa 123 tuşunu kullanınız, rakamlar ekranda belirir. Beşinci rakamı girince Developer Mode kutusu açılır."
           }
         },
         "ur": {
@@ -10071,7 +10533,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "3. Developer mode ayarını On yapın; ardından Host PC IP kutusuna şu adresi girin: %@. Her bölümü önüne sıfır eklemeden aynen yazın (001 yerine 1), sonra OK düğmesine basın. Adres düzenlenemiyorsa ilk önce 123 tuşunu kullanın."
+            "value": "3. Developer mode ayarını On yapınız; ardından Host PC IP kutusuna şu adresi giriniz: %@. Her bölümü önüne sıfır eklemeden aynen yazınız (001 yerine 1), sonra OK düğmesine basınız. Adres düzenlenemiyorsa ilk önce 123 tuşunu kullanınız."
           }
         },
         "ur": {
@@ -10148,7 +10610,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "4. TV'yi kapatıp açın: Samsung logosunu görene dek kumandadaki güç tuşunu bırakmayın ya da TV'yi prizden çekip yaklaşık bir dakika bekleyin. Bu ekran kendiliğinden ilerler."
+            "value": "4. TV'yi kapatıp açınız: Samsung logosunu görene dek kumandadaki güç tuşunu bırakmayınız ya da TV'yi prizden çekip yaklaşık bir dakika bekleyiniz. Bu ekran kendiliğinden ilerler."
           }
         },
         "ur": {
@@ -10225,7 +10687,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "• Rakamları, Uygulamalar ekranının sonundaki Uygulama Ayarları içinde girin. 2022 ve daha yeni TV'lerde Uygulamalar'ın ilk ekranı rakamları dikkate almaz."
+            "value": "• Rakamları, Uygulamalar ekranının sonundaki Uygulama Ayarları içinde giriniz. 2022 ve daha yeni TV'lerde Uygulamalar'ın ilk ekranı rakamları dikkate almaz."
           }
         },
         "ur": {
@@ -10302,7 +10764,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "• TV'yi baştan başlatın (Samsung logosu belirene dek güç tuşunu bırakmayın) ve tekrar deneyin; bazı TV'ler pencereyi ancak iki üç denemeden sonra gösterir."
+            "value": "• TV'yi baştan başlatınız (Samsung logosu belirene dek güç tuşunu bırakmayınız) ve tekrar deneyiniz; bazı TV'ler pencereyi ancak iki üç denemeden sonra gösterir."
           }
         },
         "ur": {
@@ -10379,7 +10841,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "• TV'nize bir USB klavye takın ve 12345'i onunla yazın. Bazı TV'ler telefonunuzdaki SmartThings'in rakam tuşlarını da kabul eder."
+            "value": "• TV'nize bir USB klavye takınız ve 12345'i onunla yazınız. Bazı TV'ler telefonunuzdaki SmartThings'in rakam tuşlarını da kabul eder."
           }
         },
         "ur": {
@@ -10456,7 +10918,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "• Kodu Nino da girebilir: TV'nizde Uygulama Ayarları'na girin, ardından aşağıdaki düğmeye tıklayın. TV ilk olarak Nino'ya izin verip vermeyeceğinizi sorabilir. Her TV bunu desteklemez."
+            "value": "• Kodu Nino da girebilir: TV'nizde Uygulama Ayarları'na giriniz, ardından aşağıdaki düğmeye tıklayınız. TV ilk olarak Nino'ya izin verip vermeyeceğinizi sorabilir. Her TV bunu desteklemez."
           }
         },
         "ur": {
@@ -10533,7 +10995,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "TV'nizdeki Host PC IP farklı bir adrese ayarlı (%1$@); TV bu yüzden bu bilgisayarı reddediyor. Değeri %2$@ olarak değiştirin."
+            "value": "TV'nizdeki Host PC IP farklı bir adrese ayarlı (%1$@); TV bu yüzden bu bilgisayarı reddediyor. Değeri %2$@ olarak değiştiriniz."
           }
         },
         "ur": {
@@ -10610,7 +11072,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sorun sürerse bize bu dosyayı gönderin: %@"
+            "value": "Sorun sürerse bize bu dosyayı gönderiniz: %@"
           }
         },
         "ur": {
@@ -11765,7 +12227,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Altyazı birkaç saniyeliğine ekranın alt kısmında belirir. Bir kez daha gönderin."
+            "value": "Altyazı birkaç saniyeliğine ekranın alt kısmında belirir. Bir kez daha gönderiniz."
           }
         },
         "ur": {
@@ -11842,7 +12304,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "TV açık mı, TV'deki Nino açık mı, kontrol edip tekrar gönderin."
+            "value": "TV açık mı, TV'deki Nino açık mı, kontrol edip tekrar gönderiniz."
           }
         },
         "ur": {
@@ -12381,7 +12843,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "TV'de gelen isteği kabul edin…"
+            "value": "TV'de gelen isteği kabul ediniz…"
           }
         },
         "ur": {
@@ -12458,7 +12920,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "TV'nizde çıkan soruda kumandayla izin verme seçeneğini onaylayın. Nino 60 saniye boyunca bekler."
+            "value": "TV'nizde çıkan soruda kumandayla izin verme seçeneğini onaylayınız. Nino 60 saniye boyunca bekler."
           }
         },
         "ur": {
@@ -12535,7 +12997,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "TV cevap vermedi. Açık olduğunu ve aynı ağa bağlı olduğunu denetleyin."
+            "value": "TV cevap vermedi. Açık olduğunu ve aynı ağa bağlı olduğunu denetleyiniz."
           }
         },
         "ur": {
@@ -12612,7 +13074,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "TV'deki soru 60 saniyelik süre içinde onaylanmadı. Soru hiç belirmediyse TV'nin ana ekranına gidip Bağlan'a bir kez daha basın. Nino'yu önceden geri çevirdiyseniz izni şuradan verin: Ayarlar › Genel › Harici Aygıt Yöneticisi › Cihaz Bağlantı Yöneticisi › Cihaz Listesi."
+            "value": "TV'deki soru 60 saniyelik süre içinde onaylanmadı. Soru hiç belirmediyse TV'nin ana ekranına gidip Bağlan'a bir kez daha basınız. Nino'yu önceden geri çevirdiyseniz izni şuradan veriniz: Ayarlar › Genel › Harici Aygıt Yöneticisi › Cihaz Bağlantı Yöneticisi › Cihaz Listesi."
           }
         },
         "ur": {
@@ -12689,7 +13151,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "TV bağlantıyı geri çevirdi. TV'de şu bölümden Nino'yu onaylayın: Ayarlar › Genel › Harici Aygıt Yöneticisi › Cihaz Bağlantı Yöneticisi › Cihaz Listesi. Sonra Bağlan'a bir kez daha basın."
+            "value": "TV bağlantıyı geri çevirdi. TV'de şu bölümden Nino'yu onaylayınız: Ayarlar › Genel › Harici Aygıt Yöneticisi › Cihaz Bağlantı Yöneticisi › Cihaz Listesi. Sonra Bağlan'a bir kez daha basınız."
           }
         },
         "ur": {
@@ -12843,7 +13305,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rehberi izleyerek TV'deki Nino'yu bu televizyona yükleyin ve başlatın. Uygulama bu bilgisayarı kendiliğinden bulur."
+            "value": "Rehberi izleyerek TV'deki Nino'yu bu televizyona yükleyiniz ve başlatınız. Uygulama bu bilgisayarı kendiliğinden bulur."
           }
         },
         "ur": {
@@ -13228,7 +13690,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Samsung veya LG marka TV bulunamadı. TV'niz açık mı, bu Mac'in ağına bağlı mı, bakın."
+            "value": "Samsung veya LG marka TV bulunamadı. TV'niz açık mı, bu Mac'in ağına bağlı mı, bakınız."
           }
         },
         "ur": {
@@ -13459,7 +13921,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "TV'nizi açın. Bağlan'a basınca TV bir kereliğine izin sorar; kumandayla onaylayın. TV'de Nino yüklü değilse bu ekran kurulumda size yol gösterir."
+            "value": "TV'nizi açınız. Bağlan'a basınca TV bir kereliğine izin sorar; kumandayla onaylayınız. TV'de Nino yüklü değilse bu ekran kurulumda size yol gösterir."
           }
         },
         "ur": {
@@ -13536,7 +13998,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Televizyon yoksa bu Mac'in ekranını kullan"
+            "value": "Televizyon yoksa bu Mac'in ekranını kullanınız"
           }
         },
         "ur": {
@@ -14075,7 +14537,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "“Bu bilgisayardan her zaman izin ver” seçeneğini işaretleyin ve izni onaylayın. Kurulum sonrasında kendiliğinden yapılır."
+            "value": "“Bu bilgisayardan her zaman izin ver” seçeneğini işaretleyiniz ve izni onaylayınız. Kurulum sonrasında kendiliğinden yapılır."
           }
         },
         "ur": {
@@ -14229,7 +14691,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Her marka menülerini biraz farklı adlandırır. Uygulama TV'nizde yüklüyse bu adımı geçin."
+            "value": "Her marka menülerini biraz farklı adlandırır. Uygulama TV'nizde yüklüyse bu adımı geçiniz."
           }
         },
         "ur": {
@@ -14383,7 +14845,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "1. TV'nizde şuraya gidin: Ayarlar › Cihaz Tercihleri › Hakkında (Google TV modellerinde: Ayarlar › Sistem › Hakkında)."
+            "value": "1. TV'nizde şuraya gidiniz: Ayarlar › Cihaz Tercihleri › Hakkında (Google TV modellerinde: Ayarlar › Sistem › Hakkında)."
           }
         },
         "ur": {
@@ -14460,7 +14922,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "2. Yapı satırını seçin ve geliştirici olduğunuzu bildiren mesaj belirene dek Tamam tuşuna yedi defa basın."
+            "value": "2. Yapı satırını seçiniz ve geliştirici olduğunuzu bildiren mesaj belirene dek Tamam tuşuna yedi defa basınız."
           }
         },
         "ur": {
@@ -14537,7 +14999,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "3. Cihaz Tercihleri'ne (Google TV modellerinde Sistem'e) geri dönün, Geliştirici seçenekleri içinde USB hata ayıklama ayarını açın. Listede Ağ hata ayıklama seçeneği de varsa onu da etkinleştirin."
+            "value": "3. Cihaz Tercihleri'ne (Google TV modellerinde Sistem'e) geri dönünüz, Geliştirici seçenekleri içinde USB hata ayıklama ayarını açınız. Listede Ağ hata ayıklama seçeneği de varsa onu da etkinleştiriniz."
           }
         },
         "ur": {
@@ -14922,7 +15384,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "İstediğin zaman yeni sürümü kurabilirsin. Yenisi eskisinin yanına kurulur; eskisini sen kaldırana kadar TV'de kalır."
+            "value": "İstediğiniz zaman yeni sürümü kurabilirsiniz. Yenisi eskisinin yanına kurulur; eskisini siz kaldırana kadar TV'de kalır."
           }
         },
         "ur": {
@@ -15461,7 +15923,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "TV'nizde Developer Mode uygulamasını başlatın, Key Server seçeneğini açın ve uygulama ekranda açık kalsın. Orada görünen Passphrase'i aşağıya girin."
+            "value": "TV'nizde Developer Mode uygulamasını başlatınız, Key Server seçeneğini açınız ve uygulama ekranda açık kalsın. Orada görünen Passphrase'i aşağıya giriniz."
           }
         },
         "ur": {
@@ -15538,7 +16000,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "1. Ücretsiz bir hesap için webostv.developer.lge.com adresine kaydolun."
+            "value": "1. Ücretsiz bir hesap için webostv.developer.lge.com adresine kaydolunuz."
           }
         },
         "ur": {
@@ -15615,7 +16077,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "2. TV'nizde LG Content Store üzerinden Developer Mode'u yükleyin ve hesabınızla oturum açın."
+            "value": "2. TV'nizde LG Content Store üzerinden Developer Mode'u yükleyiniz ve hesabınızla oturum açınız."
           }
         },
         "ur": {
@@ -15692,7 +16154,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "3. Son olarak Dev Mode Status seçeneğini etkinleştirin. TV kapanıp açılır; Nino burada kendiliğinden ilerler."
+            "value": "3. Son olarak Dev Mode Status seçeneğini etkinleştiriniz. TV kapanıp açılır; Nino burada kendiliğinden ilerler."
           }
         },
         "ur": {
@@ -15846,7 +16308,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "TV'de Nino açıkken TV kendiliğinden HDMI 1'e veya başka bir girişe atlıyor mu? TV'nin Ayarlar › Tüm Ayarlar › Bağlantı › Harici Cihaz Yöneticisi bölümüne gidip Anynet+ (HDMI-CEC) ile Otomatik Kaynak Değiştirme seçeneklerini kapatın."
+            "value": "TV'de Nino açıkken TV kendiliğinden HDMI 1'e veya başka bir girişe atlıyor mu? TV'nin Ayarlar › Tüm Ayarlar › Bağlantı › Harici Cihaz Yöneticisi bölümüne gidip Anynet+ (HDMI-CEC) ile Otomatik Kaynak Değiştirme seçeneklerini kapatınız."
           }
         },
         "ur": {
@@ -15923,7 +16385,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tarayıcınızda Samsung hesap sayfası açık; oturum açmayı orada tamamlayın. Sayfayı bulamıyorsanız tarayıcınıza geçin veya Sayfayı Tekrar Aç'ı seçin."
+            "value": "Tarayıcınızda Samsung hesap sayfası açık; oturum açmayı orada tamamlayınız. Sayfayı bulamıyorsanız tarayıcınıza geçiniz veya Sayfayı Tekrar Aç'ı seçiniz."
           }
         },
         "ur": {
@@ -16077,7 +16539,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hesabınız yoksa o sayfada ücretsiz oluşturabilirsiniz. Tarayıcınız yerel ağınızdaki cihazlara erişim isterse onay verin."
+            "value": "Hesabınız yoksa o sayfada ücretsiz oluşturabilirsiniz. Tarayıcınız yerel ağınızdaki cihazlara erişim isterse onay veriniz."
           }
         },
         "ur": {
@@ -16154,7 +16616,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Oturum penceresi gelmiyorsa tarayıcınız onu reklam penceresi sanıp durdurmuş olabilir. Web adresinin yanındaki düğmeden bu sayfaya pop-up izni tanıyın, ardından Sayfayı Tekrar Aç'ı seçin."
+            "value": "Oturum penceresi gelmiyorsa tarayıcınız onu reklam penceresi sanıp durdurmuş olabilir. Web adresinin yanındaki düğmeden bu sayfaya pop-up izni tanıyınız, ardından Sayfayı Tekrar Aç'ı seçiniz."
           }
         },
         "ur": {
@@ -19003,7 +19465,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ayarlar › Cihazlar ve bağlantılar › Uzak özellikler bölümüne girin. Ardından Xbox uygulamasının tercihlerinde her cihazın bağlanmasına izin verin."
+            "value": "Ayarlar › Cihazlar ve bağlantılar › Uzak özellikler bölümüne giriniz. Ardından Xbox uygulamasının tercihlerinde her cihazın bağlanmasına izin veriniz."
           }
         },
         "ur": {
@@ -19157,7 +19619,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Greenlight size bir kod verir. microsoft.com/link adresine gidip kodu Xbox hesabınızla girin; sonra Greenlight'a dönüp onaylayın."
+            "value": "Greenlight size bir kod verir. microsoft.com/link adresine gidip kodu Xbox hesabınızla giriniz; sonra Greenlight'a dönüp onaylayınız."
           }
         },
         "ur": {
@@ -19388,7 +19850,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Greenlight içinde konsolunuzu seçin ve Başlat düğmesine tıklayın. Yükleniyor simgesi durmuyorsa öteki Xbox yayınlarını sonlandırın; Gizlilik ve Güvenlik › Yerel Ağ bölümünde de Greenlight'ı açın."
+            "value": "Greenlight içinde konsolunuzu seçiniz ve Başlat düğmesine tıklayınız. Yükleniyor simgesi durmuyorsa öteki Xbox yayınlarını sonlandırınız; Gizlilik ve Güvenlik › Yerel Ağ bölümünde de Greenlight'ı açınız."
           }
         },
         "ur": {
@@ -20389,7 +20851,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Diğer oyunlarda en iyi kalite için API anahtarınızı girin. Anahtarınız Nino sunucusunda saklanmaz, başka hiçbir yere gönderilmez: bu Mac'in Anahtar Zinciri'nde kalır, yalnız seçtiğiniz hizmete bağlanırken kullanılır."
+            "value": "Diğer oyunlarda en iyi kalite için API anahtarınızı giriniz. Anahtarınız Nino sunucusunda saklanmaz, başka hiçbir yere gönderilmez: bu Mac'in Anahtar Zinciri'nde kalır, yalnız seçtiğiniz hizmete bağlanırken kullanılır."
           }
         },
         "ur": {
@@ -20466,7 +20928,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Claude, DeepL, OpenAI veya kendi yerel modelinize geçin"
+            "value": "Claude, DeepL, OpenAI veya kendi yerel modelinize geçiniz"
           }
         },
         "ur": {

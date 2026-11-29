@@ -42,8 +42,9 @@ public struct AndroidTVInstaller: Sendable {
     }
 
     /// Kurulumu yapar; `onApprove` TV onay kutusunu gösterdiğinde çağrılır.
-    /// Dönen: (TV'deki sürüm, gerçekten kuruldu mu, eski uygulama mı). `keepLegacy`: yeni paket yokken eski kimlikli
-    /// paket kuruluysa kurulmaz; eskisi açılır (`legacy`). Eski paket hiçbir zaman kaldırılmaz.
+    /// Dönen: (TV'deki sürüm, gerçekten kuruldu mu, eski uygulama mı). Yeni uygulama her zaman kurulur (yalnız eski
+    /// kimlikli paket olsa da) ve eski paket kaldırılır: ikisi birden 8787'ye bağlanıp çift altyazı çiziyordu, yalnız
+    /// eskisi açılınca da yenisi hiç kurulmuyordu (23 Kasım). `keepLegacy` artık yok sayılır (eski çağrılar için durur).
     public func install(host: String, package: URL, version: String, keyDir: URL, keepLegacy: Bool = false,
                         onApprove: @escaping @Sendable () -> Void) async throws -> (version: String, installed: Bool, legacy: Bool) {
         let apk: Data
@@ -101,18 +102,11 @@ public struct AndroidTVInstaller: Sendable {
         log("ADB: TV'deki sürüm \(installed ?? "yok"), paket \(version).")
         if TVVersion.isCurrent(installed, bundled: version), let installed {
             await grantOverlay(adb)
+            await removeLegacy(adb)
             let pid = try await adb.shell("pidof \(Self.packageName)", timeout: timing.command)
                 .trimmingCharacters(in: .whitespacesAndNewlines)
             if pid.isEmpty { try await start(adb) }
             return (installed, false, false)
-        }
-        if installed == nil, keepLegacy, let legacy = try await legacyVersion(adb) {
-            log("ADB: yalnız eski TV uygulaması kurulu (\(legacy.isEmpty ? "sürüm yok" : legacy)); kurulmadı, eskisi açılıyor.")
-            await grantOverlay(adb, package: Self.legacyPackage)
-            let pid = try await adb.shell("pidof \(Self.legacyPackage)", timeout: timing.command)
-                .trimmingCharacters(in: .whitespacesAndNewlines)
-            if pid.isEmpty { try await startLegacy(adb) }
-            return (legacy, false, true)
         }
         if installed != nil {
             let out = try await adb.shell("pm uninstall \(Self.packageName)", timeout: timing.install)
@@ -122,11 +116,24 @@ public struct AndroidTVInstaller: Sendable {
         if let problem = Self.installProblem(result) { throw problem }
         log("ADB: kuruldu (\(result.trimmingCharacters(in: .whitespacesAndNewlines))).")
         await grantOverlay(adb)
+        await removeLegacy(adb)
         try await start(adb)
         return (version, true, false)
     }
 
-    /// Eski kimlikli paket (`LegacyNames`); yeni paket onun yanına kurulur, o kaldırılmaz.
+    /// Yeni uygulama kurulu ve güncelken eski kimlikli paket kaldırılır. Başarısızlık kurulumu bozmaz.
+    func removeLegacy(_ adb: ADBConnection) async {
+        do {
+            guard let legacy = try await legacyVersion(adb) else { return }
+            let out = try await adb.shell("pm uninstall \(Self.legacyPackage)", timeout: timing.install)
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+            log("ADB: eski TV uygulaması (\(legacy.isEmpty ? "sürüm yok" : legacy)) kaldırıldı: \(out.prefix(200))")
+        } catch {
+            log("ADB: eski TV uygulaması kaldırılamadı (\(error)); yeni uygulama yine kurulu.")
+        }
+    }
+
+    /// Eski kimlikli paket (`LegacyNames`); yeni paket kurulunca kaldırılır.
     static var legacyPackage: String { TVApp.legacyAndroidPackage }
 
     /// Eski paket kuruluysa sürümü (okunamazsa boş), değilse nil.
@@ -140,17 +147,6 @@ public struct AndroidTVInstaller: Sendable {
     /// `pm list packages` çıktısında tam `package:<ad>` satırı var mı (önek eşleşmesi sayılmaz).
     static func listsPackage(_ output: String, _ name: String) -> Bool {
         output.split(whereSeparator: \.isNewline).contains { $0.trimmingCharacters(in: .whitespaces) == "package:\(name)" }
-    }
-
-    /// Eski uygulamanın etkinlik adı bilinmez: başlatıcı kategorisiyle açılır.
-    func startLegacy(_ adb: ADBConnection) async throws {
-        let out = try await adb.shell("monkey -p \(Self.legacyPackage) -c android.intent.category.LEANBACK_LAUNCHER 1",
-                                      timeout: timing.command)
-        if out.contains("No activities found") || out.contains("aborted") {
-            let again = try await adb.shell("monkey -p \(Self.legacyPackage) -c android.intent.category.LAUNCHER 1",
-                                            timeout: timing.command)
-            log("ADB: eski uygulama açılışı: \(again.trimmingCharacters(in: .whitespacesAndNewlines).prefix(200))")
-        }
     }
 
     /// `cmd package install -S` (Android 7+), olmazsa sync + `pm install`.

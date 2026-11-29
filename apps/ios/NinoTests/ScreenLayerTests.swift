@@ -83,7 +83,7 @@ final class ScreenLayerTests: XCTestCase {
         let folders = AppFolders(support: FileManager.default.temporaryDirectory, logs: FileManager.default.temporaryDirectory)
         let model = AppModel(store: MemoryStore(), defaults: defaults, folders: folders, ephemeral: true)
         model.providerOverride = [EchoProvider()]
-        // Türkçe havuz öncelikli dil (telefon oyunu hep açık başlar); kararın oyuna bağlı yolu için başka dil.
+        // Türkçe dışı hedef: telefon kuralının dile bağlı yolu devre dışı, sonuç yalnız oyun tanımaya bağlı.
         model.settings.targetLanguage = "nl"
         model.settings.translateCorners = true
         return model
@@ -104,7 +104,7 @@ final class ScreenLayerTests: XCTestCase {
         let source = PacedFrames(image: try fixture("gta6-harita-buckme"), count: 600, interval: .milliseconds(50))
         let task = await model.start(with: source, textReader: Self.mapLines)
         let startedOn = await model.phoneGameActive()
-        XCTAssertTrue(startedOn, "oyun bilinmezken telefon ve harita okuması açık (NinoCore kuralı)")
+        XCTAssertTrue(startedOn, "oyun bilinmezken telefon/harita okuması açık (NinoCore 4a79230)")
 
         try await wait(25) { messages.screens.contains { $0.items.contains { $0.card == true } } }
         let gameOn = await model.phoneGameActive()
@@ -123,8 +123,8 @@ final class ScreenLayerTests: XCTestCase {
         XCTAssertGreaterThan(messages.clears, 0)
     }
 
-    /// Harita ekranı: oyun bilinmezken telefon oyunu açık başlar. Köşe turunun menü
-    /// araması harita tuşlarını okuyunca oyun ekrandan GTA 6 tanınır, karar açılır ve harita kartı TV'ye gider.
+    /// Harita ekranı: oyun bilinmezken telefon/harita okuması açık başlar. Köşe turunun menü araması harita tuşlarını
+    /// okuyunca oyun ekrandan GTA 6 tanınır (kesin; hatırlanır) ve harita kartı TV'ye gider.
     func testMapCardFromGTA6MapFrameWithVision() async throws {
         // Vision tuş simgesini satırın sonunda okuyor ("RECENTER L3", "SET DESTINATION 8"); NinoCore d143e44'ten beri atılır.
         let messages = Messages()
@@ -133,7 +133,7 @@ final class ScreenLayerTests: XCTestCase {
         let source = PacedFrames(image: try fixture("gta6-harita-buckme"), count: 600, interval: .milliseconds(50))
         let task = await model.start(with: source)
         let startedOn = await model.phoneGameActive()
-        XCTAssertTrue(startedOn, "oyun bilinmezken telefon ve harita okuması açık (NinoCore kuralı)")
+        XCTAssertTrue(startedOn, "oyun bilinmezken telefon/harita okuması açık (NinoCore 4a79230)")
 
         try await wait(25) { messages.screens.contains { $0.items.contains { $0.card == true } } }
         let gameOn = await model.phoneGameActive()
@@ -189,14 +189,13 @@ final class ScreenLayerTests: XCTestCase {
 
     func testPhoneGameDecisionSources() {
         let m = model()
-        XCTAssertTrue(m.phoneDecision().on, "oyun bilinmezken açık (NinoCore kuralı)")
-        m.defaults.set(true, forKey: Keys.lastGamePoolFirst)
-        XCTAssertTrue(m.phoneDecision().on, "son oyun GTA 6")
+        XCTAssertTrue(m.phoneDecision().on, "oyun bilinmezken açık; tanınınca karar yeniden verilir")
+        XCTAssertNil(m.phoneDecision().rememberPoolPriority, "bilinmeyen oyun hatırlanmaz")
         m.settings.translateCorners = false
         XCTAssertFalse(m.phoneDecision().on, "köşeler kapalıysa yok")
         m.settings.translateCorners = true
-        m.defaults.set(false, forKey: Keys.lastGamePoolFirst)
-        m.settings.targetLanguage = "tr"
-        XCTAssertTrue(m.phoneDecision().on, "Türkçe havuz öncelikli dil")
+        m.settings.sourceLanguage = "ja"
+        XCTAssertFalse(m.phoneDecision().on, "kaynak İngilizce değilse yok")
     }
+
 }

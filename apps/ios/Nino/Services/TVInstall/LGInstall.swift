@@ -228,6 +228,7 @@ struct LGInstaller {
         log.write("--- LG: package \(ipk.version)")
         do {
             stage(.connecting)
+            log.write("SSH: \(Self.sshPort) portuna bağlanılıyor")
             let onTV = try installedVersion()
             log.write("Nino on the TV: \(onTV ?? "none")")
             if let onTV, !VersionOrder.isNewer(ipk.version, than: onTV) {
@@ -235,6 +236,7 @@ struct LGInstaller {
                 return TVInstallOutcome(version: onTV, installed: false)
             }
             stage(.installing)
+            log.write("Uploading \(ipk.bytes.count) bytes")
             try upload(ipk)
             log.write("Installed \(ipk.version).")
             launch()

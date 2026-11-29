@@ -395,14 +395,34 @@ final class SessionOverlaysTests: XCTestCase {
     func testReadingWatch() async {
         let flags = Flags()
         let frame = GameReading.ImageFrame(Self.frame(phone: false))
-        let bad = ReadingWatch(base: FailingReader(fail: true), threshold: 3) { flags.add($0) }
+        let bad = ReadingWatch(base: FailingReader(fail: true), threshold: 3, minFailingMs: 0) { flags.add($0) }
         for _ in 0..<5 { _ = try? await bad.read(frame, area: .full, scale: 1) }
         XCTAssertEqual(flags.all, [true], "3 hatada bir kez açılır")
         XCTAssertTrue(bad.isFailing)
-        let good = ReadingWatch(base: FailingReader(fail: false), threshold: 3) { flags.add($0) }
+        let good = ReadingWatch(base: FailingReader(fail: false), threshold: 3, minFailingMs: 0) { flags.add($0) }
         _ = try? await good.read(frame, area: .full, scale: 1)
         XCTAssertEqual(flags.all, [true])
         XCTAssertNotNil(ReadingWatch.freeDiskGB())
+    }
+
+    /// Kısa süren okuma hatası (29 Kasım 03:22, macOS ~35 sn okuyamadı) uyarı açmaz; 60 sn sürerse açılır. Disk
+    /// doluysa beklenmez. Dizinin ilk hatası bir kez bildirilir.
+    func testReadingWatchWaitsBeforeWarning() async {
+        final class Clock: @unchecked Sendable { var ms: UInt64 = 1_000 }
+        let clock = Clock()
+        let flags = Flags()
+        let errors = LockedCount()
+        let frame = GameReading.ImageFrame(Self.frame(phone: false))
+        let w = ReadingWatch(base: FailingReader(fail: true), now: { clock.ms }, freeDisk: { 500 },
+                             onFirstError: { _ in errors.add() }) { flags.add($0) }
+        for _ in 0..<300 { clock.ms += 100; _ = try? await w.read(frame, area: .full, scale: 1) } // 30 sn
+        XCTAssertEqual(flags.all, [], "30 sn: uyarı yok")
+        for _ in 0..<310 { clock.ms += 100; _ = try? await w.read(frame, area: .full, scale: 1) } // 61 sn
+        XCTAssertEqual(flags.all, [true])
+        XCTAssertEqual(errors.value, 1)
+        let full = ReadingWatch(base: FailingReader(fail: true), now: { clock.ms }, freeDisk: { 2 }) { flags.add($0) }
+        for _ in 0..<12 { _ = try? await full.read(frame, area: .full, scale: 1) }
+        XCTAssertEqual(flags.all, [true, true], "dolu disk: hemen")
     }
 
     struct WarmingReader: GameReading.TextReader {

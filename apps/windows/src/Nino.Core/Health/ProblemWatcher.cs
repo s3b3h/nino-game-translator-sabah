@@ -184,6 +184,10 @@ public sealed class ProblemWatcher : IDisposable
         {
             if (ReferenceEquals(_tvTimer, cts)) _tvTimer = null;
             if (!_host.IsTranslating || _host.ConnectedTvs != 0) return;
+            // Oyundan da görüntü gelmiyorsa (konsol ve TV birlikte kapatıldı, oyun penceresi kapandı) bu bir TV sorunu
+            // değildir. 28 Kasım: Windows'un otomatik bildirimlerinin çoğu "TV uygulaması bu bilgisayarla bağlantısını
+            // kaybetti" idi ve hepsinde 0 dk oynanmış, hiç altyazı çıkmamıştı.
+            if (!_host.IsPictureArriving) return;
             _recorder.TvDropped();
             Record(ProblemKind.TvDropped, null);
         });

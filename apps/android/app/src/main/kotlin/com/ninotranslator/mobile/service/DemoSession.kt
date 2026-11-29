@@ -17,21 +17,21 @@ object DemoLines {
         "We ride at dawn. Get some rest.",
         "Where did you hide the map?",
         "Stay close to me, it's not safe here.",
-        "ARTHUR: I warned you it would end like this.",
+        "ARTHUR: I told you this would happen.",
         "If we hurry, we can still catch the train.",
     )
     private val TURKISH = listOf(
         "Şafakta yola çıkıyoruz. Biraz dinlen.",
         "Haritayı nereye sakladın?",
         "Yanımdan ayrılma, burası güvenli değil.",
-        "ARTHUR: Böyle biteceği konusunda seni uyarmıştım.",
+        "ARTHUR: Bunun olacağını sana söylemiştim.",
         "Acele edersek treni hâlâ yakalayabiliriz.",
     )
     private val ARABIC = listOf(
         "سننطلق عند الفجر. خذ قسطًا من الراحة.",
         "أين خبأت الخريطة؟",
         "ابقَ قريبًا مني، المكان هنا غير آمن.",
-        "ARTHUR: حذّرتك من أن الأمر سينتهي هكذا.",
+        "ARTHUR: قلت لك إن هذا سيحدث.",
         "إن أسرعنا، فما زال بإمكاننا اللحاق بالقطار.",
     )
 

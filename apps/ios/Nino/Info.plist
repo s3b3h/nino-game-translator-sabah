@@ -51,7 +51,7 @@
 	<key>NSCameraUsageDescription</key>
 	<string>Nino never turns on the camera. The library used for Xbox streaming comes with camera features that Nino leaves unused.</string>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Nino talks to your PS5 and TV over your home network: it reads the subtitles, sends their translation to the TV, and sets up or updates the Nino app on the TV.</string>
+	<string>Nino connects to your PS5 and TV on the home network to read and send translated subtitles, and installs and updates its TV app on your TV.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Nino doesn't record or send your voice. The Xbox streaming library may ask for this while it plays the game sound here. You can say no and you'll still hear the game.</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>

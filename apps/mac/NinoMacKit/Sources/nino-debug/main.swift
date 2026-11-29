@@ -17,6 +17,7 @@ Kullanım:
   nino-debug son 5dk | son 30sn | son 2sa
   nino-debug 16:05-16:10 | 16:05:30-16:06
   nino-debug durum
+  nino-debug kare şimdi | kare 16:05:30   çizgisiz 1920×1080 kare (PS5 + TV katmanı, PNG)
   nino-debug kacan 23:00-23:45   kaçan altyazı satırları (kayıt okunur, kacan.md yazılır)
 Seçenekler:
   --cikti <klasör>   çıktı klasörü (varsayılan <kök>/cikti/<zaman>/)
@@ -77,6 +78,8 @@ if rangeArgs == ["durum"] {
     if let d = try? Data(contentsOf: layout.measureFile), let s = String(data: d, encoding: .utf8) { print("Son ölçüm: \(s)") }
     exit(0)
 }
+
+if rangeArgs.first == "kare" { StillCommand.run(Array(rangeArgs.dropFirst()), layout: layout, out: outPath.map(expand)) }
 
 let missMeter = rangeArgs.first == "kacan"
 if missMeter { rangeArgs.removeFirst() }

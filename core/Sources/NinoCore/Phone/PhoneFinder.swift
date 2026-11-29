@@ -25,6 +25,12 @@ extension GameReading {
         static let darkTheme = Rules(isScreen: { low, spread in low + spread <= 75 && spread <= 40 },
                                      isFrame: { low, spread in low + spread >= 85 }, dark: true)
 
+        /// Gölgede tutulan açık temalı telefon: ekran noktaları 55–117 arası ve sıcak tonlu (yayılma ~30), gövde ve el çok
+        /// koyu. Karenin başka yeri (güneşli yol) parlak olduğu için `dimGain` devreye girmiyor, parlatınca da yayılma
+        /// sınırı aşılıyordu; telefon hiç bulunmuyordu (29 Kasım, kullanıcının GTA 6 kareleri). Şekil kuralları aynıdır.
+        static let shade = Rules(isScreen: { low, spread in low >= 55 && low < 118 && spread <= 40 && spread * 2 <= low },
+                                 isFrame: { low, _ in low < 35 }, dark: false)
+
         struct Strip { var y: Int; var start: Int; var length: Int }
 
         /// Açık ekran → kararmış ekran → koyu tema sırasıyla arar. `pixels` 240 × 135 olmalı (değilse küçültülür).
@@ -32,7 +38,8 @@ extension GameReading {
             let p = input.resized(width: gridWidth, height: gridHeight)
             if let f = search(p, rules: light) { return f }
             if let k = dimGain(p), let f = search(p.scaled(k), rules: light) { return f }
-            return search(p, rules: darkTheme)
+            if let f = search(p, rules: darkTheme) { return f }
+            return search(p, rules: shade)
         }
 
         /// Kararmış ekran: ortadaki düşük değerlerin %95'lik dilimi 40–117 ise `225 / dilim`.

@@ -3,7 +3,7 @@
 package com.ninotranslator.core.reading.live
 
 /**
- * Oyun içi ekran öğelerinin (harita kartı, telefon paneli) TV'ye gönderimi: liste değişince hemen gider; değişmeden
+ * Oyun içi ekran öğelerinin (harita kartı, telefon paneli, kartlar, görev şeridi, köşeler) TV'ye gönderimi: liste değişince hemen gider; değişmeden
  * ekranda durdukça aynı liste [REFRESH_MS]'de bir yeniden gönderilir (TV'deki [DURATION_MS] sayacı sıfırlansın);
  * liste boşalınca `screen-clear`. Elle "Ekranı çevir" kanalı alınca [pause], bırakınca [resume]. Zaman ms.
  */
@@ -105,10 +105,11 @@ class ScreenItemHold(
  * öğe görülünce bölgesi ve izi kaydedilir; kaçırılan okumada ([missing]) tür ancak art arda 3 okuma + en az 4 sn +
  * bölgenin görüntüsel değişimiyle kalkar, tek kaçırılan okuma silmez. Aynı türden yeni öğeler gelince hemen değişir
  * ([seen]/[show]); türün "hemen kaldır" kuralları (sohbet başlığı değişti, telefon kaydı, harita açıldı, Ekranı çevir)
- * [drop] ile. TV listesi ([list]) türlerin sırasıyladır: telefon, harita. İş parçacığı güvenli.
+ * [drop] ile. TV listesi ([list]) türlerin sırasıyladır: telefon, harita, mesaj kartı, arama kartı, görev şeridi,
+ * köşe (sağ üst bildirim), seçim menüsü. İş parçacığı güvenli.
  */
 class ScreenItemBoard(newHold: () -> ScreenItemHold = { ScreenItemHold() }) {
-    enum class Kind { PHONE, MAP }
+    enum class Kind { PHONE, MAP, MESSAGE, CALL, QUEST, CORNER, TOP_LEFT, CHOICE }
 
     private val holds: Map<Kind, ScreenItemHold> = Kind.entries.associateWith { newHold() }
     private val items = java.util.EnumMap<Kind, List<Map<String, Any?>>>(Kind::class.java)
@@ -146,6 +147,9 @@ class ScreenItemBoard(newHold: () -> ScreenItemHold = { ScreenItemHold() }) {
     /** TV'ye gidecek liste. */
     @Synchronized fun list(): List<Map<String, Any?>> = Kind.entries.flatMap { items[it].orEmpty() }
 
+    /** Öğesi olan türler ve öğeleri (teşhis: hangi tür ekranda). */
+    @Synchronized fun byKind(): Map<Kind, List<Map<String, Any?>>> = items.filterValues { it.isNotEmpty() }.toMap()
+
     @Synchronized fun isEmpty(): Boolean = items.values.all { it.isEmpty() }
 
     @Synchronized fun reset() { holds.values.forEach { it.reset() }; items.clear() }
@@ -170,12 +174,18 @@ class MapCardKeeper(
 ) {
     val hold: ScreenItemHold get() = board.hold(ScreenItemBoard.Kind.MAP)
 
-    /** Kart okundu: çevirisi önbellekten, yoksa [translate] ile (başarılıysa önbelleğe). */
+    /** Gösterilen kartın anahtarı, alt satır puanı ve çevirisi (eksik okuma eksiksizin yerine geçmesin). */
+    @Volatile private var best: Triple<String, Int, String>? = null
+
+    /**
+     * Kart okundu: çevirisi önbellekten, yoksa [translate] ile (başarılıysa önbelleğe). Aynı kartın alt satırları
+     * daha eksik okunduysa (değer kaçtı) gösterilen eksiksiz çeviri kalır (NinoCore `statsScore`).
+     */
     suspend fun seen(card: MapCardText, crop: LumaPlane, region: LiveRegion, translate: suspend (MapCardText) -> String?): String? {
         board.seen(ScreenItemBoard.Kind.MAP, card.box, trace(crop, region, card.box))
-        memory.get(card)?.let { return it }
-        val t = translate(card) ?: return null
-        memory.put(card, t)
+        best?.let { (k, score, t) -> if (k == card.key && card.statsScore < score) return t }
+        val t = memory.get(card) ?: translate(card)?.also { memory.put(card, it) } ?: return null
+        best = Triple(card.key, card.statsScore, t)
         return t
     }
 
@@ -185,7 +195,7 @@ class MapCardKeeper(
         return board.missing(ScreenItemBoard.Kind.MAP, trace(crop, region, area), nowMs)
     }
 
-    fun reset() { board.drop(ScreenItemBoard.Kind.MAP) }
+    fun reset() { board.drop(ScreenItemBoard.Kind.MAP); best = null }
 
     companion object {
         /** Kare kutusunun [crop] içindeki 64×12 izi; kutu çok küçükse null. */

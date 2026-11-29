@@ -12,19 +12,19 @@ struct SetupHeader: View {
     var body: some View {
         HStack(spacing: DS.Space.gap) {
             if let onBack {
-                SquareIconButton(symbol: "chevron.left", label: L("common.back"), action: onBack)
+                SetupIconButton(symbol: "chevron.backward", label: L("common.back"), action: onBack)
             }
             HStack(spacing: 4) {
                 ForEach(1...3, id: \.self) { i in
                     Capsule()
-                        .fill(i <= step ? DS.Palette.accent : DS.Palette.borderStrong)
+                        .fill(i <= step ? SettingsStyle.accent : SettingsStyle.border)
                         .frame(height: 4)
                 }
             }
             .frame(maxWidth: .infinity)
             if let onSkip {
                 Button(L("common.skipfornow"), action: onSkip)
-                    .buttonStyle(.ghost)
+                    .buttonStyle(.setupGhost)
                     .fixedSize()
             }
         }
@@ -39,9 +39,9 @@ struct SearchAgainButton: View {
 
     var body: some View {
         if searching {
-            ProgressView().tint(DS.Palette.accent).frame(width: DS.Size.icon, height: DS.Size.icon)
+            ProgressView().tint(SettingsStyle.accent).frame(width: DS.Size.icon, height: DS.Size.icon)
         } else {
-            SquareIconButton(symbol: "arrow.clockwise", label: L("common.searchagain"), tint: DS.Palette.accent, action: action)
+            SetupIconButton(symbol: "arrow.clockwise", label: L("common.searchagain"), tint: SettingsStyle.accent, action: action)
         }
     }
 }
@@ -58,7 +58,7 @@ struct FittedSheet: ViewModifier {
             }
             .presentationDetents([.height(height)])
             .presentationDragIndicator(.visible)
-            .presentationBackground(DS.Palette.surface)
+            .presentationBackground(SettingsStyle.bgBottom)
     }
 }
 
@@ -73,8 +73,8 @@ struct SheetBody<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Space.gap, content: content)
             .padding(DS.Space.screen)
-            .foregroundStyle(DS.Palette.text)
             .readableColumn()
+            .setupDark()
     }
 }
 
@@ -88,17 +88,17 @@ struct ChoiceTile: View {
 
     var body: some View {
         Button(action: action) {
-            Tile(selected: selected) {
+            SetupCard(selected: selected) {
                 HStack(spacing: DS.Space.gap) {
                     Image(systemName: "gamecontroller.fill")
                         .font(.system(size: 17, weight: .semibold))
-                        .foregroundStyle(selected ? DS.Palette.accent : DS.Palette.secondary)
+                        .foregroundStyle(selected ? SettingsStyle.accent : SettingsStyle.secondary)
                     VStack(alignment: .leading, spacing: 4) {
                         HStack(spacing: 8) {
                             Text(verbatim: title).font(DS.Font.headline)
-                            if let tag { TagLabel(text: tag) }
+                            if let tag { SetupTag(text: tag) }
                         }
-                        Text(detail).font(DS.Font.caption).foregroundStyle(DS.Palette.secondary)
+                        Text(detail).font(DS.Font.caption).foregroundStyle(SettingsStyle.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     Spacer(minLength: 0)
@@ -106,6 +106,6 @@ struct ChoiceTile: View {
             }
         }
         .buttonStyle(.plain)
-        .foregroundStyle(DS.Palette.text)
+        .foregroundStyle(SettingsStyle.text)
     }
 }

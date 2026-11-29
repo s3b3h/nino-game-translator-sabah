@@ -2,7 +2,6 @@
 // Nino: oyunu ekrandan tanıma. PS5 çalışan oyunu bildirmiyor; hazır paketi olmayan yeni oyun (GTA 6) satırlardan da
 // tanınamıyor. Uygulama Remote Play görüntüsünden küçük bir kare gönderir, Claude oyunun adını söyler. Tanınan oyun
 // kuruluma yazılır; çeviri havuzu o oyunun satırlarını o adla toplar ve (izinliyse) Claude ile çevirir.
-import { canonicalGame } from "./games.js";
 
 import Anthropic from "@anthropic-ai/sdk";
 import { saltedDigest } from "./key.js";
@@ -92,7 +91,7 @@ export async function handleIdentify(db, env, body, now, ask = askIdentify, addC
       sure = "Grand Theft Auto VI";
     }
   }
-  const id = sure ? canonicalGame(gameId(sure)) : null;
+  const id = sure ? gameId(sure) : null;
   if (id) {
     // Bu kurulumun bundan sonraki satırları (oyun adı gelmese de) bu oyundan sayılır.
     await db.prepare(

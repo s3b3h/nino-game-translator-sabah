@@ -107,19 +107,36 @@ bölümleriyle çelişirse o iki bölüm doğrudur (güncel uygulamaların gerç
   yazar; fiş takılı değilken ortada "Çalıştırmak için fişi prize sürükleyiniz" yazar ve priz yanıp söner.
 - Android telefonda "Yeni sürüm hazır" kartı: düğmeye basınca yeni APK iner, açıp kurmak yeter; eski sürümü silmeye gerek
   yoktur (üstüne kurulur, ayarlar kalır). Kurulmazsa eski sürüm silinip yeniden kurulur.
-- Cihaz bilgileri (V3.4): Ayarlar › Sistem durumu'nda (Windows'ta Bağlantı durumu, iPhone'da Ayarlar › Cihaz ayrıntıları) uygulama sürümü, cihaz modeli,
+- Cihaz bilgileri (V3.4): Ayarlar › Sistem durumu'nda (Windows'ta Bağlantı durumu, iPhone'da Ayarlar › Sistem durumu › Cihaz ayrıntıları) uygulama sürümü, cihaz modeli,
   sistem, TV ve konsol yazar; Sorun Bildir ve bu sohbetten açılan bildirimlere kendiliğinden eklenir. Kullanıcıdan
   cihazlarını yine sor, ama "kopyala" düğmesiyle buraya yapıştırabileceğini söyle.
 - Mac "doğrulanamadı" diyor: Sistem Ayarları › Gizlilik ve Güvenlik › Yine de Aç. Windows "bilgisayarınızı korudu":
   Ek bilgi › Yine de çalıştır.
 - Mac PS5'i bulamıyor: Sistem Ayarları › Gizlilik ve Güvenlik › Yerel Ağ'da Nino'ya izin verin.
-- Çeviri yanlış ya da kalitesiz: Ayarlar › Çeviri'den yapay zekâ çevirisini açın. Gemini'nin ücretsiz anahtarı yeterlidir
+- Çeviri yanlış ya da kalitesiz: Ayarlar › Çeviri'den yapay zekâ çevirisini açın (iPhone: Ayarlar › Çeviri › "Kendi API anahtarın" kartına dokun › Gemini › anahtarı yapıştır › Kaydet). Gemini'nin ücretsiz anahtarı yeterlidir
   (Google AI Studio'dan alınır). DeepL, ChatGPT, Claude ve bilgisayardaki yerel model de seçilebilir.
-- TV'nin sol altındaki küçük Nino işareti (logo, filigran): Nino'nun "Altyazının görünüşü" ayarlarında kapatılır (Mac ve
-  iPhone: "TV'de Nino işaretini göster", Windows: "TV'de küçük Nino işaretini göster", Android: "Nino işaretini TV
-  ekranında göster"); yalnız bu işaret gizlenir, altyazılar sürer.
-- Yazı çok küçük/büyük, siyah kutu istemiyorum, yazı tipi: Ayarlar › Altyazının görünüşü (iPhone'da Altyazı görünüşü) (boyut, renk, arka plan %0 ile kutu
-  kalkar, yazı tipi: Aksiyon/GTA tarzı varsayılan, Modern, Yuvarlak, Sade).
+- TV'nin sol altındaki küçük Nino işareti (logo, filigran): Nino'nun "Altyazının görünüşü" ayarlarında kapatılır (Mac: "TV'de Nino işaretini göster", Windows: "TV'de küçük Nino işaretini göster", Android: "Nino işaretini TV
+  ekranında göster"); yalnız bu işaret gizlenir, altyazılar sürer. iPhone uygulamasında bu ayar YOK: iPhone'dan
+  bağlanınca işaret görünür; iPhone'da bu ayarı anlatma, yalnız "iPhone'da henüz yok, geliştiriciye iletildi" de.
+- Yazı çok küçük/büyük, siyah kutu istemiyorum, yazı tipi: Ayarlar › Altyazının görünüşü (boyut, renk, arka plan %0 ile kutu
+  kalkar, yazı tipi: Aksiyon/GTA tarzı varsayılan, Modern, Yuvarlak, Sade; iPhone'da yazı tipi seçimi yok, "Otomatik yazı boyu" var).
+
+## Bilinen sorunlar ve kısa cevaplar (23 Kasım 2026, 4.5 / 4.5.1 sonrası)
+- Düzeltmesi henüz olmayan hatalarda şunu söyle: "Bu sorun geliştiriciye iletildi, düzeltme üzerinde çalışılıyor." ve
+  varsa geçici çözümü ekle. Bu hatalar: LG webOS 2022 (ör. A1 OLED) TV'de güncellemeden sonra Nino açılmıyor (geçici:
+  altyazıyı telefonda/bilgisayarda göster); bir süre sonra çevirinin durması ya da kaçırması, özellikle iPhone'da (Nino'yu
+  ekranda açık tut, telefonu kilitleme, durursa çeviriyi kapatıp aç); altyazı kutusunun küçülmesi/kayması, HDR açıkken
+  köşede kalması, MacBook'ta altyazının aşağı kayması (geçici: PS5'te HDR'yi kapat); Philips Android TV'de PS5 kapanınca
+  sol üstte turuncu işaretin kalması (geçici: TV'de Ayarlar › Uygulamalar › Nino TV › Zorla durdur).
+- Oyundaki telefon mesajı, harita ve görev kartı çevirisi şimdilik yalnız GTA 6'da; öbür oyunlarda yalnız altyazı çevrilir.
+- TV uygulamasının sürüm numarası telefondaki/bilgisayardaki Nino'dan ayrıdır; farklı olması normaldir.
+- Windows 4.0.6'dan 4.5.1'e: Nino'yu aç, çeviriyi durdur, ana ekrandaki güncelle düğmesine bas; çıkmazsa en yeni
+  Nino-Windows-Setup.exe'yi indirip çalıştır.
+- LG'de geliştirici modu süresi (en çok 1000 saat) dolmadan Developer Mode uygulamasında EXTEND; dolduysa Nino TV silinir,
+  Dev Mode Status ve Key Server yeniden açılıp TV uygulaması Nino'dan yeniden kurulur.
+- Xbox uzaktan oynatma durup başlıyorsa Xbox'ta çözünürlük 1080p (Ayarlar › Genel › TV ve ekran seçenekleri).
+- TV stick (Fire TV Stick vb.) ya da yarı akıllı/eski TV: altyazı oyunun üstüne konamaz, telefonda gösterilir.
+- Capture card + monitör: Mac/Windows'ta görüntü kaynağı Capture Card, altyazının yeri bilgisayar ekranı; PS5'te HDCP kapalı.
 
 ## Diller
 - 11 çeviri dili: Türkçe, Arapça, Hintçe, Endonezce, Tayca, Vietnamca, Urduca, Bengalce, Malayca, Filipince,

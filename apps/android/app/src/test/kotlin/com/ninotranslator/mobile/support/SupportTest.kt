@@ -48,6 +48,61 @@ class SupportTest {
         assertTrue(AssistantWarning.BUSY.retryable && !AssistantWarning.RATE_LIMITED.retryable)
     }
 
+    @Test fun assistantOptions() {
+        val withOptions = AssistantRequest.parse(200 to """{"ok":true,"reply":"Hangisi?\n1. Samsung TV\n2. LG TV","report":null,"options":["Samsung TV","LG TV"]}""")
+        assertEquals(AssistantOutcome.Reply("Hangisi?\n1. Samsung TV\n2. LG TV", false, listOf("Samsung TV", "LG TV")), withOptions)
+        assertEquals(emptyList<String>(), (AssistantRequest.parse(200 to """{"ok":true,"reply":"Selam"}""") as AssistantOutcome.Reply).options)
+        assertEquals(emptyList<String>(), (AssistantRequest.parse(200 to """{"ok":true,"reply":"Selam","options":[]}""") as AssistantOutcome.Reply).options)
+        // Yalnız son Nino mesajında ve yanıt beklenmezken.
+        val nino = ChatItem.Nino(1, "Hangisi?", false, listOf("Samsung TV", "LG TV"))
+        val user = ChatItem.User(2, "LG TV", emptyList(), ChatItem.Status.SENT)
+        assertEquals(listOf("Samsung TV", "LG TV"), AssistantChat.optionsToShow(ChatState(listOf(nino))))
+        assertTrue(AssistantChat.optionsToShow(ChatState(listOf(nino), waiting = true)).isEmpty())
+        assertTrue(AssistantChat.optionsToShow(ChatState(listOf(nino, user))).isEmpty())
+        assertTrue(AssistantChat.optionsToShow(ChatState(listOf(nino, user, ChatItem.Nino(3, "Tamam", false)))).isEmpty())
+    }
+
+    @Test fun assistantHistoryKeepsReplyVerbatim() {
+        val reply = "Hangi TV?\n\n1. Samsung TV\n2. LG TV\n3. Android TV"
+        val history = listOf(
+            ChatItem.User(1, "TV kurulmuyor", emptyList(), ChatItem.Status.SENT),
+            ChatItem.Nino(2, "  $reply\n", false, listOf("Samsung TV", "LG TV", "Android TV")),
+        )
+        val body = AssistantRequest.build(history, ChatItem.User(3, "LG TV", emptyList(), ChatItem.Status.PENDING), "") { linkedMapOf("v" to 1) }!!
+        @Suppress("UNCHECKED_CAST")
+        val msgs = com.ninotranslator.core.json.Json.parseObject(body)["messages"] as List<Map<String, Any?>>
+        assertEquals("assistant", msgs[1]["role"])
+        assertEquals(reply, msgs[1]["text"])
+        assertEquals("LG TV", msgs[2]["text"])
+    }
+
+    @Test fun assistantOptionSendsLabelVerbatim() {
+        val sent = java.util.concurrent.ArrayBlockingQueue<String>(1)
+        val old = AssistantChat.transport
+        AssistantChat.transport = { body -> sent.put(body); 200 to """{"ok":true,"reply":"Tamam"}""" }
+        val oldBase = AssistantChat.base
+        val oldDevice = AssistantChat.device
+        AssistantChat.device = { "" }
+        AssistantChat.base = { linkedMapOf("v" to 1) }
+        try {
+            AssistantChat.newChat()
+            AssistantChat.send("Samsung TV", emptyList())
+            val body = sent.poll(5, java.util.concurrent.TimeUnit.SECONDS)!!
+            @Suppress("UNCHECKED_CAST")
+            val msgs = com.ninotranslator.core.json.Json.parseObject(body)["messages"] as List<Map<String, Any?>>
+            assertEquals(mapOf("role" to "user", "text" to "Samsung TV"), msgs.last())
+            val user = AssistantChat.state.value.items.first() as ChatItem.User
+            assertEquals("Samsung TV", user.text)
+        } finally {
+            val until = System.currentTimeMillis() + 5_000
+            while (AssistantChat.state.value.waiting && System.currentTimeMillis() < until) Thread.sleep(10)
+            AssistantChat.transport = old
+            AssistantChat.base = oldBase
+            AssistantChat.device = oldDevice
+            AssistantChat.newChat()
+        }
+    }
+
     @Test fun reportTextAndStatus() {
         val t = ReportSender.composeText("", "— Nino'nun tespitleri —")
         assertTrue(t.startsWith(ReportSender.NO_TEXT))

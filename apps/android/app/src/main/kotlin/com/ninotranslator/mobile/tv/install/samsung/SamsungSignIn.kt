@@ -67,7 +67,7 @@ object SamsungSignIn {
 
     private const val DONE_PAGE = "<!doctype html><html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width\">" +
         "<title>Nino</title></head><body style=\"font-family:sans-serif;text-align:center;padding:48px\">" +
-        "<h2>Oturum açıldı / Sign-in complete</h2><p>Artık Nino'ya geri geçebilirsiniz. / Nino is ready, head back to it.</p></body></html>"
+        "<h2>Giriş tamam / Signed in</h2><p>Nino'ya dönebilirsiniz. / You can return to Nino.</p></body></html>"
 
     /** Dinleyici: [await] jeton gelene, [cancelled] true olana ya da süre dolana kadar bekler. */
     class Listener(port: Int = PORT, private val log: (String) -> Unit = {}) : AutoCloseable {

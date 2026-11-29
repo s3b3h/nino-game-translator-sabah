@@ -88,8 +88,13 @@ public static class PhoneFinder
 
         // 3. Koyu temalı uygulama.
         found = Search(W, H, (x, y) => max[y * W + x] <= 75 && spread[y * W + x] <= 40, (x, y) => max[y * W + x] >= 85);
-        if (found is null || found.Box.Bottom > 0.96) return null;
-        return HasDarkThemeText(found, W, H, max) ? found : null;
+        if (found is not null && found.Box.Bottom <= 0.96 && HasDarkThemeText(found, W, H, max)) return found;
+
+        // 4. Gölgede tutulan açık temalı telefon: ekran noktaları 55–117 arası, sıcak tonlu; gövde ve el çok koyu.
+        // Karenin başka yeri parlak olduğu için 2. adımın kazancı devreye girmiyordu (29 Kasım, GTA 6 kareleri; Mac ile aynı kural).
+        return Search(W, H,
+            (x, y) => low[y * W + x] is >= 55 and < 118 && spread[y * W + x] <= 40 && spread[y * W + x] * 2 <= low[y * W + x],
+            (x, y) => low[y * W + x] < 35);
     }
 
     /// <summary>Koyu ekranın içinde yazı satırları var mı (koyu kıyafet/gölge de koyu dikdörtgen verir).</summary>

@@ -60,14 +60,35 @@ final class LibraryTranslatorTests: XCTestCase {
         XCTAssertEqual(transport.requests.count, 0) // arka plan sorusu kapalı
     }
 
-    func testPoolFirstGameSkipsPacksAndAsks() async throws {
+    func testArabicPacksUsedOnlyWhenPacksAreArabic() async throws {
+        let translator = { Translator(chain: ProviderChain(providers: [FakeProvider("p", .dictionary(["Stay low!": "cihaz"]))])) }
+        // Arapça hedef + Arapça paketler: paket kullanılır.
+        var lt = LibraryTranslator(translator: translator(), library: try library(), targetLanguage: "ar", packsLanguage: "ar")
+        var r = await lt.translate("Stay low!")
+        XCTAssertEqual(r.origin, .legacyPack("gta-v"))
+        // Arapça hedef ama paketler Türkçe: paket atlanır.
+        lt = LibraryTranslator(translator: translator(), library: try library(), targetLanguage: "ar")
+        r = await lt.translate("Stay low!")
+        XCTAssertEqual(r.origin, .translator(.provider("p")))
+    }
+
+    /// Havuz öncelikli oyun: önce havuz deposu, sonra yerel paket; ağa yalnız ikisinde de olmayan satır sorulur.
+    func testPoolFirstGameUsesLocalPackBeforeAskingAndAsksOnlyMissingLines() async throws {
         let provider = FakeProvider("p", .dictionary(["Stay low!": "Yat!"]))
-        let transport = FakePoolTransport { _ in (200, poolJSON(["ok": true, "translations": [["text": "Havuzdan: alçakta kal!"]]]), [:]) }
-        let (lt, _, _) = try make(provider: provider, transport: transport)
+        let transport = FakePoolTransport { _ in (200, poolJSON(["ok": true, "translations": [["text": "Havuzdan: gel!"]]]), [:]) }
+        let (lt, pool, _) = try make(provider: provider, transport: transport)
         await lt.setKnownGame("Grand Theft Auto VI")
-        let r = await lt.translate("Stay low!")
+        var r = await lt.translate("Stay low!")
+        XCTAssertEqual(r.origin, .legacyPack("gta-v"))
+        XCTAssertEqual(transport.paths(), [])
+        // Havuz deposundaki (daha yeni) çeviri paketten önce gelir.
+        await pool.translations.add(key: LineKey.key("Stay low!")!, text: "Depodan: eğil!")
+        r = await lt.translate("Stay low!")
+        XCTAssertEqual(r.text, "Depodan: eğil!")
+        // Pakette olmayan satır sorulur.
+        r = await lt.translate("Over here, quickly!")
         XCTAssertEqual(r.origin, .pool)
-        XCTAssertEqual(r.text, "Havuzdan: alçakta kal!")
+        XCTAssertEqual(r.text, "Havuzdan: gel!")
         XCTAssertEqual(transport.paths(), ["/v1/translate"])
     }
 
@@ -82,8 +103,9 @@ final class LibraryTranslatorTests: XCTestCase {
         await lt.setKnownGame("gta-6")
         let started = Date()
         let r = await lt.translate("Stay low right now!")
+        // Havuz susunca satır en geç ~1,5 sn sonra cihaz çevirisi (zincir) ile gösterilir.
         XCTAssertEqual(r.origin, .translator(.provider("p")))
-        XCTAssertLessThan(Date().timeIntervalSince(started), 3)
+        XCTAssertLessThan(Date().timeIntervalSince(started), 2.2)
     }
 
     func testSelectedGameWithoutPackGoesToTranslator() async throws {

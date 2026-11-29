@@ -5,7 +5,9 @@ import SwiftUI
 
 /// Ana ekrandan itilen sayfalar.
 enum Route: Hashable {
-    case settings, profile, packs, target, platform, ps5, psn, about, history, tvInstall, tvUpdate
+    case settings, profile, connection, packs, target, platform, ps5, psn, about, history, tvInstall, tvUpdate
+    // Ayarlar'ın bölümleri (Mac'teki Ayarlar sırasıyla).
+    case passcode, appearance, translation, output, health, updates, reset
 }
 
 /// Uygulamanın kökü. Sıra: karşılama görülmediyse karşılama; kurulum bitmediyse kurulum adımı; değilse ana ekran.
@@ -13,6 +15,10 @@ enum Route: Hashable {
 struct RootView: View {
     @EnvironmentObject private var model: AppModel
     @State private var stack: [Route] = []
+    #if DEBUG
+    @State private var debugReport = false
+    @State private var debugAsk = false
+    #endif
 
     private enum Stage { case welcome, setup, home }
 
@@ -23,11 +29,13 @@ struct RootView: View {
 
     var body: some View {
         content
-            .overlay(alignment: .bottomTrailing) { assistant }
+            // Kurulumda "Nino'ya Sor" robotu kurulum iskeletinin kendisinde (alt düğmelerin üstünde, kendi satırında).
+            .environment(\.setupAssistant, stage != .home)
             .background(AppBackdrop())
             .font(DS.Font.body)
             .foregroundStyle(DS.Palette.text)
-            .preferredColorScheme(.light)
+            // Tüm ekranlar Mac gibi koyu lacivert: durum çubuğu her yerde açık renkli.
+            .preferredColorScheme(.dark)
             .tint(DS.Palette.accent)
             .environment(\.locale, Loc.locale)
             .environment(\.layoutDirection, Languages.direction(for: model.settings.targetLanguage))
@@ -44,28 +52,35 @@ struct RootView: View {
             NavigationStack(path: $stack) {
                 HomeScreen(path: $stack).navigationDestination(for: Route.self, destination: page)
             }
+            .environment(\.closeSettings, { stack = [] })
             #if DEBUG
             // Ekran karşılaştırması: NINO_SCREENSHOT_ROUTE=tvinstall ile TV kurulumu ekranı doğrudan açılır.
-            .onAppear { if ProcessInfo.processInfo.environment["NINO_SCREENSHOT_ROUTE"] == "tvinstall" { stack = [.tvInstall] } }
+            .onAppear {
+                switch ProcessInfo.processInfo.environment["NINO_SCREENSHOT_ROUTE"] {
+                case "tvinstall": stack = [.tvInstall]
+                case "settings": stack = [.settings]
+                case "about": stack = [.settings, .about]
+                case "connection": stack = [.settings, .connection]
+                case "appearance": stack = [.settings, .appearance]
+                case "translation": stack = [.settings, .translation]
+                case "output": stack = [.settings, .output]
+                case "health": stack = [.settings, .health]
+                case "updates": stack = [.settings, .updates]
+                case "passcode": stack = [.settings, .passcode]
+                case "reset": stack = [.settings, .reset]
+                case "report": debugReport = true
+                case "packs": stack = [.settings, .translation, .packs]
+                case "history": stack = [.history]
+                case "ask": debugAsk = true
+                default: break
+                }
+            }
+            .sheet(isPresented: $debugReport) { ReportProblemSheet().withAppModel() }
+            .sheet(isPresented: $debugAsk) { AskNinoSheet().preferredColorScheme(.dark).withAppModel() }
             #endif
             .overlayPreferenceValue(TourAnchorKey.self) { anchors in
                 if showsTour { CoachTour(anchors: anchors) { withAnimation { model.coachTourDone = true } } }
             }
-        }
-    }
-
-    // MARK: Yüzen robot
-
-    /// Karşılamada ve kurulumda hep; ana ekranda yalnız alt sayfa açık değilken ve tur bitince.
-    @ViewBuilder private var assistant: some View {
-        let onHome = stage == .home
-        if !onHome || (stack.isEmpty && model.coachTourDone) {
-            // Kurulumda alttaki büyük düğmenin ve onun üstündeki satırın üstünde durur: 52 + 44 + 20 + 3 × 12.
-            let lift: CGFloat = onHome ? DS.Space.gap : 52 + 44 + 20 + 3 * 12
-            AskNinoButton()
-                .padding(.trailing, DS.Space.screen)
-                .padding(.bottom, lift)
-                .transition(.scale.combined(with: .opacity))
         }
     }
 
@@ -115,7 +130,9 @@ struct RootView: View {
     @ViewBuilder private func page(_ route: Route) -> some View {
         switch route {
         case .settings: SettingsScreen(path: $stack)
-        case .profile: ProfileScreen(path: $stack)
+        // Profil ayrı sayfa değil (Mac'te yok): içindekiler Ayarlar bölümlerinde; eski girişler Ayarlar'ı açar.
+        case .profile: SettingsScreen(path: $stack)
+        case .connection: ConnectionScreen(path: $stack)
         case .packs: PacksScreen()
         case .about: AboutScreen()
         case .history: HistoryScreen()
@@ -123,6 +140,13 @@ struct RootView: View {
         case .target: TargetScreen(setup: false, onBack: pop, onDone: pop)
         case .tvInstall: TVInstallScreen(onDone: { stack = [] })
         case .tvUpdate: TVInstallScreen(update: true, onDone: { stack = [] })
+        case .passcode: PasscodeSettingsScreen()
+        case .appearance: AppearanceSettingsScreen()
+        case .translation: TranslationSettingsScreen(path: $stack)
+        case .output: OutputSettingsScreen(path: $stack)
+        case .health: HealthSettingsScreen()
+        case .updates: UpdatesSettingsScreen()
+        case .reset: ResetSettingsScreen()
         case .platform:
             PlatformScreen(onBack: pop) {
                 pop()

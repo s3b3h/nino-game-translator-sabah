@@ -88,9 +88,6 @@
       "yok",
       "değil",
       "degil",
-      "ama",
-      "fakat",
-      "ancak",
       "bulamadım",
       "bulamiyorum",
       "çıkmadı",
@@ -99,7 +96,6 @@
       "açılmadı",
       "not",
       "no",
-      "but",
       "can't",
       "cannot",
       "didn't",
@@ -107,8 +103,6 @@
       "لا",
       "ما",
       "مو",
-      "بس",
-      "لكن",
       "denedim",
       "yaptım",
       "yaptim",
@@ -145,6 +139,14 @@
       "freezes",
       "ينقطع",
       "يفصل"
+    ],
+    "afterOnly": [
+      "ama",
+      "fakat",
+      "ancak",
+      "but",
+      "لكن",
+      "بس"
     ]
   },
   "entries": [
@@ -523,6 +525,8 @@
         ],
         "en": [
           "How do I install the TV app?",
+          "how do i install the tv app",
+          "how to install the tv app",
           "install tv app",
           "install nino on tv"
         ],
@@ -547,6 +551,7 @@
         ],
         "nl": [
           "Hoe installeer ik de TV-app?",
+          "hoe installeer ik de tv app",
           "tv app installeren",
           "nino op tv zetten",
           "hoe zet ik nino op mijn tv",
@@ -593,7 +598,7 @@
           "tv me kaise dale",
           "tv app install",
           "टीवी पर इंस्टॉल",
-          "install the tv app",
+          "how to install the tv app",
           "tv app kaise lagaye"
         ],
         "bn": [
@@ -602,7 +607,7 @@
           "টিভি অ্যাপ কিভাবে ইনস্টল করব",
           "টিভিতে কিভাবে ইনস্টল",
           "tv app install",
-          "install the tv app",
+          "how to install the tv app",
           "টিভিতে ইনস্টল"
         ],
         "th": [
@@ -612,7 +617,7 @@
           "ติดตั้งบนทีวี",
           "วิธีลงแอปในทีวี",
           "tv app install",
-          "install the tv app"
+          "how to install the tv app"
         ]
       },
       "reply": {
@@ -3116,11 +3121,11 @@
           "para saan second account"
         ],
         "vi": [
-          "vì sao phải có psn phụ",
-          "lý do phải dùng thêm tài khoản",
+          "sao cần tài khoản psn thứ hai",
+          "tại sao cần tài khoản thứ hai",
           "tài khoản psn thứ hai",
           "tài khoản phụ",
-          "bắt buộc có tài khoản thứ hai không"
+          "có cần tài khoản thứ hai"
         ],
         "hi": [
           "second psn account kyu",
@@ -3493,14 +3498,30 @@
           "filigran",
           "filigranı kaldır",
           "nino yazısını kaldır",
-          "sol alttaki nino"
+          "sol alttaki nino",
+          "nino logosunu kapat",
+          "tvdeki logoyu kapat",
+          "logoyu kapat",
+          "logo nasıl kapatılır",
+          "nino işaretini kapat",
+          "işareti kapat",
+          "nino logosunu nasıl kapatırım",
+          "logoyu gizle",
+          "nino işaretini kaldır",
+          "tv deki nino logosunu kapat",
+          "tvdeki nino logosu",
+          "tv deki logo"
         ],
         "en": [
           "watermark",
           "remove watermark",
           "remove the logo",
           "logo in the corner",
-          "nino logo"
+          "nino logo",
+          "hide the logo",
+          "turn off the logo",
+          "turn off watermark",
+          "hide nino mark"
         ],
         "ar": [
           "الشعار اللي تحت",
@@ -3509,7 +3530,11 @@
           "علامة مائية",
           "شعار نينو",
           "اللوقو اللي بالزاوية",
-          "اشيل العلامة المائية"
+          "اشيل العلامة المائية",
+          "اخفاء العلامة المائية",
+          "اطفي الشعار",
+          "اخفاء الشعار",
+          "اشيل شعار نينو"
         ],
         "ur": [
           "واٹرمارک",
@@ -3596,6 +3621,22 @@
         "hi": "वह छोटा निशान Nino का TV वॉटरमार्क है; आप इसे बंद कर सकते हैं।\n\n1. अपने फ़ोन या कंप्यूटर पर Nino में सबटाइटल सेटिंग्स खोलें।\n\n2. “TV पर Nino वॉटरमार्क दिखाएं” बंद करें।\n\nइससे सिर्फ़ TV के नीचे बाईं ओर का छोटा Nino निशान छिपता है; सबटाइटल चलते रहते हैं।\n\nक्या निशान चला गया?",
         "bn": "ওই ছোট চিহ্নটা Nino-র TV জলছাপ; এটা বন্ধ করা যায়।\n\n1. আপনার ফোন বা কম্পিউটারে Nino-তে সাবটাইটেল সেটিংস খুলুন।\n\n2. “TV-তে Nino জলছাপ দেখান” বন্ধ করুন।\n\nএতে শুধু TV-র নিচে বাঁ দিকের ছোট Nino চিহ্নটা লুকায়; সাবটাইটেল চলতেই থাকে।\n\nচিহ্নটা কি চলে গেছে?",
         "th": "เครื่องหมายเล็กๆ นั้นคือลายน้ำ Nino บนทีวี ปิดได้\n\n1. ใน Nino บนโทรศัพท์หรือคอมพิวเตอร์ เปิดการตั้งค่าคำบรรยาย\n\n2. ปิด “แสดงลายน้ำ Nino บนทีวี”\n\nแบบนี้จะซ่อนแค่เครื่องหมาย Nino เล็กๆ ที่มุมล่างซ้ายของทีวี คำบรรยายยังทำงานตามปกติ\n\nเครื่องหมายหายไปหรือยัง"
+      },
+      "variants": {
+        "ios": {
+          "tr": "iPhone uygulamasında TV'deki küçük Nino işaretini kapatma ayarı henüz yok; iPhone'dan bağlanınca işaret TV'nin sol altında görünür.\n\nİşaret altyazıları etkilemez. Mac, Windows ya da Android'deki Nino'dan bağlanırsan orada Ayarlar › \"Altyazının görünüşü\"nden kapatabilirsin.\n\nİstersen bu isteğini Ayarlar › Hata Bildir'den yaz; başka bir konuda yardım edeyim mi?",
+          "en": "The iPhone app does not have an option to hide the small Nino mark on the TV yet; when you connect from iPhone, the mark shows at the bottom left of the TV.\n\nThe mark does not affect the subtitles. If you connect with Nino on Mac, Windows or Android, you can turn it off there in Settings › subtitle appearance.\n\nYou can also send this wish from Settings › Report an Issue; can I help with anything else?",
+          "ar": "تطبيق الآيفون لا يحتوي بعدُ على خيار لإخفاء علامة Nino الصغيرة على التلفاز؛ عند الاتصال من الآيفون تظهر العلامة أسفل يسار الشاشة.\n\nالعلامة لا تؤثر على الترجمة. إذا اتصلت من Nino على الماك أو ويندوز أو أندرويد فيمكنك إيقافها هناك من الإعدادات › شكل الترجمة.\n\nويمكنك إرسال طلبك من الإعدادات › الإبلاغ عن خلل؛ هل أساعدك في شيء آخر؟",
+          "ur": "iPhone ایپ میں TV پر چھوٹا Nino نشان چھپانے کا آپشن ابھی نہیں ہے؛ iPhone سے جڑنے پر نشان TV کے نیچے بائیں دکھتا ہے۔\n\nیہ نشان سب ٹائٹل پر اثر نہیں ڈالتا۔ Mac، Windows یا Android والے Nino سے جڑیں تو وہاں ترتیبات › سب ٹائٹل کا روپ میں بند کر سکتے ہیں۔\n\nچاہیں تو یہ درخواست ترتیبات › مسئلہ بتائیں سے بھیجیں؛ کیا کسی اور چیز میں مدد کروں؟",
+          "nl": "De iPhone-app heeft nog geen optie om het kleine Nino-teken op de tv te verbergen; als je via de iPhone verbindt, staat het teken linksonder op de tv.\n\nHet teken heeft geen invloed op de ondertitels. Verbind je met Nino op Mac, Windows of Android, dan kun je het daar uitzetten bij Instellingen › Weergave ondertitels.\n\nJe kunt deze wens ook sturen via Instellingen › Probleem melden; kan ik je ergens anders mee helpen?",
+          "id": "Aplikasi iPhone belum punya opsi untuk menyembunyikan tanda kecil Nino di TV; saat terhubung dari iPhone, tanda itu muncul di kiri bawah TV.\n\nTanda ini tidak memengaruhi subtitel. Kalau terhubung lewat Nino di Mac, Windows, atau Android, kamu bisa mematikannya di Pengaturan › Tampilan subtitel.\n\nKamu juga bisa mengirim permintaan ini lewat Pengaturan › Laporkan Kendala; ada lagi yang bisa kubantu?",
+          "ms": "Aplikasi iPhone belum ada pilihan untuk menyembunyikan tanda kecil Nino di TV; apabila disambung dari iPhone, tanda itu muncul di kiri bawah TV.\n\nTanda ini tidak menjejaskan sari kata. Jika anda bersambung melalui Nino di Mac, Windows atau Android, anda boleh mematikannya di Seting › Penampilan sari kata.\n\nAnda juga boleh menghantar permintaan ini melalui Seting › Laporkan Isu; ada perkara lain yang boleh saya bantu?",
+          "fil": "Wala pang opsyon ang iPhone app para itago ang maliit na Nino mark sa TV; kapag kumonekta mula sa iPhone, lalabas ang mark sa kaliwang ibaba ng TV.\n\nHindi naaapektuhan ng mark ang subtitles. Kung kumonekta ka gamit ang Nino sa Mac, Windows o Android, puwede mo itong i-off doon sa Mga Setting › Hitsura ng subtitle.\n\nPuwede mo ring ipadala ang hiling na ito sa Mga Setting › Iulat ang Problema; may iba pa ba akong maitutulong?",
+          "vi": "Ứng dụng iPhone chưa có tùy chọn ẩn dấu Nino nhỏ trên TV; khi kết nối từ iPhone, dấu này hiện ở góc dưới bên trái TV.\n\nDấu này không ảnh hưởng đến phụ đề. Nếu kết nối bằng Nino trên Mac, Windows hoặc Android, bạn có thể tắt nó trong Cài đặt › Kiểu phụ đề.\n\nBạn cũng có thể gửi mong muốn này qua Cài đặt › Báo lỗi; mình giúp gì thêm được không?",
+          "hi": "iPhone ऐप में TV पर छोटा Nino निशान छिपाने का विकल्प अभी नहीं है; iPhone से जुड़ने पर निशान TV के नीचे बाईं ओर दिखता है।\n\nयह निशान उपशीर्षकों पर असर नहीं डालता। Mac, Windows या Android वाले Nino से जुड़ें तो वहाँ सेटिंग्स › उपशीर्षक की बनावट में इसे बंद कर सकते हैं।\n\nचाहें तो यह अनुरोध सेटिंग्स › गड़बड़ी बताएँ से भेजें; क्या किसी और चीज़ में मदद करूँ?",
+          "bn": "iPhone অ্যাপে TV-তে ছোট Nino চিহ্ন লুকানোর অপশন এখনও নেই; iPhone থেকে যুক্ত হলে চিহ্নটি TV-র নিচে বাঁ দিকে দেখা যায়।\n\nএই চিহ্ন subtitle-এ কোনো প্রভাব ফেলে না। Mac, Windows বা Android-এর Nino দিয়ে যুক্ত হলে সেখানে সেটিংস › subtitle-এর চেহারা থেকে এটি বন্ধ করতে পারেন।\n\nচাইলে এই অনুরোধ সেটিংস › সমস্যার কথা জানান থেকে পাঠান; আর কিছুতে সাহায্য করব?",
+          "th": "แอป iPhone ยังไม่มีตัวเลือกซ่อนเครื่องหมาย Nino เล็ก ๆ บนทีวี เมื่อเชื่อมต่อจาก iPhone เครื่องหมายจะอยู่มุมซ้ายล่างของทีวี\n\nเครื่องหมายนี้ไม่มีผลกับคำบรรยาย ถ้าเชื่อมต่อด้วย Nino บน Mac, Windows หรือ Android จะปิดได้ที่ การตั้งค่า › ลักษณะคำบรรยาย\n\nส่งคำขอนี้ได้ที่ การตั้งค่า › รายงานปัญหา มีเรื่องอื่นให้ช่วยไหม?"
+        }
       }
     },
     {
@@ -3740,6 +3781,22 @@
         "hi": "सबटाइटल कैसे दिखें, यह आप चुनते हैं:\n\n1. Nino में सेटिंग्स › सबटाइटल का रूप खोलें।\n\n2. टेक्स्ट का साइज़, रंग और फ़ॉन्ट चुनें: एक्शन (GTA स्टाइल, डिफ़ॉल्ट), मॉडर्न, गोल या सिस्टम।\n\n3. काला बॉक्स नहीं चाहिए तो बैकग्राउंड 0% कर दें; टेक्स्ट के चारों ओर एक पतली आउटलाइन बनी रहती है।\n\nक्या अब वैसा दिख रहा है जैसा आप चाहते हैं?",
         "bn": "সাবটাইটেল কেমন দেখাবে তা আপনিই ঠিক করবেন:\n\n1. Nino-তে সেটিংস › সাবটাইটেলের চেহারা খুলুন।\n\n2. লেখার সাইজ, রং আর ফন্ট বেছে নিন: অ্যাকশন (GTA স্টাইল, ডিফল্ট), মডার্ন, গোলাকার বা সিস্টেম।\n\n3. কালো বাক্স না চাইলে ব্যাকগ্রাউন্ড 0% করে দিন; লেখার চারপাশে একটা পাতলা আউটলাইন থেকে যায়।\n\nএখন কি আপনার পছন্দমতো দেখাচ্ছে?",
         "th": "คุณเลือกได้ว่าคำบรรยายจะหน้าตาแบบไหน:\n\n1. ใน Nino เปิด การตั้งค่า › ลักษณะคำบรรยาย\n\n2. เลือกขนาดตัวอักษร สี และแบบอักษร: แอ็กชัน (สไตล์ GTA ค่าเริ่มต้น), โมเดิร์น, มน หรือ ระบบ\n\n3. ถ้าไม่อยากได้กล่องดำ ตั้งพื้นหลังเป็น 0% จะยังมีขอบบางๆ รอบตัวอักษร\n\nตอนนี้ออกมาตามที่ต้องการหรือยัง"
+      },
+      "variants": {
+        "ios": {
+          "tr": "iPhone'da altyazının görünüşünü sen seçersin:\n\n1. Nino'da Ayarlar › \"Altyazının görünüşü\"nü aç.\n\n2. \"Yazı boyu\" ve \"Metin rengi\"ni (Beyaz / Sarı) seç; \"Otomatik yazı boyu\" açıkken Nino yazıyı oyunun altyazısı kadar yapar.\n\n3. Siyah kutu istemiyorsan \"Arka plan\" kaydırıcısını en sola çek.\n\niPhone'da yazı tipi seçimi yok. İstediğin gibi oldu mu?",
+          "en": "On iPhone you choose how subtitles look:\n\n1. In Nino, open Settings › \"Subtitle look\".\n\n2. Set \"Text size\" and \"Text color\" (White / Yellow); with \"Automatic text size\" on, Nino matches the game's own subtitle size.\n\n3. If you don't want the black box, drag the \"Background\" slider all the way left.\n\nThere is no font choice on iPhone. Does it look the way you want?",
+          "ar": "في الآيفون تختار شكل الترجمة بنفسك:\n\n1. في Nino افتح الإعدادات › «شكل الترجمة».\n\n2. اختر «حجم النص» و«لون النص» (أبيض / أصفر)؛ ومع تشغيل «حجم نص تلقائي» يجعل Nino النص بحجم ترجمة اللعبة.\n\n3. إذا لم تُرد المربع الأسود فاسحب منزلق «الخلفية» إلى أقصى اليسار.\n\nلا يوجد اختيار للخط في الآيفون. هل صار الشكل كما تريد؟",
+          "ur": "iPhone پر سب ٹائٹل کا روپ آپ خود چنتے ہیں:\n\n1. Nino میں ترتیبات › \"سب ٹائٹل کا روپ\" کھولیں۔\n\n2. \"متن کا سائز\" اور \"متن کا رنگ\" (سفید / پیلا) چنیں؛ \"خودکار متن کا سائز\" آن ہو تو Nino متن کو گیم کے سب ٹائٹل جتنا کرتا ہے۔\n\n3. کالا ڈبہ نہیں چاہیے تو \"پس منظر\" سلائیڈر بالکل بائیں کریں۔\n\niPhone پر فونٹ چننے کا آپشن نہیں۔ کیا اب ویسا ہو گیا جیسا چاہتے تھے؟",
+          "nl": "Op de iPhone kies je zelf hoe de ondertitels eruitzien:\n\n1. Open in Nino Instellingen › \"Weergave ondertitels\".\n\n2. Kies \"Grootte van tekst\" en \"Tekstkleur\" (Wit / Geel); met \"Automatische tekstgrootte\" aan maakt Nino de tekst even groot als de ondertitel van de game.\n\n3. Wil je geen zwart vak, schuif \"Achtergrond\" helemaal naar links.\n\nOp de iPhone kun je geen lettertype kiezen. Ziet het er nu uit zoals je wilt?",
+          "id": "Di iPhone kamu sendiri yang memilih tampilan subtitel:\n\n1. Di Nino, buka Pengaturan › \"Tampilan subtitel\".\n\n2. Pilih \"Ukuran teks\" dan \"Warna teks\" (Putih / Kuning); kalau \"Ukuran teks otomatis\" aktif, Nino menyamakan ukuran teks dengan subtitel game.\n\n3. Kalau tidak mau kotak hitam, geser \"Latar\" sampai paling kiri.\n\nDi iPhone tidak ada pilihan font. Sudah sesuai keinginanmu?",
+          "ms": "Di iPhone anda sendiri memilih penampilan sari kata:\n\n1. Dalam Nino, buka Seting › \"Penampilan sari kata\".\n\n2. Pilih \"Saiz teks\" dan \"Warna teks\" (Putih / Kuning); jika \"Saiz teks automatik\" dihidupkan, Nino menyamakan saiz teks dengan sari kata permainan.\n\n3. Jika tidak mahu kotak hitam, gelongsorkan \"Latar\" ke paling kiri.\n\nTiada pilihan fon di iPhone. Sudah seperti yang anda mahu?",
+          "fil": "Sa iPhone, ikaw ang pipili ng hitsura ng subtitle:\n\n1. Sa Nino, buksan ang Mga Setting › \"Hitsura ng subtitle\".\n\n2. Piliin ang \"Laki ng teksto\" at \"Kulay ng teksto\" (Puti / Dilaw); kapag naka-on ang \"Awtomatikong laki ng teksto\", gagawin ni Nino na kasinlaki ng subtitle ng laro ang teksto.\n\n3. Kung ayaw mo ng itim na kahon, i-slide ang \"Background\" hanggang dulong kaliwa.\n\nWalang pagpili ng font sa iPhone. Ayos na ba ang hitsura?",
+          "vi": "Trên iPhone, bạn tự chọn kiểu phụ đề:\n\n1. Trong Nino, mở Cài đặt › \"Kiểu phụ đề\".\n\n2. Chọn \"Cỡ chữ\" và \"Màu chữ\" (Trắng / Vàng); khi bật \"Cỡ chữ tự động\", Nino làm chữ to bằng phụ đề của game.\n\n3. Nếu không muốn ô đen, kéo thanh \"Nền\" về tận bên trái.\n\nTrên iPhone không có tùy chọn phông chữ. Đã được như ý chưa?",
+          "hi": "iPhone पर उपशीर्षक की बनावट आप खुद चुनते हैं:\n\n1. Nino में सेटिंग्स › \"उपशीर्षक की बनावट\" खोलें।\n\n2. \"टेक्स्ट आकार\" और \"अक्षरों का रंग\" (सफ़ेद / पीला) चुनें; \"स्वचालित टेक्स्ट आकार\" चालू हो तो Nino टेक्स्ट को गेम के उपशीर्षक जितना बनाता है।\n\n3. काला डिब्बा नहीं चाहिए तो \"पृष्ठभूमि\" स्लाइडर को पूरा बाईं ओर करें।\n\niPhone पर फ़ॉन्ट चुनने का विकल्प नहीं है। क्या अब वैसा हो गया जैसा चाहते थे?",
+          "bn": "iPhone-এ subtitle-এর চেহারা আপনি নিজেই বেছে নেন:\n\n1. Nino-তে সেটিংস › \"subtitle-এর চেহারা\" খুলুন।\n\n2. \"লেখার আকার\" আর \"লেখার রং\" (সাদা / হলুদ) বেছে নিন; \"স্বয়ংক্রিয় লেখার আকার\" চালু থাকলে Nino লেখাকে গেমের subtitle-এর সমান করে।\n\n3. কালো বাক্স না চাইলে \"পটভূমি\" স্লাইডার একদম বাঁয়ে টানুন।\n\niPhone-এ ফন্ট বাছাইয়ের অপশন নেই। এখন কি মনের মতো হয়েছে?",
+          "th": "บน iPhone คุณเลือกลักษณะคำบรรยายได้เอง:\n\n1. ใน Nino เปิด การตั้งค่า › \"ลักษณะคำบรรยาย\"\n\n2. เลือก \"ขนาดตัวอักษร\" และ \"สีข้อความ\" (ขาว / เหลือง) ถ้าเปิด \"ขนาดตัวอักษรอัตโนมัติ\" Nino จะทำให้ตัวอักษรใหญ่เท่าคำบรรยายของเกม\n\n3. ถ้าไม่อยากได้กล่องดำ ให้เลื่อน \"พื้นหลัง\" ไปซ้ายสุด\n\nบน iPhone ไม่มีการเลือกฟอนต์ ตอนนี้ได้แบบที่ต้องการหรือยัง?"
+        }
       }
     },
     {
@@ -4962,14 +5019,22 @@
           "gemini nasıl bağlarım",
           "yapay zeka çevirisi",
           "deepl",
-          "chatgpt anahtarı"
+          "chatgpt anahtarı",
+          "google anahtarı",
+          "gemini anahtarı nereye",
+          "api anahtarı nereye",
+          "anahtar nasıl eklenir",
+          "gemini anahtarı ekle"
         ],
         "en": [
           "bad translation",
           "translation is wrong",
           "gemini key",
           "ai translation",
-          "deepl"
+          "deepl",
+          "add gemini key",
+          "where do i put the api key",
+          "google key"
         ],
         "ar": [
           "الترجمة سيئة",
@@ -4979,7 +5044,13 @@
           "مفتاح gemini",
           "ترجمة الذكاء الاصطناعي",
           "deepl",
-          "مفتاح chatgpt"
+          "مفتاح chatgpt",
+          "كيف اضيف مفتاح قوقل",
+          "اضيف مفتاح قوقل",
+          "مفتاح قوقل",
+          "مفتاح جوجل",
+          "وين احط المفتاح",
+          "اضافة مفتاح gemini"
         ],
         "ur": [
           "ترجمہ خراب ہے",
@@ -5072,6 +5143,22 @@
         "hi": "अनुवाद बेहतर करने का सबसे आसान तरीका AI अनुवाद है:\n\n1. Nino में सेटिंग्स › अनुवाद खोलें और AI अनुवाद चुनें।\n\n2. एक मुफ़्त Gemini key काफ़ी है; इसे Google AI Studio से लें और Nino में पेस्ट करें। आप DeepL, ChatGPT, Claude या कंप्यूटर पर लोकल मॉडल भी चुन सकते हैं।\n\nGTA 6 में अनुवाद पहले से Nino के अनुवाद पूल से आते हैं, कोई key नहीं चाहिए।\n\nआप कौन-सा गेम आज़मा रहे हैं?",
         "bn": "অনুবাদ ভালো করার সবচেয়ে সহজ উপায় AI অনুবাদ:\n\n1. Nino-তে সেটিংস › অনুবাদ খুলুন এবং AI অনুবাদ বেছে নিন।\n\n2. একটা ফ্রি Gemini key-ই যথেষ্ট; Google AI Studio থেকে নিয়ে Nino-তে পেস্ট করুন। চাইলে DeepL, ChatGPT, Claude বা কম্পিউটারে লোকাল মডেলও বাছতে পারেন।\n\nGTA 6-এ অনুবাদ আগে থেকেই Nino-র অনুবাদ পুল থেকে আসে, কোনো key লাগে না।\n\nআপনি কোন গেম খেলে দেখছেন?",
         "th": "วิธีที่ง่ายที่สุดในการทำให้คำแปลดีขึ้นคือใช้การแปลด้วย AI:\n\n1. ใน Nino เปิด การตั้งค่า › การแปล แล้วเลือกการแปลด้วย AI\n\n2. แค่คีย์ Gemini ฟรีก็พอ ขอได้จาก Google AI Studio แล้ววางลงใน Nino หรือจะเลือก DeepL, ChatGPT, Claude หรือโมเดลในเครื่องคอมพิวเตอร์ก็ได้\n\nใน GTA 6 คำแปลมาจากคลังคำแปลของ Nino อยู่แล้ว ไม่ต้องใช้คีย์\n\nคุณกำลังลองเกมอะไรอยู่"
+      },
+      "variants": {
+        "ios": {
+          "tr": "iPhone'da çeviriyi iyileştirmenin en kolay yolu ücretsiz Gemini anahtarı:\n\n1. Google AI Studio'dan ücretsiz bir Gemini anahtarı al ve kopyala.\n\n2. Nino'da Ayarlar › Çeviri'yi aç.\n\n3. \"Kendi API anahtarın\" kartına dokun, Gemini'yi seç.\n\n4. Anahtarı \"Gemini API anahtarı\" alanına yapıştır ve Kaydet'e bas.\n\nGTA 6'da çeviri zaten Nino'nun çeviri havuzundan gelir, anahtar gerekmez. Anahtar kaydedildi mi?",
+          "en": "On iPhone, the easiest way to better translations is a free Gemini key:\n\n1. Get a free Gemini key from Google AI Studio and copy it.\n\n2. In Nino, open Settings › Translation.\n\n3. Tap the \"Your own API key\" card and choose Gemini.\n\n4. Paste the key into the \"Gemini API key\" field and tap Save.\n\nIn GTA 6 the translation already comes from Nino's translation pool, no key needed. Did the key save?",
+          "ar": "في الآيفون أسهل طريقة لتحسين الترجمة هي مفتاح Gemini المجاني:\n\n1. احصل على مفتاح Gemini مجاني من Google AI Studio وانسخه.\n\n2. في Nino افتح الإعدادات › الترجمة.\n\n3. المس بطاقة «مفتاح API الخاص بك» واختر Gemini.\n\n4. الصق المفتاح في خانة «مفتاح API لـ Gemini» واضغط «حفظ».\n\nفي GTA 6 تأتي الترجمة أصلًا من مجمّع ترجمة Nino ولا تحتاج مفتاحًا. هل حُفظ المفتاح؟",
+          "ur": "iPhone پر ترجمہ بہتر کرنے کا آسان طریقہ مفت Gemini کلید ہے:\n\n1. Google AI Studio سے مفت Gemini کلید لیں اور کاپی کریں۔\n\n2. Nino میں ترتیبات › ترجمہ کھولیں۔\n\n3. \"آپ کی اپنی API کلید\" کارڈ پر ٹیپ کریں اور Gemini چنیں۔\n\n4. کلید \"Gemini API کلید\" خانے میں پیسٹ کریں اور \"محفوظ کریں\" دبائیں۔\n\nGTA 6 میں ترجمہ پہلے ہی Nino کے ترجمہ پول سے آتا ہے، کلید نہیں چاہیے۔ کیا کلید محفوظ ہو گئی؟",
+          "nl": "Op de iPhone krijg je de beste vertaling het makkelijkst met een gratis Gemini-sleutel:\n\n1. Haal een gratis Gemini-sleutel bij Google AI Studio en kopieer hem.\n\n2. Open in Nino Instellingen › Vertaling.\n\n3. Tik op de kaart \"Je eigen API-sleutel\" en kies Gemini.\n\n4. Plak de sleutel in het veld \"Gemini-API-sleutel\" en tik op Bewaar.\n\nIn GTA 6 komt de vertaling al uit Nino's vertaalpool, daar is geen sleutel nodig. Is de sleutel bewaard?",
+          "id": "Di iPhone, cara termudah memperbaiki terjemahan adalah kunci Gemini gratis:\n\n1. Ambil kunci Gemini gratis dari Google AI Studio lalu salin.\n\n2. Di Nino, buka Pengaturan › Terjemahan.\n\n3. Ketuk kartu \"Kunci API milikmu\" lalu pilih Gemini.\n\n4. Tempel kunci di kolom \"Kunci API Gemini\" lalu ketuk Simpan.\n\nDi GTA 6 terjemahan sudah datang dari kumpulan terjemahan Nino, tidak perlu kunci. Kuncinya sudah tersimpan?",
+          "ms": "Di iPhone, cara paling mudah untuk terjemahan lebih baik ialah kunci Gemini percuma:\n\n1. Dapatkan kunci Gemini percuma dari Google AI Studio dan salin.\n\n2. Dalam Nino, buka Seting › Terjemahan.\n\n3. Ketik kad \"Kunci API anda sendiri\" dan pilih Gemini.\n\n4. Tampal kunci dalam ruangan \"Kunci API Gemini\" dan ketik Simpan.\n\nDalam GTA 6 terjemahan sudah datang dari kumpulan terjemahan Nino, tiada kunci diperlukan. Sudahkah kunci disimpan?",
+          "fil": "Sa iPhone, ang pinakamadaling paraan para gumanda ang salin ay libreng Gemini key:\n\n1. Kumuha ng libreng Gemini key sa Google AI Studio at kopyahin ito.\n\n2. Sa Nino, buksan ang Mga Setting › Pagsasalin.\n\n3. I-tap ang card na \"Sariling API key mo\" at piliin ang Gemini.\n\n4. I-paste ang key sa field na \"API key ng Gemini\" at i-tap ang I-save.\n\nSa GTA 6, galing na sa translation pool ni Nino ang salin, hindi kailangan ng key. Na-save na ba ang key?",
+          "vi": "Trên iPhone, cách dễ nhất để bản dịch tốt hơn là khóa Gemini miễn phí:\n\n1. Lấy khóa Gemini miễn phí từ Google AI Studio và sao chép.\n\n2. Trong Nino, mở Cài đặt › Dịch.\n\n3. Chạm vào thẻ \"Khóa API của riêng bạn\" và chọn Gemini.\n\n4. Dán khóa vào ô \"Khóa API Gemini\" rồi chạm Lưu.\n\nTrong GTA 6 bản dịch đã đến từ kho dịch của Nino, không cần khóa. Khóa đã được lưu chưa?",
+          "hi": "iPhone पर अनुवाद बेहतर करने का सबसे आसान तरीका मुफ़्त Gemini कुंजी है:\n\n1. Google AI Studio से मुफ़्त Gemini कुंजी लें और कॉपी करें।\n\n2. Nino में सेटिंग्स › अनुवाद खोलें।\n\n3. \"आपकी अपनी API कुंजी\" कार्ड पर टैप करें और Gemini चुनें।\n\n4. कुंजी \"Gemini API कुंजी\" खाने में पेस्ट करें और \"सहेजें\" दबाएँ।\n\nGTA 6 में अनुवाद पहले से Nino के अनुवाद पूल से आता है, कुंजी नहीं चाहिए। क्या कुंजी सहेज ली गई?",
+          "bn": "iPhone-এ অনুবাদ ভালো করার সবচেয়ে সহজ উপায় বিনামূল্যের Gemini কী:\n\n1. Google AI Studio থেকে বিনামূল্যের Gemini কী নিন ও কপি করুন।\n\n2. Nino-তে সেটিংস › অনুবাদ খুলুন।\n\n3. \"আপনার নিজের API কী\" কার্ডে ট্যাপ করে Gemini বেছে নিন।\n\n4. কী-টি \"Gemini API কী\" ঘরে পেস্ট করে \"সংরক্ষণ\" চাপুন।\n\nGTA 6-এ অনুবাদ আগে থেকেই Nino-র অনুবাদ পুল থেকে আসে, কী লাগে না। কী কি সংরক্ষিত হয়েছে?",
+          "th": "บน iPhone วิธีที่ง่ายที่สุดให้คำแปลดีขึ้นคือคีย์ Gemini ฟรี:\n\n1. รับคีย์ Gemini ฟรีจาก Google AI Studio แล้วคัดลอก\n\n2. ใน Nino เปิด การตั้งค่า › การแปล\n\n3. แตะการ์ด \"คีย์ API ของคุณเอง\" แล้วเลือก Gemini\n\n4. วางคีย์ในช่อง \"คีย์ API ของ Gemini\" แล้วแตะ บันทึก\n\nใน GTA 6 คำแปลมาจากคลังคำแปลของ Nino อยู่แล้ว ไม่ต้องใช้คีย์ บันทึกคีย์แล้วหรือยัง?"
+        }
       }
     },
     {
@@ -5181,9 +5268,9 @@
         ]
       },
       "reply": {
-        "tr": "Bilgisayarda Nino'yu baştan kurmak için uygulamayı silmene gerek yok; Sıfırla bölümünü kullan:\n\n1. Mac'te: menüden Ayarlar › Sıfırla. Yalnız TV'yi baştan kurmak için Kurulumu TV adımından yinele, her şeyi baştan başlatmak için Tümünü sıfırla.\n\n2. Windows'ta: sağ üstteki Ayarlar › Sıfırla. Yalnız TV için TV adımından yeniden kur, her şey için Tümünü sıfırla.\n\n3. TV adımından yeniden kurmak PS5 eşleşmesini silmez. Tümünü sıfırla her şeyi siler; sonra Nino ilk açılıştaki gibi seni adım adım yönlendirir.\n\n4. Telefonda sıfırlamak istiyorsan nerede takıldığını Sorunu Bildir ile yaz (Android'de Sorunu Anlat).\n\nHangi cihazda sıfırlamak istiyorsun?",
-        "en": "On a computer you do not need to uninstall Nino to start over; use the Reset section:\n\n1. On Mac: Settings › Reset from the menu. To redo only the TV, use Repeat setup from the TV step; to start everything over, use Reset everything.\n\n2. On Windows: Settings at the top right › Reset. For the TV only, Set up again from the TV step; for everything, Reset everything.\n\n3. Redoing the TV step keeps the PS5 pairing. Reset everything clears it all, and Nino then guides you step by step like on first launch.\n\n4. If you want to reset on a phone, tell us where you are stuck with Report a Problem.\n\nWhich device do you want to reset?",
-        "ar": "في الكمبيوتر لا تحتاج إلى حذف Nino لتبدأ من جديد، بل استخدم قسم إعادة التعيين:\n\n1. في الماك: من القائمة الإعدادات › إعادة التعيين. لإعادة إعداد التلفاز فقط اختر «الإعداد مجددًا من التلفاز»، ولبدء كل شيء من جديد اختر «البدء من الصفر بالكامل».\n\n2. في ويندوز: الإعدادات أعلى اليمين › إعادة تعيين. للتلفاز فقط «إعادة الإعداد من التلفاز»، ولكل شيء «مسح كل شيء».\n\n3. إعادة الإعداد من التلفاز تُبقي إقران PS5. أما مسح كل شيء فيحذف الكل، ثم يرشدك Nino خطوة بخطوة كما في أول تشغيل.\n\n4. إذا أردت إعادة التعيين في الجوال فاكتب لنا أين توقفت من «أبلغ عن مشكلة» (في أندرويد: بلّغ عن خلل).\n\nعلى أي جهاز تريد إعادة التعيين؟"
+        "tr": "Bilgisayarda Nino'yu baştan kurmak için uygulamayı silmene gerek yok; Sıfırla bölümünü kullan:\n\n1. Mac'te: menüden Ayarlar › Sıfırla. Yalnız TV'yi baştan kurmak için Kurulumu TV adımından yinele, her şeyi baştan başlatmak için Tümünü sıfırla.\n\n2. Windows'ta: sağ üstteki Ayarlar › Sıfırla. Yalnız TV için TV adımından yeniden kur, her şey için Tümünü sıfırla.\n\n3. TV adımından yeniden kurmak PS5 eşleşmesini silmez. Tümünü sıfırla her şeyi siler; sonra Nino ilk açılıştaki gibi seni adım adım yönlendirir.\n\n4. iPhone'da: Ayarlar › Sıfırla › Tümünü sıfırla. Android'de nerede takıldığını Sorunu Anlat ile yaz.\n\nHangi cihazda sıfırlamak istiyorsun?",
+        "en": "On a computer you do not need to uninstall Nino to start over; use the Reset section:\n\n1. On Mac: Settings › Reset from the menu. To redo only the TV, use Repeat setup from the TV step; to start everything over, use Reset everything.\n\n2. On Windows: Settings at the top right › Reset. For the TV only, Set up again from the TV step; for everything, Reset everything.\n\n3. Redoing the TV step keeps the PS5 pairing. Reset everything clears it all, and Nino then guides you step by step like on first launch.\n\n4. On iPhone: Settings › Reset › Reset everything. On Android, tell us where you are stuck with Report a Problem.\n\nWhich device do you want to reset?",
+        "ar": "في الكمبيوتر لا تحتاج إلى حذف Nino لتبدأ من جديد، بل استخدم قسم إعادة التعيين:\n\n1. في الماك: من القائمة الإعدادات › إعادة التعيين. لإعادة إعداد التلفاز فقط اختر «الإعداد مجددًا من التلفاز»، ولبدء كل شيء من جديد اختر «البدء من الصفر بالكامل».\n\n2. في ويندوز: الإعدادات أعلى اليمين › إعادة تعيين. للتلفاز فقط «إعادة الإعداد من التلفاز»، ولكل شيء «مسح كل شيء».\n\n3. إعادة الإعداد من التلفاز تُبقي إقران PS5. أما مسح كل شيء فيحذف الكل، ثم يرشدك Nino خطوة بخطوة كما في أول تشغيل.\n\n4. في الآيفون: الإعدادات › إعادة التعيين › البدء من الصفر بالكامل. وفي أندرويد اكتب لنا أين توقفت من «بلّغ عن خلل».\n\nعلى أي جهاز تريد إعادة التعيين؟"
       },
       "langs": [
         "tr",
@@ -5557,7 +5644,10 @@
           "altyazı tvde çıkmıyor",
           "pcde var tvde yok",
           "monitöre gelmiyor",
-          "tvye yansımıyor"
+          "tvye yansımıyor",
+          "çeviri telefonda var tvde görünmüyor",
+          "telefonda var tvde görünmüyor",
+          "tvde çeviri görünmüyor"
         ],
         "en": [
           "shows on phone not tv",
@@ -5577,9 +5667,9 @@
         ]
       },
       "reply": {
-        "tr": "Çeviri telefonda ya da bilgisayarda çıkıyorsa okuma tamam; sorun TV'ye gönderimde. Sırayla bakalım:\n\n1. TV'de Nino TV uygulaması açık olsun. TV ile Nino'nun açık olduğu cihaz aynı Wi-Fi ağında olsun.\n\n2. Altyazının yeri TV olsun: Mac'te Ayarlar › Bağlantı › Altyazının görüneceği yer (TV ya da İkisi de), iPhone'da Ayarlar › Altyazı nerede. Android'de ana ekranda TV'yi seç.\n\n3. Deneme yazısı yolla: iPhone'da Ayarlar › Deneme Altyazısı Yolla, Android'de Ayarlar › TV'de dene. Deneme TV'de çıkmıyorsa sorun TV bağlantısındadır.\n\n4. Samsung kendi kendine HDMI'ya geçiyorsa: TV'de Ayarlar › Tüm Ayarlar › Bağlantı › Harici Cihaz Yöneticisi'nde Anynet+ (HDMI-CEC) ve Otomatik Kaynak Değiştirme'yi kapat.\n\n5. LG'de TV'nin kaynak menüsünden HDMI'ya geçme, Nino kapanır. PS5 girişini Nino'nun içinden, kumandada 1–4 tuşlarıyla seç.\n\n6. Android TV'de katman izni gerekir. Katman izni, Nino'nun altyazıyı oyun görüntüsünün üstüne çizmesine izin veren ayardır. TV'de Ayarlar › Uygulamalar › Özel uygulama erişimi › Diğer uygulamaların üzerinde göster › Nino'yu aç.\n\n7. TV uygulaması eskiyse telefondaki ya da bilgisayardaki Nino'dan TV'ye yeniden kur. Android'de ana ekranda TV uygulamasını yenile düğmesi çıkar.\n\nDeneme yazısı TV'de görünüyor mu?",
-        "en": "If the translation shows on your phone or computer, reading works; the problem is sending it to the TV. Let's check in order:\n\n1. Keep the Nino TV app open on the TV. The TV and the device running Nino must be on the same Wi-Fi network.\n\n2. Make sure the subtitle target is the TV: on Mac, Settings › Connection › where subtitles appear (TV or Both); on iPhone, Settings › Where subtitles appear. On Android, choose TV on the home screen.\n\n3. Send a test line: on iPhone, Settings › Send Test Subtitle; on Android, Settings › Try on TV. If the test line does not reach the TV, the problem is the TV connection.\n\n4. If a Samsung TV jumps to HDMI by itself: on the TV go to Settings › All Settings › Connection › External Device Manager and turn off Anynet+ (HDMI-CEC) and Auto Source Switching.\n\n5. On LG, do not switch to HDMI from the TV's source menu, because Nino closes. Pick the PS5 input inside Nino with the 1–4 keys on the remote.\n\n6. On Android TV, the overlay permission is needed. It is the setting that lets Nino draw subtitles on top of the game picture. On the TV go to Settings › Apps › Special app access › Display over other apps › turn on Nino.\n\n7. If the TV app is old, reinstall it from Nino on your phone or computer. On Android a button to refresh the TV app appears on the home screen.\n\nDoes the test line show up on the TV?",
-        "ar": "إذا كانت الترجمة تظهر على الجوال أو الكمبيوتر فالقراءة سليمة، والمشكلة في إرسالها إلى التلفاز. لنتحقق بالترتيب:\n\n1. اترك تطبيق Nino TV مفتوحًا على التلفاز، وتأكد أن التلفاز والجهاز الذي يعمل عليه Nino على شبكة Wi-Fi نفسها.\n\n2. اجعل مكان الترجمة هو التلفاز: في الماك الإعدادات › الاتصال › موضع عرض الترجمة (التلفاز أو كلاهما)، وفي الآيفون الإعدادات › مكان عرض الترجمة. وفي أندرويد اختر التلفاز من الشاشة الرئيسية.\n\n3. أرسل سطرًا تجريبيًا: في الآيفون الإعدادات › أرسل ترجمة للتجربة، وفي أندرويد الإعدادات › اختبار على التلفاز. إذا لم يصل السطر التجريبي فالمشكلة في اتصال التلفاز.\n\n4. إذا كان تلفاز Samsung ينتقل إلى HDMI وحده: من إعدادات التلفاز › كل الإعدادات › الاتصال › مدير الأجهزة الخارجية (Settings › All Settings › Connection › External Device Manager) أوقف Anynet+ (HDMI-CEC) والتبديل التلقائي للمصدر (Auto Source Switching).\n\n5. في LG لا تنتقل إلى HDMI من قائمة المصادر في التلفاز لأن Nino يُغلق. اختر مدخل PS5 من داخل Nino بالأزرار 1–4 في الريموت.\n\n6. في Android TV يلزم إذن الطبقة العلوية، وهو الإعداد الذي يسمح لـ Nino برسم الترجمة فوق صورة اللعبة. من إعدادات التلفاز › التطبيقات › الوصول الخاص للتطبيقات › الظهور فوق التطبيقات الأخرى (Settings › Apps › Special app access › Display over other apps) › فعّل Nino.\n\n7. إذا كان تطبيق التلفاز قديمًا فأعد تثبيته من Nino على الجوال أو الكمبيوتر. وفي أندرويد يظهر في الشاشة الرئيسية زر تحديث تطبيق التلفاز.\n\nهل يظهر السطر التجريبي على التلفاز؟"
+        "tr": "Çeviri telefonda ya da bilgisayarda çıkıyorsa okuma tamam; sorun TV'ye gönderimde. Sırayla bakalım:\n\n1. TV'de Nino TV uygulaması açık olsun. TV ile Nino'nun açık olduğu cihaz aynı Wi-Fi ağında olsun.\n\n2. Altyazının yeri TV olsun: Mac'te Ayarlar › Bağlantı › Altyazının görüneceği yer (TV ya da İkisi de), iPhone'da Ayarlar › Bağlantı › Altyazı nerede. Android'de ana ekranda TV'yi seç.\n\n3. Deneme yazısı yolla: iPhone'da Ayarlar › Altyazının görünüşü › Deneme Altyazısı Yolla, Android'de Ayarlar › TV'de dene. Deneme TV'de çıkmıyorsa sorun TV bağlantısındadır.\n\n4. Samsung kendi kendine HDMI'ya geçiyorsa: TV'de Ayarlar › Tüm Ayarlar › Bağlantı › Harici Cihaz Yöneticisi'nde Anynet+ (HDMI-CEC) ve Otomatik Kaynak Değiştirme'yi kapat.\n\n5. LG'de TV'nin kaynak menüsünden HDMI'ya geçme, Nino kapanır. PS5 girişini Nino'nun içinden, kumandada 1–4 tuşlarıyla seç.\n\n6. Android TV'de katman izni gerekir. Katman izni, Nino'nun altyazıyı oyun görüntüsünün üstüne çizmesine izin veren ayardır. TV'de Ayarlar › Uygulamalar › Özel uygulama erişimi › Diğer uygulamaların üzerinde göster › Nino'yu aç.\n\n7. TV uygulaması eskiyse telefondaki ya da bilgisayardaki Nino'dan TV'ye yeniden kur. Android'de ana ekranda TV uygulamasını yenile düğmesi çıkar.\n\nDeneme yazısı TV'de görünüyor mu?",
+        "en": "If the translation shows on your phone or computer, reading works; the problem is sending it to the TV. Let's check in order:\n\n1. Keep the Nino TV app open on the TV. The TV and the device running Nino must be on the same Wi-Fi network.\n\n2. Make sure the subtitle target is the TV: on Mac, Settings › Connection › where subtitles appear (TV or Both); on iPhone, Settings › Connection › Where subtitles appear. On Android, choose TV on the home screen.\n\n3. Send a test line: on iPhone, Settings › Subtitle look › Send Test Subtitle; on Android, Settings › Try on TV. If the test line does not reach the TV, the problem is the TV connection.\n\n4. If a Samsung TV jumps to HDMI by itself: on the TV go to Settings › All Settings › Connection › External Device Manager and turn off Anynet+ (HDMI-CEC) and Auto Source Switching.\n\n5. On LG, do not switch to HDMI from the TV's source menu, because Nino closes. Pick the PS5 input inside Nino with the 1–4 keys on the remote.\n\n6. On Android TV, the overlay permission is needed. It is the setting that lets Nino draw subtitles on top of the game picture. On the TV go to Settings › Apps › Special app access › Display over other apps › turn on Nino.\n\n7. If the TV app is old, reinstall it from Nino on your phone or computer. On Android a button to refresh the TV app appears on the home screen.\n\nDoes the test line show up on the TV?",
+        "ar": "إذا كانت الترجمة تظهر على الجوال أو الكمبيوتر فالقراءة سليمة، والمشكلة في إرسالها إلى التلفاز. لنتحقق بالترتيب:\n\n1. اترك تطبيق Nino TV مفتوحًا على التلفاز، وتأكد أن التلفاز والجهاز الذي يعمل عليه Nino على شبكة Wi-Fi نفسها.\n\n2. اجعل مكان الترجمة هو التلفاز: في الماك الإعدادات › الاتصال › موضع عرض الترجمة (التلفاز أو كلاهما)، وفي الآيفون الإعدادات › الاتصال › مكان عرض الترجمة. وفي أندرويد اختر التلفاز من الشاشة الرئيسية.\n\n3. أرسل سطرًا تجريبيًا: في الآيفون الإعدادات › شكل الترجمة › أرسل ترجمة للتجربة، وفي أندرويد الإعدادات › اختبار على التلفاز. إذا لم يصل السطر التجريبي فالمشكلة في اتصال التلفاز.\n\n4. إذا كان تلفاز Samsung ينتقل إلى HDMI وحده: من إعدادات التلفاز › كل الإعدادات › الاتصال › مدير الأجهزة الخارجية (Settings › All Settings › Connection › External Device Manager) أوقف Anynet+ (HDMI-CEC) والتبديل التلقائي للمصدر (Auto Source Switching).\n\n5. في LG لا تنتقل إلى HDMI من قائمة المصادر في التلفاز لأن Nino يُغلق. اختر مدخل PS5 من داخل Nino بالأزرار 1–4 في الريموت.\n\n6. في Android TV يلزم إذن الطبقة العلوية، وهو الإعداد الذي يسمح لـ Nino برسم الترجمة فوق صورة اللعبة. من إعدادات التلفاز › التطبيقات › الوصول الخاص للتطبيقات › الظهور فوق التطبيقات الأخرى (Settings › Apps › Special app access › Display over other apps) › فعّل Nino.\n\n7. إذا كان تطبيق التلفاز قديمًا فأعد تثبيته من Nino على الجوال أو الكمبيوتر. وفي أندرويد يظهر في الشاشة الرئيسية زر تحديث تطبيق التلفاز.\n\nهل يظهر السطر التجريبي على التلفاز؟"
       }
     },
     {
@@ -5597,21 +5687,29 @@
           "samsung kabul etmedi",
           "samsung 118 hatası",
           "samsung kur ve aç olmuyor",
-          "samsung monitör kurulmuyor"
+          "samsung monitör kurulmuyor",
+          "samsung kurulum hatası",
+          "samsung tv kurulum",
+          "samsung tvye kurulum olmuyor",
+          "samsung kurulamıyor"
         ],
         "en": [
           "samsung wont install",
           "samsung tv not connecting",
           "host pc ip",
           "samsung error 118",
-          "samsung tv rejected"
+          "samsung tv rejected",
+          "samsung install error",
+          "samsung tv install"
         ],
         "ar": [
           "سامسونج ما يتثبت",
           "تلفاز سامسونج ما يتصل",
           "وش اكتب في host pc ip",
           "خطأ 118 سامسونج",
-          "سامسونج رفض الجوال"
+          "سامسونج رفض الجوال",
+          "مشكلة تثبيت سامسونج",
+          "سامسونج ما يثبت"
         ]
       },
       "reply": {
@@ -6044,9 +6142,9 @@
         ]
       },
       "reply": {
-        "tr": "Bu ekran için elimde henüz kesin adımlar yok, yanlış yönlendirmek istemem. Bilinenler şunlar:\n\n1. GTA 6'nın çevirisi Nino'nun ortak çeviri havuzundan gelir; bu oyun için paket indirmen gerekmez.\n\n2. Diğer oyunlarda iPhone, Apple'ın ücretsiz cihaz içi çevirisini kullanır; bu çeviri iOS 26 ve üstünü ister. Daha eski iOS'ta Ayarlar › Çeviri hizmeti'nden ücretsiz bir Gemini anahtarı ekle; uygulama adım adım gösterir.\n\n3. Sorunu ekran görüntüsüyle Ayarlar › Sorunu Bildir'den gönder; ekibimiz bakar.\n\nEkran görüntüsünü gönderebilir misin?",
-        "en": "I do not have confirmed steps for this screen yet, and I do not want to send you the wrong way. What we know:\n\n1. GTA 6 gets its translation from Nino's shared translation pool; you do not need to download a pack for it.\n\n2. For other games the iPhone uses Apple's free on-device translation, which needs iOS 26 or later. On older iOS, add a free Gemini key in Settings › Translation service; the app shows you how step by step.\n\n3. Send the problem with a screenshot from Settings › Report a Problem; the team will look at it.\n\nCan you send a screenshot?",
-        "ar": "ليس لدي حتى الآن خطوات مؤكدة لهذه الشاشة، ولا أريد أن أوجهك خطأ. هذا ما نعرفه:\n\n1. ترجمة GTA 6 تأتي من مجمّع الترجمة المشترك في Nino، فلا تحتاج إلى تنزيل حزمة لهذه اللعبة.\n\n2. في الألعاب الأخرى يستخدم الآيفون ترجمة Apple المجانية على الجهاز، وهي تحتاج إلى iOS 26 أو أحدث. وفي iOS الأقدم أضف مفتاح Gemini مجانيًا من الإعدادات › خدمة الترجمة، والتطبيق يشرح الخطوات.\n\n3. أرسل المشكلة مع لقطة شاشة من الإعدادات › أبلغ عن مشكلة، وسيراجعها الفريق.\n\nهل تستطيع إرسال لقطة الشاشة؟"
+        "tr": "Bu ekran için elimde henüz kesin adımlar yok, yanlış yönlendirmek istemem. Bilinenler şunlar:\n\n1. GTA 6'nın çevirisi Nino'nun ortak çeviri havuzundan gelir; bu oyun için paket indirmen gerekmez.\n\n2. Diğer oyunlarda iPhone, Apple'ın ücretsiz cihaz içi çevirisini kullanır; bu çeviri iOS 26 ve üstünü ister. Daha eski iOS'ta Ayarlar › Çeviri › \"Kendi API anahtarın\" kartına dokun, Gemini'yi seç ve ücretsiz anahtarını yapıştır.\n\n3. Sorunu ekran görüntüsüyle Ayarlar › Hata Bildir'den gönder; ekibimiz bakar.\n\nEkran görüntüsünü gönderebilir misin?",
+        "en": "I do not have confirmed steps for this screen yet, and I do not want to send you the wrong way. What we know:\n\n1. GTA 6 gets its translation from Nino's shared translation pool; you do not need to download a pack for it.\n\n2. For other games the iPhone uses Apple's free on-device translation, which needs iOS 26 or later. On older iOS, go to Settings › Translation, tap the \"Your own API key\" card, choose Gemini and paste your free key.\n\n3. Send the problem with a screenshot from Settings › Report an Issue; the team will look at it.\n\nCan you send a screenshot?",
+        "ar": "ليس لدي حتى الآن خطوات مؤكدة لهذه الشاشة، ولا أريد أن أوجهك خطأ. هذا ما نعرفه:\n\n1. ترجمة GTA 6 تأتي من مجمّع الترجمة المشترك في Nino، فلا تحتاج إلى تنزيل حزمة لهذه اللعبة.\n\n2. في الألعاب الأخرى يستخدم الآيفون ترجمة Apple المجانية على الجهاز، وهي تحتاج إلى iOS 26 أو أحدث. وفي iOS الأقدم افتح الإعدادات › الترجمة، والمس بطاقة «مفتاح API الخاص بك»، واختر Gemini والصق مفتاحك المجاني.\n\n3. أرسل المشكلة مع لقطة شاشة من الإعدادات › الإبلاغ عن خلل، وسيراجعها الفريق.\n\nهل تستطيع إرسال لقطة الشاشة؟"
       }
     },
     {
@@ -6182,9 +6280,9 @@
         ]
       },
       "reply": {
-        "tr": "Nino ilk birkaç altyazıda oyunun altyazı yerini öğrenir; öğrendikten sonra yalnız o bölgeyi okur. Yol tarifleri ve tuş ipuçları altyazı sayılmaz.\n\n1. Oyunun İngilizce altyazısı açık olsun ve konuşmalı bir sahnede biraz bekle; Nino yeri öğrenir.\n\n2. Uygulamayı güncel tut; eski sürümlerde tabelalar ve tuş ipuçları daha sık çevriliyordu.\n\n3. Okunacak alanı daraltmak için iPhone'da Ayarlar › Altyazı bölgesi, Windows'ta Ayarlar › Altyazının yeri bölümüne bak.\n\n4. Büyük siyah kutu rahatsız ediyorsa Altyazının görünüşü'nde arka planı Yok yap.\n\nKonuşmalı sahnede altyazı çevrilmeye başladı mı?",
-        "en": "Nino learns where the game's subtitles are during the first few lines; after that it reads only that area. Directions and button hints are not treated as subtitles.\n\n1. Keep the game's English subtitles on and wait a little in a dialogue scene; Nino learns the spot.\n\n2. Keep the app up to date; older versions translated signs and button hints more often.\n\n3. To narrow the reading area, look at Settings › Subtitle area on iPhone, or Settings › Subtitle area on Windows.\n\n4. If a big black box bothers you, set the background to None in the subtitle appearance settings.\n\nDid the subtitles start translating in a dialogue scene?",
-        "ar": "يتعلّم Nino مكان ترجمة اللعبة في أول بضع جمل، وبعدها يقرأ تلك المنطقة فقط. ولا تُعدّ إرشادات الطريق وتلميحات الأزرار ترجمة.\n\n1. أبقِ الترجمة الإنجليزية في اللعبة مفعّلة وانتظر قليلًا في مشهد فيه حوار، حتى يتعلم Nino المكان.\n\n2. حدّث التطبيق، فالإصدارات القديمة كانت تترجم اللافتات وتلميحات الأزرار أكثر.\n\n3. لتضييق منطقة القراءة: في الآيفون الإعدادات › مكان الترجمة، وفي ويندوز الإعدادات › منطقة الترجمة النصية.\n\n4. إذا أزعجك مربع أسود كبير فاجعل الخلفية «بلا خلفية» في إعدادات شكل الترجمة.\n\nهل بدأت الترجمة في مشهد الحوار؟"
+        "tr": "Nino ilk birkaç altyazıda oyunun altyazı yerini öğrenir; öğrendikten sonra yalnız o bölgeyi okur. Yol tarifleri ve tuş ipuçları altyazı sayılmaz.\n\n1. Oyunun İngilizce altyazısı açık olsun ve konuşmalı bir sahnede biraz bekle; Nino yeri öğrenir.\n\n2. Uygulamayı güncel tut; eski sürümlerde tabelalar ve tuş ipuçları daha sık çevriliyordu.\n\n3. Okunacak alanı daraltmak için iPhone'da Ayarlar › Altyazının görünüşü › Altyazı bölgesi, Windows'ta Ayarlar › Altyazının yeri bölümüne bak.\n\n4. Büyük siyah kutu rahatsız ediyorsa Altyazının görünüşü'nde arka planı Yok yap.\n\nKonuşmalı sahnede altyazı çevrilmeye başladı mı?",
+        "en": "Nino learns where the game's subtitles are during the first few lines; after that it reads only that area. Directions and button hints are not treated as subtitles.\n\n1. Keep the game's English subtitles on and wait a little in a dialogue scene; Nino learns the spot.\n\n2. Keep the app up to date; older versions translated signs and button hints more often.\n\n3. To narrow the reading area, look at Settings › Subtitle look › Subtitle region on iPhone, or Settings › Subtitle area on Windows.\n\n4. If a big black box bothers you, set the background to None in the subtitle appearance settings.\n\nDid the subtitles start translating in a dialogue scene?",
+        "ar": "يتعلّم Nino مكان ترجمة اللعبة في أول بضع جمل، وبعدها يقرأ تلك المنطقة فقط. ولا تُعدّ إرشادات الطريق وتلميحات الأزرار ترجمة.\n\n1. أبقِ الترجمة الإنجليزية في اللعبة مفعّلة وانتظر قليلًا في مشهد فيه حوار، حتى يتعلم Nino المكان.\n\n2. حدّث التطبيق، فالإصدارات القديمة كانت تترجم اللافتات وتلميحات الأزرار أكثر.\n\n3. لتضييق منطقة القراءة: في الآيفون الإعدادات › شكل الترجمة › مكان الترجمة، وفي ويندوز الإعدادات › منطقة الترجمة النصية.\n\n4. إذا أزعجك مربع أسود كبير فاجعل الخلفية «بلا خلفية» في إعدادات شكل الترجمة.\n\nهل بدأت الترجمة في مشهد الحوار؟"
       }
     },
     {
@@ -6251,9 +6349,9 @@
         ]
       },
       "reply": {
-        "tr": "Nino'nun kendi hesabı yoktur; ayarlar yalnız cihazında kalır. PSN ve Microsoft girişini Sony'nin ve Microsoft'un kendi sayfasında yaparsın, şifren Nino'ya gelmez.\n\n1. Mac ve Windows'ta Ayarlar › Sıfırla › Tümünü sıfırla, Nino'yu ilk açılıştaki hâline döndürür.\n\n2. Telefonda tek başına bir çıkış düğmesi için elimde kesin bilgi yok. İstersen Sorunu Bildir ile yaz (Android'de Sorunu Anlat), ekibimiz yol göstersin.\n\nHangi cihazda çıkış yapmak istiyorsun?",
-        "en": "Nino has no account of its own; settings stay only on your device. You sign in to PSN and Microsoft on Sony's and Microsoft's own pages, and your password never reaches Nino.\n\n1. On Mac and Windows, Settings › Reset › Reset everything returns Nino to its first-launch state.\n\n2. I do not have confirmed information about a separate sign-out button on phones. If you like, write to us with Report a Problem and the team will guide you.\n\nWhich device do you want to sign out on?",
-        "ar": "ليس لـ Nino حساب خاص به، والإعدادات تبقى على جهازك فقط. تسجّل الدخول إلى PSN و Microsoft في صفحات Sony و Microsoft نفسها، ولا تصل كلمة المرور إلى Nino.\n\n1. في الماك وويندوز تعيد الإعدادات › إعادة التعيين › البدء من الصفر بالكامل (في ويندوز: مسح كل شيء) تطبيق Nino إلى حالته في أول تشغيل.\n\n2. ليس لدي معلومة مؤكدة عن زر خروج مستقل في الجوال. إذا أردت فاكتب لنا من «أبلغ عن مشكلة» (في أندرويد: بلّغ عن خلل) وسيرشدك الفريق.\n\nعلى أي جهاز تريد تسجيل الخروج؟"
+        "tr": "Nino'nun kendi hesabı yoktur; ayarlar yalnız cihazında kalır. PSN ve Microsoft girişini Sony'nin ve Microsoft'un kendi sayfasında yaparsın, şifren Nino'ya gelmez.\n\n1. Mac, Windows ve iPhone'da Ayarlar › Sıfırla › Tümünü sıfırla, Nino'yu ilk açılıştaki hâline döndürür.\n\n2. Android telefonda tek başına bir çıkış düğmesi için elimde kesin bilgi yok. İstersen Sorunu Bildir ile yaz (Android'de Sorunu Anlat), ekibimiz yol göstersin.\n\nHangi cihazda çıkış yapmak istiyorsun?",
+        "en": "Nino has no account of its own; settings stay only on your device. You sign in to PSN and Microsoft on Sony's and Microsoft's own pages, and your password never reaches Nino.\n\n1. On Mac, Windows and iPhone, Settings › Reset › Reset everything returns Nino to its first-launch state.\n\n2. I do not have confirmed information about a separate sign-out button on Android phones. If you like, write to us with Report a Problem and the team will guide you.\n\nWhich device do you want to sign out on?",
+        "ar": "ليس لـ Nino حساب خاص به، والإعدادات تبقى على جهازك فقط. تسجّل الدخول إلى PSN و Microsoft في صفحات Sony و Microsoft نفسها، ولا تصل كلمة المرور إلى Nino.\n\n1. في الماك وويندوز والآيفون تعيد الإعدادات › إعادة التعيين › البدء من الصفر بالكامل (في ويندوز: مسح كل شيء) تطبيق Nino إلى حالته في أول تشغيل.\n\n2. ليس لدي معلومة مؤكدة عن زر خروج مستقل في جوال أندرويد. إذا أردت فاكتب لنا من «أبلغ عن مشكلة» (في أندرويد: بلّغ عن خلل) وسيرشدك الفريق.\n\nعلى أي جهاز تريد تسجيل الخروج؟"
       }
     },
     {
@@ -6456,21 +6554,639 @@
         "en": "I do not have current, confirmed information about dubbing, and I do not want to tell you something wrong. What Nino is known to do is read the English text in the game, translate it and show it as subtitles. To pass your request to the team, write to us with Report a Problem.\n\nShall I help you with the subtitle setup?",
         "ar": "ليس لدي معلومة حديثة ومؤكدة عن الدبلجة، ولا أريد أن أقول شيئًا خاطئًا. المعروف عن Nino أنه يقرأ النص الإنجليزي في اللعبة ويترجمه ويعرضه كترجمة مكتوبة. لإيصال طلبك إلى الفريق اكتب لنا من «أبلغ عن مشكلة».\n\nهل أساعدك في إعداد الترجمة؟"
       }
+    },
+    {
+      "id": "lg-sure-doldu",
+      "langs": [
+        "tr",
+        "en",
+        "ar"
+      ],
+      "anytime": true,
+      "triggers": {
+        "tr": [
+          "lg geliştirici modu süresi doldu",
+          "lg süre doldu",
+          "lg extend",
+          "developer mode süresi doldu",
+          "lg tv uygulaması silindi",
+          "lg de nino kayboldu",
+          "lg 1000 saat"
+        ],
+        "en": [
+          "lg developer mode expired",
+          "lg extend",
+          "nino disappeared from lg"
+        ],
+        "ar": [
+          "وضع المطور في ال جي انتهى",
+          "ال جي extend",
+          "تطبيق nino انحذف من ال جي"
+        ]
+      },
+      "reply": {
+        "tr": "LG'de geliştirici modu en çok 1000 saat açık kalır. Süre dolmadan TV'deki Developer Mode uygulamasını açıp EXTEND'e bas; süre dolup Nino TV silindiyse Developer Mode'da Dev Mode Status ve Key Server'ı yeniden aç, sonra telefondaki ya da bilgisayardaki Nino'dan TV'ye yeniden kur.",
+        "en": "On LG, developer mode stays on for at most 1000 hours. Before it runs out, open the Developer Mode app on the TV and press EXTEND; if it ran out and Nino TV was removed, turn Dev Mode Status and Key Server back on, then reinstall from Nino on your phone or computer.",
+        "ar": "في LG وضع المطوّر يبقى شغّال 1000 ساعة كحد أقصى. قبل ما تخلص المدة افتح تطبيق Developer Mode في التلفزيون واضغط EXTEND؛ وإذا خلصت وانحذف Nino TV، شغّل Dev Mode Status و Key Server من جديد، وبعدها ثبّته مرة ثانية من Nino في جوالك أو كمبيوترك."
+      },
+      "overTree": true
+    },
+    {
+      "id": "windows-guncelleme",
+      "langs": [
+        "tr",
+        "en",
+        "ar"
+      ],
+      "versions": true,
+      "triggers": {
+        "tr": [
+          "windows güncelleme",
+          "windows nasıl güncellerim",
+          "4.0.6 dan 4.5.1 e",
+          "windows 4.5.1",
+          "windows yeni sürüm",
+          "windowsta güncelleme gelmiyor"
+        ],
+        "en": [
+          "update windows app",
+          "windows 4.5.1",
+          "how to update on windows"
+        ],
+        "ar": [
+          "تحديث ويندوز",
+          "كيف احدث nino في ويندوز",
+          "ويندوز 4.5.1"
+        ]
+      },
+      "reply": {
+        "tr": "Windows'ta Nino'yu aç ve çeviriyi durdur; güncelleme hazırsa ana ekranda çıkan güncelle düğmesine bas, Nino 4.5.1'i kendisi kurar. Düğme çıkmazsa en yeni kurulum dosyasını indirip çalıştır: https://github.com/yunusdemirbag/nino-game-translator/releases/latest/download/Nino-Windows-Setup.exe",
+        "en": "On Windows, open Nino and stop the translation; if an update is ready, press the update button on the main screen and Nino installs 4.5.1 by itself. If no button appears, download and run the latest installer: https://github.com/yunusdemirbag/nino-game-translator/releases/latest/download/Nino-Windows-Setup.exe",
+        "ar": "في ويندوز افتح Nino ووقّف الترجمة؛ إذا التحديث جاهز اضغط زر التحديث في الشاشة الرئيسية وNino يثبّت 4.5.1 بنفسه. وإذا ما طلع الزر، نزّل آخر ملف تثبيت وشغّله: https://github.com/yunusdemirbag/nino-game-translator/releases/latest/download/Nino-Windows-Setup.exe"
+      },
+      "overTree": true
+    },
+    {
+      "id": "telefon-mesaji-gta6",
+      "langs": [
+        "tr",
+        "en",
+        "ar"
+      ],
+      "triggers": {
+        "tr": [
+          "telefon mesajları çevrilmiyor",
+          "oyundaki telefon mesajı",
+          "görev kartı çevrilmiyor",
+          "görev kartları",
+          "telefon mesajları normal altyazı gibi",
+          "mesajlar çevrilmiyor"
+        ],
+        "en": [
+          "phone messages not translated",
+          "mission card not translated",
+          "in game phone messages"
+        ],
+        "ar": [
+          "رسائل الجوال في اللعبة ما تترجم",
+          "بطاقات المهام ما تترجم",
+          "رسايل الجوال باللعبة"
+        ]
+      },
+      "reply": {
+        "tr": "Oyundaki telefon mesajı, harita ve görev kartı çevirisi şimdilik yalnız GTA 6'da çalışır; öbür oyunlarda yalnız altyazı çevrilir. Öbür oyunlar için de üzerinde çalışılıyor.",
+        "en": "Translation of in-game phone messages, map and mission cards works only in GTA 6 for now; in other games only subtitles are translated. Support for other games is being worked on.",
+        "ar": "ترجمة رسائل الجوال وبطاقات الخريطة والمهام داخل اللعبة تشتغل حاليًا في GTA 6 بس؛ في الألعاب الثانية تنترجم الترجمة السفلية فقط. وقاعدين نشتغل على باقي الألعاب."
+      },
+      "overTree": true
+    },
+    {
+      "id": "tv-surum-ayri",
+      "langs": [
+        "tr",
+        "en",
+        "ar"
+      ],
+      "triggers": {
+        "tr": [
+          "tv uygulaması sürümü farklı",
+          "tv sürümü",
+          "tvde sürüm farklı",
+          "4.5.0 mı 4.5.1 mi",
+          "tv uygulaması eski mi",
+          "sürüm numarası farklı"
+        ],
+        "en": [
+          "tv app version different",
+          "which version is the tv app"
+        ],
+        "ar": [
+          "اصدار تطبيق التلفزيون مختلف",
+          "رقم الاصدار مختلف"
+        ]
+      },
+      "reply": {
+        "tr": "TV uygulamasının sürüm numarası telefondaki ve bilgisayardaki Nino'dan ayrıdır; farklı olması normaldir. TV uygulaması eskiyse telefondaki ya da bilgisayardaki Nino bunu görür ve güncellemeyi kendisi önerir.",
+        "en": "The TV app has its own version number, separate from Nino on your phone or computer; a different number is normal. If the TV app is outdated, Nino on your phone or computer notices and offers the update itself.",
+        "ar": "تطبيق التلفزيون له رقم إصدار خاص فيه، غير رقم Nino اللي في جوالك أو كمبيوترك، وهذا طبيعي. وإذا كان تطبيق التلفزيون قديم، Nino في الجوال أو الكمبيوتر بيلاحظ ويعرض عليك التحديث بنفسه."
+      },
+      "overTree": true
+    },
+    {
+      "id": "xbox-1080p",
+      "langs": [
+        "tr",
+        "en",
+        "ar"
+      ],
+      "anytime": true,
+      "triggers": {
+        "tr": [
+          "xbox uzaktan yürütme duruyor",
+          "xbox durup başlıyor",
+          "xbox bağlantı kopuyor",
+          "xbox uzaktan oynatma duruyor",
+          "xbox uzaktan yürütmeyi durdurdu"
+        ],
+        "en": [
+          "xbox remote play keeps stopping",
+          "xbox stops and starts"
+        ],
+        "ar": [
+          "اكس بوكس يوقف ويرجع",
+          "اكس بوكس ينقطع"
+        ]
+      },
+      "reply": {
+        "tr": "Xbox'ta uzaktan oynatma durup başlıyorsa Xbox'ta Ayarlar › Genel › TV ve ekran seçenekleri'nden çözünürlüğü 1080p yap; bu çoğu kullanıcıda sorunu çözdü. Xbox ile Nino'nun cihazı aynı Wi-Fi'da ve modeme yakın olsun.",
+        "en": "If Xbox remote play keeps stopping and starting, set the resolution to 1080p in Settings › General › TV & display options on the Xbox; that fixed it for most users. Keep the Xbox and Nino's device on the same Wi-Fi, close to the router.",
+        "ar": "إذا التشغيل عن بُعد في Xbox يوقف ويرجع، خلّ الدقة 1080p من إعدادات Xbox › عام › خيارات التلفزيون والشاشة؛ هذا حلّ المشكلة عند أغلب المستخدمين. وخلّ Xbox وجهاز Nino على نفس الواي فاي وقريبين من المودم."
+      },
+      "overTree": true
+    },
+    {
+      "id": "stick-yarim-akilli",
+      "langs": [
+        "tr",
+        "en",
+        "ar"
+      ],
+      "triggers": {
+        "tr": [
+          "fire tv stick",
+          "tv stick",
+          "yarı akıllı tv",
+          "eski tv",
+          "akıllı olmayan tv",
+          "fire stick"
+        ],
+        "en": [
+          "fire tv stick",
+          "tv stick",
+          "semi smart tv",
+          "old tv"
+        ],
+        "ar": [
+          "فاير ستيك",
+          "تلفزيون قديم",
+          "تلفزيون مو ذكي"
+        ]
+      },
+      "reply": {
+        "tr": "Stick'te ya da yarı akıllı TV'de Nino altyazıyı oyunun üstüne koyamaz. En kolayı altyazıyı telefonda göstermek: kurulumdaki altyazı ekranı adımında telefonu seç ve telefonu TV'nin yanına koy.",
+        "en": "On a TV stick or a semi-smart TV, Nino can't put subtitles over the game. The easiest way is to show them on your phone: in the setup step for the subtitle screen choose the phone and put it next to the TV.",
+        "ar": "في الستيك أو التلفزيون نص الذكي، Nino ما يقدر يحط الترجمة فوق اللعبة. أسهل حل تعرض الترجمة على الجوال: في خطوة شاشة الترجمة أثناء الإعداد اختر الجوال وحطّه جنب التلفزيون."
+      },
+      "overTree": true
+    },
+    {
+      "id": "capture-monitor",
+      "langs": [
+        "tr",
+        "en",
+        "ar"
+      ],
+      "triggers": {
+        "tr": [
+          "capture card monitör",
+          "capture card ile monitör",
+          "yakalama kartı monitör",
+          "capture card monitörde altyazı"
+        ],
+        "en": [
+          "capture card monitor",
+          "capture card with a monitor"
+        ],
+        "ar": [
+          "كابتشر كارد مع شاشة",
+          "كرت التقاط شاشة"
+        ]
+      },
+      "reply": {
+        "tr": "Capture card ile monitörde Nino'yu Mac'te ya da Windows'ta kullan: Ayarlar › Bağlantı'da görüntü kaynağını Capture Card yap, altyazının yerini bilgisayar ekranı seç. Altyazı bilgisayar ekranında oyunun üstünde çıkar; PS5'te HDCP kapalı olmalı.",
+        "en": "With a capture card and a monitor, use Nino on a Mac or Windows PC: in Settings › Connection set the video source to Capture Card and choose the computer screen for subtitles. They appear on the computer screen over the game; HDCP must be off on the PS5.",
+        "ar": "مع كابتشر كارد وشاشة، استخدم Nino في الماك أو ويندوز: من الإعدادات › الاتصال خلّ مصدر الصورة Capture Card واختر شاشة الكمبيوتر لمكان الترجمة. بتطلع الترجمة على شاشة الكمبيوتر فوق اللعبة؛ ولازم HDCP يكون مقفّل في PS5."
+      },
+      "overTree": true
+    },
+    {
+      "id": "guncelleme-otomatik",
+      "langs": [
+        "tr",
+        "en",
+        "ar"
+      ],
+      "triggers": {
+        "tr": [
+          "güncelleme otomatik mi",
+          "otomatik güncelleniyor mu",
+          "nasıl güncellerim",
+          "güncelleme nasıl yapılır"
+        ],
+        "en": [
+          "does it update automatically",
+          "how do i update"
+        ],
+        "ar": [
+          "التحديث تلقائي",
+          "كيف احدث التطبيق"
+        ]
+      },
+      "reply": {
+        "tr": "Mac'te Nino kendini sessizce günceller; Windows'ta ve Android'de ana ekranda güncelleme kartı ya da düğmesi çıkar. iPhone'da güncellemeyi TestFlight getirir, TV uygulamasını da telefondaki ya da bilgisayardaki Nino günceller.",
+        "en": "On a Mac, Nino updates itself quietly; on Windows and Android an update card or button appears on the main screen. On iPhone, TestFlight brings the update, and Nino on your phone or computer updates the TV app.",
+        "ar": "في الماك Nino يحدّث نفسه بهدوء؛ وفي ويندوز وأندرويد يطلع لك كرت أو زر تحديث في الشاشة الرئيسية. في الآيفون التحديث يجي عن طريق TestFlight، وتطبيق التلفزيون يحدّثه Nino اللي في جوالك أو كمبيوترك."
+      },
+      "overTree": true
+    },
+    {
+      "id": "hata-lg-2022",
+      "langs": [
+        "tr",
+        "en",
+        "ar"
+      ],
+      "triggers": {
+        "tr": [
+          "lg tvde nino açılmıyor",
+          "lg güncellemeden sonra açılmıyor",
+          "lg webos 2022",
+          "lg oled açılmıyor"
+        ],
+        "en": [
+          "nino won't open on lg",
+          "lg not opening after update"
+        ],
+        "ar": [
+          "nino ما يفتح في ال جي",
+          "ال جي ما يفتح بعد التحديث"
+        ]
+      },
+      "reply": {
+        "tr": "Bu sorun geliştiriciye iletildi, düzeltme üzerinde çalışılıyor. Bu arada altyazıyı telefonda ya da bilgisayar ekranında gösterebilirsin.",
+        "en": "This has been passed to the developer and a fix is being worked on. Meanwhile you can show the subtitles on your phone or computer screen.",
+        "ar": "وصلت المشكلة للمطوّر، والإصلاح قيد العمل. وإلى ذلك الحين تقدر تعرض الترجمة على الجوال أو على شاشة الكمبيوتر."
+      },
+      "overTree": true
+    },
+    {
+      "id": "hata-ceviri-duruyor",
+      "langs": [
+        "tr",
+        "en",
+        "ar"
+      ],
+      "triggers": {
+        "tr": [
+          "bir süre sonra çeviri duruyor",
+          "çeviri kaçırıyor",
+          "çeviri geç geliyor",
+          "güncellemeden sonra çeviri kaçırıyor",
+          "çeviri arada duruyor"
+        ],
+        "en": [
+          "translation stops after a while",
+          "translation misses lines"
+        ],
+        "ar": [
+          "الترجمة توقف بعد شوي",
+          "الترجمة تتأخر",
+          "الترجمة تفوت"
+        ]
+      },
+      "reply": {
+        "tr": "Bu sorun geliştiriciye iletildi, düzeltme üzerinde çalışılıyor. iPhone'da Nino'yu ekranda açık tut ve telefonu kilitleme; durursa çeviriyi kapatıp yeniden başlat.",
+        "en": "This has been passed to the developer and a fix is being worked on. On iPhone keep Nino open on screen and don't lock the phone; if it stops, turn translation off and on again.",
+        "ar": "وصلت المشكلة للمطوّر، والإصلاح قيد العمل. في الآيفون خلّ Nino مفتوح على الشاشة ولا تقفل الجوال؛ وإذا وقفت، طفّ الترجمة وشغّلها من جديد."
+      },
+      "overTree": true
+    },
+    {
+      "id": "hata-altyazi-kutusu",
+      "langs": [
+        "tr",
+        "en",
+        "ar"
+      ],
+      "triggers": {
+        "tr": [
+          "altyazı kutusu küçük",
+          "hdr açınca kutu",
+          "altyazı alanı milimetrik",
+          "kutu çapraz köşede",
+          "altyazı kutusu kayıyor",
+          "altyazı aşağı kayıyor"
+        ],
+        "en": [
+          "subtitle box too small",
+          "subtitle box moves with hdr",
+          "subtitles drift down"
+        ],
+        "ar": [
+          "مربع الترجمة صغير",
+          "الترجمة تنزل لتحت",
+          "مع hdr المربع صغير"
+        ]
+      },
+      "reply": {
+        "tr": "Bu sorun geliştiriciye iletildi, düzeltme üzerinde çalışılıyor. Bu arada PS5'te HDR'yi kapatmak (Ayarlar › Ekran ve Video › Video Çıkışı) çoğu zaman yardımcı olur.",
+        "en": "This has been passed to the developer and a fix is being worked on. Meanwhile, turning HDR off on the PS5 (Settings › Screen and Video › Video Output) often helps.",
+        "ar": "وصلت المشكلة للمطوّر، والإصلاح قيد العمل. وإلى ذلك الحين، إطفاء HDR في PS5 (الإعدادات › الشاشة والفيديو › إخراج الفيديو) غالبًا يساعد."
+      },
+      "overTree": true
+    },
+    {
+      "id": "hata-philips-isaret",
+      "langs": [
+        "tr",
+        "en",
+        "ar"
+      ],
+      "triggers": {
+        "tr": [
+          "philips turuncu işaret",
+          "tvde turuncu işaret kalıyor",
+          "sol üstte turuncu",
+          "turuncu nokta"
+        ],
+        "en": [
+          "orange mark on tv",
+          "orange dot top left"
+        ],
+        "ar": [
+          "علامة برتقالية في التلفزيون",
+          "نقطة برتقالية فوق"
+        ]
+      },
+      "reply": {
+        "tr": "Bu sorun geliştiriciye iletildi, düzeltme üzerinde çalışılıyor. Geçici çözüm: TV'de Ayarlar › Uygulamalar › Nino TV › Zorla durdur.",
+        "en": "This has been passed to the developer and a fix is being worked on. Workaround: on the TV, Settings › Apps › Nino TV › Force stop.",
+        "ar": "وصلت المشكلة للمطوّر، والإصلاح قيد العمل. حل مؤقت: في التلفزيون الإعدادات › التطبيقات › Nino TV › فرض الإيقاف."
+      },
+      "overTree": true
+    },
+    {
+      "id": "hata-cift-altyazi",
+      "langs": [
+        "tr",
+        "en",
+        "ar"
+      ],
+      "overTree": true,
+      "triggers": {
+        "tr": [
+          "altyazı iki kere çevriliyor",
+          "konuşmalar iki tane çevriliyor",
+          "altyazı hem altta hem ortada",
+          "altyazı hem altta hem üstte",
+          "aynı yazı başka yerde tekrar",
+          "ekranda bir çok yazı",
+          "yazılar alakasız yerde",
+          "çift altyazı",
+          "iki kere çeviriyor"
+        ],
+        "en": [
+          "subtitles show twice",
+          "double subtitles",
+          "same subtitle in two places"
+        ],
+        "ar": [
+          "الترجمة تطلع مرتين",
+          "الترجمة تطلع فوق وتحت",
+          "ترجمة مكررة"
+        ]
+      },
+      "reply": {
+        "tr": "Bu sorun geliştiriciye iletildi, düzeltme üzerinde çalışılıyor. Bu arada Nino'da altyazı alanını yalnız oyunun altyazısını kapsayacak şekilde daraltmak tekrarı azaltır.",
+        "en": "This has been passed to the developer and a fix is being worked on. Meanwhile, narrowing Nino's subtitle area so it covers only the game's subtitle line reduces the duplicates.",
+        "ar": "وصلت المشكلة للمطوّر، والإصلاح قيد العمل. وإلى ذلك الحين، تضييق منطقة الترجمة في Nino بحيث تغطي سطر ترجمة اللعبة بس يقلّل التكرار."
+      }
+    },
+    {
+      "id": "hata-xbox-cokme",
+      "langs": [
+        "tr",
+        "en",
+        "ar"
+      ],
+      "overTree": true,
+      "triggers": {
+        "tr": [
+          "xboxa bağlanırken uygulama kapanıyor",
+          "xbox bağlanırken çöküyor",
+          "xbox yüzde 60 da kapanıyor",
+          "xbox bağlanınca uygulama kapanıyor"
+        ],
+        "en": [
+          "app crashes when connecting to xbox",
+          "crashes at 60 percent xbox"
+        ],
+        "ar": [
+          "التطبيق يقفل لما اربط الاكس بوكس",
+          "يطلع من التطبيق عند ربط الجهاز",
+          "التطبيق يطفي مع اكس بوكس"
+        ]
+      },
+      "reply": {
+        "tr": "Bu sorun geliştiriciye iletildi, düzeltme üzerinde çalışılıyor. Bu arada Xbox'ı Mac ya da Windows'taki Nino ile, Xbox penceresinden okutabilirsin.",
+        "en": "This has been passed to the developer and a fix is being worked on. Meanwhile you can use Nino on a Mac or Windows PC with the Xbox window.",
+        "ar": "وصلت المشكلة للمطوّر، والإصلاح قيد العمل. وإلى ذلك الحين تقدر تستخدم Nino في الماك أو ويندوز مع نافذة Xbox."
+      }
+    },
+    {
+      "id": "samsung-sertifika",
+      "langs": [
+        "tr",
+        "en",
+        "ar"
+      ],
+      "overTree": true,
+      "allowDigits": true,
+      "triggers": {
+        "tr": [
+          "samsung sertifika hatası",
+          "check certificate error",
+          "imza sertifikası reddedildi",
+          "sertifika reddedildi",
+          "install failed 118",
+          "samsung 118 hatası",
+          "tizen 118"
+        ],
+        "en": [
+          "certificate error samsung",
+          "check certificate error",
+          "install failed 118"
+        ],
+        "ar": [
+          "خطأ الشهادة سامسونج",
+          "check certificate error",
+          "رفض الشهادة"
+        ]
+      },
+      "reply": {
+        "tr": "Sertifika hatasında TV internete bağlı olsun ve TV'de Ayarlar › Genel › Sistem Yöneticisi › Saat'ten saati düzelt, sonra TV'yi kapatıp açıp yeniden kur. 118 hatası sürerse TV'deki eski Nino'yu kaldır; olmazsa Ayarlar › Destek › Cihaz Bakımı › Kendi Kendine Tanılama › Smart Hub'ı Sıfırla (indirdiğin başka uygulamaları da siler).",
+        "en": "For a certificate error, keep the TV online and fix its clock in Settings › General › System Manager › Time, then restart the TV and install again. If error 118 continues, remove the old Nino from the TV; if that doesn't help, use Settings › Support › Device Care › Self Diagnosis › Reset Smart Hub (it also removes other apps you downloaded).",
+        "ar": "في خطأ الشهادة خلّ التلفزيون متصل بالإنترنت وصحّح الساعة من الإعدادات › عام › مدير النظام › الوقت، وبعدين طفّ التلفزيون وشغّله وثبّت من جديد. وإذا استمر خطأ 118 احذف نسخة Nino القديمة من التلفزيون؛ وإذا ما نفع: الإعدادات › الدعم › العناية بالجهاز › التشخيص الذاتي › إعادة ضبط Smart Hub (يحذف بعد التطبيقات اللي نزّلتها)."
+      }
+    },
+    {
+      "id": "samsung-ip-degisiyor",
+      "langs": [
+        "tr",
+        "en",
+        "ar"
+      ],
+      "overTree": true,
+      "anytime": true,
+      "triggers": {
+        "tr": [
+          "host ip değişiyor",
+          "host pc ip değişiyor",
+          "her seferinde ip değişiyor",
+          "tv host ip değişiyor",
+          "ip adresi değişti"
+        ],
+        "en": [
+          "host pc ip keeps changing",
+          "ip address changed"
+        ],
+        "ar": [
+          "عنوان host pc ip يتغير",
+          "الاي بي يتغير"
+        ]
+      },
+      "reply": {
+        "tr": "Samsung, kurulumu yapan cihazın adresini Host PC IP olarak tutar; telefonun ya da bilgisayarın adresi değişirse Developer Mode penceresindeki Host PC IP'yi Nino'nun gösterdiği yeni adresle değiştir ve TV'yi tam yeniden başlat. Bu yalnız TV uygulamasını kurarken ve güncellerken gerekir, her oyunda değil.",
+        "en": "Samsung stores the installing device's address as Host PC IP; if your phone's or computer's address changes, replace the Host PC IP in the Developer Mode window with the new address Nino shows and fully restart the TV. This is only needed when installing or updating the TV app, not every time you play.",
+        "ar": "سامسونج يحفظ عنوان الجهاز اللي يثبّت التطبيق في خانة Host PC IP؛ إذا تغيّر عنوان جوالك أو كمبيوترك، غيّر Host PC IP في نافذة Developer Mode للعنوان الجديد اللي يعرضه Nino، وأعد تشغيل التلفزيون بالكامل. هذا يلزم بس وقت تثبيت أو تحديث تطبيق التلفزيون، مو كل مرة تلعب."
+      }
+    },
+    {
+      "id": "kol-kapaniyor",
+      "langs": [
+        "tr",
+        "en",
+        "ar"
+      ],
+      "overTree": true,
+      "anytime": true,
+      "triggers": {
+        "tr": [
+          "kol kapanıyor",
+          "çeviriyi açınca kol kapanıyor",
+          "kol çalışmıyor",
+          "dualsense kapanıyor",
+          "oyunda hareket edemiyorum"
+        ],
+        "en": [
+          "controller turns off",
+          "controller disconnects when translation starts"
+        ],
+        "ar": [
+          "اليد تطفي",
+          "اليد تطفي اذا شغلت الترجمه",
+          "اليد ما تشتغل"
+        ]
+      },
+      "reply": {
+        "tr": "Kol kapanıyorsa Nino oyunu oynadığın hesapla bağlanmıştır; Nino'ya ikinci, ayrı bir PSN hesabıyla giriş yap ve PS5'i o hesapla yeniden eşle. Oyunu her zaman kendi ana hesabınla oyna.",
+        "en": "If the controller turns off, Nino is connected with the account you play on; sign in to Nino with a second, separate PSN account and pair the PS5 again with it. Always play the game on your own main account.",
+        "ar": "إذا اليد تطفي فمعناها Nino متصل بنفس الحساب اللي تلعب فيه؛ سجّل دخول في Nino بحساب PSN ثاني مستقل، واربط PS5 فيه من جديد. والعب دايمًا بحسابك الأساسي."
+      }
+    },
+    {
+      "id": "hata-takip-et",
+      "langs": [
+        "tr",
+        "en",
+        "ar"
+      ],
+      "overTree": true,
+      "triggers": {
+        "tr": [
+          "takip et yazısı",
+          "takip et yazısı kalıyor",
+          "takip et yazısı çıkınca çevirmiyor"
+        ],
+        "en": [
+          "follow text stays",
+          "follow prompt stays on screen"
+        ],
+        "ar": [
+          "كلمة تابع تبقى",
+          "نص تابع ما يروح"
+        ]
+      },
+      "reply": {
+        "tr": "Bu sorun geliştiriciye iletildi, düzeltme üzerinde çalışılıyor. Bu arada yazı ekrandan kalkınca konuşmalar yeniden çevrilir.",
+        "en": "This has been passed to the developer and a fix is being worked on. Meanwhile, dialogue is translated again once that text leaves the screen.",
+        "ar": "وصلت المشكلة للمطوّر، والإصلاح قيد العمل. وإلى ذلك الحين، الحوار يرجع يتترجم لما يختفي هذا النص من الشاشة."
+      }
+    },
+    {
+      "id": "hata-anahtar-cokme",
+      "langs": [
+        "tr",
+        "en",
+        "ar"
+      ],
+      "overTree": true,
+      "triggers": {
+        "tr": [
+          "api girip kaydet deyince çöküyor",
+          "kaydet ve sına çöküyor",
+          "gemini anahtarı kaydedince kapanıyor",
+          "api anahtarı kaydedince çöküyor"
+        ],
+        "en": [
+          "app crashes when saving api key",
+          "crashes on save and test"
+        ],
+        "ar": [
+          "التطبيق يقفل لما احفظ المفتاح",
+          "يقفل مع حفظ مفتاح api"
+        ]
+      },
+      "reply": {
+        "tr": "Bu sorun geliştiriciye iletildi, düzeltme üzerinde çalışılıyor. Bu arada ücretsiz çeviri ve GTA 6'da Nino'nun çeviri havuzu anahtarsız çalışır.",
+        "en": "This has been passed to the developer and a fix is being worked on. Meanwhile, the free translation and, in GTA 6, Nino's translation pool work without a key.",
+        "ar": "وصلت المشكلة للمطوّر، والإصلاح قيد العمل. وإلى ذلك الحين، الترجمة المجانية وفي GTA 6 مخزون ترجمة Nino يشتغلون بدون مفتاح."
+      }
     }
   ],
   "busy": {
-    "_": "Son çare: ana ve yedek modelin günlük tavanı doluysa ya da ikisi de hata verdiyse ve benzer hazır cevap yoksa verilir (tetikleyicisi yok).",
-    "tr": "Şu an çok soru geliyor, bu soruya ayrıntılı bakamıyorum 🙏 Bu arada en sık çözümler:\n\n1. TV, telefon/bilgisayar ve konsol aynı Wi-Fi'da olsun.\n\n2. Oyunun kendi İngilizce altyazısı açık olsun; TV'de Nino uygulaması açık olsun.\n\nBirkaç dakika sonra yeniden sorabilir ya da Ayarlar'daki Sorun Bildir'den ekibe yazabilirsin.",
-    "en": "Lots of questions are coming in right now, so I can't look at this one in detail 🙏 Meanwhile, the most common fixes:\n\n1. Keep the TV, phone/computer and console on the same Wi-Fi.\n\n2. Turn on the game's own English subtitles and keep the Nino app open on the TV.\n\nYou can ask again in a few minutes, or write to the team with Report a problem in Settings.",
-    "ar": "تصلني أسئلة كثيرة الآن، فما أقدر أراجع سؤالك بالتفصيل 🙏 وإلى ذلك الحين هذه أشهر الحلول:\n\n1. خلّ التلفاز والجوال/الكمبيوتر والجهاز على نفس شبكة Wi-Fi.\n\n2. شغّل ترجمة اللعبة الإنجليزية نفسها، وخلّ تطبيق Nino مفتوحًا على التلفاز.\n\nتقدر تسأل مرة ثانية بعد دقائق، أو تكتب للفريق من «الإبلاغ عن مشكلة» في الإعدادات.",
-    "hi": "अभी बहुत सारे सवाल आ रहे हैं, इसलिए मैं इसे विस्तार से नहीं देख पा रहा 🙏 तब तक सबसे आम समाधान:\n\n1. TV, फ़ोन/कंप्यूटर और कंसोल एक ही Wi-Fi पर रखें।\n\n2. गेम के अपने अंग्रेज़ी सबटाइटल चालू करें और TV पर Nino ऐप खुला रखें।\n\nकुछ मिनट बाद फिर से पूछें, या सेटिंग्स में समस्या रिपोर्ट करें से टीम को लिखें।",
-    "id": "Sedang banyak pertanyaan masuk, jadi aku belum bisa melihat pertanyaan ini secara detail 🙏 Sementara itu, solusi yang paling sering:\n\n1. Pastikan TV, ponsel/komputer, dan konsol ada di Wi-Fi yang sama.\n\n2. Nyalakan subtitle bahasa Inggris dari game-nya dan biarkan aplikasi Nino terbuka di TV.\n\nCoba tanya lagi beberapa menit lagi, atau tulis ke tim lewat Laporkan masalah di Pengaturan.",
-    "th": "ตอนนี้มีคำถามเข้ามาเยอะมาก เลยยังดูคำถามนี้แบบละเอียดไม่ได้ 🙏 ระหว่างนี้ลองวิธีที่ช่วยได้บ่อยที่สุด:\n\n1. ให้ TV, โทรศัพท์/คอมพิวเตอร์ และคอนโซลอยู่ใน Wi-Fi เดียวกัน\n\n2. เปิดซับไตเติลภาษาอังกฤษของเกม และเปิดแอป Nino บน TV ค้างไว้\n\nลองถามใหม่อีกไม่กี่นาที หรือเขียนถึงทีมผ่านรายงานปัญหาในการตั้งค่า",
-    "vi": "Lúc này có rất nhiều câu hỏi nên mình chưa xem kỹ câu này được 🙏 Trong lúc chờ, đây là cách khắc phục thường gặp nhất:\n\n1. Để TV, điện thoại/máy tính và máy chơi game cùng một mạng Wi-Fi.\n\n2. Bật phụ đề tiếng Anh của chính trò chơi và để ứng dụng Nino mở trên TV.\n\nBạn có thể hỏi lại sau vài phút, hoặc gửi cho đội ngũ qua Báo cáo sự cố trong Cài đặt.",
-    "ur": "ابھی بہت سے سوال آ رہے ہیں، اس لیے میں اس سوال کو تفصیل سے نہیں دیکھ پا رہا 🙏 تب تک سب سے عام حل:\n\n1. TV، فون/کمپیوٹر اور کنسول ایک ہی Wi-Fi پر رکھیں۔\n\n2. گیم کے اپنے انگریزی سب ٹائٹل آن کریں اور TV پر Nino ایپ کھلی رکھیں۔\n\nچند منٹ بعد دوبارہ پوچھیں، یا سیٹنگز میں مسئلہ رپورٹ کریں سے ٹیم کو لکھیں۔",
-    "bn": "এখন অনেক প্রশ্ন আসছে, তাই এটা বিস্তারিত দেখতে পারছি না 🙏 ততক্ষণ সবচেয়ে সাধারণ সমাধান:\n\n1. TV, ফোন/কম্পিউটার আর কনসোল একই Wi-Fi-তে রাখুন।\n\n2. গেমের নিজের ইংরেজি সাবটাইটেল চালু করুন আর TV-তে Nino অ্যাপ খোলা রাখুন।\n\nকয়েক মিনিট পরে আবার জিজ্ঞেস করুন, অথবা সেটিংসে সমস্যা জানান থেকে টিমকে লিখুন।",
-    "ms": "Banyak soalan sedang masuk sekarang, jadi saya belum dapat meneliti soalan ini dengan terperinci 🙏 Sementara itu, penyelesaian paling biasa:\n\n1. Pastikan TV, telefon/komputer dan konsol berada pada Wi-Fi yang sama.\n\n2. Hidupkan sari kata bahasa Inggeris permainan itu sendiri dan biarkan apl Nino terbuka pada TV.\n\nCuba tanya semula dalam beberapa minit, atau tulis kepada pasukan melalui Laporkan masalah dalam Tetapan.",
-    "fil": "Ang dami ng tanong na pumapasok ngayon, kaya hindi ko pa ito masilip nang detalyado 🙏 Habang naghihintay, ito ang mga pinakamadalas na solusyon:\n\n1. Ilagay ang TV, phone/computer at console sa iisang Wi-Fi.\n\n2. I-on ang sariling English subtitles ng laro at panatilihing bukas ang Nino app sa TV.\n\nPuwede kang magtanong ulit pagkalipas ng ilang minuto, o sumulat sa team gamit ang Mag-ulat ng problema sa Settings.",
-    "nl": "Er komen nu heel veel vragen binnen, dus ik kan deze niet in detail bekijken 🙏 Intussen de meest voorkomende oplossingen:\n\n1. Zet de tv, telefoon/computer en console op hetzelfde wifi-netwerk.\n\n2. Zet de eigen Engelse ondertitels van de game aan en houd de Nino-app open op de tv.\n\nVraag het over een paar minuten opnieuw, of schrijf het team via Probleem melden in Instellingen."
+    "_": "Son çare (hazır cevap, ağaç ve ücretsiz model cevap veremeyince): sohbet Sorun Bildir'e düşer, kullanıcıya bu kısa cevap verilir.",
+    "tr": "Bu konuyu geliştiriciye ilettim, kısa sürede bakılacak.",
+    "en": "I've passed this to the developer; it will be looked at soon.",
+    "ar": "وصّلت هذا الموضوع للمطوّر، وبيتم النظر فيه قريب.",
+    "hi": "मैंने यह बात डेवलपर तक पहुँचा दी है, जल्द ही इसे देखा जाएगा।",
+    "id": "Aku sudah meneruskan ini ke developer, akan segera dicek.",
+    "th": "ส่งเรื่องนี้ให้นักพัฒนาแล้ว จะรีบตรวจสอบให้เร็ว ๆ นี้",
+    "vi": "Mình đã chuyển vấn đề này cho nhà phát triển, sẽ sớm được xem xét.",
+    "ur": "میں نے یہ بات ڈویلپر تک پہنچا دی ہے، جلد ہی دیکھی جائے گی۔",
+    "bn": "আমি বিষয়টি ডেভেলপারকে জানিয়েছি, শিগগিরই দেখা হবে।",
+    "ms": "Saya sudah majukan perkara ini kepada pembangun, ia akan disemak tidak lama lagi.",
+    "fil": "Naipasa ko na ito sa developer, titingnan ito sa lalong madaling panahon.",
+    "nl": "Ik heb dit doorgegeven aan de ontwikkelaar; er wordt snel naar gekeken."
   }
 }

@@ -121,12 +121,14 @@ class LegacyEventServer(
     /** show → subtitle. `durationMs: 0` → eski varsayılan süre (15 sn). */
     fun show(p: ShowPayload) {
         val o = TreeMap<String, Any?>()
-        o["text"] = p.text
+        // Eski TV tuş simgesini bilmez: `⟦T1⟧` okunur metne döner (`[→]`), `icons` gitmez.
+        // Eski TV konuşan adını ayrı tanımaz: ad metne önek olarak katılır (Mac LegacyTranslator, `textWithSpeaker`).
+        o["text"] = LinkFormat.textWithSpeaker(IconPlaceholders.readable(p.text, LinkIcon.decode(p.extras["icons"])), p.extras["speaker"] as? String)
         o["duration"] = if (p.durationMs > 0) p.durationMs else untilClearedMs
         o["at"] = clock()
         (p.extras["box"] as? Map<*, *>)?.let { o["box"] = it }
         if (p.extras["replace"] == true) o["replace"] = true
-        if (p.extras["paragraphs"] == true) o["paragraphs"] = true
+        // `paragraphs` eski olayda yok (Mac ile aynı).
         (p.extras["light"] as? Number)?.let { o["light"] = it }
         (p.extras["cover"] as? String)?.let { o["cover"] = it }
         synchronized(lock) { lastSubtitleId = p.id }
@@ -147,10 +149,12 @@ class LegacyEventServer(
         val body: Map<String, Any?> = when (type) {
             "screen" -> TreeMap<String, Any?>().also { o ->
                 o["duration"] = (fields["durationMs"] as? Number)?.toInt() ?: 0
-                o["items"] = fields["items"] ?: emptyList<Any?>()
+                o["items"] = (fields["items"] as? List<*>)?.map { (it as? Map<*, *>)?.let { m -> @Suppress("UNCHECKED_CAST") IconPlaceholders.legacyItem(m as Map<String, Any?>) } ?: it }
+                    ?: emptyList<Any?>()
                 if (fields["overlay"] == true) o["overlay"] = true
             }
             "started", "stopped", "screen-clear", "region-clear" -> emptyMap()
+            "region" -> IconPlaceholders.legacyItem(fields)
             else -> fields
         }
         if (type == "stopped") synchronized(lock) { lastSubtitleId = null }

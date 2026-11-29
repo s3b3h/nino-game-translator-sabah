@@ -24,7 +24,7 @@ test("panel: şu an oynayan, kurulumlar, çeviriler; anahtarsız açılmaz", asy
     undefined, undefined);
   const s = await res.json();
   assert.equal(s.players.now, 1);
-  assert.deepEqual(s.players.games, [{ game: "gta-6", n: 1, name: "GTA 6" }]);
+  assert.deepEqual(s.players.games, [{ game: "GTA 6", n: 1 }]);
   assert.equal(s.players.installs, 2);
   assert.equal(s.players.active24h, 2);
   assert.equal(s.translations.lines, 1);
@@ -126,4 +126,22 @@ test("panel: GitHub indirme sayıları alınamazsa son bilinen değer gösterili
   // Saklanan değer veritabanında da durur (sunucu yeni açılınca oradan okunur).
   const row = await db.prepare("SELECT value FROM stats_cache WHERE key = 'downloads'").first();
   assert.equal(JSON.parse(row.value).total, 12);
+});
+
+test("indirme toplamı hiç azalmaz: sürüm silinse ya da dosya yeniden yüklense de eski sayı kalır", async () => {
+  const { refreshDownloads } = await import("../src/stats.js");
+  const db = makeD1();
+  const reply = (releases) => async () => ({ ok: true, json: async () => releases });
+  const t0 = NOW + 900000;
+  const a = await refreshDownloads(db, t0, reply([
+    { tag_name: "v2", assets: [{ id: 1, name: "Nino-Mac.zip", download_count: 10 }] },
+    { tag_name: "v1", assets: [{ id: 2, name: "Nino-Telefon.apk", download_count: 30 }, { id: 9, name: "SHA256SUMS.txt", download_count: 99 }] },
+  ]), "100");
+  assert.equal(a.total, 140);
+  assert.equal(a.before, 100);
+  // v1 silindi, Mac dosyası --clobber ile yeniden yüklendi (yeni kimlik, sayı 0'dan başlar).
+  const b = await refreshDownloads(db, t0 + 700, reply([
+    { tag_name: "v2", assets: [{ id: 3, name: "Nino-Mac.zip", download_count: 4 }] },
+  ]), "100");
+  assert.deepEqual({ mac: b.mac, android: b.android, total: b.total, latest: b.latest }, { mac: 14, android: 30, total: 144, latest: "v2" });
 });

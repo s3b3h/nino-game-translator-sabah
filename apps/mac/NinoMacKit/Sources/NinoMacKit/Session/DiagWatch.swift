@@ -125,6 +125,13 @@ enum DiagSignal: Equatable, Sendable {
     case ocrSlow(ms: Int)
     /// Okuma bekçisi isteği bıraktı (dönmedi).
     case ocrStuck
+    /// Süreç içi Vision süresinde dönmedi; okumalar yedek sürece geçti (uygulama yeniden açılana dek).
+    /// `kind`: okumanın türü kodu (`subtitle` · `corner` · `phone`); alan binde (sol, üst, sağ, alt); kesilen görüntü px.
+    case ocrFallback(kind: String, area: [Int], width: Int, height: Int)
+    /// OCR takılmasından sonraki ilk başarılı okuma: oturumdaki kaçıncı takılma, kurtarma süresi (ms).
+    case ocrRecovered(number: Int, ms: Int)
+    /// Kareler geliyor ama okuma hattı bir kareyi bitiremiyor / yeniden bitirdi.
+    case readerStalled, readerResumed
     /// Çeviri hizmetinin bir isteği: başarılı ya da HTTP durumu (0: ağ yok, 408: zaman aşımı).
     case trOK, trError(http: Int)
     /// Gösterilen satırın toplam gecikmesi.
@@ -161,6 +168,10 @@ enum DiagSignal: Equatable, Sendable {
         case .ocrEmpty: return ("ocr.empty", nil)
         case let .ocrSlow(ms): return Double(ms) >= limits.ocrStallSec * 1000 / 2 ? ("ocr.slow", ms) : nil
         case .ocrStuck: return ("ocr.slow", Int(limits.ocrStallSec * 1000))
+        case .ocrFallback: return ("ocr.fallback", nil)
+        case let .ocrRecovered(_, ms): return ("ocr.recovered", ms)
+        case .readerStalled: return ("ocr.reader_stalled", nil)
+        case .readerResumed: return ("ocr.reader_resumed", nil)
         case .trOK: return ("tr.ok", nil)
         case let .trError(http): return ("tr.error", http)
         case let .line(ms, _): return Double(ms) > limits.trSlowP90Ms ? ("tr.slow", ms) : nil
@@ -287,6 +298,11 @@ struct DiagWatch: Sendable {
     private var lastFps = 0
     private var silenceFrom: Double?
     private var zeroSince: Double?
+    /// Okuma hattı takılı (kareler geliyor): kare hızı 0'a düşerse sebep "kare gelmiyor" değil "okuyucu durdu"dur.
+    private var readerStalled = false
+    /// Oturumdaki OCR takılma sayısı ve son kurtarma süresi (ocr.stalled bildirimine yazılır).
+    private var ocrStallCount = 0
+    private var lastRecoveryMs: Int?
     private var ocrStalls: [Double] = []
     private var lastOcrMs: Int?
     private var ocrSamples: [Int] = []
@@ -337,6 +353,7 @@ struct DiagWatch: Sendable {
             silenceFrom = fps >= 1 ? at : nil
         case .sessionStop:
             sessionOn = false
+            readerStalled = false
             stopAt = at
             ps5Pending = nil
             silenceFrom = nil
@@ -400,6 +417,21 @@ struct DiagWatch: Sendable {
             if Double(ms) >= limits.ocrStallSec * 1000 { out += stall(at: at) }
         case .ocrStuck:
             out += stall(at: at)
+        case let .ocrFallback(kind, area, w, h):
+            guard sessionOn else { break }
+            var s = stalledState(at: at)
+            s["readKind"] = .string(kind)
+            for (k, v) in zip(["areaL", "areaT", "areaR", "areaB"], area) { s[k] = .int(v) }
+            s["cropW"] = .int(w)
+            s["cropH"] = .int(h)
+            out += trigger(.ocrStalled, cause: "vision_hang", at: at, state: s)
+        case let .ocrRecovered(n, ms):
+            ocrStallCount = n
+            lastRecoveryMs = ms
+        case .readerStalled:
+            readerStalled = true
+        case .readerResumed:
+            readerStalled = false
         case .trOK, .trError:
             guard sessionOn, !isQuiet(.trErrors, at: at) else { break }
             var http: Int?
@@ -478,7 +510,9 @@ struct DiagWatch: Sendable {
         if sessionOn, ps5Up, fps < 1, let z = zeroSince, t >= z + limits.framesStoppedSec {
             zeroSince = nil
             let at = z + limits.framesStoppedSec
-            out += trigger(.ocrStalled, cause: "frames_stopped", at: at, state: stalledState(at: at))
+            // Kare hızı okuma hattından ölçülür: hat takılıysa kareler gelse de 0 görünür.
+            out += trigger(.ocrStalled, cause: readerStalled ? "reader_stalled" : "frames_stopped", at: at,
+                           state: stalledState(at: at))
         }
         for (since, cause) in [(thermalSince, "thermal"), (memHighSince, "memory_high"), (cpuHighSince, "cpu_high")] {
             guard let since, t >= since + limits.resourcesSec else { continue }
@@ -514,6 +548,8 @@ struct DiagWatch: Sendable {
         var s = common(at: at)
         if let ms = lastOcrMs { s["ocrMs"] = .int(ms) }
         if let c = cpuPct { s["cpu"] = .int(c) }
+        if ocrStallCount > 0 { s["ocrStalls"] = .int(ocrStallCount) }
+        if let r = lastRecoveryMs { s["recoveryMs"] = .int(r) }
         return s
     }
 

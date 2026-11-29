@@ -56,7 +56,7 @@ enum Displays {
 
     /// Elle yazılan adresi temizler; geçersizse nil.
     static func cleanAddress(_ text: String) -> String? {
-        var s = text.trimmingCharacters(in: .whitespacesAndNewlines).replacingOccurrences(of: ",", with: ".")
+        var s = AddressInput.address(text.trimmingCharacters(in: .whitespacesAndNewlines))
         if let r = s.range(of: "://") { s = String(s[r.upperBound...]) }
         if let i = s.firstIndex(where: { "/?#".contains($0) }) { s = String(s[..<i]) }
         let colons = s.filter { $0 == ":" }.count

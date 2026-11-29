@@ -73,12 +73,22 @@ final class TVLink: @unchecked Sendable {
         }
         guard let tv else { return }
         senderTask = Task { [weak self] in
+            var misses = 0
             while !Task.isCancelled {
                 var target: (String, UInt16)?
                 if tv.host.isEmpty {
                     if let found = await Displays.discover().first { target = (found.host, found.port) }
                 } else if await Displays.probe(host: tv.host) {
                     target = (tv.host, NinoLink.defaultPort)
+                } else {
+                    // Kayıtlı adreste Nino TV yoksa (TV'nin IP'si değişti ya da yanlış adres, ör. modem kaydedildi) ağdaki
+                    // Nino TV aranır. Eskiden yalnız kayıtlı adres yoklanıyordu; TV "bağlanmayı bekliyor"da kalıyordu
+                    // (28 Kasım: kayıtlı adres 192.168.1.1, Nino TV 192.168.1.101'de açık bekliyordu).
+                    misses += 1
+                    if misses >= 2, let found = await Displays.discover().first {
+                        SessionLog.shared.add("tv.fallback: TV kayıtlı adreste (\(tv.host)) yok; ağda bulunan Nino TV'ye bağlanılıyor: \(found.host)")
+                        target = (found.host, found.port)
+                    }
                 }
                 if let target, let sender = try? await Displays.connect(host: target.0, port: target.1) {
                     guard let self, !Task.isCancelled else { await sender.disconnect(); return }

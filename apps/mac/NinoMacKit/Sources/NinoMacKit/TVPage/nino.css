@@ -36,7 +36,7 @@ html, body {
   -webkit-transform: translateZ(0); transform: translateZ(0); /* kendi katmanında kalsın */
 }
 #caption.off { display: block !important; visibility: hidden; }
-#caption .current, #caption .line span {
+#caption .current, #caption .line > span {
   display: inline-block; font-weight: 600; line-height: 1.3; border-radius: 18px;
   background: rgba(6, 12, 30, 0.74);
   -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
@@ -44,48 +44,48 @@ html, body {
   text-shadow: 0 0 3px #000, 0 0 3px #000, 0 2px 4px #000;
 }
 #caption .current { padding: 10px 26px; font-size: 46px; }
-#caption .line span { padding: 6px 20px; font-size: 37px; }
+#caption .line > span { padding: 6px 20px; font-size: 37px; }
 #caption .line { margin-bottom: 14px; opacity: 0.75; -webkit-transition: opacity 0.4s linear; transition: opacity 0.4s linear; }
 #caption .line.older { opacity: 0.6; }
 #caption .line.fading { opacity: 0; }
 body.lobby #caption .current { box-shadow: 0 10px 40px rgba(0, 0, 0, 0.45), 0 0 0 2px rgba(45, 140, 255, 0.35); }
 
 /* Zemin çok saydamken sert kontur. */
-body.thin-bg #caption .current, body.thin-bg #caption .line span {
+body.thin-bg #caption .current, body.thin-bg #caption .line > span {
   text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000, 0 0 4px #000, 0 2px 4px #000;
 }
 /* Ekranın iki kenarına uzanan bant. */
 body.band #caption { left: 0 !important; right: 0 !important; }
-body.band #caption .current, body.band #caption .line span { display: block; box-sizing: border-box; border-radius: 0; }
+body.band #caption .current, body.band #caption .line > span { display: block; box-sizing: border-box; border-radius: 0; }
 
 /* Oyundaki İngilizceyi örten zemin. */
 #shade { position: absolute; z-index: 9; border-radius: 6px; background: #000; }
 body.band #shade { border-radius: 0; }
-body.covering #caption .current, body.covering #caption .line span {
+body.covering #caption .current, body.covering #caption .line > span {
   background: transparent !important; border: 0 !important; box-shadow: none !important;
   -webkit-backdrop-filter: none !important; backdrop-filter: none !important; text-shadow: none !important;
 }
 
 /* Temalar */
-body[data-theme="cinema"] #caption .current, body[data-theme="cinema"] #caption .line span {
+body[data-theme="cinema"] #caption .current, body[data-theme="cinema"] #caption .line > span {
   background: transparent !important; box-shadow: none !important; -webkit-backdrop-filter: none; backdrop-filter: none;
   letter-spacing: 0.5px; text-shadow: 0 2px 3px #000, 0 0 14px rgba(0, 0, 0, 0.95), 0 0 2px #000;
 }
-body[data-theme="minimal"] #caption .current, body[data-theme="minimal"] #caption .line span {
+body[data-theme="minimal"] #caption .current, body[data-theme="minimal"] #caption .line > span {
   background: transparent !important; box-shadow: none !important; -webkit-backdrop-filter: none; backdrop-filter: none;
   font-weight: 500 !important; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 0 0 10px rgba(0, 0, 0, 0.6);
 }
-body[data-theme="glass"] #caption .current, body[data-theme="glass"] #caption .line span {
+body[data-theme="glass"] #caption .current, body[data-theme="glass"] #caption .line > span {
   background: rgba(6, 12, 30, 0.86) !important; border: 2px solid rgba(45, 140, 255, 0.45); border-radius: 22px;
   -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%);
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.45), 0 0 22px rgba(45, 140, 255, 0.22) !important;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
 }
-body[data-theme="contrast"] #caption .current, body[data-theme="contrast"] #caption .line span {
+body[data-theme="contrast"] #caption .current, body[data-theme="contrast"] #caption .line > span {
   background: #000 !important; border-radius: 6px; box-shadow: none !important; text-shadow: none;
   -webkit-backdrop-filter: none; backdrop-filter: none;
 }
-body[data-theme="outline"] #caption .current, body[data-theme="outline"] #caption .line span {
+body[data-theme="outline"] #caption .current, body[data-theme="outline"] #caption .line > span {
   background: transparent !important; box-shadow: none !important; -webkit-backdrop-filter: none; backdrop-filter: none;
   text-shadow: -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000, 0 -2px 0 #000, 0 2px 0 #000, -2px 0 0 #000, 2px 0 0 #000, 0 0 8px rgba(0, 0, 0, 0.8);
 }
@@ -97,12 +97,12 @@ body[data-font="rounded"] #caption, body[data-font="rounded"] #board { font-fami
 
 /* Cam görünüm (zemin koyuluğu %90 ve üstü): oval, kenarları eriyen zemin; yuvarlak yazı; %70 ölçek. */
 body.glass #shade { border: 0; border-radius: 30px; background: rgb(10, 10, 10) !important; box-shadow: 0 0 24px 6px rgba(10, 10, 10, 0.8); }
-body.glass #caption .current, body.glass #caption .line span {
+body.glass #caption .current, body.glass #caption .line > span {
   border: 0; border-radius: 40px; box-shadow: none;
   background: radial-gradient(ellipse at center, rgba(8, 8, 8, 0.75) 0%, rgba(8, 8, 8, 0.7) 55%, rgba(8, 8, 8, 0) 100%) !important;
   -webkit-transform: scale(0.7); transform: scale(0.7);
 }
-body.glass #caption, body.glass #caption .current, body.glass #caption .line span {
+body.glass #caption, body.glass #caption .current, body.glass #caption .line > span {
   font-family: "Nino Rounded", "LG Smart UI", Roboto, Arial, sans-serif !important; font-weight: 600 !important; letter-spacing: 0.01em;
   text-shadow: -1px -1px 0 rgba(0,0,0,0.75), 1px -1px 0 rgba(0,0,0,0.75), -1px 1px 0 rgba(0,0,0,0.75), 1px 1px 0 rgba(0,0,0,0.75), 0 1px 3px rgba(0,0,0,0.6) !important;
 }
@@ -141,7 +141,9 @@ body.glass.frosted #shade {
 .key.shot { min-width: 0; height: 1.1em; padding: 0; border: 0; border-radius: 0; background: none; background-image: none;
   box-shadow: none; line-height: 0; }
 .key.shot img { display: block; height: 100%; width: auto; }
-#board .accent { color: #ff5fb2; }
+/* Oyunun vurgu rengi (⟦…⟧): görev şeridi gönderici seçimine göre ekran öğesi, altyazı ya da köşe yazısı olarak gelebilir;
+   üçünde de pembe (önceden yalnız ekran öğesindeydi, şerit altyazı/köşe olarak gelince beyaz kalıyordu). */
+#board .accent, #caption .accent, #areas .accent { color: #ff5fb2; }
 /* Konuşanın adı (show.speaker ya da yazının başındaki "AD:"): sarı, yazının geri kalanından ayrılsın. */
 #caption .speaker { color: #FFE135; }
 

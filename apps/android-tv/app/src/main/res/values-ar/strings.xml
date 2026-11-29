@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
 <!-- Copyright (C) 2026 Nino contributors -->
 <resources>
-    <string name="overlay_notice">يرسم التطبيق الترجمات على صورة HDMI الظاهرة على الشاشة</string>
+    <string name="overlay_notice">تُعرض الترجمة فوق صورة HDMI في التلفاز</string>
     <string name="to_overlay_dark">لم تصل الصورة إلى Nino، لذا ستظهر الترجمة الآن فوق شاشة HDMI الخاصة بالتلفاز.</string>
     <string name="to_overlay_chosen">ستظهر الترجمة الآن فوق شاشة HDMI الخاصة بالتلفاز.</string>
     <string name="press_input_again">اضغط زر المصدر مرة أخرى لاختيار PS5.</string>
@@ -18,4 +18,9 @@
     <string name="chooser_play_build">لا يستطيع إصدار Google Play الرسم فوق الشاشات الأخرى، أما الإصدار الذي يثبّته Nino على الكمبيوتر فيستطيع.</string>
     <string name="chooser_plugged">موصول</string>
     <string name="chooser_close">إغلاق</string>
+    <string name="old_app_title">تطبيق Nino القديم للتلفاز ما زال مثبتًا</string>
+    <string name="old_app_text">تطبيق Nino السابق ما زال على هذا التلفاز. وهو يرسم ترجمته أيضًا، لذا قد تظهر الأسطر مرتين (واحدة في الأسفل وأخرى في الأعلى). هل تريد إزالة التطبيق القديم؟</string>
+    <string name="old_app_remove">إزالة القديم</string>
+    <string name="old_app_later">لاحقًا</string>
+    <string name="old_app_manual">أزله من الإعدادات › التطبيقات: تطبيق Nino القديم للتلفاز (وليس هذا).</string>
 </resources>

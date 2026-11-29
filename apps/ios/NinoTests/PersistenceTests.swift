@@ -16,7 +16,9 @@ final class PersistenceTests: XCTestCase {
 
     func testFullDefaultSettings() {
         let s = settings(#"{"region":{"top":0.62,"bottom":0.97,"left":0.14,"right":0.86},"areaPreset":"bottom","extraAreas":[],"style":{"fontSize":46,"bottomPercent":7,"placement":"cover","background":100,"backgroundShape":"fit","bold":false,"textColor":"white","displayMode":"inApp","stackPrevious":true,"theme":"classic","autoSize":true,"font":"condensed","watermark":true},"sourceLanguage":"en","targetLanguage":"tr","onlineTranslation":false,"onlineEngine":"deepl","geminiModel":"gemini-3.5-flash-lite","openAIModel":"gpt-6-luna","claudeModel":"claude-haiku-5-5","localAIBaseURL":"http:\/\/localhost:11434\/v1","localAIModel":"translategemma:4b","output":"tv","overlayClickThrough":false,"videoSource":"ps5","gameConsole":"ps5","gamePacks":true,"sharePool":true,"autoReport":true,"translateCorners":true,"askGame":true,"showSpeakerNames":true,"fastSubtitleDetection":false,"xboxAudioOnDevice":true,"appearance":"system","homeStyle":"livingRoom","frameSource":"ps5","remotePlayApp":"automatic"}"#)
-        XCTAssertEqual(s, AppSettings())
+        var expected = AppSettings()
+        expected.output = .tv // kayıttaki seçim korunur (varsayılan 4.5'ten beri "İkisi de")
+        XCTAssertEqual(s, expected)
         XCTAssertEqual(s.style.font, .action)
         XCTAssertEqual(s.localAIBaseURL, "http://localhost:11434/v1")
     }
@@ -24,7 +26,7 @@ final class PersistenceTests: XCTestCase {
     func testOldShortRecord() {
         let s = settings(#"{"region":{"top":0.55,"bottom":0.95,"left":0.1,"right":0.9},"sourceLanguage":"en","targetLanguage":"ar","output":"both","style":{"fontSize":58,"placement":"cover","background":30}}"#)
         XCTAssertEqual(s.areaPreset, .custom)
-        XCTAssertEqual(s.output, .tv)
+        XCTAssertEqual(s.output, .both, "Mac'in \"both\" kaydı: TV + bu cihaz")
         XCTAssertEqual(s.targetLanguage, "ar")
         XCTAssertEqual(s.style.fontSize, 58)
         XCTAssertEqual(s.style.background, 100)
@@ -62,7 +64,7 @@ final class PersistenceTests: XCTestCase {
         XCTAssertEqual(dict["videoSource"] as? String, "card")
         XCTAssertEqual(dict["remotePlayApp"] as? String, "chiaki")
         XCTAssertEqual(dict["targetLanguage"] as? String, "ar")
-        XCTAssertEqual(dict["output"] as? String, "tv")
+        XCTAssertEqual(dict["output"] as? String, "both", "kayıtta yoksa varsayılan İkisi de")
     }
 
     func testConsoleAndTVRecords() throws {

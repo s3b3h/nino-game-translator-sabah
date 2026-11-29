@@ -139,9 +139,29 @@ struct UpdateCenter: View {
             pill(symbol: NinoSymbol.newVersion, text: HomeText.string("home.update.newVersion %@", locale, version)) {
                 state.installUpdate()
             }
+        case .upToDate where Self.tvNeedsUpdate(state.tvUpdateShown):
+            // TV'deki Nino eski: kısa hap; ayrıntı ve "Yeni Sürümü Kur" Hakkında'da (kurulum TV'de onay ya da
+            // parola isteyebilir, o kart orada ve Ayarlar'da).
+            pill(symbol: "tv", text: HomeText.string("home.update.tvNew", locale)) {
+                state.activeSheet = .about
+            }
         case .idle, .checking, .upToDate, .failed:
             CheckForUpdates(state: state)
         }
+    }
+
+    /// Mac güncelken: TV de güncelse "Her şey güncel", TV kapalıysa ya da Nino açık değilse kısa not.
+    static func upToDateKey(_ tv: TVUpdateStatus) -> String {
+        switch tv {
+        case .upToDate: return "home.update.allUpToDate"
+        case .unreachable, .appClosed: return "home.update.tvOff"
+        default: return "home.update.upToDate"
+        }
+    }
+
+    static func tvNeedsUpdate(_ tv: TVUpdateStatus) -> Bool {
+        if case .outdated = tv { return true }
+        return false
     }
 
     private func pill(symbol: String, text: String, action: @escaping () -> Void) -> some View {
@@ -168,16 +188,19 @@ private struct CheckForUpdates: View {
 
     private var checking: Bool { state.update == .checking }
 
+
     var body: some View {
         HStack(spacing: 6) {
             Group {
                 switch state.update {
                 case .checking:
                     HText("home.update.checking")
+                case .upToDate where state.tvUpdateShown == .checking:
+                    HText("home.update.checking")
                 case .upToDate:
                     HStack(spacing: 5) {
                         Image(systemName: NinoSymbol.upToDate).font(.system(size: 10, weight: .bold))
-                        HText("home.update.upToDate")
+                        HText(UpdateCenter.upToDateKey(state.tvUpdateShown))
                     }
                 default:
                     HText("home.update.check")

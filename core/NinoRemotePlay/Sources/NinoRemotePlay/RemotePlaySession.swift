@@ -125,6 +125,7 @@ public final class RemotePlaySession: FrameSource, @unchecked Sendable {
             s.deallocate()
             throw RemotePlayError.library(RemotePlayLib.message(err))
         }
+        Self.installDisplaySink(s)
         let me = Unmanaged.passRetained(self)
         retained = me
         let user = me.toOpaque()
@@ -151,6 +152,14 @@ public final class RemotePlaySession: FrameSource, @unchecked Sendable {
             retained = nil
             throw RemotePlayError.library(RemotePlayLib.message(err))
         }
+    }
+
+    /// "Gösterilemeyen içerik" bildirimi (PS5 korumalı içerik gösterirken; bağlanırken `rp_prohibit`). Kütüphane bu geri
+    /// çağırmayı koşulsuz çağırır; kurulmazsa NULL'a atlayıp uygulamayı çökertiyordu (Mac'te "5 dakikada bir kapanıyor").
+    /// Görüntü o sırada PS5'ten zaten gelmez; okuma kendiliğinden bekler, burada bir şey yapılmaz.
+    static func installDisplaySink(_ s: UnsafeMutablePointer<ChiakiSession>) {
+        var sink = ChiakiCtrlDisplaySink(user: nil, cantdisplay_cb: { _, _ in })
+        chiaki_session_ctrl_set_display_sink(s, &sink)
     }
 
     /// Oturumu kapatır. Her iş parçacığından, kütüphane geri çağrılarının içinden de

@@ -202,8 +202,17 @@ extension GameReading {
         }
 
         mutating func show(_ job: Job, title: String?, sentences: [String], stats: [String] = [], header: String? = nil) -> Step {
-            let el = MapCardLayout.element(job.card, title: title, sentences: sentences, stats: stats, header: header,
+            // Simgeli komut satırı: `⟦T1⟧ BUCKME'Yİ AÇ`, simge öğeyle gider (protokol.md "Tuş simgeleri").
+            var icons: [LinkIcon] = []
+            let lines = stats.enumerated().map { i, line -> String in
+                guard i < job.card.stats.count, var icon = job.card.stats[i].icon, icons.count < LinkIcon.maxCount else { return line }
+                icon.id = "T\(icons.count + 1)"
+                icons.append(icon)
+                return IconPlaceholders.tag(icon.id) + " " + line
+            }
+            var el = MapCardLayout.element(job.card, title: title, sentences: sentences, stats: lines, header: header,
                                            imageFrame: job.frame)
+            el.icons = icons
             shown = (job.key, job.card, el)
             return .show(el)
         }
@@ -282,7 +291,30 @@ extension GameReading {
             let now = clock.nowMs
             if MapScreen.isMapScreen(lines.map(\.text)) { mapSeenAt = now }
             let onMap = now - mapSeenAt <= mapMemoryMs
-            let card = onMap ? MapCardFinder.find(lines) : nil
+            var card = onMap ? MapCardFinder.find(lines) : nil
+            // Komut satırının başındaki tuş simgesi (`△ OPEN BUCKME`) görüntüden aranır; TV'de `⟦T1⟧` yerinde çizilir.
+            if let image, var c = card {
+                for i in c.stats.indices where c.stats[i].value == nil && MapCardText.isCommand(c.stats[i].label) {
+                    guard let b = c.stats[i].box else { continue }
+                    if let f = ButtonIcons.find(in: image, line: Line(c.stats[i].label, confidence: 1, box: b)).first,
+                       f.wordIndex == 0, f.name != nil || f.png != nil {
+                        c.stats[i].icon = LinkIcon(id: "", name: f.name, png: f.png?.base64EncodedString())
+                        continue
+                    }
+                    // Simge bulunamadı ama Vision onun yerine bir kırıntı okudu: simge yazının hemen solundadır. Adı
+                    // kırıntıdan (`A`/`△` üçgen okunur), yoksa simge kesilip görüntü olarak gider.
+                    guard let crumb = c.stats[i].crumb else { continue }
+                    let side = b.height * 1.3
+                    let wide = side * Double(image.height) / Double(image.width)
+                    let glyph = Box(left: b.left - wide - 0.003, top: b.midY - side / 2, right: b.left - 0.002,
+                                    bottom: b.midY + side / 2).clamped
+                    let name = ButtonIcons.name(forWord: crumb) ?? (["A", "Δ", "∆"].contains(crumb) ? "triangle" : nil)
+                    let png = name == nil ? ButtonIcons.png(image, box: glyph)?.base64EncodedString() : nil
+                    guard name != nil || png != nil else { continue }
+                    c.stats[i].icon = LinkIcon(id: "", name: name, png: png)
+                }
+                card = c
+            }
             var frame: Box?
             if let card, let image, let px = PhonePixels.from(image, width: 640, height: 360) {
                 frame = MapCardFinder.frame(around: card.box, pixels: px)
@@ -334,13 +366,23 @@ extension GameReading {
             guard let t = translator else { return (nil, [], [], nil) }
             let card = job.card
             var parts = card.sentences
-            let titlePart = card.title.map(MapCardText.titleCase)
+            // Emirle başlayan görev başlığı ve komut satırı (`ROB VICKI'S BOSS`, `OPEN BUCKME`) cümle düzeninde gider
+            // (`Rob Vicki's boss`): her sözcüğü büyük yazılınca çevirmen `Rob`u ad sanıp "ROB VİCKİ'NİN PATRONU"
+            // diyordu. Öteki başlıklar her sözcüğü büyük (`Buy Flowers`).
+            func form(_ x: String) -> String {
+                MapCardText.isCommand(x) ? MapCardText.sentenceCase(x, context: card.sentences) : MapCardText.titleCase(x)
+            }
+            let names = MapCardText.properNames(title: ([card.title, card.header].compactMap { $0 } + card.stats.map(\.label))
+                .joined(separator: " "), context: card.sentences)
+            let titlePart = card.title.map(form)
             if let tp = titlePart, !job.venue { parts.insert(tp, at: 0) }
-            let headerPart = card.header.map(MapCardText.titleCase)
+            let headerPart = card.header.map(form)
             if let hp = headerPart, !parts.contains(hp) { parts.insert(hp, at: 0) }
             // Alt satırların etiketleri ve harfli değerleri (`Security`, `Low`); rakamlı değerler olduğu gibi kalır.
+            // Değerli alt satır etikettir (`TAKE VALUE … $100`), emir değil.
+            func statForm(_ s: MapCard.Stat) -> String { s.value == nil ? form(s.label) : MapCardText.titleCase(s.label) }
             let statParts = card.stats.flatMap { s -> [String] in
-                [MapCardText.titleCase(s.label)]
+                [statForm(s)]
                     + (s.value.map { v in MapCardText.translatableValue(v) ? [MapCardText.titleCase(v)] : [] } ?? [])
             }
             for p in statParts where !parts.contains(p) { parts.append(p) }
@@ -363,24 +405,50 @@ extension GameReading {
                 }
                 for (p, v) in done { if let v, !v.isEmpty { result[p] = v } }
             }
+            // Başlık (ve üst şerit) çevrilmeden döndüyse (her sözcüğü büyük başlık özel ad sanılır; önbellekte de
+            // İngilizcesiyle kalmış olabilir) cümle düzeninde (`Search for the skunk ape`) bir kez daha sorulur.
+            for part in [titlePart.flatMap { job.venue ? nil : $0 }, headerPart].compactMap({ $0 }) {
+                if let v = result[part], Text.key(v) != Text.key(part) { continue }
+                let alt = MapCardText.sentenceCase(part, context: card.sentences)
+                guard alt != part else { continue }
+                var answer: String?
+                if t.asksPool, let a = await t.askPool([alt], context: card.sentences).first ?? nil, !a.isEmpty,
+                   Text.key(a) != Text.key(alt) {
+                    answer = a
+                }
+                if answer == nil, let d = try? await t.translateOnDevice(alt), !d.isEmpty, Text.key(d) != Text.key(alt) { answer = d }
+                if let a = answer { result[part] = a }
+            }
             /// Çevirmen değiştirmeden döndürdüyse (özel ad: `Karin Futo`) özgün büyük harfli yazı kalır (`KARİN` olmaz).
             func upper(_ part: String, original: String) -> String {
                 guard let v = result[part], Text.key(v) != Text.key(part) else { return original }
-                return MapCardText.turkishUpper(MapCardText.fixTerms(PhoneText.clean(v)))
+                let fixed = MapCardText.restoreApostrophes(MapCardText.fixTerms(Self.dropPeriod(PhoneText.clean(v))), source: part)
+                return MapCardText.upper(fixed, names: names)
             }
             var title: String? = card.title
             if let tp = titlePart, let ct = card.title, !job.venue { title = upper(tp, original: ct) }
-            let sentences = card.sentences.compactMap { s in result[s].map { MapCardText.fixTerms(PhoneText.clean($0)) } }
+            let sentences = card.sentences.compactMap { s in
+                result[s].map { MapCardText.restoreApostrophes(MapCardText.fixTerms(PhoneText.clean($0)), source: s) }
+            }
             let stats = card.stats.map { s -> String in
-                func tr(_ x: String) -> String {
-                    result[MapCardText.titleCase(x)].map { MapCardText.turkishUpper(PhoneText.clean($0)) } ?? x
+                func tr(_ x: String, _ key: String) -> String {
+                    result[key].map {
+                        MapCardText.upper(MapCardText.restoreApostrophes(Self.dropPeriod(PhoneText.clean($0)), source: key), names: names)
+                    } ?? x
                 }
-                let label = tr(s.label)
+                let label = tr(s.label, statForm(s))
                 guard let v = s.value else { return label }
-                return label + ": " + (MapCardText.translatableValue(v) ? tr(v) : v)
+                return label + ": " + (MapCardText.translatableValue(v) ? tr(v, MapCardText.titleCase(v)) : v)
             }
             let header = headerPart.map { upper($0, original: card.header!) }
             return (title, sentences.count == card.sentences.count ? sentences : [], stats, header)
+        }
+
+        /// Başlığın sonundaki nokta (cümle düzeninde giden başlığa çevirmen ekleyebilir).
+        static func dropPeriod(_ s: String) -> String {
+            var t = s.trimmingCharacters(in: .whitespaces)
+            while t.hasSuffix(".") { t.removeLast() }
+            return t
         }
     }
 }
