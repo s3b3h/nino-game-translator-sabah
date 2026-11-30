@@ -97,10 +97,10 @@ section{padding:120px 0}
 @media (max-width:760px){.stage .phone{display:none}.bot{width:110px;min-width:0;left:4px;bottom:-30px}}
 
 /* Sayılar */
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:24px;text-align:center}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:24px;text-align:center}
 .stats b{display:block;font-size:clamp(34px,4.6vw,54px);font-weight:700;letter-spacing:-.02em;line-height:1.05;font-variant-numeric:tabular-nums}
 .stats span{font-size:15px;color:var(--muted)}
-@media (max-width:760px){.stats{grid-template-columns:repeat(2,1fr);row-gap:36px}}
+@media (max-width:560px){.stats{grid-template-columns:1fr;row-gap:28px}}
 
 /* Diller */
 .langs{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:56px}
@@ -345,3 +345,11 @@ footer p{margin:6px 0;max-width:920px}
 .consent div{display:flex;gap:8px;flex:none}
 .consent .btn{padding:10px 18px;font-size:14px}
 @media (max-width:640px){.consent{flex-direction:column;align-items:stretch}.consent div{justify-content:flex-end}}
+
+/* Telefon çerçeveleri: kenar kalınlığı telefonun kendi genişliğine göre (yüzdeli padding sahnenin genişliğini alıyordu,
+   kenarlar 20+ px kalın çıkıyordu). İnce, gerçek iPhone oranlarında kenar ve köşe. */
+.phone{padding:0!important;border-radius:16%/7.4%;background:#0d0d0f;
+  box-shadow:inset 0 0 0 1.5px #3a3a3c,0 0 0 1.5px #c7c7cc,0 40px 70px -28px rgba(0,0,0,.42)}
+.phone .scr{margin:4.2%;border-radius:12.5%/5.8%}
+.devices .android,.phone.android{border-radius:11%/5%}
+.phone.android .scr{border-radius:8%/3.7%}
