@@ -35,8 +35,8 @@ bölümleriyle çelişirse o iki bölüm doğrudur (güncel uygulamaların gerç
 - Akıllı olmayan monitör ya da eski TV: TV uygulaması kurulamaz. Altyazıyı telefon ekranında (telefonu ekranın yanına
   koyun) ya da bilgisayar ekranında gösterin. Bilgisayar monitöre bağlıysa Nino altyazıyı oyun görüntüsünün üstünde
   bilgisayar ekranında gösterebilir (Remote Play penceresi ya da capture card ile).
-- TV kutuları (Fire TV, Chromecast, Android TV kutusu): denenmedi. Altyazının oyunun üstünde görünmesi için konsolun
-  görüntüsünün o cihazın ekranında olması gerekir; emin değilseniz altyazıyı telefonda gösterin.
+- TV box ve TV stick (Android TV kutusu, Fire TV Stick, Chromecast): ÇALIŞMAZ. Konsol TV'ye başka bir HDMI girişinden
+  geldiği için kutunun gösterdiği altyazı oyunun üstüne çıkamaz. Altyazıyı telefonda ya da Mac/PC ekranında gösterin.
 - Apple TV, Roku, Nintendo Switch, Steam Deck, PS4 desteklenmez.
 
 ## Sık sorunlar ve çözümleri

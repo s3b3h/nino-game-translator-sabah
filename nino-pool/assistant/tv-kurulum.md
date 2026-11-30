@@ -13,7 +13,7 @@ Altyazının TV'de, oyunun üstünde çıkması için TV'ye bir kez **Nino TV** 
 ---
 
 ### 1. Android TV / Google TV
-(TCL, iFFALCON, Sony, Xiaomi, Toshiba, Grundig, Arçelik, Beko; Hisense, Philips ve Vestel'in yalnız Android TV / Google TV modelleri; Google TV'li Chromecast gibi kutular)
+(TCL, iFFALCON, Sony, Xiaomi, Toshiba, Grundig, Arçelik, Beko; Hisense, Philips ve Vestel'in yalnız Android TV / Google TV modelleri; TV box ve stick'ler değil)
 
 **1. "Hakkında" ekranını açın.** Kumandada **Ayarlar** (dişli) tuşuna basın. Bazı TV'lerde ev tuşuna basıp sağ üstteki dişliyi seçersiniz. Sonra TV'nize göre:
 - **Google TV:** **Ayarlar › Sistem › Hakkında**
@@ -110,4 +110,4 @@ Telefonda adres yerine "Telefonun IP adresi alınamadı" yazıyorsa telefonun Wi
 - **Android TV:** menü adları markaya göre değişir (1. bölüm). Ağ hata ayıklaması yalnız bazı TV'lerde var; kablosuz hata ayıklama Android 11 ve üstünde.
 - **Samsung:** 2022 ve sonrası: rakamlar yalnız Uygulama Ayarları'nda. Eski modeller: Uygulamalar ekranında. 2016–2018 modelleri deneme aşamasında. Çok eski TV'de "bu kadar eski Samsung TV'lerde çalışmıyor" uyarısı çıkar. Samsung akıllı monitörler (M serisi) de aynı yolla kurulur.
 - **LG:** deneysel; geliştirici modu süresi 1000 saat.
-- **Çalışmayanlar:** Vidaa (çoğu Hisense), TiVo OS, Titan OS (yeni Philips), Axen, Android olmayan eski Vestel'ler ve Android olmayan TV kutuları. Bunlara uygulama kurulamaz. Altyazıyı telefonda ya da Mac/PC ekranında gösterin. (TV kutusu da çözmez: PS5 doğrudan TV'ye bağlıyken kutu altyazıyı oyunun üstüne koyamaz.)
+- **Çalışmayanlar:** Vidaa (çoğu Hisense), TiVo OS, Titan OS (yeni Philips), Axen, Android olmayan eski Vestel'ler ve bütün TV box ve stick'ler (Android TV kutusu, Fire TV Stick, Chromecast dahil). İlk gruba uygulama kurulamaz; kutu ve stick'lerde ise oyun başka HDMI girişinden geldiği için altyazı oyunun üstüne çıkamaz. Altyazıyı telefonda ya da Mac/PC ekranında gösterin. (TV kutusu da çözmez: PS5 doğrudan TV'ye bağlıyken kutu altyazıyı oyunun üstüne koyamaz.)

@@ -40,6 +40,8 @@ On Samsung, installation usually gets stuck at one of these points:
 
 What exact warning do you see on the screen?
 
+> 📷 Screenshot to be added: `docs/gorseller/sss/samsung-kurulum-hatasi.png`
+
 ### I get an error installing Nino on my LG TV (passphrase, key, no answer). What should I do?
 
 The most common sticking points with LG. Key Server is the TV setting that hands Nino the install key, and the passphrase is that key's password.
@@ -64,6 +66,8 @@ The most common sticking points with LG. Key Server is the TV setting that hands
 
 Which warning do you see on the screen?
 
+> 📷 Screenshot to be added: `docs/gorseller/sss/lg-kurulum-hatasi.png`
+
 ### Installation on my Android TV does not start or Nino cannot find the TV. What should I do?
 
 If installation on Android TV does not start, check these:
@@ -82,19 +86,17 @@ If installation on Android TV does not start, check these:
 
 What does the screen say when you press install?
 
+> 📷 Screenshot to be added: `docs/gorseller/sss/android-tv-kurulum-baslamiyor.png`
+
 ### Can I use Nino with a TV box (Xiaomi Mi Box, Android box)?
 
-Nino TV installs on Google TV or Android TV boxes the same way as on an Android TV: you turn on developer options and USB debugging (the setting that lets Nino install onto the box over Wi-Fi) on the box, and Nino on your phone or computer installs it.
+Nino doesn't work with TV boxes or TV sticks (Android TV box, Fire TV Stick, Chromecast). The PS5 reaches the TV through a different HDMI input, so subtitles shown by the box can't appear over the game.
 
-There is one limit: the box shows its own picture. If the PS5 is plugged straight into the TV's HDMI input and the TV is on that input, the box cannot put subtitles over the game. TV boxes have not been tested much yet.
+If you want subtitles over the game, the TV itself must be Android TV / Google TV, Samsung or LG. If it isn't, you can show the subtitles on your phone or on a computer screen.
 
-1. If you want subtitles over the game, the TV itself must be Android TV, Samsung or LG.
+Is the TV itself smart (Android TV, Samsung or LG)?
 
-2. Otherwise show the subtitles on your phone: choose the phone on the subtitle screen of the setup and place it next to the TV.
-
-3. If you have a computer, you can also show the subtitles on the computer screen.
-
-Are the PS5 and the box plugged into different inputs of the same TV?
+> 📷 Screenshot to be added: `docs/gorseller/sss/tv-kutusu.png`
 
 ### My Android TV shows the one-time permission screen, or the permission window never appears. What should I do?
 
@@ -112,6 +114,8 @@ The one-time permission screen asks for the overlay permission, the setting that
 
 After these steps, does the game picture show on the TV?
 
+> 📷 Screenshot to be added: `docs/gorseller/sss/android-tv-izin-ekrani.png`
+
 ### My TV has no build row, or tapping it 7 times does not open developer options. What should I do?
 
 If you cannot find the build row, or tapping it 7 times does nothing:
@@ -128,6 +132,8 @@ If you cannot find the build row, or tapping it 7 times does nothing:
 
 Which rows do you see on the TV's About screen?
 
+> 📷 Screenshot to be added: `docs/gorseller/sss/android-tv-gelistirici-yok.png`
+
 ### My TV runs Vidaa, TiVo or a non-LG webOS. Can Nino TV be installed?
 
 The Nino TV app installs only on Android TV / Google TV, Samsung and LG TVs. Apps cannot be installed on Vidaa (most Hisense), TiVo OS, Titan OS (newer Philips), Axen or non-Android Vestel TVs. For the LG install, the TV's LG Content Store must offer the Developer Mode app.
@@ -138,8 +144,9 @@ On such a TV you can still use Nino like this:
 
 2. If you have a computer, show the subtitles on the computer screen.
 
-
 What operating system name does the TV show in its settings?
+
+> 📷 Screenshot to be added: `docs/gorseller/sss/desteklenmeyen-tv.png`
 
 ### Typing 1 2 3 4 5 on my Samsung TV does not open the Developer Mode window. What should I do?
 
@@ -157,6 +164,8 @@ If the Developer Mode window does not open:
 
 Did you find the App Settings screen?
 
+> 📷 Screenshot to be added: `docs/gorseller/sss/samsung-gelistirici-penceresi.png`
+
 ### When Nino starts, the game picture disappears or the TV stays black. What should I do?
 
 If the game picture does not show or the TV stays black, try in order. HDR and HDCP are PS5 picture settings; HDCP protects the picture from copying and can make it black on some devices.
@@ -173,6 +182,8 @@ If the game picture does not show or the TV stays black, try in order. HDR and H
 
 Which TV brand does this happen on?
 
+> 📷 Screenshot to be added: `docs/gorseller/sss/tv-siyah-ekran.png`
+
 ### Nino on the TV opens and closes right away, or jumps straight to HDMI. What should I do?
 
 If Nino on the TV opens and closes, or jumps straight to HDMI, check this for your TV:
@@ -187,6 +198,8 @@ If Nino on the TV opens and closes, or jumps straight to HDMI, check this for yo
 
 Which TV brand does this happen on?
 
+> 📷 Screenshot to be added: `docs/gorseller/sss/tv-uygulamasi-kapaniyor.png`
+
 ### My PS5 is connected to a plain (non-smart) monitor. How can I see the subtitles?
 
 A plain monitor cannot run the TV app, but you can see the subtitles elsewhere:
@@ -200,6 +213,8 @@ A plain monitor cannot run the TV app, but you can see the subtitles elsewhere:
 4. If the monitor is smart, like a Samsung Smart Monitor, Nino TV can be installed on it and subtitles appear over the game.
 
 Which option suits you?
+
+> 📷 Screenshot to be added: `docs/gorseller/sss/akilli-olmayan-monitor.png`
 
 ## Connecting to the PS5
 
@@ -225,6 +240,8 @@ If it stays on Connecting, Nino cannot reach the PS5 or the PS5 does not start t
 
 Is there a reason written under the Connecting text?
 
+> 📷 Screenshot to be added: `docs/gorseller/sss/ps5-baglaniyorda-kaliyor.png`
+
 ### The PS5 connection keeps dropping while I play. What should I do?
 
 If the connection drops during play, try these:
@@ -242,6 +259,8 @@ If the connection drops during play, try these:
 6. Nino keeps retrying by itself after a drop. If it happens often, report it from the app (Report a Problem); device details are added automatically.
 
 On which device does the drop happen?
+
+> 📷 Screenshot to be added: `docs/gorseller/sss/ps5-baglanti-kopuyor.png`
 
 ### The PS5 refuses the connection or rejects the pairing (I get an error code). What should I do?
 
@@ -261,6 +280,8 @@ If the PS5 refuses the connection or rejects the pairing, try in order:
 
 What text appears next to the error code?
 
+> 📷 Screenshot to be added: `docs/gorseller/sss/ps5-eslesme-hatasi.png`
+
 ### The 'Remote Play connected' notice keeps showing on the PS5. How do I turn it off?
 
 This notice is turned off in the settings of the second account Nino connects with:
@@ -272,6 +293,8 @@ This notice is turned off in the settings of the second account Nino connects wi
 3. Switch back to your own account and start the game.
 
 Is the notice gone?
+
+> 📷 Screenshot to be added: `docs/gorseller/sss/uzaktan-oynama-bildirimi.png`
 
 ### While Nino runs, my controller does not work in the game. What should I do?
 
@@ -285,6 +308,8 @@ If the controller does not work in the game, the PS5 is most likely on Nino's se
 
 Does the controller work after switching to your account?
 
+> 📷 Screenshot to be added: `docs/gorseller/sss/kol-calismiyor.png`
+
 ### I get an error at the Sony sign-in with the second account (for example CE-110032). What should I do?
 
 This error code comes from Sony's sign-in page; I do not have confirmed information about what it means. Things you can try:
@@ -296,6 +321,8 @@ This error code comes from Sony's sign-in page; I do not have confirmed informat
 3. If it still fails, send a screenshot with Report a Problem; the team will look at it.
 
 Which device are you signing in on?
+
+> 📷 Screenshot to be added: `docs/gorseller/sss/sony-giris-hatasi.png`
 
 ### Nino cannot find my PS5 or says the PS5 is not responding. What should I do?
 
@@ -313,6 +340,8 @@ If Nino cannot reach the PS5, check these:
 
 Are the PS5 and the Nino device on the same network?
 
+> 📷 Screenshot to be added: `docs/gorseller/sss/ps5-bulunamiyor.png`
+
 ## Subtitles
 
 ### The translation shows on my phone or computer but not on the TV. What should I do?
@@ -321,9 +350,9 @@ If the translation shows on your phone or computer, reading works; the problem i
 
 1. Keep the Nino TV app open on the TV. The TV and the device running Nino must be on the same Wi-Fi network.
 
-2. Make sure the subtitle target is the TV: on Mac, Settings › Connection › where subtitles appear (TV or Both); on iPhone, Settings › Where subtitles appear. On Android, choose TV on the home screen.
+2. Make sure the subtitle target is the TV: on Mac, Settings › Connection › where subtitles appear (TV or Both); on iPhone, Settings › Connection › Where subtitles appear. On Android, choose TV on the home screen.
 
-3. Send a test line: on iPhone, Settings › Send Test Subtitle; on Android, Settings › Try on TV. If the test line does not reach the TV, the problem is the TV connection.
+3. Send a test line: on iPhone, Settings › Subtitle look › Send Test Subtitle; on Android, Settings › Try on TV. If the test line does not reach the TV, the problem is the TV connection.
 
 4. If a Samsung TV jumps to HDMI by itself: on the TV go to Settings › All Settings › Connection › External Device Manager and turn off Anynet+ (HDMI-CEC) and Auto Source Switching.
 
@@ -334,6 +363,8 @@ If the translation shows on your phone or computer, reading works; the problem i
 7. If the TV app is old, reinstall it from Nino on your phone or computer. On Android a button to refresh the TV app appears on the home screen.
 
 Does the test line show up on the TV?
+
+> 📷 Screenshot to be added: `docs/gorseller/sss/tv-telefonda-var-tvde-yok.png`
 
 ### The TV keeps saying it is waiting for Nino. What should I do?
 
@@ -353,6 +384,8 @@ This message means the TV is ready but has not found your phone or computer yet:
 
 Are the TV and the phone on the same network name?
 
+> 📷 Screenshot to be added: `docs/gorseller/sss/tv-nino-bekliyor.png`
+
 ### Everything looks connected but no subtitles come, or they come once and stop. What should I do?
 
 If no subtitles come, or they come once and stop:
@@ -369,23 +402,27 @@ If no subtitles come, or they come once and stop:
 
 Does the game picture show inside Nino?
 
+> 📷 Screenshot to be added: `docs/gorseller/sss/altyazi-hic-gelmiyor.png`
+
 ### How do I change the subtitle size, background or the Nino mark on the TV?
 
-You change how subtitles look in Nino's settings: on Mac, Windows and Android, Settings › Subtitle appearance; on iPhone, Settings › Subtitle look.
+You change how subtitles look in Nino's settings: on Mac, Windows and Android, Settings › Subtitle appearance; on iPhone too, Settings › Subtitle look.
 
 1. Text size and color (white or yellow) are here.
 
 2. The background goes from None to Opaque. Choosing None removes the black box.
 
-3. Fonts: Action (GTA style), Modern, Rounded or Simple. iPhone calls Simple Standard, and Android calls Rounded Soft-cornered.
+3. Fonts: Action (GTA style), Modern, Rounded or Simple. iPhone has no font choice (it has Automatic text size), and Android calls Rounded Soft-cornered.
 
-4. To turn off the small Nino mark on the TV, switch off the option to show the Nino mark on the TV (its name differs slightly per app). Subtitles keep working.
+4. To turn off the small Nino mark on the TV, switch off the option to show the Nino mark on the TV (its name differs slightly per app). Subtitles keep working. The iPhone app does not have this option yet.
 
 5. On Android, if the option to match the game's subtitle size on the TV is on, the TV text follows the size of the game's text.
 
 6. If the text on the TV never changes, the TV app is old; reinstall it from Nino on your phone or computer.
 
 Did you find the setting you wanted?
+
+> 📷 Screenshot to be added: `docs/gorseller/sss/altyazi-gorunusu.png`
 
 ### Nino translates button hints or the whole screen instead of the subtitles. What should I do?
 
@@ -395,11 +432,13 @@ Nino learns where the game's subtitles are during the first few lines; after tha
 
 2. Keep the app up to date; older versions translated signs and button hints more often.
 
-3. To narrow the reading area, look at Settings › Subtitle area on iPhone, or Settings › Subtitle area on Windows.
+3. To narrow the reading area, look at Settings › Subtitle look › Subtitle region on iPhone, or Settings › Subtitle area on Windows.
 
 4. If a big black box bothers you, set the background to None in the subtitle appearance settings.
 
 Did the subtitles start translating in a dialogue scene?
+
+> 📷 Screenshot to be added: `docs/gorseller/sss/yanlis-alan-cevriliyor.png`
 
 ## Connecting to the Xbox
 
@@ -419,6 +458,8 @@ If Nino will not connect to the Xbox, check these:
 
 Does the Xbox appear in Nino's list?
 
+> 📷 Screenshot to be added: `docs/gorseller/sss/xbox-baglanmiyor.png`
+
 ### Xbox remote play starts and stops right away, or keeps dropping. What should I do?
 
 If Xbox remote play starts and stops, or keeps dropping:
@@ -433,6 +474,8 @@ If Xbox remote play starts and stops, or keeps dropping:
 
 Does it still drop after changing the resolution?
 
+> 📷 Screenshot to be added: `docs/gorseller/sss/xbox-baslayip-duruyor.png`
+
 ### With Xbox, the game sound comes from my phone. What should I do?
 
 This is how the Xbox itself behaves: during remote play it sends the sound to the connected device. Ways around it:
@@ -445,6 +488,8 @@ This is how the Xbox itself behaves: during remote play it sends the sound to th
 
 Which phone are you using?
 
+> 📷 Screenshot to be added: `docs/gorseller/sss/xbox-ses-telefondan.png`
+
 ## Translation, language packs and API keys
 
 ### On iPhone the language pack will not download, or it says translations could not be downloaded. What should I do?
@@ -453,11 +498,13 @@ I do not have confirmed steps for this screen yet, and I do not want to send you
 
 1. GTA 6 gets its translation from Nino's shared translation pool; you do not need to download a pack for it.
 
-2. For other games the iPhone uses Apple's free on-device translation, which needs iOS 26 or later. On older iOS, add a free Gemini key in Settings › Translation service; the app shows you how step by step.
+2. For other games the iPhone uses Apple's free on-device translation, which needs iOS 26 or later. On older iOS, go to Settings › Translation, tap the "Your own API key" card, choose Gemini and paste your free key.
 
-3. Send the problem with a screenshot from Settings › Report a Problem; the team will look at it.
+3. Send the problem with a screenshot from Settings › Report an Issue; the team will look at it.
 
 Can you send a screenshot?
+
+> 📷 Screenshot to be added: `docs/gorseller/sss/dil-paketi-indirilemiyor.png`
 
 ## App problems (Windows, Mac, iPhone, Android)
 
@@ -477,6 +524,8 @@ Depending on what happens on Windows, check these:
 
 What exact warning do you see?
 
+> 📷 Screenshot to be added: `docs/gorseller/sss/windows-uygulama-hatasi.png`
+
 ### On iPhone, translation stops when the screen turns off or after a while. What should I do?
 
 iOS stops apps that are locked or moved to the background; this is Apple's rule and no app can get around it. While translating, Nino keeps the screen on by itself and dims the brightness.
@@ -488,6 +537,8 @@ iOS stops apps that are locked or moved to the background; this is Apple's rule 
 3. If you do not want the screen to stay on, use Nino on a computer or an Android phone; on Android Nino also runs in the background.
 
 Does it stop even without the phone locking?
+
+> 📷 Screenshot to be added: `docs/gorseller/sss/iphone-ekran-kapaniyor.png`
 
 ## Setup in general
 
@@ -501,9 +552,11 @@ On a computer you do not need to uninstall Nino to start over; use the Reset sec
 
 3. Redoing the TV step keeps the PS5 pairing. Reset everything clears it all, and Nino then guides you step by step like on first launch.
 
-4. If you want to reset on a phone, tell us where you are stuck with Report a Problem.
+4. On iPhone: Settings › Reset › Reset everything. On Android, tell us where you are stuck with Report a Problem.
 
 Which device do you want to reset?
+
+> 📷 Screenshot to be added: `docs/gorseller/sss/sifirla-yeniden-kur.png`
 
 ### I finished the setup. What do I do now?
 
@@ -518,6 +571,8 @@ Once setup is done, each time you play you only do this:
 4. When translation starts, the TV shows that Nino is translating subtitles, and the subtitles appear over the game. To stop, pull out the plug.
 
 After plugging in, did subtitles appear on the TV?
+
+> 📷 Screenshot to be added: `docs/gorseller/sss/kurulum-sonrasi-baslatma.png`
 
 ## Supported games
 
@@ -535,6 +590,8 @@ Nino reads and translates the English text shown on screen in PS5 and Xbox Serie
 
 Which game do you want to play?
 
+> 📷 Screenshot to be added: `docs/gorseller/sss/hangi-oyunlar.png`
+
 ### How does GTA 6 translation work, and why is there no GTA 6 pack in the list?
 
 You do not need a separate pack for GTA 6:
@@ -549,17 +606,21 @@ You do not need a separate pack for GTA 6:
 
 Are the subtitles being translated in GTA 6?
 
+> 📷 Screenshot to be added: `docs/gorseller/sss/gta6-havuz.png`
+
 ## Privacy and accounts
 
 ### How do I sign out of the PSN or Xbox account in Nino?
 
 Nino has no account of its own; settings stay only on your device. You sign in to PSN and Microsoft on Sony's and Microsoft's own pages, and your password never reaches Nino.
 
-1. On Mac and Windows, Settings › Reset › Reset everything returns Nino to its first-launch state.
+1. On Mac, Windows and iPhone, Settings › Reset › Reset everything returns Nino to its first-launch state.
 
-2. I do not have confirmed information about a separate sign-out button on phones. If you like, write to us with Report a Problem and the team will guide you.
+2. I do not have confirmed information about a separate sign-out button on Android phones. If you like, write to us with Report a Problem and the team will guide you.
 
 Which device do you want to sign out on?
+
+> 📷 Screenshot to be added: `docs/gorseller/sss/hesaptan-cikis.png`
 
 ## Requests and things Nino doesn't do yet
 
@@ -569,9 +630,12 @@ Right now Nino does not support PS4; it works with PS5 and Xbox Series X|S. We h
 
 If you have a PS5 or an Xbox, shall I help you set it up step by step?
 
+> 📷 Screenshot to be added: `docs/gorseller/sss/ps4-destegi.png`
+
 ### Can Nino do dubbing (spoken translation)?
 
 I do not have current, confirmed information about dubbing, and I do not want to tell you something wrong. What Nino is known to do is read the English text in the game, translate it and show it as subtitles. To pass your request to the team, write to us with Report a Problem.
 
 Shall I help you with the subtitle setup?
 
+> 📷 Screenshot to be added: `docs/gorseller/sss/dublaj.png`
