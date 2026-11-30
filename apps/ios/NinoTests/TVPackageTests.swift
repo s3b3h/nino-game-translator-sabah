@@ -41,6 +41,9 @@ final class TVPackageTests: XCTestCase {
 
     /// Derlemede üretilen paketler uygulamada ve kimlikleri doğru; Samsung ara sertifikaları okunuyor.
     func testBundledPackagesAndSamsungAuthorities() throws {
+        // Açık depodaki deneme derlemesine LG/Samsung paketi gömülmez (scripts/tv-packages.py uyarı verip atlar).
+        try XCTSkipIf(Bundle.main.url(forResource: "nino-lg", withExtension: "ipk", subdirectory: "tv") == nil,
+                      "LG/Samsung paketi bu derlemeye gömülmedi")
         var store = TVPackageStore(cache: TVTestFiles.scratch())
         store.fetch = { _ in throw BlockingHTTP.Failure(status: 0, body: Data(), reason: "offline") }
         XCTAssertEqual(try store.package(.samsung, log: nil).origin, "bundled")

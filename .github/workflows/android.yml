@@ -130,7 +130,7 @@ jobs:
           core/NinoRemotePlay/scripts/fetch-deps.sh
           python3 -m venv core/NinoRemotePlay/.tools/venv
           core/NinoRemotePlay/.tools/venv/bin/python -m pip install -q protobuf
-          NINO_PYTHON="$PWD/core/NinoRemotePlay/.tools/venv/bin/python" apps/android/scripts/build-remoteplay.sh arm64-v8a
+          NINO_RP_VENDOR="$PWD/core/NinoRemotePlay/Vendor" NINO_PYTHON="$PWD/core/NinoRemotePlay/.tools/venv/bin/python" apps/android/scripts/build-remoteplay.sh arm64-v8a
       - name: Remote Play (Android) önbelleğe yaz
         if: steps.rp.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
