@@ -66,6 +66,8 @@ jobs:
 
       - name: Xcode projesini üret
         working-directory: apps/ios
+        env:
+          NINO_CORE: ${{ github.workspace }}/core
         run: ./scripts/generate.sh
 
       # Kullanılabilir ilk iPhone simülatörü seçilir (cihaz adı sabit yazılmaz).

@@ -44,6 +44,8 @@ jobs:
     needs: ninocore
     runs-on: macos-26
     timeout-minutes: 120
+    env:
+      NINOCORE_DIR: ${{ github.workspace }}/core
     steps:
       - uses: actions/checkout@v4
       - name: Xcode sürümü
