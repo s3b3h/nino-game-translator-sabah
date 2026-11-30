@@ -182,8 +182,12 @@ def main():
     else:
         if dist:
             print(f"warning: NINO_TV_DIST ({dist}) içinde ipk/wgt yok; eski kaynaktan üretiliyor")
-        print("TV paketleri:", "Samsung", write_wgt(os.path.join(out, "nino-samsung.wgt")),
-              "· LG", write_ipk(os.path.join(out, "nino-lg.ipk")))
+        if os.path.isdir(WEB):
+            print("TV paketleri:", "Samsung", write_wgt(os.path.join(out, "nino-samsung.wgt")),
+                  "· LG", write_ipk(os.path.join(out, "nino-lg.ipk")))
+        else:
+            # Açık depoda (GitHub deneme derlemesi) eski kaynak yok; LG/Samsung paketi gömülmez, uygulama yine derlenir.
+            print(f"warning: LG/Samsung paketi gömülmedi: NINO_TV_DIST verilmedi ve {WEB} yok")
     apk = os.environ.get("NINO_TV_APK")
     target = os.path.join(out, "nino-tv.apk")
     if not apk:
