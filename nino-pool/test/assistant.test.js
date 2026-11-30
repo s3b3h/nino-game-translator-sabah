@@ -108,3 +108,52 @@ test("Haiku maliyeti token kullanımından hesaplanır", () => {
   assert.equal(micro, 100 + 200 + 150);
   assert.equal(usageCost("bilinmeyen", {}), 5000);
 });
+
+// ---- Sitedeki sohbet penceresi (platform "web") ----
+const SITE = "https://ninogametranslator.com";
+const webPost = (env, body, { origin = SITE, ip = "203.0.113.7" } = {}, fake) => handle(new Request("http://pool/v1/assistant", {
+  method: "POST", body: JSON.stringify(body), headers: { origin, "cf-connecting-ip": ip, "content-type": "application/json" },
+}), env, NOW, fake);
+
+test("site: ön istek yalnız kendi adresimize izinli", async () => {
+  const ok = await handle(new Request("http://pool/v1/assistant", { method: "OPTIONS", headers: { origin: SITE } }), {}, NOW);
+  assert.equal(ok.status, 204);
+  assert.equal(ok.headers.get("access-control-allow-origin"), SITE);
+  const bad = await handle(new Request("http://pool/v1/assistant", { method: "OPTIONS", headers: { origin: "https://kotu.example" } }), {}, NOW);
+  assert.equal(bad.status, 403);
+});
+
+test("site: başka adresten web isteği reddedilir; kendi adresimizden cevap CORS başlığıyla döner, kurulum sayılmaz", async () => {
+  const { env } = setup();
+  const fake = async () => ({ reply: "Merhaba!", report: null });
+  const body = { v: 1, install: "tarayicidan-gelen", platform: "web", language: "tr", messages: [{ role: "user", text: "Samsung TV'de çalışır mı, nasıl kurarım acaba?" }] };
+  assert.equal((await webPost(env, body, { origin: "https://kotu.example" }, fake)).status, 403);
+  const res = await webPost(env, body, {}, fake);
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get("access-control-allow-origin"), SITE);
+  assert.equal((await res.json()).ok, true);
+  const installs = await env.DB.prepare("SELECT COUNT(*) AS n FROM installs").first("n");
+  assert.equal(installs, 0);
+});
+
+test("site: sınır IP başına; tarayıcının yolladığı kimlik değişse de sayılır", async () => {
+  const { env } = setup({ ASSISTANT_WEB_PER_DAY: "2" });
+  const fake = async () => ({ reply: "Tamam.", report: null });
+  const ask = (i) => ({ v: 1, install: `kimlik-${i}-abcdef`, platform: "web", language: "tr", messages: [{ role: "user", text: `Soru ${i}: LG TV'de altyazı neden gecikiyor?` }] });
+  assert.equal((await webPost(env, ask(1), {}, fake)).status, 200);
+  assert.equal((await webPost(env, ask(2), {}, fake)).status, 200);
+  assert.equal((await webPost(env, ask(3), {}, fake)).status, 429);
+  assert.equal((await webPost(env, ask(4), { ip: "198.51.100.9" }, fake)).status, 200);
+});
+
+test("site sayacı: GitHub toplamı + iPhone kurulumları, siteye CORS", async () => {
+  const { env } = setup();
+  await env.DB.prepare("INSERT INTO stats_cache (key, value, at) VALUES ('downloads', ?, 0)").bind(JSON.stringify({ total: 12000 })).run();
+  for (const [i, p] of [[1, "ios"], [2, "ios"], [3, "android"]]) {
+    await env.DB.prepare("INSERT INTO installs (install, platform, app, first_seen, last_seen) VALUES (?, ?, '4.6.0', 0, 0)").bind(`k${i}`, p).run();
+  }
+  const res = await handle(new Request("http://pool/v1/site-stats", { headers: { origin: SITE } }), env, NOW);
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get("access-control-allow-origin"), SITE);
+  assert.equal((await res.json()).downloads, 12002);
+});

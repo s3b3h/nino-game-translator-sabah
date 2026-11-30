@@ -38,6 +38,7 @@ import { batchTranslate } from "./batch.js";
 import { freeReview } from "./freereview.js";
 import { touchInstall, handlePing, handleTv, collectStats, samplePlayers, storedDownloadTotal, refreshDownloads } from "./stats.js";
 import { ADMIN_PAGE } from "./admin-page.js";
+import { recordSiteHit, pruneSiteSeen, siteStats } from "./site.js";
 import { readEventsBody, receiveEvents, eventStats, pruneEvents, telemetryConfig, EVENTS_PREFLIGHT, EVENTS_CORS } from "./events.js";
 import { diagDaily, summarizeDiagnoses, pruneDiag } from "./diag.js";
 import { DIAG_PAGE } from "./diag-page.js";
@@ -45,6 +46,8 @@ import { localDayStart } from "./stats.js";
 import { IDENTIFY_LIMITS, handleIdentify } from "./identify.js";
 import { handlePacks, buildScheduled } from "./packs.js";
 import { TRANSLATE_LIMITS, LANGUAGES, handleTranslate, listTranslations, reviewTranslations, remoteConfig, addCost, askLiveModel, askReview } from "./translate.js";
+
+const SITE_ORIGINS = new Set(["https://ninogametranslator.com", "https://www.ninogametranslator.com"]);
 
 function json(status, body, headers = {}) {
   return new Response(JSON.stringify(body), {
@@ -257,15 +260,53 @@ export async function handle(request, env, now = Math.floor(Date.now() / 1000), 
 
   if (path === "/v1/packs" || path.startsWith("/v1/packs/")) return handlePacks(request, env, url, path, authorized(request, env), now);
 
+  // Sitedeki "… indirme" sayısı: GitHub toplamı (zamanlanmış işin sakladığı, hiç azalmaz) + uygulamayı açmış iPhone'lar
+  // (TestFlight'tan iner; GitHub'da görünmez). Site binlik basamağa yuvarlar. 10 dakika önbellekte.
+  // Sitenin ziyaretçi sayacı: gövde düz metin JSON ({lang, ref}), ön istek yok. Sayım hatası ziyaretçiye yansımaz.
+  if (path === "/v1/site-hit" && request.method === "POST") {
+    const origin = request.headers.get("origin") || "";
+    if (!SITE_ORIGINS.has(origin)) return new Response(null, { status: 403 });
+    let body = null;
+    try { body = JSON.parse((await request.text()).slice(0, 2000)); } catch { body = null; }
+    await recordSiteHit(env.DB, env, request, body, now).catch((e) => console.error("site sayacı", String(e?.message ?? e)));
+    return new Response(null, { status: 204, headers: { "access-control-allow-origin": origin, vary: "origin", "cache-control": "no-store" } });
+  }
+
+  if (path === "/v1/site-stats" && request.method === "GET") {
+    const origin = request.headers.get("origin") || "";
+    const cors = SITE_ORIGINS.has(origin) ? { "access-control-allow-origin": origin, vary: "origin" } : {};
+    const github = (await storedDownloadTotal(env.DB)) ?? 0;
+    const ios = Number(await env.DB.prepare("SELECT COUNT(*) AS n FROM installs WHERE platform = 'ios'").first("n").catch(() => 0)) || 0;
+    return json(200, { ok: true, downloads: github + ios }, { ...cors, "cache-control": "public, max-age=600" });
+  }
+
   if (path === "/v1/assistant") {
-    if (request.method === "GET") return json(200, { ok: true, enabled: assistantEnabled(env) });
-    if (request.method !== "POST") return json(405, { ok: false, error: "method" });
+    // Sitedeki sohbet penceresi (yalnız ninogametranslator.com) tarayıcıdan çağırır: CORS yalnız o adreslere.
+    const origin = request.headers.get("origin") || "";
+    const cors = SITE_ORIGINS.has(origin) ? { "access-control-allow-origin": origin, vary: "origin" } : {};
+    if (request.method === "OPTIONS") {
+      if (!cors["access-control-allow-origin"]) return new Response(null, { status: 403 });
+      return new Response(null, { status: 204, headers: { ...cors, "access-control-allow-methods": "GET, POST, OPTIONS",
+        "access-control-allow-headers": "content-type", "access-control-max-age": "86400" } });
+    }
+    if (request.method === "GET") return json(200, { ok: true, enabled: assistantEnabled(env) }, cors);
+    if (request.method !== "POST") return json(405, { ok: false, error: "method" }, cors);
     const body = await readBody(request, ASSISTANT_LIMITS.maxBodyBytes);
-    if (body.tooLarge) return json(413, { ok: false, error: "too_large" });
-    if (body.bad) return json(400, { ok: false, error: "bad_json" });
+    if (body.tooLarge) return json(413, { ok: false, error: "too_large" }, cors);
+    if (body.bad) return json(400, { ok: false, error: "bad_json" }, cors);
+    const web = body.value?.platform === "web";
+    if (web) {
+      // Site: yalnız kendi adresimizden; kimlik IP'den (özetlenerek saklanır), kurulum sayısına girmez.
+      if (!cors["access-control-allow-origin"]) return json(403, { ok: false, error: "origin" });
+      const ip = request.headers.get("cf-connecting-ip") || "unknown";
+      body.value.install = `web-${ip}`.slice(0, 64);
+      body.value.app = "site";
+      delete body.value.log;
+      delete body.value.device;
+    }
     const result = await handleAssistant(env.DB, env, body.value, now, ask);
-    await touchInstall(env.DB, env, body.value?.install, now, { platform: body.value?.platform, app: body.value?.app }).catch(() => {});
-    const headers = result.retryAfter ? { "retry-after": String(result.retryAfter) } : {};
+    if (!web) await touchInstall(env.DB, env, body.value?.install, now, { platform: body.value?.platform, app: body.value?.app }).catch(() => {});
+    const headers = result.retryAfter ? { "retry-after": String(result.retryAfter), ...cors } : cors;
     return json(result.status, result.body, headers);
   }
 
@@ -361,6 +402,7 @@ export default {
     if (event?.cron === "17 3 * * *") {
       await prune(env.DB, now);
       await pruneEvents(env.DB, now);
+      await pruneSiteSeen(env.DB, now).catch(() => {});
       await pruneDiag(env.DB, now);
       // Otomatik teşhis grupları: değişenlerin kısa Türkçe özeti (yardımcının modeli; en çok 10 grup).
       if (assistantEnabled(env)) {

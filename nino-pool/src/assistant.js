@@ -33,6 +33,8 @@ export const ASSISTANT_LIMITS = {
   maxImages: 3,
   maxImageBytes: 1500 * 1024,
   perInstallPerDay: 60,
+  // Sitedeki sohbet: IP başına günlük soru sınırı (kurulum kimliği yok, tarayıcı temizlenince sınır sıfırlanmasın diye).
+  webPerDay: 25,
   dailyBudget: 4000,
   // Günlük en çok harcama (dolar). Aşılınca yardımcı ertesi güne kadar "çok yoğunum" der.
   dailyUsd: 2,
@@ -112,7 +114,8 @@ async function answerKey(input) {
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-const PLATFORMS = new Set(["mac", "windows", "linux", "android", "ios", "tv"]);
+// "web": ninogametranslator.com'daki sohbet penceresi (kurulum kimliği yerine IP özeti; worker.js).
+const PLATFORMS = new Set(["mac", "windows", "linux", "android", "ios", "tv", "web"]);
 const MIMES = new Set(["image/jpeg", "image/png", "image/webp"]);
 const DEFAULT_MODELS = { anthropic: "claude-haiku-5-5", gemini: "gemini-flash-lite-latest", deepseek: "deepseek-chat", openrouter: "google/gemini-2.5-flash-lite" };
 const KEYS = { anthropic: "ANTHROPIC_API_KEY", gemini: "GEMINI_API_KEY", deepseek: "DEEPSEEK_API_KEY", openrouter: "OPENROUTER_API_KEY" };
@@ -219,7 +222,10 @@ const REPLY_SCHEMA = {
 };
 
 export function systemText(language, platform, hint = null, known = "") {
-  const base = `${INSTRUCTIONS}\n\nApp language: ${language || "unknown"}. User's device running Nino: ${platform}.${known ? `\n\n${known}` : ""}`;
+  const device = platform === "web"
+    ? "unknown: the user is chatting on the ninogametranslator.com website and may not have installed Nino yet; ask which devices they have (console, TV, phone or computer) and point them to the download section of the website when it helps; this website chat cannot receive photos or screenshots, so never ask for one here"
+    : platform;
+  const base = `${INSTRUCTIONS}\n\nApp language: ${language || "unknown"}. User's device running Nino: ${device}.${known ? `\n\n${known}` : ""}`;
   if (!hint) return base;
   return `${base}\n\nPREPARED ANSWER: the Nino team wrote this answer for a similar question. If it fits what the user actually asked,
 base your reply on it (adapt it to the user's words, answer in the user's language); if it doesn't fit, ignore it.
@@ -477,7 +483,8 @@ export async function handleAssistant(db, env, body, now, ask = defaultAsk) {
 
   const day = Math.floor(now / 86400);
   const install = await saltedDigest(input.install, env.INSTALL_SALT ?? "");
-  const perInstall = Number(env.ASSISTANT_PER_INSTALL ?? ASSISTANT_LIMITS.perInstallPerDay);
+  const perInstall = input.platform === "web" ? Number(env.ASSISTANT_WEB_PER_DAY ?? ASSISTANT_LIMITS.webPerDay)
+    : Number(env.ASSISTANT_PER_INSTALL ?? ASSISTANT_LIMITS.perInstallPerDay);
   const budget = Number(env.ASSISTANT_DAILY_BUDGET ?? ASSISTANT_LIMITS.dailyBudget);
   const mine = await db.prepare("SELECT count FROM assistant_usage WHERE install = ? AND day = ?").bind(install, day).first("count");
   if ((mine ?? 0) >= perInstall) return { status: 429, body: { ok: false, error: "rate_limited" }, retryAfter: 3600 };

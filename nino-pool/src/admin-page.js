@@ -164,6 +164,21 @@ header .grow{flex:1;min-width:0}
  </div>
 </section>
 
+<h2 class="sec">Site (ninogametranslator.com)</h2>
+<section class="stack">
+ <div class="tiles">
+  <div class="card"><div class="k">Bugün ziyaretçi</div><div class="v" id="siteDay">–</div><div class="s" id="siteDayViews"></div></div>
+  <div class="card"><div class="k">Bu ay ziyaretçi</div><div class="v" id="siteMonth">–</div><div class="s" id="siteMonthViews"></div></div>
+  <div class="card"><div class="k">Son 30 gün ziyaretçi</div><div class="v" id="site30">–</div><div class="s">Günlük tekil ziyaretçilerin toplamı</div></div>
+  <div class="card"><div class="k">Son 30 gün görüntüleme</div><div class="v" id="siteViews30">–</div><div class="s">Çerez yok, IP saklanmaz</div></div>
+ </div>
+ <div class="card"><div class="head"><div class="k">Günlük ziyaretçi</div><div class="now" id="vSite"></div></div><div class="s">Son 30 gün, tekil ziyaretçi</div><div id="cSite"></div><div class="note" id="cSiteNote"></div></div>
+ <div class="cols">
+  <div class="card"><div class="k">Nereden geldiler (30 gün)</div><div class="list" id="siteRefs"></div></div>
+  <div class="card"><div class="k">Sayfa dili (30 gün)</div><div class="list" id="siteLangs"></div></div>
+ </div>
+</section>
+
 <h2 class="sec">Kurulumlar</h2>
 <section class="stack">
  <div class="tiles">
@@ -516,12 +531,28 @@ function renderTvs(t){
   barList(d[0],models[d[1]],function(r){return esc(r.model)},function(r){return r.n},'',count[d[1]]?'Model bilgisi yok':EMPTY)});
  barList('tvVers',arr(t.versions),function(r){return esc(r.app)},function(r){return r.n},'',EMPTY)}
 
+function renderSite(site,now){
+ if(!site){set('siteDay','–');set('siteDayViews','Sayaç verisi yok');return}
+ var t=obj(site.today),m=obj(site.month);
+ set('siteDay',fmt(num(t.visitors)));set('siteDayViews',fmt(num(t.views))+' sayfa görüntüleme');
+ set('siteMonth',fmt(num(m.visitors)));set('siteMonthViews',fmt(num(m.views))+' sayfa görüntüleme');
+ var list=arr(site.daily),map={},sum=0,today=Math.floor(now/86400),slots=[];
+ var views=0;list.forEach(function(r){r=obj(r);map[num(r.day)]=num(r.visitors);sum+=num(r.visitors);views+=num(r.views)});
+ set('site30',fmt(sum));set('siteViews30',fmt(views));
+ for(var i=29;i>=0;i--){var d=today-i,t2=d*86400+43200,s={v:map[d]==null?0:map[d],t:dLong(t2)};if(i===29||i===0||i%7===0){s.x=dShort(t2);s.lv=i===0||i===29?1:2}slots.push(s)}
+ var head=$('vSite');if(head)head.innerHTML=fmt(num(t.visitors))+'<small>bugün</small>';
+ if(!list.length){placeholder('cSite','Site açıldıkça burada görünecek');set('cSiteNote','')}
+ else{chart('cSite',slots,{title:'Günlük ziyaretçi, son 30 gün',h:150,ticks:3,mark:'max',tipVal:function(v){return fmt(v)+' ziyaretçi'}});set('cSiteNote','')}
+ barList('siteRefs',arr(site.refs),function(r){return esc(r.name)},function(r){return r.n},'','Henüz yok');
+ barList('siteLangs',arr(site.langs),function(r){return langName(r.name)},function(r){return r.n},'','Henüz yok')}
+
 function part(fn){try{fn()}catch(e){if(window.console)console.error(e)}}
 function render(d){
  d=obj(d);var now=num(d.now)||Math.floor(Date.now()/1000),p=obj(d.players),s=obj(d.spend),open=TIP.id,openI=TIP.i;
  part(function(){renderLive(p)});
  part(function(){renderHours(p,now)});
  part(function(){renderDaily(p)});
+ part(function(){renderSite(d.site&&typeof d.site==='object'?d.site:null,now)});
  part(function(){renderInstalls(p,d.downloads&&typeof d.downloads==='object'?d.downloads:null)});
  part(function(){renderTvs(obj(d.tvs))});
  part(function(){renderTranslations(obj(d.translations),obj(d.pool),now)});

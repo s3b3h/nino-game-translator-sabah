@@ -3,6 +3,7 @@
 // Kurulum kimliği yalnız tuzlanmış özetiyle tutulur; IP ve kişisel veri yok.
 
 import { saltedDigest } from "./key.js";
+import { siteStats } from "./site.js";
 import { assistantStats } from "./assistant.js";
 import { mergeGames } from "./game-names.js";
 
@@ -327,6 +328,7 @@ export async function collectStats(db, env, now, fetcher) {
       daily: history.daily,
     },
     downloads: env.STATS_GITHUB === "0" ? null : await githubDownloads(db, now, fetcher, env.DOWNLOADS_BEFORE),
+    site: await siteStats(db, now),
     translations: {
       lines: tr?.n ?? 0,
       words: tr?.words ?? 0,

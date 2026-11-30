@@ -52,6 +52,15 @@ const byCode = Object.fromEntries(LANGS.map((l) => [l.code, l]));
 const htmlLang = (l) => l.html || l.code;
 const attr = (s) => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 
+// İndirme sayısı (sunucunun site sayacı): sayfaya yazılır, sayfa açılınca chat.js güncel değerle değiştirir. Binlik
+// basamağa yuvarlanır ("16.000+"). Sunucuya ulaşılamazsa son bilinen değer.
+let downloads = 16000;
+try {
+  const r = await fetch("https://nino-pool.y-demirbag2506.workers.dev/v1/site-stats");
+  const n = Number((await r.json()).downloads);
+  if (n > 0) downloads = n;
+} catch { /* son bilinen değer */ }
+const downloadsText = (lang) => new Intl.NumberFormat(lang, { numberingSystem: "latn" }).format(Math.floor(downloads / 1000) * 1000) + "+";
 const css = read("src/site.css");
 const cssVersion = createHash("sha256").update(css).digest("hex").slice(0, 10);
 writeFileSync(new URL("public/site.css", root), css);
@@ -109,6 +118,7 @@ for (const lang of LANGS) {
     lang: htmlLang(lang), dir: lang.rtl ? "rtl" : "ltr", canonical: url(lang.code), og_locale: lang.locale,
     home: path(lang.code), css_version: cssVersion, flag, picker, subs, lang_cards: cards, alternates,
     phone_hero: PHONES[lang.code]?.hero || "iphone-ana.webp", phone_devices: PHONES[lang.code]?.devices || "iphone-ana.webp",
+    downloads_text: downloadsText(htmlLang(lang)),
     ar_link: arLink, privacy_anchor: lang.code === "tr" ? "" : "#english",
   };
 

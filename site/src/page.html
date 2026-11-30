@@ -78,7 +78,7 @@
 <section aria-label="{{stats_label}}" style="padding-top:72px">
   <div class="wrap">
     <div class="stats">
-      <div><b>8.600+</b><span>{{stat_installs}}</span></div>
+      <div><b data-downloads>{{downloads_text}}</b><span>{{stat_installs}}</span></div>
       <div><b>3.800+</b><span>{{stat_tvs}}</span></div>
       <div><b>12</b><span>{{stat_languages}}</span></div>
       <div><b>{{stat_free_value}}</b><span>{{stat_free}}</span></div>
@@ -95,7 +95,7 @@
     </div>
     <div class="wrap">
       <figure class="gta-art"><img src="/img/gta-gunbatimi.webp" width="1600" height="1067" loading="lazy" alt="{{gta_art_alt}}">
-        <figcaption><b>2.800+</b> {{gta_players}}</figcaption></figure>
+        <figcaption><b data-downloads>{{downloads_text}}</b> {{gta_players}}</figcaption></figure>
       <div class="gta-feats">
         <div><h3>{{gta_f1_title}}</h3><p>{{gta_f1_text}}</p></div>
         <div><h3>{{gta_f2_title}}</h3><p>{{gta_f2_text}}</p></div>
@@ -355,5 +355,6 @@
     <p>{{foot_trademarks}} {{foot_trademarks2}}</p>
   </div>
 </footer>
+<script src="/chat.js?v={{css_version}}" defer></script>
 </body>
 </html>
