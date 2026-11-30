@@ -23,6 +23,23 @@ python3 -m http.server 8000 -d site/public
 Sonra tarayıcıda `http://localhost:8000/` açın. Python'un basit sunucusu uzantısız adresleri tanımaz:
 gizlilik sayfası yerelde `http://localhost:8000/gizlilik.html` adresindedir (`/gizlilik` yalnız gerçek sunucuda çalışır).
 
+## Diller
+
+Site 13 dilde: Türkçe (`/`), İngilizce (`/en/`) ve Nino'nun öbür çeviri dilleri (`/ar/`, `/ja/`, `/id/`, `/hi/`, `/vi/`,
+`/th/`, `/nl/`, `/ur/`, `/ms/`, `/bn/`, `/tl/`). Sayfalar elle düzeltilmez, üretilir:
+
+- `src/page.html`: tek kalıp, metinlerin yerinde `{{anahtar}}`
+- `src/site.css`: ortak stil (yayında `/site.css`)
+- `i18n/<dil>.json`: metinler; `tr.json` asıl kaynak, yeni anahtar önce oraya eklenir, sonra öbür dillere
+- `build.mjs`: kalıp + metinler → `public/index.html` ve `public/<dil>/index.html`; eksik anahtar varsa söyler
+
+```bash
+node site/build.mjs && cd site && npx wrangler deploy
+```
+
+Sağ üstteki bayraklı dil seçici JavaScript'siz çalışır (`<details>`; fareyle üstüne gelince de açılır).
+Arapça ve Urduca sayfalar sağdan soladır.
+
 ## Yayın
 
 Canlı adres **https://ninogametranslator.com** (www da aynı yere gider). Site Cloudflare Workers'ın statik dosya
