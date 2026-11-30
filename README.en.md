@@ -12,6 +12,8 @@
 
 <p align="center">Free · No ads · No account · Open source</p>
 
+<p align="center">🌐 <a href="https://ninogametranslator.com/en/"><b>ninogametranslator.com</b></a></p>
+
 ---
 
 ## What is Nino Game Translator?

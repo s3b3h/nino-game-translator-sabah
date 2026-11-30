@@ -14,6 +14,8 @@
 
 <p align="center">مجاني · بلا إعلانات · بلا حساب · مفتوح المصدر</p>
 
+<p align="center">🌐 <a href="https://ninogametranslator.com/ar/"><b>ninogametranslator.com</b></a></p>
+
 ---
 
 ## ما هو Nino Game Translator؟

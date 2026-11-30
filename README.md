@@ -12,6 +12,8 @@
 
 <p align="center">Ücretsiz · Reklamsız · Hesap yok · Açık kaynak</p>
 
+<p align="center">🌐 <a href="https://ninogametranslator.com"><b>ninogametranslator.com</b></a></p>
+
 ---
 
 ## Nino Game Translator nedir?
