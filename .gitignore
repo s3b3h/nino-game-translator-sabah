@@ -28,3 +28,6 @@ apps/windows/native/build/
 
 # Kotlin derleyicisinin yerel günlükleri
 **/.kotlin/
+
+# Cloudflare yerel önbelleği
+.wrangler/

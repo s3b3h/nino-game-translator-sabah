@@ -25,21 +25,28 @@ gizlilik sayfası yerelde `http://localhost:8000/gizlilik.html` adresindedir (`/
 
 ## Yayın
 
-Sitenin nerede barındırılacağına (Apache ya da Cloudflare Pages vb.) ve nasıl yükleneceğine proje sahibi karar verecek.
-Bu klasörde sunucu adresi ya da yükleme betiği yoktur.
+Canlı adres **https://ninogametranslator.com** (www da aynı yere gider). Site Cloudflare Workers'ın statik dosya
+özelliğiyle yayımlanır; ayarlar `site/wrangler.jsonc` içinde, kod yoktur:
 
+```bash
+cd site && npx wrangler deploy
+```
+
+`/gizlilik` → `gizlilik.html` eşlemesini Cloudflare kendisi yapar; bilinmeyen adreslerde `404.html` gösterilir.
+`_headers` güvenlik başlıklarını verir, `.assetsignore` `.htaccess`'i yayından çıkarır.
+
+Eski adres `https://yunusdemirbag.github.io/nino-game-translator/` (açık depodaki `gh-pages` dalı) olduğu gibi kalır;
+TV'lerin indirdiği `tv.apk` ve `is.gd/ninotvapk` kısa bağlantısı oraya gider. GitHub Pages'e özel alan adı **bağlanmaz**:
+bağlanırsa github.io adresleri yönlendirmeye döner ve TV'deki Downloader yönlendirmeli dosyayı indiremez.
 
 ## Kurulum videosu
 
 Ana sayfadaki `#kurulum` bölümünde ve `ar/kurulum.html`'de `.video` kutusu yer tutucudur (HTML yorumu `KURULUM VİDEOSU`). Video
 hazır olunca kutunun yerine `<video controls>` ya da gömülü oynatıcı konur.
 
-## Yayın adresi
+## Eski yayın adresi
 
-Varsayılan: şimdiki canlı adres, GitHub Pages proje sitesi `https://yunusdemirbag.github.io/nino-game-translator/`
-(açık depodaki `gh-pages` dalı). Bütün bağlantılar göreli; site hem bu alt klasörde hem bir alan adının kökünde çalışır.
-Yalnız `og:image` ve `hreflang` adresleri tam adres olarak bu siteyi gösterir; başka adrese taşınırsa onlar da değişmeli.
-
-Yayınlarken `public/` içeriği `gh-pages` dalının köküne konur. O dalda duran `tv.apk` (Android TV indirmesi,
-is.gd/ninotvapk buraya gider) ve `.nojekyll` silinmemeli. GitHub Pages `/gizlilik` adresinde `gizlilik.html`'i,
-`/ar/kurulum` adresinde `ar/kurulum.html`'i verir; `.htaccess` ve `_headers` orada kullanılmaz (başka bir sunucu için durur).
+GitHub Pages proje sitesi `https://yunusdemirbag.github.io/nino-game-translator/` (açık depodaki `gh-pages` dalı) hâlâ
+açık. Bütün bağlantılar göreli; site hem orada hem alan adının kökünde çalışır. `canonical`, `og:image` ve `hreflang`
+adresleri ninogametranslator.com'u gösterir. `gh-pages`'e yeni sayfa konursa o dalda duran `tv.apk` ve `.nojekyll`
+silinmemeli.

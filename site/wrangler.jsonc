@@ -1,0 +1,11 @@
+// Nino web sitesi: Cloudflare Workers statik dosyaları (yalnız public/ klasörü yayımlanır; kod yok).
+// Yayın: cd site && npx wrangler deploy
+{
+  "name": "nino-site",
+  "compatibility_date": "2026-11-30",
+  "assets": { "directory": "./public", "html_handling": "auto-trailing-slash", "not_found_handling": "404-page" },
+  "routes": [
+    { "pattern": "ninogametranslator.com", "custom_domain": true },
+    { "pattern": "www.ninogametranslator.com", "custom_domain": true }
+  ]
+}
