@@ -1,6 +1,6 @@
 # Nino Gizlilik Politikası / Privacy Policy
 
-*Son güncelleme / Last updated: 2026-11-29*
+*Son güncelleme / Last updated: 2026-11-30*
 
 Bu politika **Nino Game Translator** (Nino) uygulamalarını kapsar: Android telefon (`com.ninotranslator.mobile`),
 iPhone, Mac, Windows ve TV uygulamaları. Nino ücretsiz ve açık kaynaklıdır (AGPL-3.0).
@@ -103,6 +103,13 @@ cihazdaki her şey silinir. Anonim istatistikler kurulumla ilişkilendirilmeden 
 tek silinemez. Havuza giden satırlar kişiyle ilişkilendirilemez; yine de kurulum kimliğinize bağlı
 satırların silinmesini GitHub › Issues üzerinden isteyebilirsiniz.
 
+**Web sitesi (ninogametranslator.com):** Site, ziyaret sayısını iki yolla sayar. Kendi sayacımız çerez kullanmaz ve IP
+adresini saklamaz: her sayfa açılışında Nino'nun sunucusuna sayfanın dili ve geldiğiniz sitenin alan adı (ör. x.com) gider;
+tekil ziyaretçi, IP ve tarayıcı bilgisinin her gün ve her ay değişen tuzlu özetiyle sayılır ve bu özetler en geç 40 günde
+silinir. Google Analytics ise yalnız siz alttaki pencerede "Kabul et" derseniz yüklenir; çerez kullanır, IP adresi
+kısaltılarak işlenir ve veriler Google'ın gizlilik politikasına tabidir. Seçiminizi sitenin alt kısmındaki "Çerez ayarları"
+ile istediğiniz zaman değiştirebilirsiniz. Reddederseniz Google'a hiçbir şey gönderilmez.
+
 **Değişiklikler:** Politikada yapılan her değişiklik bu sayfaya işlenir ve en üstteki tarih yenilenir.
 
 ## English
@@ -196,5 +203,12 @@ at children under 13 and does not knowingly collect their data.
 **Deletion:** There is no account to delete; uninstalling the app removes all data on the device.
 Anonymous statistics become daily totals not linked to an installation, so they cannot be deleted one by one. Pool lines cannot
 be linked to a person; you may still request deletion of lines tied to your installation ID via GitHub Issues.
+
+**Website (ninogametranslator.com):** The website counts visits in two ways. Our own counter uses no cookies and does not
+store IP addresses: each page view sends the page language and the domain you came from (e.g. x.com) to Nino's server; unique
+visitors are counted with a salted digest of IP and browser details that changes every day and every month, and these digests
+are deleted within 40 days. Google Analytics loads only if you choose "Accept" in the banner; it uses cookies, IP addresses are
+truncated, and the data is subject to Google's privacy policy. You can change your choice at any time with "Cookie settings"
+at the bottom of the site. If you decline, nothing is sent to Google.
 
 **Changes:** Any change to this policy is made on this page, and the date at the top is refreshed.

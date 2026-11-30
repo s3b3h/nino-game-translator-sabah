@@ -62,7 +62,7 @@ try {
 } catch { /* son bilinen değer */ }
 const downloadsText = (lang) => new Intl.NumberFormat(lang, { numberingSystem: "latn" }).format(Math.floor(downloads / 1000) * 1000) + "+";
 // Google Analytics ölçüm kimliği (G-…). Boşken hiçbir şey yüklenmez ve izin penceresi çıkmaz.
-const GA_ID = "";
+const GA_ID = "G-7WPQMP68RZ";
 const css = read("src/site.css");
 const cssVersion = createHash("sha256").update(css).digest("hex").slice(0, 10);
 writeFileSync(new URL("public/site.css", root), css);
