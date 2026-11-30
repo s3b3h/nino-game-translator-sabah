@@ -106,6 +106,8 @@ struct WebSocketAssembler {
     private var buffer = Data()
     let maxMessage: Int
 
+    init(maxMessage: Int) { self.maxMessage = maxMessage }
+
     enum Result: Equatable { case message(WebSocketFrame.Opcode, Data), control(WebSocketFrame), none, tooLarge, protocolError }
 
     mutating func add(_ frame: WebSocketFrame) -> Result {

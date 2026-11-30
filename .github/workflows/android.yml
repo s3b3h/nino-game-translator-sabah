@@ -65,7 +65,7 @@ jobs:
           unzip -q gradle.zip
           echo "$RUNNER_TEMP/gradle-${GRADLE_VERSION}/bin" >> "$GITHUB_PATH"
       - name: Testler ve debug derlemesi
-        run: gradle --no-daemon -Pnino.skipNative=true :core:test :app:testDebugUnitTest :app:assembleDebug
+        run: gradle --no-daemon -Pnino.skipNative=true :core:test :app:testSideloadDebugUnitTest :app:assembleSideloadDebug
       - name: Test raporları
         if: failure()
         uses: actions/upload-artifact@v4
@@ -140,10 +140,10 @@ jobs:
 
       - name: Debug derlemesi (yerel kütüphaneyle)
         working-directory: apps/android
-        run: gradle --no-daemon :app:assembleDebug
+        run: gradle --no-daemon :app:assembleSideloadDebug
       - name: Debug APK
         uses: actions/upload-artifact@v4
         with:
           name: nino-android-debug
-          path: apps/android/app/build/outputs/apk/debug/*.apk
+          path: apps/android/app/build/outputs/apk/sideload/debug/*.apk
           retention-days: 7

@@ -1,13 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { canon, lineKey } from "../src/key.js";
 
 // Uygulamaların ortak deneme verisi: sunucu anahtarı Mac/Windows/Android ile birebir aynı hesaplamalı.
-const vectors = JSON.parse(
-  readFileSync(new URL("../../core/Tests/NinoAppCoreTests/Fixtures/golden-vectors.json", import.meta.url), "utf8"),
-);
+// Özel dalda core/Tests/…/Fixtures, açık depoda Windows testlerinin Fixtures klasörü.
+const vectorsFile = [
+  "../../core/Tests/NinoAppCoreTests/Fixtures/golden-vectors.json",
+  "../../apps/windows/tests/Nino.Core.Tests/Fixtures/golden-vectors.json",
+].map((p) => new URL(p, import.meta.url)).find((u) => existsSync(u));
+const vectors = JSON.parse(readFileSync(vectorsFile, "utf8"));
 
 test("anahtar uygulamalardaki PackKey ile aynı", async () => {
   assert.ok(vectors.length > 5);

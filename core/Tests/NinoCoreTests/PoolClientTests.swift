@@ -122,7 +122,9 @@ final class PoolClientTests: XCTestCase {
         XCTAssertEqual(y, "Eğil!")
         XCTAssertEqual(t.requests.count, 1)
         let body = poolBody(t.requests[0])
-        XCTAssertEqual(body["lines"] as? [String], ["Stay low right now!"])
+        // İki soru aynı anda yola çıkar; hangisinin önce gittiği sıraya bağlı, ikisi de aynı satır sayılır.
+        let sent = body["lines"] as? [String] ?? []
+        XCTAssertTrue(sent == ["Stay low right now!"] || sent == ["Stay low, right now!"], "\(sent)")
         XCTAssertEqual(body["context"] as? [String], ["Earlier line here."])
         XCTAssertEqual(body["game"] as? String, "mafia")
         XCTAssertEqual(body["install"] as? String, "inst")
