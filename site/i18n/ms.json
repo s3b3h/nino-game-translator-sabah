@@ -180,6 +180,7 @@
   "tv_wifi": "Konsol, peranti yang menjalankan Nino dan TV mesti berada dalam rangkaian Wi-Fi yang sama.",
   "privacy_title": "Privasi",
   "privacy_text": "Nino tidak meminta anda membuka akaun, tidak memaparkan iklan dan tidak menjejaki anda. Pengecaman teks dan terjemahan percuma dilakukan pada peranti anda; rakaman permainan tidak disimpan. Kami telah menyenaraikan dengan tepat apa yang dihantar ke pelayan.",
+  "privacy_site": "Laman ini mengira lawatan dengan Google Analytics hanya jika anda membenarkannya.",
   "privacy_link": "Baca dasar privasi ›",
   "oss_title": "Sumber terbuka",
   "oss_text": "Semua kod sumber Nino terbuka kepada umum di bawah lesen GNU AGPL-3.0. Laporan pepijat dan cadangan di GitHub.",
@@ -194,6 +195,10 @@
   "foot_code": "Kod sumber",
   "foot_support": "Sokongan",
   "foot_license": "Lesen",
+  "consent_text": "Kami ingin mengira lawatan dengan Google Analytics untuk menambah baik laman ini. Ia menggunakan kuki; jika anda menolak, tiada apa-apa dimuatkan.",
+  "consent_accept": "Terima",
+  "consent_reject": "Tolak",
+  "consent_settings": "Tetapan kuki",
   "foot_trademarks": "Nino tidak bergabung dengan, dan tidak disokong oleh, Sony Interactive Entertainment, Microsoft, LG Electronics atau Samsung Electronics. PlayStation dan PS5 ialah tanda dagangan Sony Interactive Entertainment Inc.; Xbox ialah tanda dagangan Microsoft Corporation; LG dan webOS ialah tanda dagangan LG Electronics Inc.; Samsung dan Tizen ialah tanda dagangan Samsung Electronics Co., Ltd. Rakaman permainan dalam imej adalah milik pemilik masing-masing.",
   "foot_trademarks2": "Grand Theft Auto dan GTA ialah tanda dagangan Take-Two Interactive Software, Inc.; Nino tidak bergabung dengan Rockstar Games."
 }

@@ -311,7 +311,7 @@
     <div class="grid g2" style="margin-top:0">
       <div class="card">
         <h2 id="gizlilik-baslik" style="font-size:34px">{{privacy_title}}</h2>
-        <p>{{privacy_text}}</p>
+        <p>{{privacy_text}} {{privacy_site}}</p>
         <p style="margin-top:18px"><a href="/gizlilik{{privacy_anchor}}">{{privacy_link}}</a></p>
       </div>
       <div class="card">
@@ -350,11 +350,16 @@
       <a href="https://github.com/yunusdemirbag/nino-game-translator">{{foot_code}}</a>
       <a href="https://github.com/yunusdemirbag/nino-game-translator/issues">{{foot_support}}</a>
       <a href="https://github.com/yunusdemirbag/nino-game-translator/blob/main/LICENSE">{{foot_license}}</a>
+      <a href="#" data-consent-reset hidden>{{consent_settings}}</a>
     </div>
     <p>Nino © 2026 Yunus Demirbağ · AGPL-3.0</p>
     <p>{{foot_trademarks}} {{foot_trademarks2}}</p>
   </div>
 </footer>
+<div class="consent" id="consent" role="dialog" aria-live="polite" aria-label="{{consent_settings}}" data-ga="{{ga_id}}" hidden>
+  <p>{{consent_text}} <a href="/gizlilik{{privacy_anchor}}">{{privacy_title}} ›</a></p>
+  <div><button type="button" class="btn ghost" data-consent="no">{{consent_reject}}</button><button type="button" class="btn" data-consent="yes">{{consent_accept}}</button></div>
+</div>
 <script src="/chat.js?v={{css_version}}" defer></script>
 </body>
 </html>

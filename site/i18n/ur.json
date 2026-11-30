@@ -180,6 +180,7 @@
   "tv_wifi": "کنسول، Nino والی ڈیوائس اور TV ایک ہی Wi-Fi نیٹ ورک پر ہونے چاہئیں۔",
   "privacy_title": "پرائیویسی",
   "privacy_text": "Nino اکاؤنٹ نہیں بنواتا، اشتہار نہیں دکھاتا، آپ کو ٹریک نہیں کرتا۔ تحریر کی پہچان اور مفت ترجمہ آپ کی ڈیوائس پر ہوتا ہے؛ گیم کی تصویر محفوظ نہیں ہوتی۔ سرور کو کیا جاتا ہے، ہم نے ایک ایک کر کے لکھ دیا ہے۔",
+  "privacy_site": "یہ سائٹ صرف آپ کی اجازت سے Google Analytics کے ذریعے وزٹس گنتی ہے۔",
   "privacy_link": "پرائیویسی پالیسی پڑھیں ›",
   "oss_title": "اوپن سورس",
   "oss_text": "Nino کا پورا سورس کوڈ GNU AGPL-3.0 لائسنس کے تحت سب کے لیے کھلا ہے۔ خرابیوں کی رپورٹ اور تجاویز GitHub پر۔",
@@ -194,6 +195,10 @@
   "foot_code": "سورس کوڈ",
   "foot_support": "سپورٹ",
   "foot_license": "لائسنس",
+  "consent_text": "اس سائٹ کو بہتر بنانے کے لیے ہم Google Analytics سے وزٹس گننا چاہتے ہیں۔ یہ کوکیز استعمال کرتا ہے؛ اگر آپ انکار کریں تو کچھ بھی لوڈ نہیں ہوگا۔",
+  "consent_accept": "قبول کریں",
+  "consent_reject": "مسترد کریں",
+  "consent_settings": "کوکی ترتیبات",
   "foot_trademarks": "Nino کا Sony Interactive Entertainment، Microsoft، LG Electronics اور Samsung Electronics سے کوئی تعلق نہیں اور نہ ہی یہ ان کی طرف سے منظور شدہ ہے۔ PlayStation اور PS5، Sony Interactive Entertainment Inc. کے؛ Xbox، Microsoft Corporation کا؛ LG اور webOS، LG Electronics Inc. کے؛ Samsung اور Tizen، Samsung Electronics Co., Ltd. کے ٹریڈ مارکس ہیں۔ تصاویر میں گیمز کے مناظر ان کے مالکان کی ملکیت ہیں۔",
   "foot_trademarks2": "Grand Theft Auto اور GTA، Take-Two Interactive Software, Inc. کے ٹریڈ مارکس ہیں؛ Nino کا Rockstar Games سے کوئی تعلق نہیں ہے۔"
 }

@@ -2,6 +2,41 @@
 // Sitedeki "Nino'ya Sor" sohbet penceresi. Uygulamalardaki yardımcıyla aynı sunucuya (POST /v1/assistant, platform "web")
 // sorar. Metinler sayfadaki #nino-chat öğesinin data-* özniteliklerinden gelir (sayfanın dili). Sohbet yalnız bu sekmede
 // (sessionStorage) tutulur; sunucu web ziyaretçisini IP özetiyle sınırlar, kurulum sayısına katmaz.
+// Google Analytics: yalnız ziyaretçi "Kabul et" derse yüklenir; seçim bu tarayıcıda hatırlanır, alt bilgideki
+// "Çerez ayarları" ile değiştirilebilir. Kimlik (data-ga) boşsa hiçbir şey yapılmaz.
+(() => {
+  const box = document.getElementById("consent");
+  const id = box?.dataset.ga;
+  if (!box || !id) return;
+  const KEY = "nino-consent";
+  const load = () => {
+    if (window.__ninoGa) return;
+    window.__ninoGa = true;
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    window.gtag("js", new Date());
+    window.gtag("config", id, { anonymize_ip: true });
+    const s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(id);
+    document.head.append(s);
+  };
+  let choice = null;
+  try { choice = localStorage.getItem(KEY); } catch { /* boş */ }
+  if (choice === "yes") load();
+  else if (choice !== "no") box.hidden = false;
+  box.querySelectorAll("[data-consent]").forEach((b) => b.addEventListener("click", () => {
+    const yes = b.dataset.consent === "yes";
+    try { localStorage.setItem(KEY, yes ? "yes" : "no"); } catch { /* boş */ }
+    box.hidden = true;
+    if (yes) load();
+  }));
+  document.querySelectorAll("[data-consent-reset]").forEach((a) => {
+    a.hidden = false;
+    a.addEventListener("click", (e) => { e.preventDefault(); box.hidden = false; });
+  });
+})();
+
 // Ziyaretçi sayacı: sayfa açılışında tek sinyal (dil ve gelinen site). Çerez yok; sunucu IP saklamaz.
 try {
   fetch("https://nino-pool.y-demirbag2506.workers.dev/v1/site-hit", { method: "POST", keepalive: true,

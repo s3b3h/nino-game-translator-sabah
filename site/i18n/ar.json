@@ -180,6 +180,7 @@
   "tv_wifi": "يجب أن يكون جهاز الألعاب، والجهاز الذي يعمل عليه Nino، والتلفاز على شبكة Wi-Fi نفسها.",
   "privacy_title": "الخصوصية",
   "privacy_text": "لا يطلب Nino إنشاء حساب، ولا يعرض إعلانات، ولا يتتبعك. يتم التعرف على النصوص والترجمة المجانية على جهازك، ولا تُسجَّل صورة اللعبة. كتبنا بالتفصيل ما الذي يُرسل إلى الخادم.",
+  "privacy_site": "يحسب هذا الموقع الزيارات باستخدام Google Analytics فقط إذا سمحت بذلك.",
   "privacy_link": "اقرأ سياسة الخصوصية ›",
   "oss_title": "مفتوح المصدر",
   "oss_text": "كل الشيفرة المصدرية لـNino متاحة للجميع بترخيص GNU AGPL-3.0. الإبلاغ عن الأخطاء والاقتراحات على GitHub.",
@@ -194,6 +195,10 @@
   "foot_code": "الشيفرة المصدرية",
   "foot_support": "الدعم",
   "foot_license": "الترخيص",
+  "consent_text": "نود حساب الزيارات باستخدام Google Analytics لتحسين هذا الموقع. يستخدم ملفات تعريف الارتباط، وإذا رفضت فلن يُحمَّل شيء.",
+  "consent_accept": "قبول",
+  "consent_reject": "رفض",
+  "consent_settings": "إعدادات ملفات تعريف الارتباط",
   "foot_trademarks": "Nino غير تابع لـSony Interactive Entertainment أو Microsoft أو LG Electronics أو Samsung Electronics، وغير معتمد منها. PlayStation وPS5 علامتان تجاريتان لـSony Interactive Entertainment Inc.؛ وXbox علامة تجارية لـMicrosoft Corporation؛ وLG وwebOS علامتان تجاريتان لـLG Electronics Inc.؛ وSamsung وTizen علامتان تجاريتان لـSamsung Electronics Co., Ltd. لقطات الألعاب في الصور ملك لأصحابها.",
   "foot_trademarks2": "Grand Theft Auto وGTA علامتان تجاريتان لشركة Take-Two Interactive Software, Inc.؛ وNino غير مرتبط بـ Rockstar Games."
 }

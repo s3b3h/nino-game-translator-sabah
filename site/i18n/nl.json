@@ -180,6 +180,7 @@
   "tv_wifi": "De console, het apparaat waarop Nino draait en de tv moeten op hetzelfde wifi-netwerk zitten.",
   "privacy_title": "Privacy",
   "privacy_text": "Nino vraagt geen account, toont geen advertenties en volgt je niet. Tekstherkenning en gratis vertaling gebeuren op je apparaat; gamebeelden worden niet opgeslagen. We hebben precies opgeschreven wat er naar de server gaat.",
+  "privacy_site": "Deze site telt bezoeken met Google Analytics alleen als je daar toestemming voor geeft.",
   "privacy_link": "Lees het privacybeleid ›",
   "oss_title": "Open source",
   "oss_text": "Alle broncode van Nino is openbaar onder de GNU AGPL-3.0-licentie. Bugmeldingen en suggesties op GitHub.",
@@ -194,6 +195,10 @@
   "foot_code": "Broncode",
   "foot_support": "Ondersteuning",
   "foot_license": "Licentie",
+  "consent_text": "We willen bezoeken tellen met Google Analytics om deze site te verbeteren. Dit gebruikt cookies; als je weigert, wordt er niets geladen.",
+  "consent_accept": "Accepteren",
+  "consent_reject": "Weigeren",
+  "consent_settings": "Cookie-instellingen",
   "foot_trademarks": "Nino is niet verbonden aan en wordt niet ondersteund door Sony Interactive Entertainment, Microsoft, LG Electronics of Samsung Electronics. PlayStation en PS5 zijn handelsmerken van Sony Interactive Entertainment Inc.; Xbox van Microsoft Corporation; LG en webOS van LG Electronics Inc.; Samsung en Tizen van Samsung Electronics Co., Ltd. De gamebeelden in de afbeeldingen zijn eigendom van hun respectieve eigenaren.",
   "foot_trademarks2": "Grand Theft Auto en GTA zijn handelsmerken van Take-Two Interactive Software, Inc.; Nino is niet gelieerd aan Rockstar Games."
 }

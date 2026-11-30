@@ -61,6 +61,8 @@ try {
   if (n > 0) downloads = n;
 } catch { /* son bilinen değer */ }
 const downloadsText = (lang) => new Intl.NumberFormat(lang, { numberingSystem: "latn" }).format(Math.floor(downloads / 1000) * 1000) + "+";
+// Google Analytics ölçüm kimliği (G-…). Boşken hiçbir şey yüklenmez ve izin penceresi çıkmaz.
+const GA_ID = "";
 const css = read("src/site.css");
 const cssVersion = createHash("sha256").update(css).digest("hex").slice(0, 10);
 writeFileSync(new URL("public/site.css", root), css);
@@ -119,6 +121,8 @@ for (const lang of LANGS) {
     home: path(lang.code), css_version: cssVersion, flag, picker, subs, lang_cards: cards, alternates,
     phone_hero: PHONES[lang.code]?.hero || "iphone-ana.webp", phone_devices: PHONES[lang.code]?.devices || "iphone-ana.webp",
     downloads_text: downloadsText(htmlLang(lang)),
+    ga_id: GA_ID,
+    ...(GA_ID ? {} : { privacy_site: "" }),
     ar_link: arLink, privacy_anchor: lang.code === "tr" ? "" : "#english",
   };
 

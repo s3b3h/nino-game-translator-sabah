@@ -180,6 +180,7 @@
   "tv_wifi": "เครื่องเกม อุปกรณ์ที่ใช้ Nino และทีวี ต้องอยู่ในเครือข่าย Wi-Fi เดียวกัน",
   "privacy_title": "ความเป็นส่วนตัว",
   "privacy_text": "Nino ไม่ให้สมัครบัญชี ไม่แสดงโฆษณา และไม่ติดตามคุณ การอ่านข้อความและการแปลฟรีทำบนอุปกรณ์ของคุณ ไม่มีการบันทึกภาพเกม เราเขียนไว้ทุกข้อว่าข้อมูลอะไรถูกส่งไปยังเซิร์ฟเวอร์",
+  "privacy_site": "เว็บไซต์นี้นับผู้เข้าชมด้วย Google Analytics เฉพาะเมื่อคุณอนุญาตเท่านั้น",
   "privacy_link": "อ่านนโยบายความเป็นส่วนตัว ›",
   "oss_title": "โอเพนซอร์ส",
   "oss_text": "ซอร์สโค้ดทั้งหมดของ Nino เปิดให้ทุกคนภายใต้สัญญาอนุญาต GNU AGPL-3.0 แจ้งข้อผิดพลาดและเสนอแนะได้ที่ GitHub",
@@ -194,6 +195,10 @@
   "foot_code": "ซอร์สโค้ด",
   "foot_support": "ช่วยเหลือ",
   "foot_license": "สัญญาอนุญาต",
+  "consent_text": "เราต้องการนับจำนวนผู้เข้าชมด้วย Google Analytics เพื่อปรับปรุงเว็บไซต์ ซึ่งใช้คุกกี้ หากคุณปฏิเสธ จะไม่มีการโหลดสิ่งใด",
+  "consent_accept": "ยอมรับ",
+  "consent_reject": "ปฏิเสธ",
+  "consent_settings": "การตั้งค่าคุกกี้",
   "foot_trademarks": "Nino ไม่มีส่วนเกี่ยวข้องกับ และไม่ได้รับการสนับสนุนจาก Sony Interactive Entertainment, Microsoft, LG Electronics และ Samsung Electronics PlayStation และ PS5 เป็นเครื่องหมายการค้าของ Sony Interactive Entertainment Inc.; Xbox เป็นเครื่องหมายการค้าของ Microsoft Corporation; LG และ webOS เป็นเครื่องหมายการค้าของ LG Electronics Inc.; Samsung และ Tizen เป็นเครื่องหมายการค้าของ Samsung Electronics Co., Ltd. ภาพเกมในรูปภาพเป็นของเจ้าของลิขสิทธิ์",
   "foot_trademarks2": "Grand Theft Auto และ GTA เป็นเครื่องหมายการค้าของ Take-Two Interactive Software, Inc.; Nino ไม่มีส่วนเกี่ยวข้องกับ Rockstar Games"
 }

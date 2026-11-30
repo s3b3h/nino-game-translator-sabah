@@ -180,6 +180,7 @@
   "tv_wifi": "Konsol, Nino'nun çalıştığı cihaz ve TV aynı Wi-Fi ağında olmalı.",
   "privacy_title": "Gizlilik",
   "privacy_text": "Nino hesap açtırmaz, reklam göstermez, sizi izlemez. Yazı tanıma ve ücretsiz çeviri cihazınızda yapılır; oyun görüntüsü kaydedilmez. Sunucuya ne gittiğini tek tek yazdık.",
+  "privacy_site": "Bu site, yalnız izin verirseniz Google Analytics ile ziyaretleri sayar.",
   "privacy_link": "Gizlilik politikasını okuyun ›",
   "oss_title": "Açık kaynak",
   "oss_text": "Nino'nun bütün kaynak kodu GNU AGPL-3.0 lisansıyla herkese açık. Hata bildirimi ve öneriler GitHub'da.",
@@ -194,6 +195,10 @@
   "foot_code": "Kaynak kod",
   "foot_support": "Destek",
   "foot_license": "Lisans",
+  "consent_text": "Siteyi geliştirmek için ziyaretleri Google Analytics ile saymak istiyoruz. Çerez kullanır; izin vermezseniz hiçbir şey yüklenmez.",
+  "consent_accept": "Kabul et",
+  "consent_reject": "Reddet",
+  "consent_settings": "Çerez ayarları",
   "foot_trademarks": "Nino; Sony Interactive Entertainment, Microsoft, LG Electronics ve Samsung Electronics ile bağlantılı değildir ve onlar tarafından desteklenmez. PlayStation ve PS5, Sony Interactive Entertainment Inc.'in; Xbox, Microsoft Corporation'ın; LG ve webOS, LG Electronics Inc.'in; Samsung ve Tizen, Samsung Electronics Co., Ltd.'nin ticari markalarıdır. Görsellerdeki oyun görüntüleri sahiplerine aittir.",
   "foot_trademarks2": "Grand Theft Auto ve GTA, Take-Two Interactive Software, Inc.'in ticari markalarıdır; Nino, Rockstar Games ile bağlantılı değildir."
 }

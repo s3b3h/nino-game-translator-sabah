@@ -180,6 +180,7 @@
   "tv_wifi": "The console, the device running Nino and the TV must be on the same Wi-Fi network.",
   "privacy_title": "Privacy",
   "privacy_text": "Nino doesn't make you create an account, doesn't show ads and doesn't track you. Text recognition and free translation happen on your device; gameplay footage is never recorded. We've listed exactly what gets sent to the server.",
+  "privacy_site": "This website counts visits with Google Analytics only if you allow it.",
   "privacy_link": "Read the privacy policy ›",
   "oss_title": "Open source",
   "oss_text": "All of Nino's source code is publicly available under the GNU AGPL-3.0 license. Bug reports and suggestions go on GitHub.",
@@ -194,6 +195,10 @@
   "foot_code": "Source code",
   "foot_support": "Support",
   "foot_license": "License",
+  "consent_text": "We'd like to count visits with Google Analytics to improve this site. It uses cookies; if you decline, nothing is loaded.",
+  "consent_accept": "Accept",
+  "consent_reject": "Decline",
+  "consent_settings": "Cookie settings",
   "foot_trademarks": "Nino is not affiliated with or endorsed by Sony Interactive Entertainment, Microsoft, LG Electronics or Samsung Electronics. PlayStation and PS5 are trademarks of Sony Interactive Entertainment Inc.; Xbox is a trademark of Microsoft Corporation; LG and webOS are trademarks of LG Electronics Inc.; Samsung and Tizen are trademarks of Samsung Electronics Co., Ltd. Game footage in the images belongs to its respective owners.",
   "foot_trademarks2": "Grand Theft Auto and GTA are trademarks of Take-Two Interactive Software, Inc.; Nino is not affiliated with Rockstar Games."
 }
