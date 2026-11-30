@@ -33,6 +33,7 @@
       <a class="opt" href="#diller">{{nav_languages}}</a>
       <a class="opt" href="#nasil">{{nav_how}}</a>
       <a class="opt" href="#tv">{{nav_tvs}}</a>
+      <a class="gh" href="https://github.com/yunusdemirbag/nino-game-translator" aria-label="{{gh_star_btn}}"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>★ {{gh_star_short}}</span></a>
       {{picker}}
       <a class="btn" href="#indir">{{nav_download}}</a>
     </nav>
@@ -70,7 +71,7 @@
       <div class="stand"></div><div class="base"></div>
     </div>
     <div class="phone" aria-hidden="true"><div class="scr"><img src="/img/{{phone_hero}}" width="640" height="1391" alt=""><div class="island"></div></div></div>
-    <img class="bot" src="/img/nino-bot.svg" width="256" height="256" alt="">
+    <img class="bot" src="/img/nino-maskot.webp" width="640" height="748" alt="">
   </div>
 </section>
 
@@ -85,11 +86,35 @@
   </div>
 </section>
 
-<section id="diller" class="soft" aria-labelledby="diller-baslik">
+<section id="gta" class="gta" aria-labelledby="gta-baslik">
+  <div class="gta-in">
+    <div class="wrap center">
+      <p class="eyebrow">{{gta_eyebrow}}</p>
+      <h2 id="gta-baslik">{{gta_title}}</h2>
+      <p class="lead">{{gta_lead}}</p>
+    </div>
+    <div class="wrap">
+      <figure class="gta-art"><img src="/img/gta-gunbatimi.webp" width="1600" height="1067" loading="lazy" alt="{{gta_art_alt}}">
+        <figcaption><b>2.800+</b> {{gta_players}}</figcaption></figure>
+      <div class="gta-feats">
+        <div><h3>{{gta_f1_title}}</h3><p>{{gta_f1_text}}</p></div>
+        <div><h3>{{gta_f2_title}}</h3><p>{{gta_f2_text}}</p></div>
+        <div><h3>{{gta_f3_title}}</h3><p>{{gta_f3_text}}</p></div>
+        <div><h3>{{gta_f4_title}}</h3><p>{{gta_f4_text}}</p></div>
+        <div><h3>{{gta_f5_title}}</h3><p>{{gta_f5_text}}</p></div>
+        <div><h3>{{gta_f6_title}}</h3><p>{{gta_f6_text}}</p></div>
+      </div>
+      <p class="gta-more">{{gta_more}}</p>
+    </div>
+  </div>
+</section>
+
+<section id="diller" aria-labelledby="diller-baslik">
   <div class="wrap center">
     <p class="eyebrow">{{langs_eyebrow}}</p>
     <h2 id="diller-baslik">{{langs_title}}</h2>
     <p class="lead">{{langs_lead}}</p>
+    <img class="langs-art" src="/img/nino-balonlar.webp" width="1200" height="800" loading="lazy" alt="{{langs_art_alt}}">
   </div>
   <div class="wrap">
     <div class="langs">
@@ -98,7 +123,7 @@
   </div>
 </section>
 
-<section aria-labelledby="ceviri-baslik">
+<section class="soft" aria-labelledby="ceviri-baslik">
   <div class="wrap center">
     <p class="eyebrow">{{more_eyebrow}}</p>
     <h2 id="ceviri-baslik">{{more_title}}</h2>
@@ -127,15 +152,18 @@
   </div>
 </section>
 
-<section class="soft" aria-labelledby="cihaz-baslik">
+<section aria-labelledby="cihaz-baslik">
   <div class="wrap center">
     <p class="eyebrow">Mac · Windows · iPhone · Android</p>
     <h2 id="cihaz-baslik">{{devices_title}}</h2>
     <p class="lead">{{devices_lead}}</p>
-    <div class="devices" aria-hidden="true">
-      <div class="mac"><div class="lid"><img src="/img/mac-salon.webp" width="1200" height="813" loading="lazy" alt=""></div><div class="deck"></div></div>
-      <div class="phone"><div class="scr"><img src="/img/{{phone_devices}}" width="640" height="1391" loading="lazy" alt=""><div class="island"></div></div></div>
-      <div class="phone android"><div class="scr"><img src="/img/android-ana.webp" width="600" height="1333" loading="lazy" alt=""><div class="island"></div></div></div>
+    <div class="devgrid">
+      <figure><img src="/img/cihaz-mac.webp" width="900" height="600" loading="lazy" alt=""><figcaption>Mac</figcaption></figure>
+      <figure><img src="/img/cihaz-windows.webp" width="900" height="600" loading="lazy" alt=""><figcaption>Windows</figcaption></figure>
+      <figure><img src="/img/cihaz-iphone.webp" width="900" height="600" loading="lazy" alt=""><figcaption>iPhone</figcaption></figure>
+      <figure><img src="/img/cihaz-ipad.webp" width="900" height="600" loading="lazy" alt=""><figcaption>iPad</figcaption></figure>
+      <figure><img src="/img/cihaz-android.webp" width="900" height="600" loading="lazy" alt=""><figcaption>Android</figcaption></figure>
+      <figure class="devreal"><div class="phone"><div class="scr"><img src="/img/{{phone_devices}}" width="640" height="1391" loading="lazy" alt=""><div class="island"></div></div></div></figure>
     </div>
     <div class="devlabels"><span class="chip">Mac</span><span class="chip">Windows</span><span class="chip">iPhone · iPad</span><span class="chip">Android</span><span class="chip">Android TV</span><span class="chip">Samsung</span><span class="chip">LG</span></div>
   </div>
@@ -253,25 +281,25 @@
     </div>
     <table class="tvs">
       <caption>{{tv_works}}</caption>
-      <thead><tr><th scope="col">{{tv_col_screen}}</th><th scope="col">{{tv_col_status}}</th><th scope="col">{{tv_col_setup}}</th></tr></thead>
+      <thead><tr><th scope="col">{{tv_col_screen}}</th><th scope="col">{{tv_col_setup}}</th></tr></thead>
       <tbody>
-        <tr><td>Android TV / Google TV<br><span class="small">{{tv_android_brands}}</span></td><td><span class="tag2 ok">{{tv_tested}}</span></td><td>{{tv_android_setup}}</td></tr>
-        <tr><td>{{tv_samsung}}<br><span class="small">{{tv_samsung_note}}</span></td><td><span class="tag2 beta">{{tv_experimental}}</span></td><td>{{tv_devmode}}</td></tr>
-        <tr><td>LG TV<br><span class="small">webOS</span></td><td><span class="tag2 beta">{{tv_experimental}}</span></td><td>{{tv_devmode}}</td></tr>
-        <tr><td>{{tv_pc}}</td><td><span class="tag2 ok">{{tv_ok}}</span></td><td>{{tv_pc_setup}}</td></tr>
-        <tr><td>{{tv_monitor}}<br><span class="small">{{tv_monitor_note}}</span></td><td><span class="tag2 ok">{{tv_ok}}</span></td><td>{{tv_monitor_setup}}</td></tr>
+        <tr><td>Android TV / Google TV<br><span class="small">{{tv_android_brands}}</span></td><td>{{tv_android_setup}}</td></tr>
+        <tr><td>{{tv_samsung}}<br><span class="small">{{tv_samsung_note}}</span></td><td>{{tv_devmode}}</td></tr>
+        <tr><td>LG TV<br><span class="small">webOS</span></td><td>{{tv_devmode}}</td></tr>
+        <tr><td>{{tv_pc}}</td><td>{{tv_pc_setup}}</td></tr>
+        <tr><td>{{tv_monitor}}<br><span class="small">{{tv_monitor_note}}</span></td><td>{{tv_monitor_setup}}</td></tr>
       </tbody>
     </table>
     <table class="tvs">
       <caption>{{tv_not_works}}</caption>
-      <thead><tr><th scope="col">{{tv_col_system}}</th><th scope="col">{{tv_col_status}}</th><th scope="col">{{tv_col_what}}</th></tr></thead>
+      <thead><tr><th scope="col">{{tv_col_system}}</th><th scope="col">{{tv_col_what}}</th></tr></thead>
       <tbody>
-        <tr><td>Vidaa<br><span class="small">{{tv_vidaa_note}}</span></td><td><span class="tag2 no">{{tv_no}}</span></td><td rowspan="6">{{tv_no_text}}</td></tr>
-        <tr><td>TiVo OS</td><td><span class="tag2 no">{{tv_no}}</span></td></tr>
-        <tr><td>Titan OS<br><span class="small">{{tv_titan_note}}</span></td><td><span class="tag2 no">{{tv_no}}</span></td></tr>
-        <tr><td>Axen</td><td><span class="tag2 no">{{tv_no}}</span></td></tr>
-        <tr><td>{{tv_vestel}}<br><span class="small">{{tv_vestel_note}}</span></td><td><span class="tag2 no">{{tv_no}}</span></td></tr>
-        <tr><td>{{tv_boxes}}</td><td><span class="tag2 no">{{tv_no}}</span></td></tr>
+        <tr><td>Vidaa<br><span class="small">{{tv_vidaa_note}}</span></td><td rowspan="6">{{tv_no_text}}</td></tr>
+        <tr><td>TiVo OS</td></tr>
+        <tr><td>Titan OS<br><span class="small">{{tv_titan_note}}</span></td></tr>
+        <tr><td>Axen</td></tr>
+        <tr><td>{{tv_vestel}}<br><span class="small">{{tv_vestel_note}}</span></td></tr>
+        <tr><td>{{tv_boxes}}</td></tr>
       </tbody>
     </table>
     <p class="small" style="margin-top:20px">{{tv_wifi}}</p>
@@ -289,9 +317,25 @@
       <div class="card">
         <h2 style="font-size:34px">{{oss_title}}</h2>
         <p>{{oss_text}}</p>
-        <p style="margin-top:18px"><a href="https://github.com/yunusdemirbag/nino-game-translator">{{oss_code}}</a> &nbsp; <a href="https://github.com/yunusdemirbag/nino-game-translator/issues">{{oss_issue}}</a></p>
+        <p style="margin-top:18px"><a class="btn gh-btn" href="https://github.com/yunusdemirbag/nino-game-translator"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>★ {{gh_star_btn}}</a></p>
+        <p><a href="https://github.com/yunusdemirbag/nino-game-translator/issues">{{oss_issue}}</a></p>
       </div>
     </div>
+  </div>
+</section>
+
+<section class="final" aria-labelledby="son-baslik">
+  <div class="wrap center">
+    <img class="final-art" src="/img/nino-palmiye.webp" width="1400" height="933" loading="lazy" alt="{{final_art_alt}}">
+    <h2 id="son-baslik">{{final_title}}</h2>
+    <p class="lead">{{final_lead}}</p>
+    <div class="cta"><a class="btn red" href="#indir">{{hero_cta}}</a></div>
+    <div class="stores" aria-label="{{badge_label}}">
+      <a class="store" href="https://testflight.apple.com/join/1K3Q1KXp"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.1 1-4 2.4-1.7 3-.4 7.3 1.2 9.7.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.1-1.2 2.9-2.4.9-1.3 1.3-2.7 1.3-2.7s-2.4-1-2.4-3.9zM14 5.5c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1 .1 2.1-.6 2.8-1.4z"/></svg><span><small>{{badge_ios_top}}</small>App Store</span></a>
+      <a class="store" href="https://play.google.com/apps/testing/com.ninotranslator.mobile"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#00d7fe" d="M3.6 2.3 13.4 12l-9.8 9.7c-.4-.2-.6-.6-.6-1.1V3.4c0-.5.2-.9.6-1.1z"/><path fill="#ffce00" d="m16.9 15.5-3.5-3.5 3.5-3.5 3.9 2.2c1.1.6 1.1 2 0 2.6z"/><path fill="#ff3a44" d="M16.9 15.5 13.4 12l-9.8 9.7c.4.2.9.2 1.4-.1z"/><path fill="#00f076" d="M16.9 8.5 5 2.4c-.5-.3-1-.3-1.4-.1l9.8 9.7z"/></svg><span><small>{{badge_play_top}}</small>Google Play</span></a>
+    </div>
+    <p class="gh-ask">{{gh_star_text}}</p>
+    <a class="btn ghost gh-btn" href="https://github.com/yunusdemirbag/nino-game-translator"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>★ {{gh_star_btn}}</a>
   </div>
 </section>
 
@@ -308,7 +352,7 @@
       <a href="https://github.com/yunusdemirbag/nino-game-translator/blob/main/LICENSE">{{foot_license}}</a>
     </div>
     <p>Nino © 2026 Yunus Demirbağ · AGPL-3.0</p>
-    <p>{{foot_trademarks}}</p>
+    <p>{{foot_trademarks}} {{foot_trademarks2}}</p>
   </div>
 </footer>
 </body>
