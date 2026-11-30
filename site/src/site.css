@@ -86,6 +86,7 @@ section{padding:120px 0}
 .sub:nth-child(10){animation-delay:27s}.sub:nth-child(11){animation-delay:30s}.sub:nth-child(12){animation-delay:33s}
 @keyframes sub{0%{opacity:0}1.2%,7.2%{opacity:1}8.4%,100%{opacity:0}}
 @media (prefers-reduced-motion: reduce){.sub{animation:none}.sub:first-child{opacity:1}}
+.sub.still{animation:none;opacity:1}
 
 .phone{position:absolute;right:-8px;bottom:0;width:21%;min-width:150px;border-radius:15%/7%;background:#1c1c1e;padding:2.2%;
   box-shadow:0 0 0 2px #3a3a3c inset,0 2px 0 3px #a1a1a6,0 50px 80px -30px rgba(0,0,0,.4)}

@@ -75,12 +75,13 @@ for (const lang of LANGS) {
     `</div></details>`,
   ].join("\n        ");
 
-  // Altyazı döngüsü
-  const order = [lang.code, ...DEMO_ORDER.filter((c) => c !== lang.code)].filter((c) => DEMO[c]);
+  // TV'deki altyazı: sayfanın dili Nino'nun bir çeviri diliyse yalnız o dil, sabit. İngilizce sayfada diller sırayla döner.
+  const order = DEMO[lang.code] ? [lang.code] : DEMO_ORDER.filter((c) => DEMO[c]);
+  const still = order.length === 1;
   const subs = order.map((c, i) => {
     const l = byCode[c];
     const dir = l.rtl ? ' dir="rtl"' : "";
-    return `            <div class="sub"${i ? ' aria-hidden="true"' : ""}><span class="tag"><img src="/img/bayrak/${c}.svg" alt="" width="30" height="20">${l.native}</span><p lang="${htmlLang(l)}"${dir}>${DEMO[c]}</p></div>`;
+    return `            <div class="sub${still ? " still" : ""}"${i ? ' aria-hidden="true"' : ""}><span class="tag"><img src="/img/bayrak/${c}.svg" alt="" width="30" height="20">${l.native}</span><p lang="${htmlLang(l)}"${dir}>${DEMO[c]}</p></div>`;
   }).join("\n");
 
   // Dil kartları: sayfanın dili (çeviri diliyse) vurgulu ve önde; İngilizce sayfada Türkçe öne.
