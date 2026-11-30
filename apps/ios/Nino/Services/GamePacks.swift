@@ -113,9 +113,9 @@ final class PackLookup: PhraseLookup, @unchecked Sendable {
     }
 
     func lookup(_ sentence: String) -> String? {
-        let (match, library) = lock.withLock { (scope.lookup(sentence, in: library), library) }
+        let (match, current) = lock.withLock { (scope.lookup(sentence, in: library), library) }
         guard let match else { return nil }
-        let title = library.infos.first { $0.id == match.packID }?.title ?? match.packID
+        let title = current.infos.first { $0.id == match.packID }?.title ?? match.packID
         onHit(title)
         return match.text
     }
