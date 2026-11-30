@@ -42,6 +42,8 @@ const DEMO = {
   bn: "আপনি যাকে কল করছেন তাকে এই মুহূর্তে পাওয়া যাচ্ছে না।<br>অনুগ্রহ করে পরে আবার চেষ্টা করুন। বিদায়।",
   tl: "Hindi makontak ang taong tinatawagan mo sa ngayon.<br>Pakisubukang muli mamaya. Paalam.",
 };
+// Telefon çerçevelerindeki ekran görüntüleri: dilin kendi ekranı varsa o (şimdilik yalnız Arapça), yoksa Türkçe arayüz.
+const PHONES = { ar: { hero: "ar-karsilama.webp", devices: "ar-ana.webp" } };
 const DEMO_ORDER = ["tr", "ar", "ja", "id", "hi", "vi", "nl", "th", "ur", "ms", "bn", "tl"];
 
 const url = (code) => (code === "tr" ? `${SITE}/` : `${SITE}/${code}/`);
@@ -106,6 +108,7 @@ for (const lang of LANGS) {
   const gen = {
     lang: htmlLang(lang), dir: lang.rtl ? "rtl" : "ltr", canonical: url(lang.code), og_locale: lang.locale,
     home: path(lang.code), css_version: cssVersion, flag, picker, subs, lang_cards: cards, alternates,
+    phone_hero: PHONES[lang.code]?.hero || "iphone-ana.webp", phone_devices: PHONES[lang.code]?.devices || "iphone-ana.webp",
     ar_link: arLink, privacy_anchor: lang.code === "tr" ? "" : "#english",
   };
 
