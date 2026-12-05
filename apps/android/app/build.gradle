@@ -27,7 +27,8 @@ android {
     ndkVersion '27.0.12077973'
 
     defaultConfig {
-        applicationId 'com.ninotranslator.mobile'
+        // Düzenlenmiş sürüm: resmi uygulamayla yan yana kurulabilmesi için farklı kimlik.
+        applicationId 'com.ninotranslator.mobile.mod'
         minSdk 26
         targetSdk 36
         // Öntanımlı değerler yayındaki Android sürümünden (kod 60) büyük (kullanıcı kararı: 4.5.1); böylece düz bir derleme

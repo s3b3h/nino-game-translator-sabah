@@ -29,7 +29,7 @@ enum class SubtitleTarget {
 enum class HomeStyle { LIVING_ROOM, TOGGLE }
 
 /** Çeviri motoru. `secrets` içindeki anahtar adı `key.<ad>`. */
-enum class Engine { FREE, DEEPL, GEMINI, OPENAI, CLAUDE }
+enum class Engine { FREE, DEEPL, GOOGLE, GEMINI, OPENAI, CLAUDE }
 
 enum class TextColor { WHITE, YELLOW }
 

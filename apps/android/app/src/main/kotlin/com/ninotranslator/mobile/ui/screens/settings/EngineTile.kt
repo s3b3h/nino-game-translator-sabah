@@ -79,6 +79,7 @@ import kotlinx.coroutines.withContext
 fun engineName(context: Context, e: Engine): String = when (e) {
     Engine.FREE -> context.getString(R.string.engine_free_short)
     Engine.DEEPL -> "DeepL"
+    Engine.GOOGLE -> "Google Translate"
     Engine.GEMINI -> "Gemini"
     Engine.OPENAI -> "OpenAI"
     Engine.CLAUDE -> "Claude"
@@ -154,13 +155,14 @@ private fun LibraryCard() {
 
 private const val LIBRARY_SHOWN = 8
 
-private val PROVIDERS = listOf(Engine.GEMINI, Engine.DEEPL, Engine.OPENAI, Engine.CLAUDE)
+private val PROVIDERS = listOf(Engine.GEMINI, Engine.DEEPL, Engine.GOOGLE, Engine.OPENAI, Engine.CLAUDE)
 
 private val KEY_PAGES = mapOf(
     Engine.GEMINI to "https://aistudio.google.com/apikey",
     Engine.OPENAI to "https://platform.openai.com/api-keys",
     Engine.CLAUDE to "https://platform.claude.com/settings/keys",
     Engine.DEEPL to "https://www.deepl.com/pro-api",
+    Engine.GOOGLE to "https://console.cloud.google.com/apis/credentials",
 )
 
 /** API anahtarları: her sağlayıcı tek satır (ad + durum), dokununca açılır; aynı anda bir tane açık, öntanımlı hepsi kapalı. */

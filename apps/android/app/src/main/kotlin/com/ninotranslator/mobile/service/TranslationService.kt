@@ -367,6 +367,7 @@ class TranslationService : Service() {
 
         private fun engineLabel(online: OnlineLineTranslator?): String = when (online?.engine?.service) {
             OnlineService.DEEPL -> "DeepL"
+            OnlineService.GOOGLE -> "Google Translate"
             OnlineService.GEMINI -> "Gemini"
             OnlineService.OPENAI -> "OpenAI"
             OnlineService.CLAUDE -> "Claude"
