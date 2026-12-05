@@ -201,5 +201,18 @@
   "consent_reject": "拒否する",
   "consent_settings": "Cookie設定",
   "foot_trademarks": "Ninoは、Sony Interactive Entertainment、Microsoft、LG Electronics、Samsung Electronicsとは提携しておらず、これらの企業による承認や支援を受けていません。PlayStationおよびPS5はSony Interactive Entertainment Inc.の、XboxはMicrosoft Corporationの、LGおよびwebOSはLG Electronics Inc.の、SamsungおよびTizenはSamsung Electronics Co., Ltd.の商標です。画像内のゲーム画面の権利は、各権利者に帰属します。",
-  "foot_trademarks2": "Grand Theft Auto および GTA は Take-Two Interactive Software, Inc. の商標です。Nino は Rockstar Games とは提携していません。"
+  "foot_trademarks2": "Grand Theft Auto および GTA は Take-Two Interactive Software, Inc. の商標です。Nino は Rockstar Games とは提携していません。",
+  "upd_eyebrow": "新しいアップデート · Nino 4.7",
+  "upd_title": "PS4、PS5、Xbox One、Xbox Series X|S。",
+  "upd_lead": "Nino は 4 つのゲーム機すべてで使えるようになりました。リモートプレイまたは Xbox リモート プレイでゲームを読み取り、翻訳をテレビのゲーム画面の真上に表示します。",
+  "upd_tag_ok": "対応",
+  "upd_tag_new": "新対応",
+  "upd_ps5_text": "リモートプレイで。無料の 2 つ目の PSN アカウントだけで使えます。PS Plus は不要です。",
+  "upd_ps4_text": "新しく対応しました。PS5 と同じくリモートプレイで動きます。PS4 のシステムソフトウェアは 8.0 以降が必要です。",
+  "upd_xs_text": "Xbox リモート プレイで。ご自身の Microsoft アカウントだけで使えます。",
+  "upd_xone_text": "Series X|S と同じく Xbox リモート プレイで。ご自身の Microsoft アカウントだけで使えます。",
+  "upd_list_title": "このアップデートの内容",
+  "upd_li1": "<b>PS4 に対応。</b>Nino がネットワーク上の PS4 を見つけ、ペアリングして接続します。",
+  "upd_li2": "<b>ライブラリのお知らせ。</b>Nino ライブラリのゲームは無料で翻訳されます。ライブラリにないゲームを開くと Nino がお知らせし、ワンタップで API キーを追加できます。無料の Gemini キーで十分です。",
+  "upd_li3": "<b>テレビでの翻訳の位置設定が iPhone に戻りました。</b>翻訳をゲームの字幕に重ねる、その上か下に置く、または固定の位置に置けます。"
 }

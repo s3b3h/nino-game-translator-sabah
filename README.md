@@ -24,6 +24,23 @@ Oyunlardaki İngilizce yazıları **Türkçe** yapar.
 - Çeviri **TV'nde, oyunun üstünde** çıkar.
 - **PS5** ve **Xbox** ile çalışır. Ücretsiz.
 
+## Güncelleme: Nino 4.7
+
+**PS4, PS5, Xbox One ve Xbox Series X|S.** Nino artık dört konsolda da çalışır.
+
+| Konsol | Durum | Nasıl bağlanır |
+|---|---|---|
+| PS5 | ✅ Çalışır | Remote Play, ikinci ücretsiz PSN hesabıyla. PS Plus gerekmez. |
+| PS4 | 🆕 Yeni | Remote Play, PS5'teki gibi. Sistem yazılımı 8.0 veya üstü olmalıdır. |
+| Xbox Series X\|S | ✅ Çalışır | Xbox uzaktan oynatma, kendi Microsoft hesabınla. |
+| Xbox One | ✅ Çalışır | Xbox uzaktan oynatma, kendi Microsoft hesabınla. |
+
+Bu güncellemede:
+
+- **PS4 desteği.** Nino PS4'ü ağda bulur, eşleşir ve bağlanır.
+- **Kütüphane uyarısı.** Nino kütüphanesindeki oyunlar ücretsiz çevrilir. Kütüphanede olmayan bir oyun açınca Nino bunu söyler, tek dokunuşla API anahtarını ekleyebilirsin. Ücretsiz Gemini anahtarı yeterli.
+- **Çevirinin TV'deki yeri iPhone'a geri geldi.** Çeviriyi altyazının üstüne, altına ya da sabit bir yere koyabilirsin.
+
 ## Nasıl görünüyor?
 
 <p align="center">

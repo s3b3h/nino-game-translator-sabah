@@ -201,5 +201,18 @@
   "consent_reject": "ปฏิเสธ",
   "consent_settings": "การตั้งค่าคุกกี้",
   "foot_trademarks": "Nino ไม่มีส่วนเกี่ยวข้องกับ และไม่ได้รับการสนับสนุนจาก Sony Interactive Entertainment, Microsoft, LG Electronics และ Samsung Electronics PlayStation และ PS5 เป็นเครื่องหมายการค้าของ Sony Interactive Entertainment Inc.; Xbox เป็นเครื่องหมายการค้าของ Microsoft Corporation; LG และ webOS เป็นเครื่องหมายการค้าของ LG Electronics Inc.; Samsung และ Tizen เป็นเครื่องหมายการค้าของ Samsung Electronics Co., Ltd. ภาพเกมในรูปภาพเป็นของเจ้าของลิขสิทธิ์",
-  "foot_trademarks2": "Grand Theft Auto และ GTA เป็นเครื่องหมายการค้าของ Take-Two Interactive Software, Inc.; Nino ไม่มีส่วนเกี่ยวข้องกับ Rockstar Games"
+  "foot_trademarks2": "Grand Theft Auto และ GTA เป็นเครื่องหมายการค้าของ Take-Two Interactive Software, Inc.; Nino ไม่มีส่วนเกี่ยวข้องกับ Rockstar Games",
+  "upd_eyebrow": "อัปเดตใหม่ · Nino 4.7",
+  "upd_title": "PS4, PS5, Xbox One และ Xbox Series X|S",
+  "upd_lead": "ตอนนี้ Nino ใช้ได้กับคอนโซลทั้งสี่ เครื่อง ติดตามเกมผ่าน Remote Play หรือ Xbox remote play แล้วแสดงคำแปลบนทีวีของคุณ ตรงบนเกมพอดี",
+  "upd_tag_ok": "ใช้ได้",
+  "upd_tag_new": "ใหม่",
+  "upd_ps5_text": "ผ่าน Remote Play ใช้บัญชี PSN บัญชีที่สองแบบฟรีก็พอ ไม่ต้องมี PS Plus",
+  "upd_ps4_text": "เพิ่งเพิ่มเข้ามา ใช้ผ่าน Remote Play เหมือน PS5 ซอฟต์แวร์ระบบ PS4 ต้องเป็นเวอร์ชัน 8.0 ขึ้นไป",
+  "upd_xs_text": "ผ่าน Xbox remote play ใช้บัญชี Microsoft ของคุณเองก็พอ",
+  "upd_xone_text": "ผ่าน Xbox remote play เหมือน Series X|S ใช้บัญชี Microsoft ของคุณเองก็พอ",
+  "upd_list_title": "อัปเดตนี้มีอะไรใหม่",
+  "upd_li1": "<b>รองรับ PS4</b> Nino ค้นหา PS4 ในเครือข่าย จับคู่ และเชื่อมต่อให้",
+  "upd_li2": "<b>แจ้งเตือนคลังเกม</b> เกมในคลังของ Nino แปลฟรี เมื่อคุณเปิดเกมที่ไม่มีในคลัง Nino จะบอก และคุณเพิ่ม API key ได้ในแตะเดียว คีย์ Gemini ฟรีก็เพียงพอ",
+  "upd_li3": "<b>ตำแหน่งคำแปลบนทีวีกลับมาใน iPhone แล้ว</b> วางคำแปลทับ เหนือ หรือใต้ซับไตเติลของเกม หรือในตำแหน่งคงที่"
 }

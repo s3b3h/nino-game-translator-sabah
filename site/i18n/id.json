@@ -201,5 +201,18 @@
   "consent_reject": "Tolak",
   "consent_settings": "Pengaturan cookie",
   "foot_trademarks": "Nino tidak berafiliasi dengan, dan tidak didukung oleh, Sony Interactive Entertainment, Microsoft, LG Electronics, maupun Samsung Electronics. PlayStation dan PS5 adalah merek dagang Sony Interactive Entertainment Inc.; Xbox adalah merek dagang Microsoft Corporation; LG dan webOS adalah merek dagang LG Electronics Inc.; Samsung dan Tizen adalah merek dagang Samsung Electronics Co., Ltd. Cuplikan game dalam gambar adalah milik pemiliknya masing-masing.",
-  "foot_trademarks2": "Grand Theft Auto dan GTA adalah merek dagang Take-Two Interactive Software, Inc.; Nino tidak berafiliasi dengan Rockstar Games."
+  "foot_trademarks2": "Grand Theft Auto dan GTA adalah merek dagang Take-Two Interactive Software, Inc.; Nino tidak berafiliasi dengan Rockstar Games.",
+  "upd_eyebrow": "Pembaruan baru · Nino 4.7",
+  "upd_title": "PS4, PS5, Xbox One, dan Xbox Series X|S.",
+  "upd_lead": "Nino kini berjalan di keempat konsol. Nino mengikuti game lewat Remote Play atau Xbox remote play dan menampilkan terjemahan di TV Anda, tepat di atas game.",
+  "upd_tag_ok": "Berjalan",
+  "upd_tag_new": "Baru",
+  "upd_ps5_text": "Lewat Remote Play. Cukup akun PSN kedua yang gratis; tidak perlu PS Plus.",
+  "upd_ps4_text": "Baru ditambahkan. Berjalan lewat Remote Play seperti PS5. Perangkat lunak sistem PS4 harus 8.0 atau lebih baru.",
+  "upd_xs_text": "Lewat Xbox remote play. Akun Microsoft Anda sendiri sudah cukup.",
+  "upd_xone_text": "Lewat Xbox remote play, seperti Series X|S. Akun Microsoft Anda sendiri sudah cukup.",
+  "upd_list_title": "Apa yang baru di pembaruan ini?",
+  "upd_li1": "<b>Dukungan PS4.</b> Nino menemukan PS4 Anda di jaringan, memasangkan, dan terhubung.",
+  "upd_li2": "<b>Pemberitahuan perpustakaan.</b> Game di perpustakaan Nino diterjemahkan gratis. Saat Anda membuka game yang tidak ada di perpustakaan, Nino memberi tahu, dan Anda bisa menambahkan kunci API dengan satu ketukan. Kunci Gemini gratis sudah cukup.",
+  "upd_li3": "<b>Posisi terjemahan di TV kembali ke iPhone.</b> Letakkan terjemahan menutupi, di atas, atau di bawah subtitle game, atau di tempat tetap."
 }

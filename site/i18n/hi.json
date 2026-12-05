@@ -201,5 +201,18 @@
   "consent_reject": "अस्वीकार करें",
   "consent_settings": "कुकी सेटिंग्स",
   "foot_trademarks": "Nino का Sony Interactive Entertainment, Microsoft, LG Electronics और Samsung Electronics से कोई संबंध नहीं है और न ही यह उनके द्वारा समर्थित है। PlayStation और PS5, Sony Interactive Entertainment Inc. के; Xbox, Microsoft Corporation का; LG और webOS, LG Electronics Inc. के; Samsung और Tizen, Samsung Electronics Co., Ltd. के ट्रेडमार्क हैं। तस्वीरों में गेम के दृश्य उनके मालिकों के हैं।",
-  "foot_trademarks2": "Grand Theft Auto और GTA, Take-Two Interactive Software, Inc. के ट्रेडमार्क हैं; Nino का Rockstar Games से कोई संबंध नहीं है।"
+  "foot_trademarks2": "Grand Theft Auto और GTA, Take-Two Interactive Software, Inc. के ट्रेडमार्क हैं; Nino का Rockstar Games से कोई संबंध नहीं है।",
+  "upd_eyebrow": "नया अपडेट · Nino 4.7",
+  "upd_title": "PS4, PS5, Xbox One और Xbox Series X|S.",
+  "upd_lead": "Nino अब चारों कंसोल पर चलता है। यह Remote Play या Xbox रिमोट प्ले से गेम देखता है और अनुवाद आपके TV पर गेम के ठीक ऊपर दिखाता है।",
+  "upd_tag_ok": "चलता है",
+  "upd_tag_new": "नया",
+  "upd_ps5_text": "Remote Play से। एक दूसरा, मुफ़्त PSN खाता काफ़ी है; PS Plus की ज़रूरत नहीं।",
+  "upd_ps4_text": "अभी जोड़ा गया। PS5 की तरह Remote Play से चलता है। PS4 का सिस्टम सॉफ़्टवेयर 8.0 या नया होना चाहिए।",
+  "upd_xs_text": "Xbox रिमोट प्ले से। आपका अपना Microsoft खाता काफ़ी है।",
+  "upd_xone_text": "Xbox रिमोट प्ले से, Series X|S की तरह। आपका अपना Microsoft खाता काफ़ी है।",
+  "upd_list_title": "इस अपडेट में क्या है?",
+  "upd_li1": "<b>PS4 सपोर्ट।</b> Nino नेटवर्क पर आपका PS4 ढूँढता है, पेयर करता है और जुड़ता है।",
+  "upd_li2": "<b>लाइब्रेरी सूचना।</b> Nino लाइब्रेरी के गेम मुफ़्त में अनुवाद होते हैं। लाइब्रेरी से बाहर का गेम खोलने पर Nino बताता है, और आप एक टैप में अपनी API key जोड़ सकते हैं। मुफ़्त Gemini key काफ़ी है।",
+  "upd_li3": "<b>TV पर अनुवाद की जगह iPhone पर वापस आ गई।</b> अनुवाद को गेम के सबटाइटल के ऊपर, उसके ऊपर-नीचे या किसी तय जगह रखें।"
 }

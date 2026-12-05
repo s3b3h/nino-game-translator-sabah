@@ -201,5 +201,18 @@
   "consent_reject": "Reddet",
   "consent_settings": "Çerez ayarları",
   "foot_trademarks": "Nino; Sony Interactive Entertainment, Microsoft, LG Electronics ve Samsung Electronics ile bağlantılı değildir ve onlar tarafından desteklenmez. PlayStation ve PS5, Sony Interactive Entertainment Inc.'in; Xbox, Microsoft Corporation'ın; LG ve webOS, LG Electronics Inc.'in; Samsung ve Tizen, Samsung Electronics Co., Ltd.'nin ticari markalarıdır. Görsellerdeki oyun görüntüleri sahiplerine aittir.",
-  "foot_trademarks2": "Grand Theft Auto ve GTA, Take-Two Interactive Software, Inc.'in ticari markalarıdır; Nino, Rockstar Games ile bağlantılı değildir."
+  "foot_trademarks2": "Grand Theft Auto ve GTA, Take-Two Interactive Software, Inc.'in ticari markalarıdır; Nino, Rockstar Games ile bağlantılı değildir.",
+  "upd_eyebrow": "Yeni güncelleme · Nino 4.7",
+  "upd_title": "PS4, PS5, Xbox One ve Xbox Series X|S.",
+  "upd_lead": "Nino artık dört konsolda da çalışır. Oyunu Remote Play ya da Xbox uzaktan oynatma ile izler, çeviriyi TV'nizde oyunun tam üstünde gösterir.",
+  "upd_tag_ok": "Çalışır",
+  "upd_tag_new": "Yeni",
+  "upd_ps5_text": "Remote Play ile. İkinci, ücretsiz bir PSN hesabı yeter; PS Plus gerekmez.",
+  "upd_ps4_text": "Yeni geldi. PS5'teki gibi Remote Play ile çalışır. PS4 sistem yazılımı 8.0 veya üstü olmalıdır.",
+  "upd_xs_text": "Xbox uzaktan oynatma ile. Kendi Microsoft hesabınız yeter.",
+  "upd_xone_text": "Xbox uzaktan oynatma ile, Series X|S'teki gibi. Kendi Microsoft hesabınız yeter.",
+  "upd_list_title": "Bu güncellemede neler var?",
+  "upd_li1": "<b>PS4 desteği.</b> Nino PS4'ü ağda bulur, eşleşir ve bağlanır.",
+  "upd_li2": "<b>Kütüphane uyarısı.</b> Nino kütüphanesindeki oyunlar ücretsiz çevrilir. Kütüphanede olmayan bir oyun açtığınızda Nino bunu söyler; tek dokunuşla API anahtarınızı ekleyebilirsiniz. Ücretsiz Gemini anahtarı yeterlidir.",
+  "upd_li3": "<b>Çevirinin TV'deki yeri iPhone'a geri geldi.</b> Çeviriyi oyunun altyazısının üstüne, altına ya da sabit bir yere koyabilirsiniz."
 }

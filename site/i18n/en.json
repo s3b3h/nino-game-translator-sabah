@@ -201,5 +201,18 @@
   "consent_reject": "Decline",
   "consent_settings": "Cookie settings",
   "foot_trademarks": "Nino is not affiliated with or endorsed by Sony Interactive Entertainment, Microsoft, LG Electronics or Samsung Electronics. PlayStation and PS5 are trademarks of Sony Interactive Entertainment Inc.; Xbox is a trademark of Microsoft Corporation; LG and webOS are trademarks of LG Electronics Inc.; Samsung and Tizen are trademarks of Samsung Electronics Co., Ltd. Game footage in the images belongs to its respective owners.",
-  "foot_trademarks2": "Grand Theft Auto and GTA are trademarks of Take-Two Interactive Software, Inc.; Nino is not affiliated with Rockstar Games."
+  "foot_trademarks2": "Grand Theft Auto and GTA are trademarks of Take-Two Interactive Software, Inc.; Nino is not affiliated with Rockstar Games.",
+  "upd_eyebrow": "New update · Nino 4.7",
+  "upd_title": "PS4, PS5, Xbox One and Xbox Series X|S.",
+  "upd_lead": "Nino now works on all four consoles. It follows the game through Remote Play or Xbox remote play and shows the translation on your TV, right over the game.",
+  "upd_tag_ok": "Works",
+  "upd_tag_new": "New",
+  "upd_ps5_text": "Through Remote Play. A second, free PSN account is all you need; no PS Plus.",
+  "upd_ps4_text": "Just added. Works through Remote Play, just like PS5. Your PS4 needs system software 8.0 or later.",
+  "upd_xs_text": "Through Xbox remote play. Your own Microsoft account is enough.",
+  "upd_xone_text": "Through Xbox remote play, just like Series X|S. Your own Microsoft account is enough.",
+  "upd_list_title": "What's in this update?",
+  "upd_li1": "<b>PS4 support.</b> Nino finds your PS4 on the network, pairs and connects.",
+  "upd_li2": "<b>Library notice.</b> Games in the Nino library are translated for free. When you open a game that isn't in the library, Nino tells you, and you can add your API key in one tap. A free Gemini key is enough.",
+  "upd_li3": "<b>Translation position on TV is back on iPhone.</b> Put the translation over, above or below the game's subtitle, or in a fixed spot."
 }

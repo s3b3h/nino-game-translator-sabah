@@ -201,5 +201,18 @@
   "consent_reject": "Weigeren",
   "consent_settings": "Cookie-instellingen",
   "foot_trademarks": "Nino is niet verbonden aan en wordt niet ondersteund door Sony Interactive Entertainment, Microsoft, LG Electronics of Samsung Electronics. PlayStation en PS5 zijn handelsmerken van Sony Interactive Entertainment Inc.; Xbox van Microsoft Corporation; LG en webOS van LG Electronics Inc.; Samsung en Tizen van Samsung Electronics Co., Ltd. De gamebeelden in de afbeeldingen zijn eigendom van hun respectieve eigenaren.",
-  "foot_trademarks2": "Grand Theft Auto en GTA zijn handelsmerken van Take-Two Interactive Software, Inc.; Nino is niet gelieerd aan Rockstar Games."
+  "foot_trademarks2": "Grand Theft Auto en GTA zijn handelsmerken van Take-Two Interactive Software, Inc.; Nino is niet gelieerd aan Rockstar Games.",
+  "upd_eyebrow": "Nieuwe update · Nino 4.7",
+  "upd_title": "PS4, PS5, Xbox One en Xbox Series X|S.",
+  "upd_lead": "Nino werkt nu op alle vier de consoles. Nino volgt de game via Remote Play of Xbox remote play en toont de vertaling op je tv, precies over de game.",
+  "upd_tag_ok": "Werkt",
+  "upd_tag_new": "Nieuw",
+  "upd_ps5_text": "Via Remote Play. Een tweede, gratis PSN-account is genoeg; geen PS Plus nodig.",
+  "upd_ps4_text": "Net toegevoegd. Werkt via Remote Play, net als PS5. Je PS4 heeft systeemsoftware 8.0 of nieuwer nodig.",
+  "upd_xs_text": "Via Xbox remote play. Je eigen Microsoft-account is genoeg.",
+  "upd_xone_text": "Via Xbox remote play, net als Series X|S. Je eigen Microsoft-account is genoeg.",
+  "upd_list_title": "Wat is er nieuw in deze update?",
+  "upd_li1": "<b>PS4-ondersteuning.</b> Nino vindt je PS4 in het netwerk, koppelt en maakt verbinding.",
+  "upd_li2": "<b>Melding over de bibliotheek.</b> Games in de Nino-bibliotheek worden gratis vertaald. Open je een game die niet in de bibliotheek staat, dan meldt Nino dat en voeg je met één tik je API-sleutel toe. Een gratis Gemini-sleutel is genoeg.",
+  "upd_li3": "<b>De plek van de vertaling op de tv is terug op iPhone.</b> Zet de vertaling over, boven of onder de ondertitel van de game, of op een vaste plek."
 }

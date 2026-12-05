@@ -201,5 +201,18 @@
   "consent_reject": "Tolak",
   "consent_settings": "Tetapan kuki",
   "foot_trademarks": "Nino tidak bergabung dengan, dan tidak disokong oleh, Sony Interactive Entertainment, Microsoft, LG Electronics atau Samsung Electronics. PlayStation dan PS5 ialah tanda dagangan Sony Interactive Entertainment Inc.; Xbox ialah tanda dagangan Microsoft Corporation; LG dan webOS ialah tanda dagangan LG Electronics Inc.; Samsung dan Tizen ialah tanda dagangan Samsung Electronics Co., Ltd. Rakaman permainan dalam imej adalah milik pemilik masing-masing.",
-  "foot_trademarks2": "Grand Theft Auto dan GTA ialah tanda dagangan Take-Two Interactive Software, Inc.; Nino tidak bergabung dengan Rockstar Games."
+  "foot_trademarks2": "Grand Theft Auto dan GTA ialah tanda dagangan Take-Two Interactive Software, Inc.; Nino tidak bergabung dengan Rockstar Games.",
+  "upd_eyebrow": "Kemas kini baharu · Nino 4.7",
+  "upd_title": "PS4, PS5, Xbox One dan Xbox Series X|S.",
+  "upd_lead": "Nino kini berfungsi pada keempat-empat konsol. Ia mengikuti permainan melalui Remote Play atau Xbox remote play dan memaparkan terjemahan pada TV anda, betul-betul di atas permainan.",
+  "upd_tag_ok": "Berfungsi",
+  "upd_tag_new": "Baharu",
+  "upd_ps5_text": "Melalui Remote Play. Akaun PSN kedua yang percuma sudah memadai; tidak perlu PS Plus.",
+  "upd_ps4_text": "Baru ditambah. Berfungsi melalui Remote Play seperti PS5. Perisian sistem PS4 mesti 8.0 atau lebih baharu.",
+  "upd_xs_text": "Melalui Xbox remote play. Akaun Microsoft anda sendiri sudah memadai.",
+  "upd_xone_text": "Melalui Xbox remote play, seperti Series X|S. Akaun Microsoft anda sendiri sudah memadai.",
+  "upd_list_title": "Apa yang baharu dalam kemas kini ini?",
+  "upd_li1": "<b>Sokongan PS4.</b> Nino mencari PS4 anda dalam rangkaian, berpasangan dan bersambung.",
+  "upd_li2": "<b>Notis pustaka.</b> Permainan dalam pustaka Nino diterjemah secara percuma. Apabila anda membuka permainan yang tiada dalam pustaka, Nino memberitahu, dan anda boleh menambah kunci API dengan satu ketikan. Kunci Gemini percuma sudah memadai.",
+  "upd_li3": "<b>Kedudukan terjemahan pada TV kembali ke iPhone.</b> Letakkan terjemahan menutupi, di atas atau di bawah sari kata permainan, atau di tempat tetap."
 }

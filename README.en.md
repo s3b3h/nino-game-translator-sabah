@@ -24,6 +24,23 @@ It turns the English text in your games into **Turkish** or **Arabic**.
 - The translation shows **on your TV, on top of the game**.
 - Works with **PS5** and **Xbox**. Free.
 
+## Update: Nino 4.7
+
+**PS4, PS5, Xbox One and Xbox Series X|S.** Nino now works on all four consoles.
+
+| Console | Status | How it connects |
+|---|---|---|
+| PS5 | ✅ Works | Remote Play, with a second free PSN account. No PS Plus needed. |
+| PS4 | 🆕 New | Remote Play, just like PS5. Needs system software 8.0 or later. |
+| Xbox Series X\|S | ✅ Works | Xbox remote play, with your own Microsoft account. |
+| Xbox One | ✅ Works | Xbox remote play, with your own Microsoft account. |
+
+In this update:
+
+- **PS4 support.** Nino finds your PS4 on the network, pairs and connects.
+- **Library notice.** Games in the Nino library are translated for free. When you open a game that isn't in the library, Nino tells you and you can add your API key in one tap. A free Gemini key is enough.
+- **Translation position on TV is back on iPhone.** Put the translation over, above or below the game's subtitle, or in a fixed spot.
+
 ## What it looks like
 
 <p align="center">

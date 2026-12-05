@@ -201,5 +201,18 @@
   "consent_reject": "رفض",
   "consent_settings": "إعدادات ملفات تعريف الارتباط",
   "foot_trademarks": "Nino غير تابع لـSony Interactive Entertainment أو Microsoft أو LG Electronics أو Samsung Electronics، وغير معتمد منها. PlayStation وPS5 علامتان تجاريتان لـSony Interactive Entertainment Inc.؛ وXbox علامة تجارية لـMicrosoft Corporation؛ وLG وwebOS علامتان تجاريتان لـLG Electronics Inc.؛ وSamsung وTizen علامتان تجاريتان لـSamsung Electronics Co., Ltd. لقطات الألعاب في الصور ملك لأصحابها.",
-  "foot_trademarks2": "Grand Theft Auto وGTA علامتان تجاريتان لشركة Take-Two Interactive Software, Inc.؛ وNino غير مرتبط بـ Rockstar Games."
+  "foot_trademarks2": "Grand Theft Auto وGTA علامتان تجاريتان لشركة Take-Two Interactive Software, Inc.؛ وNino غير مرتبط بـ Rockstar Games.",
+  "upd_eyebrow": "تحديث جديد · Nino 4.7",
+  "upd_title": "PS4 وPS5 وXbox One وXbox Series X|S.",
+  "upd_lead": "يعمل Nino الآن على الأجهزة الأربعة. يتابع اللعبة عبر Remote Play أو اللعب عن بُعد في Xbox، ويعرض الترجمة على التلفاز فوق اللعبة مباشرة.",
+  "upd_tag_ok": "يعمل",
+  "upd_tag_new": "جديد",
+  "upd_ps5_text": "عبر Remote Play. يكفي حساب PSN ثانٍ مجاني؛ لا حاجة إلى PS Plus.",
+  "upd_ps4_text": "أُضيف حديثًا. يعمل عبر Remote Play مثل PS5. يجب أن يكون برنامج نظام PS4 بإصدار 8.0 أو أحدث.",
+  "upd_xs_text": "عبر اللعب عن بُعد في Xbox. يكفي حساب Microsoft الخاص بك.",
+  "upd_xone_text": "عبر اللعب عن بُعد في Xbox، مثل Series X|S. يكفي حساب Microsoft الخاص بك.",
+  "upd_list_title": "ما الجديد في هذا التحديث؟",
+  "upd_li1": "<b>دعم PS4.</b> يجد Nino جهاز PS4 على الشبكة ويقترن به ويتصل.",
+  "upd_li2": "<b>تنبيه المكتبة.</b> ألعاب مكتبة Nino تُترجم مجانًا. عندما تفتح لعبة ليست في المكتبة يخبرك Nino، ويمكنك إضافة مفتاح API بلمسة واحدة. مفتاح Gemini المجاني يكفي.",
+  "upd_li3": "<b>عاد موضع الترجمة على التلفاز إلى iPhone.</b> ضع الترجمة فوق ترجمة اللعبة أو أعلاها أو أسفلها أو في مكان ثابت."
 }

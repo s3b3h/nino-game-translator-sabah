@@ -201,5 +201,18 @@
   "consent_reject": "Tanggihan",
   "consent_settings": "Mga setting ng cookie",
   "foot_trademarks": "Ang Nino ay hindi kaanib ng, at hindi ineendorso ng, Sony Interactive Entertainment, Microsoft, LG Electronics, o Samsung Electronics. Ang PlayStation at PS5 ay mga trademark ng Sony Interactive Entertainment Inc.; ang Xbox ay trademark ng Microsoft Corporation; ang LG at webOS ay mga trademark ng LG Electronics Inc.; ang Samsung at Tizen ay mga trademark ng Samsung Electronics Co., Ltd. Ang mga larawan ng laro sa mga imahe ay pag-aari ng kani-kanilang may-ari.",
-  "foot_trademarks2": "Ang Grand Theft Auto at GTA ay mga trademark ng Take-Two Interactive Software, Inc.; hindi kaugnay ng Rockstar Games ang Nino."
+  "foot_trademarks2": "Ang Grand Theft Auto at GTA ay mga trademark ng Take-Two Interactive Software, Inc.; hindi kaugnay ng Rockstar Games ang Nino.",
+  "upd_eyebrow": "Bagong update · Nino 4.7",
+  "upd_title": "PS4, PS5, Xbox One at Xbox Series X|S.",
+  "upd_lead": "Gumagana na ang Nino sa apat na console. Sinusundan nito ang laro sa Remote Play o Xbox remote play at ipinapakita ang salin sa TV mo, mismo sa ibabaw ng laro.",
+  "upd_tag_ok": "Gumagana",
+  "upd_tag_new": "Bago",
+  "upd_ps5_text": "Sa Remote Play. Sapat na ang pangalawang libreng PSN account; hindi kailangan ng PS Plus.",
+  "upd_ps4_text": "Bagong dagdag. Gumagana sa Remote Play gaya ng PS5. Dapat 8.0 o mas bago ang system software ng PS4.",
+  "upd_xs_text": "Sa Xbox remote play. Sapat na ang sarili mong Microsoft account.",
+  "upd_xone_text": "Sa Xbox remote play, gaya ng Series X|S. Sapat na ang sarili mong Microsoft account.",
+  "upd_list_title": "Ano ang bago sa update na ito?",
+  "upd_li1": "<b>Suporta sa PS4.</b> Hinahanap ng Nino ang PS4 mo sa network, ipinapares at kumokonekta.",
+  "upd_li2": "<b>Paalala ng library.</b> Libreng isinasalin ang mga laro sa library ng Nino. Kapag nagbukas ka ng larong wala sa library, sasabihin ito ng Nino at maidaragdag mo ang API key mo sa isang tap. Sapat na ang libreng Gemini key.",
+  "upd_li3": "<b>Bumalik sa iPhone ang puwesto ng salin sa TV.</b> Ilagay ang salin sa ibabaw ng subtitle ng laro, sa itaas o ibaba nito, o sa isang nakapirming puwesto."
 }
