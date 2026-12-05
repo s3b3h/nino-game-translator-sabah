@@ -36,6 +36,11 @@ object AppSession {
     val homeStripHeightDp = MutableStateFlow(RobotLayout.DEFAULT_STRIP)
     /** Ana ekranda gösterilecek kamera izni uyarısı. */
     val cameraPermissionMissing = MutableStateFlow(false)
+    /**
+     * "Bu oyun kütüphanede yok" kartına dokunuldu: Ayarlar bir kez Çeviri bölümüyle açılır, Gemini anahtar satırı açık
+     * gelir ve API anahtarları kartı görünür alana kaydırılır. Okuyan sıfırlar.
+     */
+    @Volatile var openApiKeys = false
 }
 
 /** Çeviriyi başlatma ve durdurma işleri (ekranlar-1 §3.5). */

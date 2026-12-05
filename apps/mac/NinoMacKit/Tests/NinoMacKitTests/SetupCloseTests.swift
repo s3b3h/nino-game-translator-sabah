@@ -145,7 +145,7 @@ final class SetupCloseTests: XCTestCase {
     func testCloseKeyOrder() {
         let state = homeState()
         XCTAssertEqual(state.handleCloseKey(), .ignored, "ana ekranda ⌘W pencereye kalır")
-        for sheet in [Sheet.settings, .settingsTranslation, .history, .about, .health, .reportProblem, .askNino, .xbox] {
+        for sheet in [Sheet.settings, .settingsTranslation, .settingsAPIKeys, .history, .about, .health, .reportProblem, .askNino, .xbox] {
             state.open(sheet)
             XCTAssertEqual(state.handleCloseKey(), .closedSheet, sheet.rawValue)
             XCTAssertNil(state.activeSheet)

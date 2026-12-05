@@ -7,8 +7,10 @@ import Translation
 #endif
 
 /// Ana ekranın anahtarsız çeviri önerileri (TranslationNudges.swift):
-/// - paketsiz bir oyun tanındı ve çevrimiçi anahtar yok: küçük, kapatılabilir "Bu oyun için çeviri anahtarı ekle"
-///   (tıklayınca Ayarlar › Çeviri; kapatılınca o oyunda bir daha çıkmaz),
+/// - kütüphanede olmayan bir oyun tanındı ve çevrimiçi anahtar yok: küçük, kapatılabilir "Bu oyun kütüphanede yok"
+///   uyarısı (kütüphanedeki oyunlar ücretsiz; diğerleri için API anahtarı önerilir). Tıklayınca Ayarlar › Çeviri,
+///   API anahtarları kartına kaydırılmış ve Gemini satırı açık gelir; kapatılınca o oyunda bir daha çıkmaz.
+///   Anahtarsız çeviri (cihaz + havuz) yine sürer; bu yalnız bir uyarıdır,
 /// - cihaz içi çevirinin dil paketi eksik: bir kez indirme önerisi (Sistem Ayarları › Genel › Dil ve Bölge ›
 ///   Çeviri Dilleri). macOS 26'da bunun yerine Apple'ın kendi indirme penceresi açılır (cihaz çevirisi hemen
 ///   kullanılabilsin). Kalıcı "dil paketi" uyarı kartı ayrıca yerinde kalır.
@@ -32,10 +34,12 @@ struct HomeKeySuggestion: View {
     private func card(_ game: RecognizedGame) -> some View {
         HStack(spacing: 10) {
             Button {
-                state.open(.settingsTranslation)
+                state.open(.settingsAPIKeys)
             } label: {
                 HStack(spacing: 8) {
-                    Image(systemName: "key.fill").foregroundStyle(NinoColor.accent)
+                    Image(systemName: "exclamationmark.circle.fill")
+                        .foregroundStyle(NinoColor.warning)
+                        .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 1) {
                         Text(HomeText.string("home.keySuggestion.title", locale))
                             .font(.nino(.callout).weight(.semibold))

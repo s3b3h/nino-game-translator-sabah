@@ -28,6 +28,7 @@ public enum VaultAccount: String, CaseIterable, Sendable {
 }
 
 /// PS5 kaydı (`console`): `{"host", "name", "registKey": base64, "morning": base64}`.
+/// PS4 kaydında ayrıca `"isPS5": false` ve `"target"` bulunur; bu alanlar yoksa konsol PS5'tir (eski kayıtlar).
 public struct ConsoleRecord: Codable, Equatable, Sendable {
     public var host: String
     public var name: String
@@ -35,11 +36,17 @@ public struct ConsoleRecord: Codable, Equatable, Sendable {
     public var registKey: Data
     /// 16 baytlık oturum anahtarı.
     public var morning: Data
+    /// Yalnız PS4 kaydında `false`; `nil` PS5 demektir (alan yazılmaz).
+    public var isPS5: Bool?
+    /// Yalnız PS4 kaydında: kütüphanenin kayıt hedefi.
+    public var target: Int32?
 
     public init(host: String, name: String,
-                registKey key: Data, morning secret: Data) {
+                registKey key: Data, morning secret: Data, isPS5: Bool? = nil, target: Int32? = nil) {
         (self.host, self.name) = (host, name)
         (registKey, morning) = (key, secret)
+        self.isPS5 = isPS5
+        self.target = target
     }
 
     /// Uyandırma kimliği: `registKey`'in ilk sıfır bayta kadarki onaltılık metninin sayı değeri.

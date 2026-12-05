@@ -183,7 +183,7 @@ jobs:
           '@
           $h = [Duman.K32]::LoadLibraryW("$pub\nino_native.dll")
           if ($h -eq [IntPtr]::Zero) { throw "nino_native.dll yüklenemedi (hata $([Runtime.InteropServices.Marshal]::GetLastWin32Error()))" }
-          foreach ($fn in "nino_rp_init", "nino_rp_discover", "nino_rp_session_start") {
+          foreach ($fn in "nino_rp_init", "nino_rp_discover", "nino_rp_session_start", "nino_rp_discover_ex2", "nino_rp_wake_ex", "nino_rp_register_ex", "nino_rp_session_start_ex") {
             if ([Duman.K32]::GetProcAddress($h, $fn) -eq [IntPtr]::Zero) { throw "dışa aktarım yok: $fn" }
           }
           Write-Host "nino_native.dll yüklendi"

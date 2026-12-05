@@ -1,8 +1,12 @@
 _nino_rp_init
 _nino_rp_discover
 _nino_rp_discover_ex
+_nino_rp_discover_ex2
 _nino_rp_wake
+_nino_rp_wake_ex
 _nino_rp_register
+_nino_rp_register_ex
 _nino_rp_session_start
+_nino_rp_session_start_ex
 _nino_rp_session_set_login_pin
 _nino_rp_session_stop

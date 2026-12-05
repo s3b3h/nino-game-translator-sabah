@@ -203,6 +203,21 @@ final class StorageVaultTests: XCTestCase {
         XCTAssertEqual(ConsoleRecord(rc, host: "10.0.0.5"), rec)
     }
 
+    /// PS4 kaydı: türü ve hedefi kitaplık biçimine geçer; Mac'in PS4 hedefi kitaplığınkiyle aynı.
+    func testPS4ConsoleConvertsToRegisteredConsole() throws {
+        XCTAssertEqual(PS5Target.ps4, ConsoleInfo.defaultTarget(isPS5: false))
+        XCTAssertEqual(PS5Target.default, ConsoleInfo.defaultTarget(isPS5: true))
+        let rec = ConsoleRecord(host: "10.0.0.6", name: "PS4-1", registKey: Data(repeating: 0x41, count: 16),
+                                morning: Data(repeating: 2, count: 16), isPS5: false, target: PS5Target.ps4)
+        let rc = rec.registeredConsole(hostID: "H", serverMAC: [])
+        XCTAssertFalse(rc.isPS5)
+        XCTAssertEqual(rc.target, PS5Target.ps4)
+        XCTAssertEqual(ConsoleRecord(rc, host: "10.0.0.6"), rec)
+        let r = SecureRecords(vault: MemoryVault())
+        try r.setConsole(rec)
+        XCTAssertEqual(try r.console(), rec)
+    }
+
     // MARK: Gerçek Anahtarlık (yalnız NINO_KEYCHAIN_TESTS=1)
 
     func testRealKeychainRoundTrip() throws {

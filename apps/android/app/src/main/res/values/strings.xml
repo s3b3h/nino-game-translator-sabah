@@ -49,20 +49,20 @@
     <string name="nino_sample">ÖRNEK</string>
 
     <!-- PS5 eşleme -->
-    <string name="pair_title">PS5\'inizi Eşleyin</string>
+    <string name="pair_title">PS5/PS4\'ünüzü Eşleyin</string>
     <string name="pair_body">İkinci hesapla PS5\'e girip Ayarlar › Sistem › Uzaktan Oynama › Cihazı Eşleştir yolunu izleyiniz, ardından çıkan kodu buraya yazınız.</string>
-    <string name="pair_searching">PS5 bekleniyor…</string>
+    <string name="pair_searching">PS5/PS4 bekleniyor…</string>
     <string name="pair_still_searching">PS5 açık ya da dinlenme modunda olsun; bulunduğu anda bu listede belirir. Telefonla PS5\'in aynı Wi-Fi ağına bağlı olması gerekir.</string>
     <string name="pair_search_again">Tekrar Tara</string>
     <string name="pair_found">%1$s bulundu, hazır</string>
     <string name="pair_same_wifi">%1$s · ortak Wi-Fi</string>
-    <string name="pair_address">PS5\'in IP adresi, örneğin 192.168.1.20</string>
+    <string name="pair_address">PS5/PS4\'ün IP adresi, örneğin 192.168.1.20</string>
     <string name="address_invalid">Bu bir IP adresine benzemiyor. http:// ve port eklemeden, 192.168.1.20 biçiminde yazınız.</string>
     <string name="pair_code">8 rakamlı kod</string>
     <string name="pair_code_note">Kodun süresi 5 dakikadır. Bir aksilik çıkarsa sebebini burada görürsünüz.</string>
     <string name="pair_failed">Bağlantı kurulamadı: %1$s</string>
     <string name="pair_working">PS5 ile bağlantı kuruluyor; 30 saniyeyi geçmez…</string>
-    <string name="pair_not_found">PS5 Listede Görünmüyor mu?</string>
+    <string name="pair_not_found">PS5/PS4 Listede Görünmüyor mu?</string>
     <string name="demo_try">PS5 Olmadan Dene</string>
     <string name="pair_button">Bağlan</string>
     <string name="regist_wrong_account">Bu PSN hesabı PS5\'e yabancı görünüyor. Kodun, ikinci hesapla girilen PS5 ekranından alındığından emin olunuz.</string>
@@ -665,7 +665,7 @@
     <string name="phase_rejected_code">PS5 bağlantıyı reddetti (kod %1$s). Başka bir PS Remote Play açık olabilir; onu kapatıp PS5\'i yeniden başlatınız.</string>
     <string name="phase_rejected">PS5 oturumu başlatmadı. Başka bir PS Remote Play açık olabilir; onu kapatıp PS5\'i yeniden başlatınız.</string>
     <string name="phase_no_picture">PS5\'ten görüntü gelmiyor. PS Remote Play kapalı ya da PS5 uyku modunda olabilir; bunu kontrol edip çeviriyi tekrar başlatınız.</string>
-    <string name="phase_asleep">PS5 dinlenme modundan çıkmadı.</string>
+    <string name="phase_asleep">PS5 dinlenmede. PS5\'i açınca Nino kendiliğinden bağlanır.</string>
     <string name="phase_passcode">PS5 bu hesap için giriş şifresi istiyor. Ayarlar\'a 4 haneli giriş şifresini yazınız.</string>
     <string name="phase_passcode_incorrect">Ayarlar\'a girdiğiniz giriş şifresi PS5\'te tutmadı. Şifreyi Ayarlar\'dan düzeltiniz.</string>
     <string name="phase_refused">PS5 bağlantıya izin vermedi. Cihazı baştan eşleyiniz.</string>
@@ -733,13 +733,15 @@
     <string name="set_section_ask_nino">Nino\'ya Sor</string>
     <string name="set_section_report">Hata Bildir</string>
     <string name="set_section_about">Nino hakkında</string>
+    <string name="key_hint_title">Bu oyun kütüphanede yok</string>
+    <string name="key_hint_detail">Kütüphanedeki oyunlar ücretsiz çevrilir. %1$s için lütfen API anahtarınızı giriniz; ücretsiz Gemini anahtarı yeterlidir.</string>
     <string name="set_library_title">Nino Game Translator Kütüphanesi Aktif</string>
-    <string name="set_library_detail">Aşağıdaki oyunlar kütüphaneden çevrilir:</string>
+    <string name="set_library_detail">Aşağıdaki oyunlar ücretsiz çevrilir. Diğer oyunlar için lütfen API anahtarınızı giriniz.</string>
     <string name="set_library_more">+%1$d oyun daha</string>
     <string name="set_library_now">Şu an: %1$s</string>
     <string name="set_translation_target_language">Çeviri dili</string>
     <string name="set_api_title">API anahtarları</string>
-    <string name="set_api_message">Diğer oyunların altyazılarının çevrilmesi için API key girmeniz gerekir (sunucuda saklanmaz, hiçbir yere gönderilmez)</string>
+    <string name="set_api_message">Kütüphanedeki oyunlar ücretsiz çevrilir. Diğer oyunlar için lütfen API anahtarınızı giriniz.</string>
     <string name="set_api_in_use">Kullanılıyor</string>
     <string name="set_api_saved">Kayıtlı</string>
     <string name="set_api_none">Yok</string>

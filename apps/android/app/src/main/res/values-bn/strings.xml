@@ -49,20 +49,20 @@
     <string name="nino_sample">নমুনা</string>
 
     <!-- PS5 pairing -->
-    <string name="pair_title">আপনার PS5 সংযুক্ত করুন</string>
+    <string name="pair_title">আপনার PS5/PS4 সংযুক্ত করুন</string>
     <string name="pair_body">দ্বিতীয় অ্যাকাউন্টে PS5-এ সাইন ইন করে Settings › System › Remote Play › Pair Device খুলুন, তারপর সেখানে যে কোড আসে তা এই ঘরে টাইপ করুন।</string>
-    <string name="pair_searching">PS5 খুঁজছি…</string>
+    <string name="pair_searching">PS5/PS4 খুঁজছি…</string>
     <string name="pair_still_searching">PS5 চালু করুন অথবা রেস্ট মোডে দিন; খুঁজে পাওয়ামাত্র এই তালিকায় চলে আসবে। ফোন আর PS5-কে একই Wi-Fi নেটওয়ার্কে থাকতে হবে।</string>
     <string name="pair_search_again">আবার খোঁজ করুন</string>
     <string name="pair_found">%1$s মিলেছে</string>
     <string name="pair_same_wifi">%1$s · একই Wi-Fi নেটওয়ার্ক</string>
-    <string name="pair_address">PS5-এর IP ঠিকানা, উদাহরণ: 192.168.1.20</string>
+    <string name="pair_address">PS5/PS4-এর IP ঠিকানা, উদাহরণ: 192.168.1.20</string>
     <string name="address_invalid">এটি সঠিক IP ঠিকানা নয়। http:// বা পোর্ট নম্বর ছাড়া 192.168.1.20-এর মতো করে লিখুন।</string>
     <string name="pair_code">8 অঙ্কের কোড</string>
     <string name="pair_code_note">কোডটি 5 মিনিট বৈধ থাকে। কোনো সমস্যা হলে তার কারণ এখানে দেখা যাবে।</string>
     <string name="pair_failed">যুক্ত হওয়া গেল না: %1$s</string>
     <string name="pair_working">PS5-এর সাথে লিংক হচ্ছে; বড়জোর 30 সেকেন্ড লাগবে…</string>
-    <string name="pair_not_found">PS5 দেখা যাচ্ছে না?</string>
+    <string name="pair_not_found">PS5/PS4 দেখা যাচ্ছে না?</string>
     <string name="demo_try">PS5 ছাড়াই পরখ করুন</string>
     <string name="pair_button">সংযোগ করুন</string>
     <string name="regist_wrong_account">এই PSN অ্যাকাউন্টকে PS5 চেনে না। দেখে নিন, কোডটি দ্বিতীয় অ্যাকাউন্টে সাইন ইন অবস্থায় খোলা PS5 স্ক্রিন থেকে এসেছে কি না।</string>
@@ -660,7 +660,7 @@
     <string name="phase_rejected_code">PS5 সংযোগ প্রত্যাখ্যান করেছে (কোড %1$s)। অন্য কোনো PS Remote Play খোলা থাকতে পারে; সেটি বন্ধ করে PS5 রিস্টার্ট করুন।</string>
     <string name="phase_rejected">PS5 সেশন শুরু করেনি। অন্য কোনো PS Remote Play খোলা থাকতে পারে; সেটি বন্ধ করে PS5 রিস্টার্ট করুন।</string>
     <string name="phase_no_picture">PS5 থেকে কোনো ছবি আসছে না। PS Remote Play কি বন্ধ, নাকি PS5 ঘুমিয়ে আছে? যাচাই করে আবার অনুবাদ শুরু করুন।</string>
-    <string name="phase_asleep">রেস্ট মোড থেকে PS5 জেগে ওঠেনি।</string>
+    <string name="phase_asleep">PS5 রেস্ট মোডে আছে। PS5 চালু করলে Nino নিজে থেকেই যুক্ত হবে।</string>
     <string name="phase_passcode">PS5 এই অ্যাকাউন্টের জন্য লগইন পাসকোড চাইছে। সেটিংসে 4 অঙ্কের পাসকোডটি লিখুন।</string>
     <string name="phase_passcode_incorrect">সেটিংসে দেওয়া পাসকোড PS5 গ্রহণ করেনি। সেটিংসে এটি ঠিক করুন।</string>
     <string name="phase_refused">PS5 সংযোগ প্রত্যাখ্যান করেছে। অনুগ্রহ করে আবার পেয়ার করুন।</string>
@@ -728,13 +728,15 @@
     <string name="set_section_ask_nino">Nino-কে প্রশ্ন করুন</string>
     <string name="set_section_report">সমস্যার কথা জানান</string>
     <string name="set_section_about">Nino প্রসঙ্গে</string>
+    <string name="key_hint_title">এই গেমটি লাইব্রেরিতে নেই</string>
+    <string name="key_hint_detail">লাইব্রেরির গেমগুলো বিনা খরচে অনুবাদ হয়। %1$s-এর জন্য আপনার API key দিন; বিনা খরচের Gemini key-ই যথেষ্ট।</string>
     <string name="set_library_title">Nino Game Translator লাইব্রেরি চালু আছে</string>
-    <string name="set_library_detail">নিচের গেমগুলো লাইব্রেরি থেকে অনুবাদ হয়:</string>
+    <string name="set_library_detail">নিচের গেমগুলো বিনা খরচে অনুবাদ হয়। অন্য গেমের জন্য আপনার API key দিন।</string>
     <string name="set_library_more">আরও %1$dটি</string>
     <string name="set_library_now">এখন: %1$s</string>
     <string name="set_translation_target_language">কোন ভাষায় অনুবাদ হবে</string>
     <string name="set_api_title">API key</string>
-    <string name="set_api_message">অন্য গেমের subtitle অনুবাদ করতে API key দিন (কোনো সার্ভারে রাখা হয় না, কারও সঙ্গে শেয়ার হয় না)।</string>
+    <string name="set_api_message">লাইব্রেরির গেমগুলো বিনা খরচে অনুবাদ হয়। অন্য গেমের জন্য আপনার API key দিন।</string>
     <string name="set_api_in_use">ব্যবহার হচ্ছে</string>
     <string name="set_api_saved">সেভ করা</string>
     <string name="set_api_none">নেই</string>

@@ -54,14 +54,14 @@ object RemotePlayNative {
     val isReady: Boolean get() = status == NativeStatus.Ready
 
     @JvmStatic external fun nativeInit(): Int
-    /** Bloklar. Her PS5 için 5 alan: adres, ad, "1"/"0" uyanık, çalışan uygulama kimliği, adı. */
+    /** Bloklar. Her konsol için 6 alan: adres, ad, "1"/"0" uyanık, çalışan uygulama kimliği, adı, "4"/"5" konsol türü. */
     @JvmStatic external fun nativeDiscover(addresses: Array<String>, timeoutMs: Int): Array<String>
-    @JvmStatic external fun nativeWakeup(host: String, credential: Long): Int
-    /** En çok ~30 sn bloklar. */
-    @JvmStatic external fun nativeRegister(host: String, accountId: ByteArray, pin: Int): NativeRegistResult
+    @JvmStatic external fun nativeWakeup(host: String, credential: Long, ps5: Boolean): Int
+    /** En çok ~30 sn bloklar. [ps4]: PS4 kaydı (sistem yazılımı 8.0+), değilse PS5. */
+    @JvmStatic external fun nativeRegister(host: String, accountId: ByteArray, pin: Int, ps4: Boolean): NativeRegistResult
     @JvmStatic external fun nativeOpenSession(
         host: String, registKey: ByteArray, morning: ByteArray, accountId: ByteArray,
-        width: Int, height: Int, software: Boolean, minFrameIntervalMs: Int, listener: NativeSessionListener,
+        width: Int, height: Int, software: Boolean, minFrameIntervalMs: Int, ps5: Boolean, listener: NativeSessionListener,
     ): Long
     @JvmStatic external fun nativeOpenError(): String?
     /** Durdurur ve iş parçacıklarını bekler; geri çağrının içinden çağrılmaz. */

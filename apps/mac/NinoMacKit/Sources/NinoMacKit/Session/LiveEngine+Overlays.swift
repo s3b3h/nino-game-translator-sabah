@@ -38,7 +38,7 @@ public final class PackGate: @unchecked Sendable {
 
 extension LiveEngine {
     /// Paket araması bu ayarlarda açık mı (paketler İngilizceden Türkçeye ve Arapçaya).
-    static func packsEnabled(_ s: MacSettings) -> Bool {
+    nonisolated static func packsEnabled(_ s: MacSettings) -> Bool {
         s.gamePacks && s.sourceLanguage == "en" && packLanguage(s.targetLanguage) != nil
     }
 

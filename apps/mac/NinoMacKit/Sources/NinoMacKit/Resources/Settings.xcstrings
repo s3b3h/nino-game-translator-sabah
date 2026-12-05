@@ -90,79 +90,79 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لترجمة ترجمات الألعاب الأخرى، أدخل مفتاح API (لا يحتفظ به أي خادم ولا يُشارَك مع أحد)."
+            "value": "ألعاب المكتبة تُترجم مجانًا. للألعاب الأخرى يُرجى إضافة مفتاح API الخاص بك."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "অন্য গেমের subtitle অনুবাদ করতে API key দিন (কোনো সার্ভারে রাখা হয় না, কারও সঙ্গে শেয়ার হয় না)।"
+            "value": "লাইব্রেরির গেমগুলো বিনা খরচে অনুবাদ হয়। অন্য গেমের জন্য আপনার API key দিন।"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "To translate subtitles in other games, you need an API key (no server keeps it, and it is shared with no one)."
+            "value": "Library games are translated for free. For other games, please add your API key."
           }
         },
         "fil": {
           "stringUnit": {
             "state": "translated",
-            "value": "Para maisalin ang subtitle ng ibang laro, maglagay ng API key (walang server na nagtatago nito at hindi ito ibinabahagi kanino man)."
+            "value": "Libreng isinasalin ang mga laro sa library. Para sa ibang laro, pakilagay ang iyong API key."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "दूसरे गेम के उपशीर्षक अनुवाद करने के लिए API key डालें (यह किसी सर्वर पर नहीं रहती, किसी को नहीं दी जाती)।"
+            "value": "लाइब्रेरी के गेम मुफ़्त में अनुवाद होते हैं। दूसरे गेम के लिए कृपया अपनी API key जोड़ें।"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Untuk menerjemahkan subtitel game lain, masukkan kunci API (tidak disimpan di server dan tidak dibagikan kepada siapa pun)."
+            "value": "Game di perpustakaan diterjemahkan gratis. Untuk game lain, silakan tambahkan kunci API Anda."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ほかのゲームの字幕を翻訳するには、APIキーが必要です（キーはどのサーバーにも保存されず、誰とも共有されません）。"
+            "value": "ライブラリのゲームは無料で翻訳されます。ほかのゲームにはご自身の API キーを追加してください。"
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Untuk menterjemah sari kata permainan lain, masukkan kunci API (tidak disimpan di pelayan dan tidak dikongsi dengan sesiapa)."
+            "value": "Permainan dalam pustaka diterjemah secara percuma. Untuk permainan lain, sila tambah kunci API anda."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Voer een API-sleutel in om ondertitels van andere games te vertalen (hij wordt niet op een server bewaard en nergens heen gestuurd)."
+            "value": "Games in de bibliotheek worden gratis vertaald. Voeg voor andere games je eigen API-sleutel toe."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ถ้าต้องการแปลซับไตเติลของเกมอื่น ให้ใส่ API key (ไม่มีเซิร์ฟเวอร์ใดเก็บไว้ และไม่แชร์ให้ใคร)"
+            "value": "เกมในคลังแปลฟรี สำหรับเกมอื่น โปรดเพิ่ม API key ของคุณ"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Diğer oyunların altyazılarının çevrilmesi için API key girmeniz gerekir (sunucuda saklanmaz, hiçbir yere gönderilmez)"
+            "value": "Kütüphanedeki oyunlar ücretsiz çevrilir. Diğer oyunlar için lütfen API anahtarınızı giriniz."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "دیگر گیمز میں سب ٹائٹل ترجمہ کروانے کو API کلید درج کریں (یہ کسی سرور پر نہیں رکھی جاتی، کسی کو نہیں دی جاتی)۔"
+            "value": "لائبریری کی گیمز کا ترجمہ مفت ہوتا ہے۔ دوسری گیمز کے لیے براہِ کرم اپنی API کلید شامل کریں۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Để dịch phụ đề của các game khác, hãy nhập khoá API (không máy chủ nào giữ khoá, cũng không chia sẻ cho ai)."
+            "value": "Trò chơi trong thư viện được dịch miễn phí. Với trò chơi khác, vui lòng thêm khoá API của bạn."
           }
         }
       }
@@ -9054,79 +9054,79 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تُترجَم الألعاب التالية من المكتبة:"
+            "value": "الألعاب أدناه تُترجم مجانًا. للألعاب الأخرى يُرجى إضافة مفتاح API الخاص بك."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "নিচের গেমগুলো লাইব্রেরি থেকে অনুবাদ হয়:"
+            "value": "নিচের গেমগুলো বিনা খরচে অনুবাদ হয়। অন্য গেমের জন্য আপনার API key দিন।"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "These games are translated from the library:"
+            "value": "The games below are translated for free. For other games, please add your API key."
           }
         },
         "fil": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mula sa library isinasalin ang mga larong ito:"
+            "value": "Libreng isinasalin ang mga laro sa ibaba. Para sa ibang laro, pakilagay ang iyong API key."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "नीचे दिए गेम लाइब्रेरी से अनुवाद होते हैं:"
+            "value": "नीचे दिए गए गेम मुफ़्त में अनुवाद होते हैं। दूसरे गेम के लिए कृपया अपनी API key जोड़ें।"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Game berikut diterjemahkan dari perpustakaan:"
+            "value": "Game di bawah ini diterjemahkan gratis. Untuk game lain, silakan tambahkan kunci API Anda."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "次のゲームはライブラリから翻訳されます："
+            "value": "以下のゲームは無料で翻訳されます。ほかのゲームにはご自身の API キーを追加してください。"
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Permainan berikut diterjemah daripada pustaka:"
+            "value": "Permainan di bawah diterjemah secara percuma. Untuk permainan lain, sila tambah kunci API anda."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deze games worden vanuit de bibliotheek vertaald:"
+            "value": "De games hieronder worden gratis vertaald. Voeg voor andere games je eigen API-sleutel toe."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "เกมต่อไปนี้แปลจากคลัง:"
+            "value": "เกมด้านล่างแปลฟรี สำหรับเกมอื่น โปรดเพิ่ม API key ของคุณ"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aşağıdaki oyunlar kütüphaneden çevrilir:"
+            "value": "Aşağıdaki oyunlar ücretsiz çevrilir. Diğer oyunlar için lütfen API anahtarınızı giriniz."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "درج ذیل گیمز کا ترجمہ لائبریری سے ہوتا ہے:"
+            "value": "نیچے دی گئی گیمز کا ترجمہ مفت ہوتا ہے۔ دوسری گیمز کے لیے براہِ کرم اپنی API کلید شامل کریں۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Các game sau được dịch từ thư viện:"
+            "value": "Các trò chơi dưới đây được dịch miễn phí. Với trò chơi khác, vui lòng thêm khoá API của bạn."
           }
         }
       }

@@ -43,6 +43,9 @@ public final class ConsoleSessionController: FrameSource, @unchecked Sendable {
     private var currentLink: RemotePlayLink?
     private var policy = ReconnectPolicy()
     private var lastScan: TimeInterval?
+    /// Dinlenmedeki PS5 uyandırılabilir mi: yalnız kullanıcı başlatınca, ilk kareye kadar. Kare bir kez geldikten sonra
+    /// PS5 dinlenmeye geçtiyse oyuncu kapatmıştır; Nino onu yeniden açmaz, PS5 kendisi açılınca bağlanır.
+    private var mayWake = true
     private var statusHandler: (@Sendable (SourceStatus.ConsoleLink) -> Void)?
     private var pairingHandler: (@Sendable (PS5Pairing) -> Void)?
     private var _status: SourceStatus.ConsoleLink = .idle
@@ -81,6 +84,7 @@ public final class ConsoleSessionController: FrameSource, @unchecked Sendable {
             frameContinuation = continuation
             policy.reset()
             lastScan = nil
+            mayWake = true
         }
         continuation.onTermination = { [weak self] _ in self?.stop() }
         startLoop()
@@ -168,7 +172,7 @@ public final class ConsoleSessionController: FrameSource, @unchecked Sendable {
         if found == nil, mayScan {
             lock.withLock { lastScan = clock.now() }
             let all = (try? await discovery.search(duration: configuration.scanDuration)) ?? []
-            if let pick = ConsoleLocator.pick(from: all, name: pairing.name) {
+            if let pick = ConsoleLocator.pick(from: all, name: pairing.name, isPS5: pairing.isPS5) {
                 found = pick
                 if pick.address != pairing.host, ConsoleInput.isUsableAddress(pick.address) {
                     log.write("PS5 adresi değişti: \(pairing.host) → \(pick.address)")
@@ -184,6 +188,10 @@ public final class ConsoleSessionController: FrameSource, @unchecked Sendable {
             return ConsoleAttemptOutcome(reason: .network)
         }
 
+        if let console = found, console.asleep, !lock.withLock({ mayWake }) {
+            log.write("PS5: \(pairing.name) \(address) dinlenmede; kapatıldığı için uyandırılmıyor, açılması bekleniyor")
+            return ConsoleAttemptOutcome(reason: .asleep)
+        }
         if let console = found, console.asleep {
             log.write("PS5: \(pairing.name) \(address) dinlenmede, uyandırılıyor")
             do { try connector.wake(address: address, pairing: pairing) } catch {
@@ -267,7 +275,10 @@ public final class ConsoleSessionController: FrameSource, @unchecked Sendable {
                 if connectedAt == nil { connectedAt = now }
                 frameCount += 1
                 lastFrame = now
-                if frameCount == 1 { setStatus(.streaming) }
+                if frameCount == 1 {
+                    lock.withLock { mayWake = false }
+                    setStatus(.streaming)
+                }
                 if now - lastYield >= configuration.minFrameInterval {
                     lastYield = now
                     let c = lock.withLock { frameContinuation }

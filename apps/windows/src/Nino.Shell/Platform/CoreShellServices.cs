@@ -155,7 +155,12 @@ public abstract class CoreShellServices : IShellServices, IDisposable
 
     /// <inheritdoc />
     public virtual Task<Ps5Console> RegisterPs5Async(string host, byte[] accountId, uint pin, CancellationToken cancellationToken = default) =>
-        new Ps5Pairing(_bridge, _o.RemotePlayLog).PairAsync(host, pin, accountId, cancellationToken);
+        RegisterConsoleAsync(host, accountId, pin, PlayStationModel.Ps5, cancellationToken);
+
+    /// <inheritdoc />
+    public virtual Task<Ps5Console> RegisterConsoleAsync(string host, byte[] accountId, uint pin, PlayStationModel model,
+                                                         CancellationToken cancellationToken = default) =>
+        new Ps5Pairing(_bridge, _o.RemotePlayLog).PairAsync(host, pin, accountId, model, cancellationToken);
 
     /// <inheritdoc />
     public virtual IVideoSource CreatePs5Source(Ps5Console console, byte[] accountId, string? loginPasscode) =>

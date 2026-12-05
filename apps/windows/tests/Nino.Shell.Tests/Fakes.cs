@@ -393,6 +393,9 @@ sealed class FakeServices : IShellServices
     public Exception? Ps5Error;
     public Exception? RegisterError;
     public Exception? SignInError;
+    public FoundPs5? RunningReply;
+    public int RunningCalls;
+    public readonly List<PlayStationModel> RegisteredModels = [];
     public bool RemotePlayInstalled = true;
     public int TvCalls;
     public int Pairs;
@@ -467,6 +470,19 @@ sealed class FakeServices : IShellServices
     public Task<Ps5Console> RegisterPs5Async(string host, byte[] accountId, uint pin, CancellationToken cancellationToken = default) =>
         RegisterError is not null ? Task.FromException<Ps5Console>(RegisterError)
             : Task.FromResult(new Ps5Console(host, "PS5-789", Enumerable.Repeat((byte)0x31, 16).ToArray(), Enumerable.Repeat((byte)2, 16).ToArray()));
+
+    public async Task<Ps5Console> RegisterConsoleAsync(string host, byte[] accountId, uint pin, PlayStationModel model,
+                                                       CancellationToken cancellationToken = default)
+    {
+        RegisteredModels.Add(model);
+        return await RegisterPs5Async(host, accountId, pin, cancellationToken) with { Model = model };
+    }
+
+    public Task<FoundPs5?> RunningGameAsync(string host, CancellationToken cancellationToken = default)
+    {
+        RunningCalls++;
+        return Task.FromResult(RunningReply);
+    }
 
     public IVideoSource CreatePs5Source(Ps5Console console, byte[] accountId, string? loginPasscode)
     {

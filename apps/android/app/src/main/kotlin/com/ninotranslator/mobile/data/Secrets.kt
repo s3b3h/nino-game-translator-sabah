@@ -13,15 +13,17 @@ import java.time.format.DateTimeFormatter
 import java.util.Base64
 import java.util.Locale
 
-/** Kayıtlı PS5 (`secrets/console`). */
-class Ps5Registration(val host: String, val name: String, val registKey: ByteArray, val morning: ByteArray) {
-    fun withHost(newHost: String) = Ps5Registration(newHost, name, registKey, morning)
+/** Kayıtlı PS5 ya da PS4 (`secrets/console`). [ps4] yoksa (eski kayıt) PS5. */
+class Ps5Registration(
+    val host: String, val name: String, val registKey: ByteArray, val morning: ByteArray, val ps4: Boolean = false,
+) {
+    fun withHost(newHost: String) = Ps5Registration(newHost, name, registKey, morning, ps4)
 
     override fun equals(other: Any?) = other is Ps5Registration && host == other.host && name == other.name &&
-        registKey.contentEquals(other.registKey) && morning.contentEquals(other.morning)
+        registKey.contentEquals(other.registKey) && morning.contentEquals(other.morning) && ps4 == other.ps4
 
-    override fun hashCode() = (host.hashCode() * 31 + name.hashCode()) * 31 + registKey.contentHashCode()
-    override fun toString() = "Ps5Registration(host=$host, name=$name)"
+    override fun hashCode() = ((host.hashCode() * 31 + name.hashCode()) * 31 + registKey.contentHashCode()) * 31 + ps4.hashCode()
+    override fun toString() = "Ps5Registration(host=$host, name=$name${if (ps4) ", PS4" else ""})"
 }
 
 /** Microsoft kullanıcı jetonu. [raw] yanıtın tamamıdır (bilinmeyen alanlar korunur). */
@@ -77,13 +79,16 @@ class Secrets(prefs: SharedPreferences, private val cipher: SecretCipher) {
             val name = m.str("name") ?: return null
             val regist = m.str("registKey")?.let { decodeBase64(it) }?.takeIf { it.isNotEmpty() } ?: return null
             val morning = m.str("morning")?.let { decodeBase64(it) }?.takeIf { it.isNotEmpty() } ?: return null
-            return Ps5Registration(host, name, regist, morning)
+            return Ps5Registration(host, name, regist, morning, ps4 = m.str("model") == MODEL_PS4)
         }
 
     fun setConsole(reg: Ps5Registration?): Boolean = putString(K.CONSOLE, reg?.let {
         val b64 = Base64.getEncoder()
-        Json.write(linkedMapOf("host" to it.host, "name" to it.name,
-            "registKey" to b64.encodeToString(it.registKey), "morning" to b64.encodeToString(it.morning)))
+        // PS5 kaydı eskisiyle birebir aynı yazılır; yalnız PS4'e "model" eklenir.
+        val map = linkedMapOf<String, Any?>("host" to it.host, "name" to it.name,
+            "registKey" to b64.encodeToString(it.registKey), "morning" to b64.encodeToString(it.morning))
+        if (it.ps4) map["model"] = MODEL_PS4
+        Json.write(map)
     })
 
     /** PS5 ağda adres değiştirdi. */
@@ -149,6 +154,8 @@ class Secrets(prefs: SharedPreferences, private val cipher: SecretCipher) {
 
     companion object {
         const val FILE = "secrets"
+        /** `console.model`: yalnız PS4 kaydında yazılır. */
+        const val MODEL_PS4 = "PS4"
 
         private val ISO = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.ROOT).withZone(ZoneOffset.UTC)
 

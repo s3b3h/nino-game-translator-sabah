@@ -11545,79 +11545,79 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "أضف مفتاح ترجمة لهذه اللعبة"
+            "value": "هذه اللعبة ليست في المكتبة"
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "এই গেমের জন্য অনুবাদ কি যোগ করুন"
+            "value": "এই গেমটি লাইব্রেরিতে নেই"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Add a translation key for this game"
+            "value": "This game isn't in the library"
           }
         },
         "fil": {
           "stringUnit": {
             "state": "translated",
-            "value": "Magdagdag ng translation key para sa larong ito"
+            "value": "Wala sa library ang larong ito"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "इस गेम के लिए अनुवाद की जोड़ें"
+            "value": "यह गेम लाइब्रेरी में नहीं है"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tambahkan kunci terjemahan untuk game ini"
+            "value": "Game ini tidak ada di perpustakaan"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "このゲーム用の翻訳キーを追加"
+            "value": "このゲームはライブラリにありません"
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tambah kunci terjemahan untuk permainan ini"
+            "value": "Permainan ini tiada dalam pustaka"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Voeg een vertaalsleutel toe voor deze game"
+            "value": "Deze game staat niet in de bibliotheek"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "เพิ่มคีย์การแปลสำหรับเกมนี้"
+            "value": "เกมนี้ไม่มีในคลัง"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu oyun için çeviri anahtarı ekle"
+            "value": "Bu oyun kütüphanede yok"
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "اس گیم کے لیے ترجمے کی کلید شامل کریں"
+            "value": "یہ گیم لائبریری میں نہیں ہے"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Thêm khóa dịch cho trò chơi này"
+            "value": "Trò chơi này không có trong thư viện"
           }
         }
       }
@@ -11628,79 +11628,79 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لا توجد لدى Nino حزمة جاهزة لـ %@. مع مفتاح تصبح الترجمة أكثر طبيعية بكثير."
+            "value": "ألعاب المكتبة تُترجم مجانًا. لترجمة %@ يُرجى إضافة مفتاح API الخاص بك؛ مفتاح Gemini المجاني يكفي."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@-এর জন্য Nino-তে তৈরি প্যাক নেই। একটি কি দিলে অনুবাদ অনেক বেশি স্বাভাবিক হয়।"
+            "value": "লাইব্রেরির গেমগুলো বিনা খরচে অনুবাদ হয়। %@-এর জন্য আপনার API key দিন; বিনা খরচের Gemini key-ই যথেষ্ট।"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nino has no ready pack for %@. With a key, translation reads far more naturally."
+            "value": "Library games are translated for free. For %@, please add your API key; a free Gemini key is enough."
           }
         },
         "fil": {
           "stringUnit": {
             "state": "translated",
-            "value": "Walang handang pack si Nino para sa %@. Kapag may key, mas natural ang pagsasalin."
+            "value": "Libreng isinasalin ang mga laro sa library. Para sa %@, pakilagay ang iyong API key; sapat na ang libreng Gemini key."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ के लिए Nino में तैयार पैक नहीं है। की के साथ अनुवाद कहीं ज़्यादा स्वाभाविक लगता है।"
+            "value": "लाइब्रेरी के गेम मुफ़्त में अनुवाद होते हैं। %@ के लिए कृपया अपनी API key जोड़ें; मुफ़्त Gemini key काफ़ी है।"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nino belum punya paket siap untuk %@. Dengan kunci, terjemahan jauh lebih alami."
+            "value": "Game di perpustakaan diterjemahkan gratis. Untuk %@, silakan tambahkan kunci API Anda; kunci Gemini gratis sudah cukup."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@用の翻訳パックはまだありません。キーを追加すると、翻訳がずっと自然になります。"
+            "value": "ライブラリのゲームは無料で翻訳されます。%@ にはご自身の API キーを追加してください。無料の Gemini キーで十分です。"
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nino belum ada pek sedia untuk %@. Dengan kunci, terjemahan jauh lebih semula jadi."
+            "value": "Permainan dalam pustaka diterjemah secara percuma. Untuk %@, sila tambah kunci API anda; kunci Gemini percuma sudah memadai."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nino heeft geen kant-en-klaar pakket voor %@. Met een sleutel leest de vertaling veel natuurlijker."
+            "value": "Games in de bibliotheek worden gratis vertaald. Voeg voor %@ je eigen API-sleutel toe; een gratis Gemini-sleutel is genoeg."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nino ยังไม่มีแพ็กพร้อมใช้สำหรับ %@ ถ้ามีคีย์ คำแปลจะเป็นธรรมชาติขึ้นมาก"
+            "value": "เกมในคลังแปลฟรี สำหรับ %@ โปรดเพิ่ม API key ของคุณ คีย์ Gemini ฟรีก็เพียงพอ"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ için Nino'da hazır paket yok. Bir anahtarla çeviri çok daha doğal olur."
+            "value": "Kütüphanedeki oyunlar ücretsiz çevrilir. %@ için lütfen API anahtarınızı giriniz; ücretsiz Gemini anahtarı yeterlidir."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ کے لیے Nino کے پاس تیار پیک نہیں۔ کلید کے ساتھ ترجمہ کہیں زیادہ فطری لگتا ہے۔"
+            "value": "لائبریری کی گیمز کا ترجمہ مفت ہوتا ہے۔ %@ کے لیے براہِ کرم اپنی API کلید شامل کریں؛ مفت Gemini key کافی ہے۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nino chưa có gói sẵn cho %@. Có khóa, bản dịch sẽ tự nhiên hơn nhiều."
+            "value": "Trò chơi trong thư viện được dịch miễn phí. Với %@, vui lòng thêm khóa API của bạn; khóa Gemini miễn phí là đủ."
           }
         }
       }

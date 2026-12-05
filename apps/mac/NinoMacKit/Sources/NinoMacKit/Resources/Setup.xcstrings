@@ -6481,79 +6481,79 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لا أثر لجهاز PS5"
+            "value": "لا أثر لجهاز PS5/PS4"
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "কোনো PS5 মেলেনি"
+            "value": "কোনো PS5/PS4 মেলেনি"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No PS5 Found"
+            "value": "No PS5/PS4 Found"
           }
         },
         "fil": {
           "stringUnit": {
             "state": "translated",
-            "value": "Walang PS5 na Natagpuan"
+            "value": "Walang PS5/PS4 na Natagpuan"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5 नहीं दिखा"
+            "value": "PS5/PS4 नहीं दिखा"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5 Tidak Ditemukan"
+            "value": "PS5/PS4 Tidak Ditemukan"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5が見つかりません"
+            "value": "PS5/PS4が見つかりません"
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5 Tidak Ditemui"
+            "value": "PS5/PS4 Tidak Ditemui"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Geen PS5 te vinden"
+            "value": "Geen PS5/PS4 te vinden"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ไม่พบ PS5"
+            "value": "ไม่พบ PS5/PS4"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5'e ulaşılamadı"
+            "value": "PS5/PS4'e ulaşılamadı"
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5 کا پتا نہیں چلا"
+            "value": "PS5/PS4 کا پتا نہیں چلا"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chưa tìm ra PS5"
+            "value": "Chưa tìm ra PS5/PS4"
           }
         }
       }
@@ -6564,79 +6564,79 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لم يجد Nino أي PS5. تحقق من أن الجهاز مشغَّل ويشارك جهاز Mac الذي تستخدمه الشبكةَ ذاتها، أو اكتب يدويًا عنوان IP للكونسول. وامنح Nino الإذن كذلك عبر: إعدادات النظام › الخصوصية والأمن › الشبكة المحلية."
+            "value": "لم يجد Nino أي PS5/PS4. تحقق من أن الجهاز مشغَّل ويشارك جهاز Mac الذي تستخدمه الشبكةَ ذاتها، أو اكتب يدويًا عنوان IP للكونسول. وامنح Nino الإذن كذلك عبر: إعدادات النظام › الخصوصية والأمن › الشبكة المحلية."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nino কোনো PS5 খুঁজে পায়নি। খেয়াল করুন কনসোলটি অন অবস্থায় এই Mac-এর নেটওয়ার্কেই আছে কিনা, নয়তো কনসোলের IP ঠিকানা নিজেই লিখুন। পাশাপাশি System Settings › Privacy & Security › Local Network থেকে Nino-র জন্য অনুমতি চালু করুন।"
+            "value": "Nino কোনো PS5/PS4 খুঁজে পায়নি। খেয়াল করুন কনসোলটি অন অবস্থায় এই Mac-এর নেটওয়ার্কেই আছে কিনা, নয়তো কনসোলের IP ঠিকানা নিজেই লিখুন। পাশাপাশি System Settings › Privacy & Security › Local Network থেকে Nino-র জন্য অনুমতি চালু করুন।"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nino couldn't locate a PS5. Make sure it's turned on and connected to the network this Mac uses, or enter the console's IP address yourself. Allow Nino under System Settings › Privacy & Security › Local Network as well."
+            "value": "Nino couldn't locate a PS5/PS4. Make sure it's turned on and connected to the network this Mac uses, or enter the console's IP address yourself. Allow Nino under System Settings › Privacy & Security › Local Network as well."
           }
         },
         "fil": {
           "stringUnit": {
             "state": "translated",
-            "value": "Walang nakitang PS5 si Nino. Tiyaking nakabukas ito at konektado sa network na gamit din ng Mac mo, o ikaw na mismo ang maglagay ng IP address ng console. Bigyan din si Nino ng pahintulot dito: System Settings › Privacy & Security › Local Network."
+            "value": "Walang nakitang PS5/PS4 si Nino. Tiyaking nakabukas ito at konektado sa network na gamit din ng Mac mo, o ikaw na mismo ang maglagay ng IP address ng console. Bigyan din si Nino ng pahintulot dito: System Settings › Privacy & Security › Local Network."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nino को PS5 नहीं दिखा। पक्का करें कि कंसोल ऑन है, साथ ही उसी नेटवर्क से कनेक्टेड है जो यह Mac इस्तेमाल करता है; चाहें तो कंसोल का IP पता हाथ से भर दें। System Settings › Privacy & Security › Local Network में Nino को भी इजाज़त देनी होगी।"
+            "value": "Nino को PS5/PS4 नहीं दिखा। पक्का करें कि कंसोल ऑन है, साथ ही उसी नेटवर्क से कनेक्टेड है जो यह Mac इस्तेमाल करता है; चाहें तो कंसोल का IP पता हाथ से भर दें। System Settings › Privacy & Security › Local Network में Nino को भी इजाज़त देनी होगी।"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nino tidak menemukan PS5. Pastikan konsol menyala dan memakai jaringan yang sama seperti Mac ini, atau ketik sendiri alamat IP konsol. Izinkan juga Nino lewat Pengaturan Sistem › Privasi & Keamanan › Jaringan Lokal."
+            "value": "Nino tidak menemukan PS5/PS4. Pastikan konsol menyala dan memakai jaringan yang sama seperti Mac ini, atau ketik sendiri alamat IP konsol. Izinkan juga Nino lewat Pengaturan Sistem › Privasi & Keamanan › Jaringan Lokal."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5が見つかりませんでした。PS5の電源が入っていて、このMacと同じネットワークに接続されているか確認するか、本体のIPアドレスを直接入力してください。また、システム設定 › プライバシーとセキュリティ › ローカルネットワークでNinoを許可してください。"
+            "value": "PS5/PS4が見つかりませんでした。本体の電源が入っていて、このMacと同じネットワークに接続されているか確認するか、本体のIPアドレスを直接入力してください。また、システム設定 › プライバシーとセキュリティ › ローカルネットワークでNinoを許可してください。"
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nino tidak menjumpai sebarang PS5. Pastikan konsol dihidupkan dan menggunakan rangkaian sama seperti Mac ini, atau isikan alamat IP konsol secara manual. Berikan juga kebenaran kepada Nino di Tetapan Sistem › Privasi & Keselamatan › Rangkaian Setempat."
+            "value": "Nino tidak menjumpai sebarang PS5/PS4. Pastikan konsol dihidupkan dan menggunakan rangkaian sama seperti Mac ini, atau isikan alamat IP konsol secara manual. Berikan juga kebenaran kepada Nino di Tetapan Sistem › Privasi & Keselamatan › Rangkaian Setempat."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nino vindt geen PS5. Kijk of hij aanstaat en met hetzelfde netwerk verbonden is als deze Mac, of typ zelf het IP-nummer van je console in. Geef Nino ook toestemming bij Systeeminstellingen › Privacy en beveiliging › Lokaal netwerk."
+            "value": "Nino vindt geen PS5/PS4. Kijk of hij aanstaat en met hetzelfde netwerk verbonden is als deze Mac, of typ zelf het IP-nummer van je console in. Geef Nino ook toestemming bij Systeeminstellingen › Privacy en beveiliging › Lokaal netwerk."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nino ไม่เจอ PS5 ลองดูว่าเครื่องเปิดอยู่และใช้วงเน็ตเดียวกันกับ Mac นี้ หรือจะพิมพ์ IP ของคอนโซลเองก็ได้ นอกจากนี้ Nino ต้องได้สิทธิ์ด้วย เปิดได้ที่ การตั้งค่าระบบ › ความเป็นส่วนตัวและความปลอดภัย › เครือข่ายเฉพาะที่"
+            "value": "Nino ไม่เจอ PS5/PS4 ลองดูว่าเครื่องเปิดอยู่และใช้วงเน็ตเดียวกันกับ Mac นี้ หรือจะพิมพ์ IP ของคอนโซลเองก็ได้ นอกจากนี้ Nino ต้องได้สิทธิ์ด้วย เปิดได้ที่ การตั้งค่าระบบ › ความเป็นส่วนตัวและความปลอดภัย › เครือข่ายเฉพาะที่"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nino bir PS5 bulamadı. PS5 açık mı, bu Mac'in ağına bağlı mı, kontrol ediniz; isterseniz IP adresini elle yazınız. Nino'nun Sistem Ayarları › Gizlilik ve Güvenlik › Yerel Ağ bölümünde de açık olması gerekir."
+            "value": "Nino bir PS5/PS4 bulamadı. Konsol açık mı, bu Mac'in ağına bağlı mı, kontrol ediniz; isterseniz IP adresini elle yazınız. Nino'nun Sistem Ayarları › Gizlilik ve Güvenlik › Yerel Ağ bölümünde de açık olması gerekir."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nino کو کوئی PS5 نظر نہیں آیا۔ تسلی کر لیں کہ کنسول چالو ہے اور یہ Mac جس نیٹ ورک سے جڑا ہے، کنسول بھی وہیں ہے؛ یا پھر کنسول کا IP ایڈریس خود لکھ دیں۔ ساتھ ہی System Settings › Privacy & Security › Local Network کے اندر Nino والا سوئچ بھی آن کریں۔"
+            "value": "Nino کو کوئی PS5/PS4 نظر نہیں آیا۔ تسلی کر لیں کہ کنسول چالو ہے اور یہ Mac جس نیٹ ورک سے جڑا ہے، کنسول بھی وہیں ہے؛ یا پھر کنسول کا IP ایڈریس خود لکھ دیں۔ ساتھ ہی System Settings › Privacy & Security › Local Network کے اندر Nino والا سوئچ بھی آن کریں۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nino không tìm được PS5. Xem lại máy đã mở và chung mạng với Mac này chưa, hoặc tự điền IP của máy. Nhớ cấp quyền cho Nino ở Cài đặt hệ thống › Quyền riêng tư & Bảo mật › Mạng cục bộ."
+            "value": "Nino không tìm được PS5/PS4. Xem lại máy đã mở và chung mạng với Mac này chưa, hoặc tự điền IP của máy. Nhớ cấp quyền cho Nino ở Cài đặt hệ thống › Quyền riêng tư & Bảo mật › Mạng cục bộ."
           }
         }
       }
@@ -6896,79 +6896,79 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "نبحث عن PS5…"
+            "value": "نبحث عن PS5/PS4…"
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "আপনার PS5-এর খোঁজ চলছে…"
+            "value": "আপনার PS5/PS4-এর খোঁজ চলছে…"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Searching for your PS5…"
+            "value": "Searching for your PS5/PS4…"
           }
         },
         "fil": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hinahanap ang PS5 mo…"
+            "value": "Hinahanap ang PS5/PS4 mo…"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "आपके PS5 की खोज जारी है…"
+            "value": "आपके PS5/PS4 की खोज जारी है…"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sedang mencari PS5 Anda…"
+            "value": "Sedang mencari PS5/PS4 Anda…"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5を探しています…"
+            "value": "PS5/PS4を探しています…"
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sedang mencari PS5…"
+            "value": "Sedang mencari PS5/PS4…"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Je PS5 wordt gezocht…"
+            "value": "Je PS5/PS4 wordt gezocht…"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "กำลังหา PS5 อยู่…"
+            "value": "กำลังหา PS5/PS4 อยู่…"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ağda PS5 aranıyor…"
+            "value": "Ağda PS5/PS4 aranıyor…"
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "آپ کا PS5 ڈھونڈا جا رہا ہے…"
+            "value": "آپ کا PS5/PS4 ڈھونڈا جا رہا ہے…"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đang dò tìm PS5…"
+            "value": "Đang dò tìm PS5/PS4…"
           }
         }
       }
@@ -22666,79 +22666,79 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يمكنك التخطي: بدون مفتاح تُترجم الألعاب الأخرى عبر مجمّع Nino والمترجم المدمج في هذا الـ Mac."
+            "value": "يمكنك التخطي: ألعاب المكتبة تُترجم مجانًا. الألعاب الأخرى تُترجم أيضًا بدون مفتاح عبر مجمّع Nino والمترجم المدمج في هذا الـ Mac؛ ولترجمة أفضل يُرجى إضافة مفتاح API الخاص بك."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "এড়িয়ে যেতে পারেন: কি ছাড়া অন্য গেমগুলো Nino পুল আর এই Mac-এর নিজের অনুবাদক দিয়ে অনুবাদ হবে।"
+            "value": "এড়িয়ে যেতে পারেন: লাইব্রেরির গেমগুলো বিনা খরচে অনুবাদ হয়। অন্য গেমগুলো কি ছাড়াও Nino পুল আর এই Mac-এর নিজের অনুবাদক দিয়ে অনুবাদ হয়; আরও ভালো অনুবাদের জন্য আপনার API key দিন।"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Skipping is fine: without a key, other games are translated by the Nino pool and this Mac's own translator."
+            "value": "Skipping is fine: library games are translated for free. Other games are still translated without a key by the Nino pool and this Mac's own translator; for better translations, please add your API key."
           }
         },
         "fil": {
           "stringUnit": {
             "state": "translated",
-            "value": "Puwede mong laktawan: kung walang key, isasalin ang ibang laro ng Nino pool at ng sariling tagasalin ng Mac na ito."
+            "value": "Puwede mong laktawan: libreng isinasalin ang mga laro sa library. Naisasalin pa rin ang ibang laro kahit walang key sa tulong ng Nino pool at ng sariling tagasalin ng Mac na ito; para sa mas magandang salin, pakilagay ang iyong API key."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "छोड़ सकते हैं: की के बिना दूसरे गेम Nino पूल और इस Mac के अपने अनुवादक से अनुवादित होंगे।"
+            "value": "छोड़ सकते हैं: लाइब्रेरी के गेम मुफ़्त में अनुवाद होते हैं। दूसरे गेम की के बिना भी Nino पूल और इस Mac के अपने अनुवादक से अनुवादित होते हैं; बेहतर अनुवाद के लिए कृपया अपनी API key जोड़ें।"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Boleh dilewati: tanpa kunci, game lain diterjemahkan oleh pool Nino dan penerjemah bawaan Mac ini."
+            "value": "Boleh dilewati: game di perpustakaan diterjemahkan gratis. Game lain tetap diterjemahkan tanpa kunci oleh pool Nino dan penerjemah bawaan Mac ini; untuk terjemahan yang lebih baik, silakan tambahkan kunci API Anda."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "スキップしても問題ありません。キーがない場合、その他のゲームはNinoのプールとこのMac内蔵の翻訳機能で翻訳されます。"
+            "value": "スキップしても問題ありません。ライブラリのゲームは無料で翻訳されます。その他のゲームもキーなしでNinoのプールとこのMac内蔵の翻訳機能で翻訳されますが、より良い翻訳にはご自身の API キーを追加してください。"
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Boleh langkau: tanpa kunci, permainan lain diterjemah oleh kolam Nino dan penterjemah Mac ini sendiri."
+            "value": "Boleh langkau: permainan dalam pustaka diterjemah secara percuma. Permainan lain tetap diterjemah tanpa kunci oleh kolam Nino dan penterjemah Mac ini sendiri; untuk terjemahan yang lebih baik, sila tambah kunci API anda."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Overslaan mag: zonder sleutel worden andere games vertaald door de Nino-pool en de eigen vertaler van deze Mac."
+            "value": "Overslaan mag: games in de bibliotheek worden gratis vertaald. Andere games worden zonder sleutel nog steeds vertaald door de Nino-pool en de eigen vertaler van deze Mac; voeg voor betere vertalingen je eigen API-sleutel toe."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ข้ามได้: หากไม่มีคีย์ เกมอื่นจะแปลด้วยคลังกลางของ Nino และตัวแปลของ Mac เครื่องนี้"
+            "value": "ข้ามได้: เกมในคลังแปลฟรี เกมอื่นยังแปลได้โดยไม่ต้องมีคีย์ด้วยคลังกลางของ Nino และตัวแปลของ Mac เครื่องนี้ เพื่อคำแปลที่ดีกว่า โปรดเพิ่ม API key ของคุณ"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Geçebilirsiniz: anahtar olmadan diğer oyunlar Nino havuzu ve bu Mac'in kendi çevirisiyle çevrilir."
+            "value": "Geçebilirsiniz: kütüphanedeki oyunlar ücretsiz çevrilir. Diğer oyunlar anahtar olmadan da Nino havuzu ve bu Mac'in kendi çevirisiyle çevrilir; daha iyi çeviri için lütfen API anahtarınızı giriniz."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "چھوڑ سکتے ہیں: کلید کے بغیر دوسری گیمز کا ترجمہ Nino پول اور اس Mac کے اپنے مترجم سے ہوگا۔"
+            "value": "چھوڑ سکتے ہیں: لائبریری کی گیمز کا ترجمہ مفت ہوتا ہے۔ دوسری گیمز کا ترجمہ کلید کے بغیر بھی Nino پول اور اس Mac کے اپنے مترجم سے ہوتا ہے؛ بہتر ترجمے کے لیے براہِ کرم اپنی API کلید شامل کریں۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Có thể bỏ qua: không có khóa, các trò chơi khác sẽ được dịch bằng kho chung Nino và trình dịch sẵn có của máy Mac này."
+            "value": "Có thể bỏ qua: trò chơi trong thư viện được dịch miễn phí. Các trò chơi khác vẫn được dịch không cần khóa bằng kho chung Nino và trình dịch sẵn có của máy Mac này; để có bản dịch tốt hơn, vui lòng thêm khóa API của bạn."
           }
         }
       }

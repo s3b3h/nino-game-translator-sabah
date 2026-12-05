@@ -596,7 +596,7 @@ class TranslationService : Service() {
                 val s = Nino.secrets
                 val reg = s.console ?: return null
                 val account = s.accountId ?: return null
-                val console = PairedPs5(reg.host, reg.name, reg.registKey, reg.morning)
+                val console = PairedPs5(reg.host, reg.name, reg.registKey, reg.morning, reg.ps4)
                 RemotePlaySource(RemotePlayTarget(console, account, s.loginPasscode), { moved -> s.updateConsoleHost(moved.host) }, main)
             }
             SourceKind.CAPTURE_CARD -> CaptureCardSource(this@TranslationService)

@@ -49,20 +49,20 @@
     <string name="nino_sample">サンプル</string>
 
     <!-- PS5 pairing -->
-    <string name="pair_title">PS5に接続</string>
+    <string name="pair_title">PS5/PS4に接続</string>
     <string name="pair_body">2つ目のアカウントでPS5にサインインし、設定 › システム › リモートプレイ › 機器を登録する を開いて、表示されたコードをこの欄に入力してください。</string>
-    <string name="pair_searching">PS5を探しています…</string>
+    <string name="pair_searching">PS5/PS4を探しています…</string>
     <string name="pair_still_searching">PS5の電源を入れるか、レストモードにしてください。見つかるとすぐにこの一覧に表示されます。スマートフォンとPS5は同じWi-Fiネットワークに接続する必要があります。</string>
     <string name="pair_search_again">再検索</string>
     <string name="pair_found">%1$sが見つかりました</string>
     <string name="pair_same_wifi">%1$s · 同じWi-Fi</string>
-    <string name="pair_address">PS5のIPアドレス（例：192.168.1.20）</string>
+    <string name="pair_address">PS5/PS4のIPアドレス（例：192.168.1.20）</string>
     <string name="address_invalid">IPアドレスの形式ではありません。http://やポート番号を付けずに、192.168.1.20のように入力してください。</string>
     <string name="pair_code">8桁のコード</string>
     <string name="pair_code_note">コードの有効期限は5分です。失敗した場合は、その理由がここに表示されます。</string>
     <string name="pair_failed">接続できませんでした：%1$s</string>
     <string name="pair_working">PS5と接続しています。最大30秒ほどかかります…</string>
-    <string name="pair_not_found">PS5が表示されませんか？</string>
+    <string name="pair_not_found">PS5/PS4が表示されませんか？</string>
     <string name="demo_try">PS5なしでデモを試す</string>
     <string name="pair_button">接続</string>
     <string name="regist_wrong_account">このPSNアカウントはPS5に認識されていません。2つ目のアカウントでサインインした状態のPS5画面でコードを取得したか確認してください。</string>
@@ -660,7 +660,7 @@
     <string name="phase_rejected_code">PS5が接続を拒否しました（コード%1$s）。別のPS Remote Playが開いている可能性があります。それを閉じてPS5を再起動してください。</string>
     <string name="phase_rejected">PS5がセッションを開始しませんでした。別のPS Remote Playが開いている可能性があります。それを閉じてPS5を再起動してください。</string>
     <string name="phase_no_picture">PS5から映像が届きません。PS Remote Playが閉じているか、PS5がレストモードになっていないか確認してから、もう一度翻訳を開始してください。</string>
-    <string name="phase_asleep">PS5がレストモードから復帰しませんでした。</string>
+    <string name="phase_asleep">PS5はレストモードです。PS5の電源を入れると、Ninoが自動で接続します。</string>
     <string name="phase_passcode">PS5がこのアカウントのログインパスコードを求めています。設定で4桁のパスコードを入力してください。</string>
     <string name="phase_passcode_incorrect">設定に保存されたサインイン用パスコードがPS5に拒否されました。設定でパスコードを修正してください。</string>
     <string name="phase_refused">PS5が接続を拒否しました。もう一度ペアリングしてください。</string>
@@ -728,13 +728,15 @@
     <string name="set_section_ask_nino">Ninoに質問</string>
     <string name="set_section_report">問題を報告</string>
     <string name="set_section_about">Ninoについて</string>
+    <string name="key_hint_title">このゲームはライブラリにありません</string>
+    <string name="key_hint_detail">ライブラリのゲームは無料で翻訳されます。%1$s にはご自身の APIキーを追加してください。無料の Gemini キーで十分です。</string>
     <string name="set_library_title">Nino Game Translatorライブラリが有効です</string>
-    <string name="set_library_detail">次のゲームはライブラリから翻訳されます：</string>
+    <string name="set_library_detail">以下のゲームは無料で翻訳されます。ほかのゲームにはご自身の APIキーを追加してください。</string>
     <string name="set_library_more">ほか%1$d件</string>
     <string name="set_library_now">プレイ中：%1$s</string>
     <string name="set_translation_target_language">翻訳先の言語</string>
     <string name="set_api_title">APIキー</string>
-    <string name="set_api_message">他のゲームの字幕を翻訳するには、APIキーが必要です（キーはどのサーバーにも保存されず、誰とも共有されません）。</string>
+    <string name="set_api_message">ライブラリのゲームは無料で翻訳されます。ほかのゲームにはご自身の APIキーを追加してください。</string>
     <string name="set_api_in_use">使用中</string>
     <string name="set_api_saved">保存済み</string>
     <string name="set_api_none">なし</string>

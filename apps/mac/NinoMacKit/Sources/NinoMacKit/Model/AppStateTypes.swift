@@ -179,8 +179,10 @@ public struct HistoryEntry: Equatable, Sendable, Identifiable {
 
 public enum XboxStep: Equatable, Sendable { case notStarted, installing(progress: Double?), waitingForWindow, ready }
 
+/// `settingsAPIKeys`: Ayarlar › Çeviri, API anahtarları kartına kaydırılmış ve Gemini satırı açık
+/// (ana ekrandaki "Bu oyun kütüphanede yok" uyarısı buraya götürür).
 public enum Sheet: String, Identifiable, Sendable {
-    case about, askNino, settings, settingsTranslation, history, xbox, reportProblem, health
+    case about, askNino, settings, settingsTranslation, settingsAPIKeys, history, xbox, reportProblem, health
     public var id: String { rawValue }
 }
 

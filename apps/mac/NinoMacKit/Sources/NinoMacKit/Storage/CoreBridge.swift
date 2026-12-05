@@ -49,10 +49,12 @@ public extension ConsoleRecord {
     static let defaultPS5Target: Int32 = 1_000_100
 
     /// Eski kaydı NinoRemotePlay'in biçimine çevirir. Eski kayıtta olmayan ana bilgisayar kimliği
-    /// ve MAC adresi ağdaki keşiften gelir.
-    func registeredConsole(hostID: String, serverMAC: [UInt8], target: Int32 = defaultPS5Target) -> RegisteredConsole {
-        RegisteredConsole(hostID: hostID, nickname: name, isPS5: true, target: target,
-                          registKey: Array(registKey), rpKey: Array(morning), serverMAC: serverMAC)
+    /// ve MAC adresi ağdaki keşiften gelir. Konsol türü kayıttan (alan yoksa PS5).
+    func registeredConsole(hostID: String, serverMAC: [UInt8], target: Int32? = nil) -> RegisteredConsole {
+        let ps5 = isPS5 ?? true
+        return RegisteredConsole(hostID: hostID, nickname: name, isPS5: ps5,
+                                 target: target ?? self.target ?? PS5Target.default(isPS5: ps5),
+                                 registKey: Array(registKey), rpKey: Array(morning), serverMAC: serverMAC)
     }
 
     /// Keşiften gelen konsolla tamamlar.
@@ -62,6 +64,7 @@ public extension ConsoleRecord {
 
     /// Yeni eşleşmeden eski biçimli kayıt (adres ayrıca saklanır; yeni kayıtta yok).
     init(_ console: RegisteredConsole, host: String) {
-        self.init(host: host, name: console.nickname, registKey: Data(console.registKey), morning: Data(console.rpKey))
+        self.init(host: host, name: console.nickname, registKey: Data(console.registKey), morning: Data(console.rpKey),
+                  isPS5: console.isPS5 ? nil : false, target: console.isPS5 ? nil : console.target)
     }
 }

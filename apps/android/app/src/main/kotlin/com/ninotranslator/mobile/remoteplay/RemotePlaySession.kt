@@ -79,6 +79,11 @@ class RemotePlaySession(
     private val backoff = ReconnectBackoff()
     private val watchdog = FrameWatchdog()
     private var lastSearchAnswered = true
+    /**
+     * Dinlenmedeki PS5 uyandırılabilir mi: yalnız kullanıcı başlatınca, ilk görüntüye kadar. Görüntü bir kez geldikten
+     * sonra PS5 dinlenmeye geçtiyse oyuncu kapatmıştır; Nino onu yeniden açmaz, PS5 kendisi açılınca bağlanır.
+     */
+    private var mayWake = true
     private var lastRelocateScanAt = 0L
     private var keepSoftware: Boolean? = null
     private var watchdogJob: Job? = null
@@ -94,6 +99,7 @@ class RemotePlaySession(
         _state.value = RemotePlayState.Preparing
         scope.launch {
             this@RemotePlaySession.target = target
+            mayWake = true
             resetForUserAction()
             connect(gen)
         }
@@ -158,17 +164,18 @@ class RemotePlaySession(
             return
         }
         var console = t.console
-        var found = finder.findBlocking(console.host, Ps5Finder.SAVED_ADDRESS_SEARCH_MS).firstOrNull()
+        // Yalnız kayıtlı türden yanıt sayılır (aynı adreste artık başka bir konsol olabilir).
+        var found = finder.findBlocking(console.host, Ps5Finder.SAVED_ADDRESS_SEARCH_MS).firstOrNull { it.ps4 == console.ps4 }
         if (!current(gen)) return
         if (found == null && now() - lastRelocateScanAt >= RELOCATE_COOLDOWN_MS) {
             lastRelocateScanAt = now()
             val all = finder.findBlocking(null, Ps5Finder.RELOCATE_SEARCH_MS)
             if (!current(gen)) return
-            HostRelocation.pick(all, console.name)?.let { pick ->
+            HostRelocation.pick(all, console.name, console.ps4)?.let { pick ->
                 found = pick
                 if (pick.address != console.host) {
                     Log.i(TAG, "PS5 yeni adreste bulundu")
-                    console = PairedPs5(pick.address, console.name, console.registKey, console.morning)
+                    console = console.withHost(pick.address)
                     target = RemotePlayTarget(console, t.accountId, t.loginPasscode)
                     runCatching { onHostChanged(console) }
                 }
@@ -177,6 +184,11 @@ class RemotePlaySession(
         lastSearchAnswered = found != null
         // Yanıt yoksa da bağlanmayı dene; "bulunamadı" kuralı için bilgi saklandı.
         if (found?.awake == false) {
+            if (!mayWake) {
+                Log.i(TAG, "PS5 dinlenmede; kapatıldığı için uyandırılmıyor, açılması bekleniyor")
+                scheduleRetry(gen, "phase_asleep", null)
+                return
+            }
             if (!wake(gen, console)) return
         }
         openSession(gen, console, t)
@@ -186,12 +198,12 @@ class RemotePlaySession(
     private suspend fun wake(gen: Int, console: PairedPs5): Boolean {
         val credential = WakeCredential.fromRegistKey(console.registKey) ?: return true
         Log.i(TAG, "PS5 dinlenmede, uyandırılıyor")
-        RemotePlayNative.nativeWakeup(console.host, credential)
+        RemotePlayNative.nativeWakeup(console.host, credential, !console.ps4)
         val deadline = now() + WAKE_TIMEOUT_MS
         while (now() < deadline) {
             delay(WAKE_POLL_MS)
             if (!current(gen)) return false
-            val f = finder.findBlocking(console.host, Ps5Finder.SAVED_ADDRESS_SEARCH_MS).firstOrNull()
+            val f = finder.findBlocking(console.host, Ps5Finder.SAVED_ADDRESS_SEARCH_MS).firstOrNull { it.ps4 == console.ps4 }
             if (!current(gen)) return false
             if (f?.awake == true) return true
         }
@@ -205,7 +217,7 @@ class RemotePlaySession(
         keepSoftware = null
         val h = RemotePlayNative.nativeOpenSession(
             console.host, console.registKey, console.morning, t.accountId, width, height, software,
-            FRAME_INTERVAL_MS, Listener(gen),
+            FRAME_INTERVAL_MS, !console.ps4, Listener(gen),
         )
         if (h == 0L) {
             val err = RemotePlayNative.nativeOpenError()
@@ -261,6 +273,7 @@ class RemotePlaySession(
     private fun onConnected(gen: Int) {
         if (!current(gen)) return
         backoff.reset()
+        mayWake = false
         _state.value = RemotePlayState.Streaming
         watchdog.onConnected(now())
         startRunningAppQuery()
@@ -298,8 +311,9 @@ class RemotePlaySession(
         runningAppJob = scope.launch(Dispatchers.IO) {
             delay(RUNNING_APP_FIRST_MS)
             while (true) {
-                val host = target?.console?.host ?: break
-                finder.findBlocking(host, Ps5Finder.SAVED_ADDRESS_SEARCH_MS).firstOrNull()?.let { _runningApp.value = it }
+                val console = target?.console ?: break
+                finder.findBlocking(console.host, Ps5Finder.SAVED_ADDRESS_SEARCH_MS).firstOrNull { it.ps4 == console.ps4 }
+                    ?.let { _runningApp.value = it }
                 delay(RUNNING_APP_EVERY_MS)
             }
         }

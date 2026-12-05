@@ -120,6 +120,15 @@ struct SubtitleStyle: Codable, Equatable {
         return value
     }
 
+    static let placements = ["cover", "above", "below", "fixed"]
+
+    /// Çevirinin TV'deki yeri. Üzerine (cover) İngilizce satırı örttüğü için arka plan %60'ın altındaysa tam koyu olur (kayıttan okurken de aynı kural).
+    mutating func setPlacement(_ value: String) {
+        guard Self.placements.contains(value) else { return }
+        placement = value
+        if placement == "cover", background < 60 { background = 100 }
+    }
+
     var isYellow: Bool { textColor == "yellow" }
     /// Kullanıcının boyutu, varsayılana (46) oranla; %80–%160 arası.
     var scale: Double { min(1.6, max(0.8, Double(fontSize) / 46)) }

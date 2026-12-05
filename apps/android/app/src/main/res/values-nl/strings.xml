@@ -49,20 +49,20 @@
     <string name="nino_sample">DEMO</string>
 
     <!-- PS5 pairing -->
-    <string name="pair_title">Verbind uw PS5</string>
+    <string name="pair_title">Verbind uw PS5/PS4</string>
     <string name="pair_body">Meld u op de PS5 aan met het tweede account, ga naar Instellingen › Systeem › Remote Play › Apparaat koppelen en typ de getoonde code in dit veld.</string>
-    <string name="pair_searching">Zoeken naar PS5…</string>
+    <string name="pair_searching">Zoeken naar PS5/PS4…</string>
     <string name="pair_still_searching">Zet uw PS5 aan of laat hem in de rustmodus; zodra hij gevonden is, verschijnt hij hier vanzelf. De telefoon en de PS5 moeten op hetzelfde wifi-netwerk zitten.</string>
     <string name="pair_search_again">Nog eens zoeken</string>
     <string name="pair_found">%1$s ontdekt</string>
     <string name="pair_same_wifi">%1$s · hetzelfde wifi</string>
-    <string name="pair_address">IP van de PS5 (zoals 192.168.1.20)</string>
+    <string name="pair_address">IP van de PS5/PS4 (zoals 192.168.1.20)</string>
     <string name="address_invalid">Dat lijkt geen IP-adres. Typ het in de vorm 192.168.1.20, dus zonder http:// en zonder poort.</string>
     <string name="pair_code">Code van 8 cijfers</string>
     <string name="pair_code_note">U hebt 5 minuten om de code te gebruiken. Gaat er iets fout, dan ziet u hier waarom.</string>
     <string name="pair_failed">Verbinden mislukt: %1$s</string>
     <string name="pair_working">Verbinden met PS5 (max. 30 s)…</string>
-    <string name="pair_not_found">Vindt u uw PS5 niet?</string>
+    <string name="pair_not_found">Vindt u uw PS5/PS4 niet?</string>
     <string name="demo_try">Proberen zonder PS5</string>
     <string name="pair_button">Koppelen</string>
     <string name="regist_wrong_account">Dit PSN-account is onbekend voor de PS5. Controleer of de code afkomstig is van het PS5-scherm dat u opende terwijl u met het tweede account was aangemeld.</string>
@@ -660,7 +660,7 @@
     <string name="phase_rejected_code">De PS5 heeft de verbinding afgewezen (code %1$s). Er kan nog een PS Remote Play open zijn; sluit die en herstart de PS5.</string>
     <string name="phase_rejected">De PS5 startte de sessie niet. Misschien is er een andere PS Remote Play open; sluit die en start de PS5 opnieuw op.</string>
     <string name="phase_no_picture">Geen beeld van de PS5. Is PS Remote Play gesloten, of slaapt de PS5? Controleer dit en start het vertalen opnieuw.</string>
-    <string name="phase_asleep">De PS5 werd niet wakker uit de rustmodus.</string>
+    <string name="phase_asleep">De PS5 staat in de rustmodus. Zet de PS5 aan en Nino maakt vanzelf verbinding.</string>
     <string name="phase_passcode">De PS5 vraagt om een aanmeldcode voor dit account. Voer de aanmeldcode van 4 cijfers in bij Instellingen.</string>
     <string name="phase_passcode_incorrect">De PS5 accepteerde de aanmeldcode uit Instellingen niet. Corrigeer hem in Instellingen.</string>
     <string name="phase_refused">De PS5 liet de verbinding niet toe. Koppel nog een keer.</string>
@@ -728,13 +728,15 @@
     <string name="set_section_ask_nino">Vraag Nino</string>
     <string name="set_section_report">Probleem melden</string>
     <string name="set_section_about">Over Nino</string>
+    <string name="key_hint_title">Deze game staat niet in de bibliotheek</string>
+    <string name="key_hint_detail">Games in de bibliotheek worden gratis vertaald. Voeg voor %1$s je eigen API-sleutel toe; een gratis Gemini-sleutel is genoeg.</string>
     <string name="set_library_title">Nino Game Translator-bibliotheek staat aan</string>
-    <string name="set_library_detail">Deze games worden vanuit de bibliotheek vertaald:</string>
+    <string name="set_library_detail">De games hieronder worden gratis vertaald. Voeg voor andere games je eigen API-sleutel toe.</string>
     <string name="set_library_more">+%1$d meer</string>
     <string name="set_library_now">Nu: %1$s</string>
     <string name="set_translation_target_language">Vertaaltaal</string>
     <string name="set_api_title">API-sleutels</string>
-    <string name="set_api_message">Voer een API-sleutel in om ondertitels van andere games te vertalen (hij wordt niet op een server bewaard en nergens heen gestuurd).</string>
+    <string name="set_api_message">Games in de bibliotheek worden gratis vertaald. Voeg voor andere games je eigen API-sleutel toe.</string>
     <string name="set_api_in_use">In gebruik</string>
     <string name="set_api_saved">Opgeslagen</string>
     <string name="set_api_none">Geen</string>

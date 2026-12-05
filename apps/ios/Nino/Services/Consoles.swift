@@ -5,10 +5,13 @@ import Foundation
 import NinoCore
 import NinoRemotePlay
 
-/// PS5 bulma, eşleme ve oturum için NinoRemotePlay'e köprü.
+/// PS5/PS4 bulma, eşleme ve oturum için NinoRemotePlay'e köprü.
 enum Consoles {
-    /// PS5'in hedef kodu (Remote Play kütüphanesinde PS5 1).
+    /// PS5'in hedef kodu (Remote Play kütüphanesinde PS5 1). Eski kayıtlarda tür yoksa bu kullanılır.
     static let ps5Target: Int32 = 1_000_100
+
+    /// Konsol türünün hedefi kayıtta yoksa: PS5 için önceki sürümlerin değeri, PS4 için kütüphanenin güncel PS4 hedefi.
+    static func defaultTarget(isPS5: Bool) -> Int32 { isPS5 ? ps5Target : ConsoleInfo.defaultTarget(isPS5: false) }
 
     struct Found: Equatable, Hashable {
         let name: String
@@ -16,7 +19,8 @@ enum Consoles {
         let info: ConsoleInfo?
     }
 
-    /// Ağda PS5 arar (yaklaşık `seconds` sn). İlk aramada iOS yerel ağ izni sorar; boş dönerse bir kez daha denenir.
+    /// Ağda PS5 ve PS4 arar (yaklaşık `seconds` sn). İlk aramada iOS yerel ağ izni sorar; boş dönerse bir kez daha
+    /// denenir. PS5'ler önce gelir (ikisi de varsa eşleme ekranı eskisi gibi PS5'i seçer).
     static func discover(seconds: Double = 3) async -> [Found] {
         let first = await discoverOnce(seconds: seconds)
         return first.isEmpty ? await discoverOnce(seconds: seconds) : first
@@ -32,7 +36,22 @@ enum Consoles {
         }
         try? await Task.sleep(for: .milliseconds(Int(seconds * 1000)))
         task.cancel()
-        return (box.get() ?? []).filter(\.isPS5).map { Found(name: $0.name, address: $0.address, info: $0) }
+        return ordered(box.get() ?? []).map { Found(name: $0.name, address: $0.address, info: $0) }
+    }
+
+    /// Bulunanların sırası: PS5'ler önce, sonra ada ve adrese göre (yeniden aramalarda seçim değişmesin).
+    static func ordered(_ list: [ConsoleInfo]) -> [ConsoleInfo] {
+        list.sorted { a, b in
+            if a.isPS5 != b.isPS5 { return a.isPS5 }
+            if a.name != b.name { return a.name < b.name }
+            return a.address < b.address
+        }
+    }
+
+    /// Eşli konsolun o an çalıştırdığı oyun (keşif cevabı; ana ekran ve sistem uygulamaları sayılmaz). Cevap yoksa nil.
+    static func runningGame(host: String) async -> LibraryWarning.Game? {
+        guard let info = try? await ConsoleDiscovery().probe(host: host, timeout: 2) else { return nil }
+        return LibraryWarning.consoleGame(name: info.runningAppName, titleID: info.runningAppTitleID)
     }
 
     enum PairFailure: Error, Equatable {
@@ -83,7 +102,8 @@ enum Consoles {
         return UInt32(digits)
     }
 
-    /// PS5'i bu telefona eşler. Elle yazılan adreste önce o adresteki PS5 sorulur.
+    /// PS5'i ya da PS4'ü bu telefona eşler. Elle yazılan adreste önce o adresteki konsol sorulur (türü oradan gelir;
+    /// cevap yoksa PS5 sayılır).
     static func pair(address: String, info known: ConsoleInfo?, pin: String, accountID: Data?) async throws -> PairedConsole {
         let host = address.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !host.isEmpty else { throw PairFailure.noAddress }
@@ -95,7 +115,8 @@ enum Consoles {
         do {
             let reg = try await ConsoleRegistration.register(console: target, accountID: Array(accountID), pin: code)
             return PairedConsole(host: host, name: reg.nickname.isEmpty ? target.name : reg.nickname,
-                                 registKey: Data(reg.registKey), morning: Data(reg.rpKey))
+                                 registKey: Data(reg.registKey), morning: Data(reg.rpKey),
+                                 isPS5: reg.isPS5, target: reg.target)
         } catch let e as RegistrationError {
             throw PairFailure(e.reason)
         } catch RemotePlayError.timeout {
@@ -105,10 +126,10 @@ enum Consoles {
         }
     }
 
-    /// Kayıtlı PS5'ten oturum bilgisi.
+    /// Kayıtlı konsoldan oturum bilgisi (türü ve hedefi kayıttan; eski kayıtlar PS5).
     static func registered(_ c: PairedConsole) -> RegisteredConsole? {
         func bytes(_ d: Data) -> [UInt8] { Array(d.prefix(16)) + Array(repeating: 0, count: max(0, 16 - d.count)) }
-        return RegisteredConsole(hostID: c.host, nickname: c.name, isPS5: true, target: ps5Target,
+        return RegisteredConsole(hostID: c.host, nickname: c.name, isPS5: c.isPS5, target: c.target,
                                  registKey: bytes(c.registKey), rpKey: bytes(c.morning), serverMAC: [])
     }
 }

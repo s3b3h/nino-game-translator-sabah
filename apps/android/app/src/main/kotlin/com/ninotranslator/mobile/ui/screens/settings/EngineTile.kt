@@ -4,8 +4,11 @@ package com.ninotranslator.mobile.ui.screens.settings
 
 import android.content.Context
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -47,7 +50,7 @@ import com.ninotranslator.core.translation.OnlineService
 import com.ninotranslator.mobile.R
 import com.ninotranslator.mobile.data.Engine
 import com.ninotranslator.mobile.data.Nino
-import com.ninotranslator.mobile.packs.PackInfo
+import com.ninotranslator.mobile.packs.GameLibrary
 import com.ninotranslator.mobile.packs.Packs
 import com.ninotranslator.mobile.service.LiveStatus
 import com.ninotranslator.mobile.ui.components.GhostButton
@@ -64,6 +67,7 @@ import com.ninotranslator.mobile.ui.screens.SmallNote
 import com.ninotranslator.mobile.ui.theme.ninoColors
 import com.ninotranslator.mobile.ui.theme.NinoType
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -90,8 +94,9 @@ fun testApiKey(context: Context, engine: Engine, key: String): KeyStatus {
     return runCatching { e.testKey() }.getOrDefault(KeyStatus.UNREACHABLE)
 }
 
+/** [focusApiKeys]: ana ekrandaki anahtar önerisinden gelindi; Gemini satırı açık gelir, kart görünür alana kayar. */
 @Composable
-fun TranslationSection() {
+fun TranslationSection(focusApiKeys: Boolean = false) {
     WhatToTranslateTile()
     LibraryCard()
     NinoTile {
@@ -101,21 +106,24 @@ fun TranslationSection() {
         LanguagePicker(language, { Nino.settings.targetLanguage = it }, Modifier.fillMaxWidth(), style = LanguagePickerStyle.ROW)
         if (language != "tr") SmallNote(stringResource(R.string.nino_translation_language_note))
     }
-    ApiKeysCard()
+    ApiKeysCard(focusApiKeys)
 }
 
-/** Kütüphanedeki oyunların adları: aynı oyun bir kez, sırası korunur. */
-internal fun libraryGameNames(packs: List<PackInfo>): List<String> =
-    packs.map { it.title.trim() }.filter { it.isNotEmpty() }.distinctBy { it.lowercase() }
-
-/** "Nino Game Translator Kütüphanesi Aktif": maskot, kütüphanedeki oyunlar (en çok 8) ve algılanan oyun. */
+/**
+ * "Nino Game Translator Kütüphanesi Aktif": maskot, kütüphanedeki oyunlar (en çok 8) ve algılanan oyun. Liste
+ * [GameLibrary.games]'ten; ana ekrandaki "Bu oyun kütüphanede yok" uyarısı da aynı listeye bakar.
+ */
 @Composable
 private fun LibraryCard() {
     val catalog = Packs.catalog
     val state by catalog.state.collectAsState()
     LaunchedEffect(Unit) { catalog.refresh(force = false) }
     val game by remember { LiveStatus.state.map { it.game }.distinctUntilChanged() }.collectAsState(null)
-    val names = libraryGameNames(state.packs + state.imported)
+    val rev by Nino.settings.revision.collectAsState()
+    val names = remember(state, rev) {
+        val s = Nino.settings
+        GameLibrary.names(GameLibrary.games(state.packs + state.imported, s.packsEnabled, s.targetLanguage, s.disabledPacks))
+    }
     NinoTile {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Image(painterResource(R.drawable.nino_bot), null, Modifier.size(56.dp))
@@ -156,10 +164,13 @@ private val KEY_PAGES = mapOf(
 )
 
 /** API anahtarları: her sağlayıcı tek satır (ad + durum), dokununca açılır; aynı anda bir tane açık, öntanımlı hepsi kapalı. */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun ApiKeysCard() {
-    var open by rememberSaveable { mutableStateOf<String?>(null) }
-    NinoTile {
+private fun ApiKeysCard(focus: Boolean = false) {
+    var open by rememberSaveable { mutableStateOf(if (focus) Engine.GEMINI.name else null) }
+    val requester = remember { BringIntoViewRequester() }
+    if (focus) LaunchedEffect(Unit) { delay(350); requester.bringIntoView() }
+    NinoTile(Modifier.bringIntoViewRequester(requester)) {
         TileLabel(stringResource(R.string.set_api_title))
         SmallNote(stringResource(R.string.set_api_message))
         Column {

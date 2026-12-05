@@ -3,6 +3,7 @@
 
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Threading;
 using Nino.App.Controls;
 using Nino.App.Strings;
 using Nino.Core.Settings;
@@ -28,6 +29,7 @@ internal sealed class TranslationSection(SettingsWindow host) : SettingsSection(
     readonly Dictionary<OnlineEngine, (string Key, object[] Args, bool Error)> _results = [];
     readonly HashSet<OnlineEngine> _testing = [];
     TextBlock? _nonTurkish;
+    PasswordBox? _geminiBox;
     OnlineEngine? _open;
     bool _localAdvanced;
     int _render;
@@ -209,9 +211,27 @@ internal sealed class TranslationSection(SettingsWindow host) : SettingsSection(
 
     // ---- API anahtarları ----
 
+    /// <summary>
+    /// Ana ekrandaki "Bu oyun kütüphanede yok" uyarısından gelince: Gemini satırı açılır (zaten açıksa kapanmaz), API
+    /// anahtarları kartı görünür alana kaydırılır ve anahtar kutusu varsa odak ona geçer. Sayfa yerleşimi bittikten sonra
+    /// kaydırılır (sayfa açılırken en üste kaydırılıyor).
+    /// </summary>
+    public void ShowGeminiKey()
+    {
+        EnsureBuilt();
+        _open = OnlineEngine.Gemini;
+        RenderApi();
+        Dispatcher.BeginInvoke(DispatcherPriority.ContextIdle, () =>
+        {
+            _api.BringIntoView();
+            if (_geminiBox is { IsVisible: true } box) box.Focus();
+        });
+    }
+
     void RenderApi() => Guard.Run(() =>
     {
         _render++;
+        _geminiBox = null;
         _api.Children.Clear();
         _api.Children.Add(Ui.Hint(L.Get("settings.api.message")));
         if (TargetLanguages.Code(C.Settings.SourceLanguage) != "en")
@@ -338,6 +358,7 @@ internal sealed class TranslationSection(SettingsWindow host) : SettingsSection(
         button.Click += (_, _) => Submit();
         box.PasswordChanged += (_, _) => button.IsEnabled = box.Password.Trim().Length > 0 && !testing;
         box.Tag = (Action)Submit;
+        if (engine == OnlineEngine.Gemini) _geminiBox = box;
         return Ui.Split(Ui.SecretWithPlaceholder(box, placeholder), button, 8);
     }
 

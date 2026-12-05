@@ -16,6 +16,7 @@ struct TranslationSettings: View {
             SettingsLibraryCard(state: state)
             NinoCard { LanguageRows(state: state) }
             ProviderCard(state: state, ui: ui)
+                .id(SettingsScrollTarget.apiKeys)
         }
     }
 }
@@ -54,7 +55,8 @@ struct WhatToTranslateCard: View {
 
 // MARK: - Kütüphane kartı
 
-/// "Nino Game Translator Kütüphanesi Aktif": kütüphane her zaman açıktır, altında kütüphanedeki oyunlar.
+/// "Nino Game Translator Kütüphanesi Aktif": kütüphane her zaman açıktır, altında ücretsiz çevrilen oyunlar.
+/// Liste ana ekrandaki "Bu oyun kütüphanede yok" uyarısıyla aynı kuraldan gelir (TranslationNudgeRules).
 struct SettingsLibraryCard: View {
     let state: AppState
     @Environment(\.locale) private var locale
@@ -62,7 +64,7 @@ struct SettingsLibraryCard: View {
     static let shownLimit = 8
 
     var body: some View {
-        let names = NinoLibrary.gameNames(state.settingsStatus.gamePacks)
+        let names = TranslationNudgeRules.libraryGameNames(packs: state.settingsStatus.gamePacks, settings: state.settings)
         NinoLibraryCard(title: SettingsText.string("settings.library.title", locale),
                         detail: SettingsText.string("settings.library.detail", locale)) {
             VStack(alignment: .leading, spacing: 4) {

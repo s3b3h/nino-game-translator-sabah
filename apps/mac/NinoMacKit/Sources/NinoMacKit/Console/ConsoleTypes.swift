@@ -10,7 +10,7 @@ import NinoCore
 /// Eşli PS5'in kaydı (veri-uyumu.md §2, `console`): adres, ad ve iki 16 baytlık anahtar.
 ///
 /// Eski kayıtta PS5'in ana bilgisayar kimliği, MAC adresi ve hedef sürüm yoktur; bunlar
-/// bağlanırken ağdaki arama cevabından tamamlanır.
+/// bağlanırken ağdaki arama cevabından tamamlanır. Ad "PS5" olsa da PS4 kaydı da bu tiptedir (`isPS5 == false`).
 public struct PS5Pairing: Equatable, Sendable {
     public var host: String
     public var name: String
@@ -18,11 +18,17 @@ public struct PS5Pairing: Equatable, Sendable {
     public var registKey: Data
     /// 16 baytlık oturum anahtarı.
     public var morning: Data
+    /// Eşli konsol PS5 mi (PS4'te oturum, uyandırma ve arama PS4 kapısıyla yapılır). Eski kayıtlar PS5'tir.
+    public var isPS5: Bool
+    /// Kayıttaki kütüphane sürüm hedefi; eski kayıtta yok (`nil`: konsol türünün varsayılanı).
+    public var target: Int32?
 
     public init(host: String, name: String,
-                registKey key: Data, morning secret: Data) {
+                registKey key: Data, morning secret: Data, isPS5: Bool = true, target: Int32? = nil) {
         (self.host, self.name) = (host, name)
         (registKey, morning) = (key, secret)
+        self.isPS5 = isPS5
+        self.target = target
     }
 
     /// İki anahtar da 16 bayt ve hiçbiri tamamen sıfır değil.
@@ -64,6 +70,11 @@ public struct DiscoveredPS5: Equatable, Hashable, Sendable, Identifiable {
 public enum PS5Target {
     /// Kütüphanenin PS5 hedefi. Eski uygulama da kayıtlı konsolu PS5 sayar.
     public static let `default`: Int32 = 1_000_100
+    /// Kütüphanenin PS4 hedefi (`CHIAKI_TARGET_PS4_10`, sistem yazılımı 8.0 ve sonrası).
+    public static let ps4: Int32 = 1_000
+
+    /// Konsol türünün varsayılan hedefi (keşif cevabı yokken).
+    public static func `default`(isPS5: Bool) -> Int32 { isPS5 ? `default` : ps4 }
 }
 
 /// PS5 tarafının ihtiyaç duyduğu kasa. Uygulamada Anahtarlık kayıtlarına bağlanır
@@ -137,12 +148,19 @@ public struct RegistrationResult: Equatable, Sendable {
     public var registKey: Data
     public var morning: Data
     public var hostID: String
+    /// Eşleşen konsol PS5 mi (kütüphanenin kayıt hedefinden).
+    public var isPS5: Bool
+    /// Kayıt hedefi; bilinmiyorsa `nil`.
+    public var target: Int32?
 
-    public init(name: String, registKey: Data, morning: Data, hostID: String = "") {
+    public init(name: String, registKey: Data, morning: Data, hostID: String = "", isPS5: Bool = true,
+                target: Int32? = nil) {
         self.name = name
         self.registKey = registKey
         self.morning = morning
         self.hostID = hostID
+        self.isPS5 = isPS5
+        self.target = target
     }
 }
 

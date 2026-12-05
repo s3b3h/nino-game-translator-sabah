@@ -4,6 +4,7 @@
 using Nino.Core.Data;
 using Nino.Core.Settings;
 using Nino.Core.Translation;
+using Nino.RemotePlay;
 using Nino.Translation.Online;
 
 namespace Nino.Shell.Tests;
@@ -373,6 +374,34 @@ public sealed class SetupTests
         Assert.False(w.Secrets.Contains(SecretKeys.AccountId));
         Assert.True(c.SetManualAccountId("  " + Convert.ToBase64String([1, 2, 3, 4, 5, 6, 7, 8]) + " "));
         Assert.Equal(new byte[] { 1, 2, 3, 4, 5, 6, 7, 8 }, w.Secrets.Get<byte[]>(SecretKeys.AccountId));
+    }
+
+    [Fact]
+    public async Task Ps4IsPairedAsPs4AndRemembered()
+    {
+        var w = new World();
+        var c = w.Open();
+        c.SetManualAccountId(Convert.ToBase64String(World.Account));
+
+        // Aramada bulunan PS5: türü listeden gelir, adrese ayrıca sorulmaz.
+        await c.SearchPs5Async();
+        Assert.True(await c.PairPs5Async("192.168.1.253", "12345678"));
+        Assert.Equal(PlayStationModel.Ps5, Assert.Single(w.Services.RegisteredModels));
+        Assert.Equal(0, w.Services.RunningCalls);
+        Assert.False(w.Secrets.Get<System.Text.Json.Nodes.JsonObject>(SecretKeys.Console)!.ContainsKey("Model"));
+
+        // Elle yazılan adres: o adrese sorulur, PS4 yanıt verirse PS4 olarak eşleşilir ve saklanır.
+        w.Services.RunningReply = new FoundPs5("192.168.1.99", "PS4-1", true, Model: PlayStationModel.Ps4);
+        Assert.True(await c.PairPs5Async("192.168.1.99", "12345678"));
+        Assert.Equal(PlayStationModel.Ps4, w.Services.RegisteredModels[^1]);
+        Assert.Equal(1, w.Services.RunningCalls);
+        var saved = RemotePlayRecords.ConsoleFromJson(w.Secrets.Get<System.Text.Json.Nodes.JsonObject>(SecretKeys.Console));
+        Assert.Equal(PlayStationModel.Ps4, saved!.Model);
+
+        // Yanıt yoksa PS5 (önceki davranış).
+        w.Services.RunningReply = null;
+        Assert.True(await c.PairPs5Async("192.168.1.98", "12345678"));
+        Assert.Equal(PlayStationModel.Ps5, w.Services.RegisteredModels[^1]);
     }
 
     [Fact]

@@ -98,11 +98,32 @@ class IdentityAndAddressTest {
         assertNull(HostRelocation.pick(emptyList(), "Salon"))
     }
 
+    @Test fun relocationKeepsConsoleType() {
+        val ps5 = FoundPs5("1", "PS5-123", true, null, null)
+        val ps4 = FoundPs5("2", "PS4-456", true, null, null, ps4 = true)
+        // Eşlenen PS5'in adresi ağdaki tek PS4'e kaymaz; PS4 için de tersi.
+        assertNull(HostRelocation.pick(listOf(ps4), "Salon"))
+        assertNull(HostRelocation.pick(listOf(ps5), "Salon", ps4 = true))
+        assertEquals("1", HostRelocation.pick(listOf(ps4, ps5), "Salon")?.address)
+        assertEquals("2", HostRelocation.pick(listOf(ps4, ps5), "Salon", ps4 = true)?.address)
+        // Aynı ad iki türde de varsa kayıtlı tür kazanır.
+        assertEquals("2", HostRelocation.pick(listOf(ps5.copy(name = "Ev"), ps4.copy(name = "Ev")), "Ev", ps4 = true)?.address)
+    }
+
     @Test fun finderParse() {
-        val r = Ps5Finder.parse(arrayOf("192.168.0.5", "", "1", "PPSA01", "Game", "192.168.0.6", "Oda", "0", "", ""))
-        assertEquals(2, r.size)
+        val r = Ps5Finder.parse(arrayOf("192.168.0.5", "", "1", "PPSA01", "Game", "5", "192.168.0.6", "Oda", "0", "", "", "5",
+            "192.168.0.7", "", "1", "CUSA00419", "GTA V", "4"))
+        assertEquals(3, r.size)
         assertEquals(FoundPs5("192.168.0.5", "PS5", true, "PPSA01", "Game"), r[0])
         assertEquals(FoundPs5("192.168.0.6", "Oda", false, null, null), r[1])
+        assertEquals(FoundPs5("192.168.0.7", "PS4", true, "CUSA00419", "GTA V", ps4 = true), r[2])
+    }
+
+    @Test fun pairingListPutsPs5First() {
+        val a = FoundPs5("1", "Eski", true, null, null, ps4 = true)
+        val b = FoundPs5("2", "Yeni", true, null, null)
+        val c = FoundPs5("3", "Oda", true, null, null)
+        assertEquals(listOf("2", "3", "1"), Ps5Finder.pairingOrder(listOf(a, b, c)).map { it.address })
     }
 
     @Test fun frameWrapSplitsPlanes() {

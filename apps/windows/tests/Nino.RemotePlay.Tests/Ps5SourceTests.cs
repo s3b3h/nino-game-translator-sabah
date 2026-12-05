@@ -230,6 +230,62 @@ public class Ps5SourceTests
     }
 
     [Fact]
+    public void Ps5RecordIsNotMovedToAPs4()
+    {
+        var c = Samples.Console();
+        using var h = new Harness(c);
+        h.Bridge.OnDiscover = targets =>
+            targets.Contains("192.168.1.3") ? [new FoundPs5("192.168.1.3", "PS4-9", true, Model: PlayStationModel.Ps4)] : [];
+        h.Source.Start();
+        Assert.True(Wait.Until(() => h.Bridge.SessionCount == 1));
+        Assert.Equal("192.168.1.70", h.Bridge.LastSession.Request.Host);
+        lock (h.Moves)
+            Assert.Empty(h.Moves);
+    }
+
+    [Fact]
+    public void Ps4ConsoleIsWokenAndStreamedAsPs4()
+    {
+        var c = Samples.Console(name: "PS4-1") with { Model = PlayStationModel.Ps4 };
+        using var h = new Harness(c, awake: false);
+        int searches = 0;
+        h.Bridge.OnDiscover = targets => targets.Contains(c.Host)
+            ? [new FoundPs5(c.Host, c.Name, Interlocked.Increment(ref searches) > 1, Model: PlayStationModel.Ps4)]
+            : [];
+        h.Source.Start();
+        Assert.True(Wait.Until(() => h.Bridge.SessionCount == 1, 8000));
+        lock (h.Bridge.Wakes)
+            Assert.Equal(PlayStationModel.Ps4, Assert.Single(h.Bridge.WakeModels));
+        Assert.Equal(PlayStationModel.Ps4, h.Bridge.LastSession.Request.Model);
+    }
+
+    [Fact]
+    public void ConsoleTurnedOffAfterStreamingIsNotWokenAgain()
+    {
+        // Oyun sonu: bağlandıktan sonra PS5 dinlenmeye geçti; Nino onu yeniden açmaz, açılınca kendisi bağlanır.
+        var c = Samples.Console();
+        using var h = new Harness(c);
+        bool asleep = false;
+        h.Bridge.OnDiscover = targets => targets.Contains(c.Host) ? [new FoundPs5(c.Host, c.Name, !Volatile.Read(ref asleep))] : [];
+        h.Source.Start();
+        Assert.True(Wait.Until(() => h.Bridge.SessionCount == 1));
+        var first = h.Bridge.LastSession;
+        first.Callbacks.OnEvent(BridgeEvent.Connected, 0, null);
+        Volatile.Write(ref asleep, true);
+        first.Callbacks.OnEvent(BridgeEvent.Quit, BridgeQuit.Network, null);
+        Assert.True(h.WaitFor(s => s.Reason == DisconnectReason.ConsoleAsleep, 8000));
+        Assert.True(h.HasLine("kapatıldığı için uyandırılmıyor"));
+        lock (h.Bridge.Wakes)
+            Assert.Empty(h.Bridge.Wakes);
+        Assert.Equal(1, h.Bridge.SessionCount);
+        // Oyuncu PS5'i açtı.
+        Volatile.Write(ref asleep, false);
+        Assert.True(Wait.Until(() => h.Bridge.SessionCount == 2, 10000));
+        lock (h.Bridge.Wakes)
+            Assert.Empty(h.Bridge.Wakes);
+    }
+
+    [Fact]
     public void RestingConsoleIsWokenWithRegistKeyCredential()
     {
         var c = Samples.Console();
@@ -240,7 +296,11 @@ public class Ps5SourceTests
         h.Source.Start();
         Assert.True(Wait.Until(() => h.Bridge.SessionCount == 1, 8000));
         lock (h.Bridge.Wakes)
+        {
             Assert.Equal(("192.168.1.70", 0x1a2b3c4dUL), Assert.Single(h.Bridge.Wakes));
+            Assert.Equal(PlayStationModel.Ps5, Assert.Single(h.Bridge.WakeModels));
+        }
+        Assert.Equal(PlayStationModel.Ps5, h.Bridge.LastSession.Request.Model);
         Assert.True(h.HasLine("dinlenmede, uyandırılıyor"));
     }
 

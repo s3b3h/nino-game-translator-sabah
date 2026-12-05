@@ -147,6 +147,10 @@ class Settings(prefs: SharedPreferences, private val deviceLanguage: () -> Strin
     var translateSubtitles by bool(K.TRANSLATE_SUBTITLES, true)
     var fastSubtitleDetection by bool(K.FAST_SUBTITLE_DETECTION, false)
     var lastGamePoolFirst by bool(K.LAST_GAME_POOL_FIRST, false)
+    /** "Bu oyun kütüphanede yok" kartının kapatıldığı oyunlar (asıl kimlik, `GameLibrary.key`); o oyunda bir daha çıkmaz. */
+    var keyHintDismissed: Set<String>
+        get() = store.stringSet(K.KEY_HINT_DISMISSED)
+        set(value) = store.edit(K.KEY_HINT_DISMISSED) { putStringSet(K.KEY_HINT_DISMISSED, value.toSet()) }
 
     /** O konsolda son seçilen oyun. [consoleLabel] için bkz. [lastGameConsoleLabel]. */
     /** Eski kayıttaki takma ad ("grand-theft-auto-vi") okunurken asıl kimliğe ("gta-6") çevrilir. */
@@ -359,6 +363,7 @@ class Settings(prefs: SharedPreferences, private val deviceLanguage: () -> Strin
         const val FAST_SUBTITLE_DETECTION = "fastSubtitleDetection"
         const val LAST_GAME_PREFIX = "lastGame."
         const val LAST_GAME_POOL_FIRST = "ninoLastGamePoolFirst"
+        const val KEY_HINT_DISMISSED = "keyHint.dismissedGames"
         const val SUBTITLE_SCALE = "subtitleScale"
         const val TV_AUTO_SIZE = "tvAutoSize"
         const val TV_FONT_SIZE = "tvFontSize"

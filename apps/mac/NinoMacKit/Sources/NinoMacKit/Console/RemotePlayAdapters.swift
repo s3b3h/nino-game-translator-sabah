@@ -78,7 +78,7 @@ public struct RemotePlayRegistrar: ConsoleRegistering {
         do {
             let reg = try await ConsoleRegistration.register(console: info, accountID: Array(accountID), pin: pin)
             return RegistrationResult(name: reg.nickname, registKey: Data(reg.registKey), morning: Data(reg.rpKey),
-                                      hostID: reg.hostID)
+                                      hostID: reg.hostID, isPS5: reg.isPS5, target: reg.target)
         } catch let e as RegistrationError {
             throw RegistrationFailure(reasonCode: e.applicationReason, logLines: e.log, timedOut: e.reason == .timeout,
                                       consoleNotFound: e.reason == .unreachable || e.reason == .badAddress,
@@ -95,17 +95,21 @@ public struct RemotePlayRegistrar: ConsoleRegistering {
 }
 
 extension PS5Pairing {
-    /// Kitaplığın biçimi. Eski kayıtta olmayan kimlik ve hedef, aramadan geldiyse oradan tamamlanır.
+    /// Kitaplığın biçimi. Konsol türü kayıttan gelir (eski kayıt PS5); oturum `ps5` bayrağını, uyandırma da
+    /// PS5/PS4 kapısını buna göre seçer. Eski kayıtta olmayan kimlik ve hedef, aynı türden bir arama cevabı
+    /// geldiyse oradan tamamlanır.
     func registeredConsole(discovered: DiscoveredPS5?) throws -> RegisteredConsole {
-        RegisteredConsole(hostID: discovered?.hostID ?? "", nickname: name, isPS5: true,
-                          target: discovered?.target ?? PS5Target.default,
-                          registKey: Array(registKey), rpKey: Array(morning), serverMAC: [])
+        let match = discovered?.isPS5 == isPS5 ? discovered : nil
+        return RegisteredConsole(hostID: match?.hostID ?? "", nickname: name, isPS5: isPS5,
+                                 target: match?.target ?? target ?? PS5Target.default(isPS5: isPS5),
+                                 registKey: Array(registKey), rpKey: Array(morning), serverMAC: [])
     }
 }
 
 /// Oturum açar ve uyandırır.
 public struct RemotePlayConnector: RemotePlayConnecting {
-    /// 1080p, 30 kare/sn; okuma hattına saniyede en çok 20 kare.
+    /// 1080p, 30 kare/sn, H.264; okuma hattına saniyede en çok 20 kare. PS4'te de aynı istek gider: kitaplık
+    /// konsolun bildirdiği türe göre düz PS4'te 720p'ye iner (PS4 Pro 1080p kalır) ve yalnız H.264 kullanır.
     public var options = RemotePlaySession.Options(resolution: 4, fps: 30, maxFrameRate: 20)
 
     public init() {}

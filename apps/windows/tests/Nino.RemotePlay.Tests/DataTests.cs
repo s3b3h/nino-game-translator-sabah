@@ -75,6 +75,24 @@ public class DataTests
     }
 
     [Fact]
+    public void ConsoleModelIsStoredOnlyForPs4()
+    {
+        var ps5 = Samples.Console();
+        Assert.False(RemotePlayRecords.ConsoleToJson(ps5).ContainsKey(RemotePlayRecords.ModelField));
+        Assert.Equal(PlayStationModel.Ps5, RemotePlayRecords.ConsoleFromJsonText(RemotePlayRecords.ConsoleToJsonText(ps5))!.Model);
+
+        var ps4 = ps5 with { Name = "PS4-1", Model = PlayStationModel.Ps4 };
+        JsonObject json = RemotePlayRecords.ConsoleToJson(ps4);
+        Assert.Equal("PS4", (string?)json[RemotePlayRecords.ModelField]);
+        Ps5Console? back = RemotePlayRecords.ConsoleFromJsonText(json.ToJsonString());
+        Assert.Equal(PlayStationModel.Ps4, back!.Model);
+        Assert.Equal(PlayStationModel.Ps4, back.WithHost("10.0.0.2").Model);
+        Assert.Equal("PS4", back.DefaultName);
+        Assert.Equal(PlayStationModel.Ps5, RemotePlayRecords.ConsoleFromJsonText(
+            "{\"Host\":\"1.2.3.4\",\"RegistKey\":\"AA==\",\"Morning\":\"AA==\",\"Model\":\"PS9\"}")!.Model);
+    }
+
+    [Fact]
     public void BrokenConsoleRecordsAreIgnored()
     {
         Assert.Null(RemotePlayRecords.ConsoleFromJsonText(null));

@@ -49,20 +49,20 @@
     <string name="nino_sample">نمونہ</string>
 
     <!-- PS5 pairing -->
-    <string name="pair_title">اپنا PS5 جوڑیں</string>
+    <string name="pair_title">اپنا PS5/PS4 جوڑیں</string>
     <string name="pair_body">دوسرے اکاؤنٹ سے PS5 میں داخل ہوں، Settings › System › Remote Play › Pair Device پر جائیں، پھر وہاں دکھایا گیا کوڈ اس خانے میں لکھیں۔</string>
-    <string name="pair_searching">PS5 ڈھونڈا جا رہا ہے…</string>
+    <string name="pair_searching">PS5/PS4 ڈھونڈا جا رہا ہے…</string>
     <string name="pair_still_searching">PS5 کو چالو کریں یا ریسٹ موڈ میں ڈال دیں؛ ملتے ہی یہ اس فہرست میں دکھائی دے گا۔ فون اور PS5 کا Wi-Fi نیٹ ورک ایک ہونا چاہیے۔</string>
     <string name="pair_search_again">پھر سے ڈھونڈیں</string>
     <string name="pair_found">%1$s نظر آ گیا</string>
     <string name="pair_same_wifi">%1$s · وہی Wi-Fi</string>
-    <string name="pair_address">PS5 کا پتہ (مثلاً 192.168.1.20)</string>
+    <string name="pair_address">PS5/PS4 کا پتہ (مثلاً 192.168.1.20)</string>
     <string name="address_invalid">یہ درست IP پتہ نہیں ہے۔ اسے 192.168.1.20 کی طرح، http:// اور پورٹ نمبر کے بغیر لکھیں۔</string>
     <string name="pair_code">8 ہندسوں کا کوڈ</string>
     <string name="pair_code_note">کوڈ 5 منٹ تک درست رہتا ہے۔ اگر کوئی مسئلہ ہو تو اس کی وجہ یہاں نظر آئے گی۔</string>
     <string name="pair_failed">کنیکٹ نہیں ہو سکا: %1$s</string>
     <string name="pair_working">PS5 سے کنیکٹ ہو رہا ہے (زیادہ سے زیادہ 30 سیکنڈ)…</string>
-    <string name="pair_not_found">PS5 نظر نہیں آ رہا؟</string>
+    <string name="pair_not_found">PS5/PS4 نظر نہیں آ رہا؟</string>
     <string name="demo_try">بغیر PS5 کے آزمائیں</string>
     <string name="pair_button">کنیکٹ کریں</string>
     <string name="regist_wrong_account">یہ PSN اکاؤنٹ PS5 کے لیے نامعلوم ہے۔ دیکھ لیں کہ کوڈ اسی PS5 اسکرین سے لیا گیا ہو جو دوسرے اکاؤنٹ میں داخل ہو کر کھولی تھی۔</string>
@@ -660,7 +660,7 @@
     <string name="phase_rejected_code">PS5 نے کنکشن رد کر دیا (کوڈ %1$s)۔ ہو سکتا ہے کوئی اور PS Remote Play کھلا ہو؛ اسے بند کر کے PS5 ری اسٹارٹ کریں۔</string>
     <string name="phase_rejected">PS5 نے سیشن شروع نہیں کیا۔ ممکن ہے کوئی دوسرا PS Remote Play کھلا ہو؛ اسے بند کریں اور PS5 دوبارہ شروع کریں۔</string>
     <string name="phase_no_picture">PS5 سے کوئی تصویر نہیں آ رہی۔ کیا PS Remote Play بند ہے، یا PS5 سو رہا ہے؟ چیک کریں، پھر ترجمہ دوبارہ شروع کریں۔</string>
-    <string name="phase_asleep">PS5 ریسٹ موڈ سے بیدار نہیں ہوا۔</string>
+    <string name="phase_asleep">PS5 ریسٹ موڈ میں ہے۔ PS5 آن کریں، Nino خود ہی جڑ جائے گا۔</string>
     <string name="phase_passcode">اس اکاؤنٹ میں داخلے کے لیے PS5 پاس کوڈ مانگتا ہے۔ ترتیبات میں 4 ہندسوں والا پاس کوڈ لکھیں۔</string>
     <string name="phase_passcode_incorrect">PS5 نے ترتیبات والا پاس کوڈ قبول نہیں کیا۔ اسے ترتیبات میں درست کریں۔</string>
     <string name="phase_refused">PS5 نے کنکشن رد کر دیا۔ براہ کرم پھر سے منسلک کریں۔</string>
@@ -728,13 +728,15 @@
     <string name="set_section_ask_nino">Nino سے سوال</string>
     <string name="set_section_report">مسئلہ بتائیں</string>
     <string name="set_section_about">Nino کا تعارف</string>
+    <string name="key_hint_title">یہ گیم لائبریری میں نہیں ہے</string>
+    <string name="key_hint_detail">لائبریری کی گیمز کا ترجمہ مفت ہوتا ہے۔ %1$s کے لیے براہِ کرم اپنی API کلید شامل کریں؛ مفت Gemini کلید کافی ہے۔</string>
     <string name="set_library_title">Nino Game Translator لائبریری فعال ہے</string>
-    <string name="set_library_detail">درج ذیل گیمز کا ترجمہ لائبریری سے ہوتا ہے:</string>
+    <string name="set_library_detail">نیچے دی گئی گیمز کا ترجمہ مفت ہوتا ہے۔ دوسری گیمز کے لیے براہِ کرم اپنی API کلید شامل کریں۔</string>
     <string name="set_library_more">+%1$d مزید</string>
     <string name="set_library_now">ابھی: %1$s</string>
     <string name="set_translation_target_language">کس زبان میں ترجمہ ہو</string>
     <string name="set_api_title">API کلیدیں</string>
-    <string name="set_api_message">دیگر گیمز میں سب ٹائٹل ترجمہ کروانے کو API کلید درج کریں (یہ کسی سرور پر نہیں رکھی جاتی، کسی کو نہیں دی جاتی)۔</string>
+    <string name="set_api_message">لائبریری کی گیمز کا ترجمہ مفت ہوتا ہے۔ دوسری گیمز کے لیے براہِ کرم اپنی API کلید شامل کریں۔</string>
     <string name="set_api_in_use">زیرِ استعمال</string>
     <string name="set_api_saved">محفوظ</string>
     <string name="set_api_none">نہیں</string>

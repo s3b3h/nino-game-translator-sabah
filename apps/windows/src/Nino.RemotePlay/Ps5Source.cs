@@ -115,6 +115,7 @@ public sealed class Ps5Source : IVideoSource
             if (!Valid(gen))
                 return;
             backoff.Reset();
+            mayWake = true;
             Connect(gen);
         });
     }
@@ -168,6 +169,12 @@ public sealed class Ps5Source : IVideoSource
 
     // ---------------- Bağlanma (kuyrukta) ----------------
 
+    /// <summary>
+    /// Dinlenmedeki PS5 uyandırılabilir mi: yalnız kullanıcı başlatınca, ilk bağlantıya kadar. Bağlandıktan sonra PS5
+    /// dinlenmeye geçtiyse oyuncu kapatmıştır; Nino onu yeniden açmaz, PS5 kendisi açılınca bağlanır. Yalnız kuyrukta değişir.
+    /// </summary>
+    bool mayWake = true;
+
     void Connect(long gen)
     {
         if (!Valid(gen) || box is not null)
@@ -191,6 +198,12 @@ public sealed class Ps5Source : IVideoSource
             else
                 log.Nino($"PS5 oturumu: {found.Name} {c.Host} " + (found.Awake ? "uyanık" : "dinlenmede, uyandırılıyor"));
 
+            if (found is { Awake: false } && !mayWake)
+            {
+                log.Nino("PS5 oturumu: dinlenmede; kapatıldığı için uyandırılmıyor, açılması bekleniyor");
+                ScheduleRetry(gen, new ReasonHint(DisconnectReason.ConsoleAsleep));
+                return;
+            }
             if (found is { Awake: false } && !WakeAndWait(gen, c))
                 return;
             OpenSession(gen, c);
@@ -216,7 +229,7 @@ public sealed class Ps5Source : IVideoSource
         {
             ulong credential = c.WakeCredential
                 ?? throw new RemotePlayException("the regist key is not a wake-up credential");
-            bridge.Wake(c.Host, credential);
+            bridge.Wake(c.Host, credential, c.Model);
         }
         catch (Exception e)
         {
@@ -251,7 +264,8 @@ public sealed class Ps5Source : IVideoSource
         lastMoveSearchMs = now;
 
         var all = Ps5Finder.Collapse(bridge.Discover(moveTargets(), (int)MoveSearchTimeout.TotalMilliseconds));
-        FoundPs5? pick = Ps5Finder.PickMoved(all, c.Name);
+        // Yalnız kayıtlı konsolun türü (PS5 kaydı ağdaki bir PS4'e taşınmaz; tersi de).
+        FoundPs5? pick = Ps5Finder.PickMoved(all, c.Name, c.Model);
         if (pick is null || pick.Host == c.Host)
             return null;
 
@@ -274,7 +288,7 @@ public sealed class Ps5Source : IVideoSource
     {
         var b = new SessionBox(this, gen, new PasscodeResponder(passcode));
         var request = new BridgeSessionRequest(c.Host, KeyBytes.Fit(c.RegistKey, 16), KeyBytes.Fit(c.Morning, 16),
-                                               accountId, MaxFps);
+                                               accountId, MaxFps, c.Model);
         IBridgeSession? session = bridge.StartSession(request, b);
         if (session is null)
         {
@@ -346,6 +360,7 @@ public sealed class Ps5Source : IVideoSource
         if (!Current(b))
             return;
         backoff.Reset();
+        mayWake = false;
         watchdog.Connected(NowMs());
         Emit(SourceStatus.Streaming);
         StartWatchdogTimer(b);

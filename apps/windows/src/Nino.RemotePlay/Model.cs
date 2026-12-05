@@ -3,9 +3,23 @@
 
 namespace Nino.RemotePlay;
 
-/// <summary>Eşleşmiş PS5: adres, ad, 16 baytlık kayıt anahtarı (ASCII onaltılık) ve 16 baytlık oturum anahtarı.</summary>
-public sealed record Ps5Console(string Host, string Name, byte[] RegistKey, byte[] Morning)
+/// <summary>PlayStation türü (sayılar köprüdeki NINO_RP_CONSOLE_* ile aynı). Eski kayıtlar ve eski köprü işlevleri PS5'tir.</summary>
+public enum PlayStationModel
 {
+    Ps5 = 0,
+    Ps4 = 1,
+}
+
+/// <summary>
+/// Eşleşmiş konsol (adına rağmen PS4 de olabilir; bkz. <see cref="Model"/>): adres, ad, 16 baytlık kayıt anahtarı
+/// (ASCII onaltılık) ve 16 baytlık oturum anahtarı.
+/// </summary>
+public sealed record Ps5Console(string Host, string Name, byte[] RegistKey, byte[] Morning,
+                                PlayStationModel Model = PlayStationModel.Ps5)
+{
+    /// <summary>Kayıtlı ad boşsa gösterilecek ad ("PS5" ya da "PS4").</summary>
+    public string DefaultName => Model.Label();
+
     /// <summary>
     /// Uyandırma anahtarı: kayıt anahtarının ilk sıfır baytına kadarki ASCII metni onaltılık 64 bit sayı olarak.
     /// Çözülemezse yok.
@@ -43,8 +57,15 @@ public sealed record Ps5Console(string Host, string Name, byte[] RegistKey, byte
     };
 }
 
-/// <summary>Aramada bulunan PS5.</summary>
-public sealed record FoundPs5(string Host, string Name, bool Awake, string? RunningAppTitleId = null, string? RunningAppName = null);
+/// <summary>Aramada bulunan konsol (PS5; PS4 ise <see cref="Model"/> söyler).</summary>
+public sealed record FoundPs5(string Host, string Name, bool Awake, string? RunningAppTitleId = null, string? RunningAppName = null,
+                              PlayStationModel Model = PlayStationModel.Ps5);
+
+public static class PlayStationModels
+{
+    /// <summary>"PS5" ya da "PS4".</summary>
+    public static string Label(this PlayStationModel model) => model == PlayStationModel.Ps4 ? "PS4" : "PS5";
+}
 
 /// <summary>Kaynağın evresi.</summary>
 public enum SourcePhase

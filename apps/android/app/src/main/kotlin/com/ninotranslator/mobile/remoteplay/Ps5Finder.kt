@@ -9,13 +9,14 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.withContext
 
-/** Ağda bulunan PS5. Çalışan uygulama ana ekranda ya da dinlenmede boştur (null). */
+/** Ağda bulunan PS5 ya da PS4 ([ps4]). Çalışan uygulama ana ekranda ya da dinlenmede boştur (null). */
 data class FoundPs5(
     val address: String,
     val name: String,
     val awake: Boolean,
     val runningTitleId: String?,
     val runningAppName: String?,
+    val ps4: Boolean = false,
 )
 
 /**
@@ -55,16 +56,23 @@ class Ps5Finder(
         const val SAVED_ADDRESS_SEARCH_MS = 2_000
         const val RELOCATE_SEARCH_MS = 3_000
 
-        /** Yerelden gelen düz dizi: her PS5 için 5 alan. */
-        fun parse(flat: Array<String>): List<FoundPs5> = (0 until flat.size / 5).map { i ->
-            val b = i * 5
+        /** Yerelden gelen düz dizi: her konsol için 6 alan (son alan "4" ise PS4). */
+        fun parse(flat: Array<String>): List<FoundPs5> = (0 until flat.size / FIELDS).map { i ->
+            val b = i * FIELDS
+            val ps4 = flat[b + 5] == "4"
             FoundPs5(
                 address = flat[b],
-                name = flat[b + 1].ifBlank { "PS5" },
+                name = flat[b + 1].ifBlank { if (ps4) "PS4" else "PS5" },
                 awake = flat[b + 2] == "1",
                 runningTitleId = flat[b + 3].ifBlank { null },
                 runningAppName = flat[b + 4].ifBlank { null },
+                ps4 = ps4,
             )
         }
+
+        private const val FIELDS = 6
+
+        /** Eşleme listesi: PS5'ler önce (iki konsol varsa öntanımlı seçim PS5), sonra PS4'ler; kendi içinde sıra korunur. */
+        fun pairingOrder(found: List<FoundPs5>): List<FoundPs5> = found.sortedBy { it.ps4 }
     }
 }

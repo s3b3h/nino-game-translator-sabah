@@ -48,14 +48,18 @@ public static class RemotePlayRecords
         }
     }
 
+    /// <summary>Konsol türü alanı; yalnız PS4 kaydında yazılır (<c>"PS4"</c>). Yoksa (eski kayıtlar) PS5.</summary>
+    public const string ModelField = "Model";
+
     /// <summary>
-    /// PS5 kaydı: <c>{"Host","Name","RegistKey"(base64),"Morning"(base64),"WakeCredential"}</c>.
-    /// WakeCredential eski sürümlerin okuyabilmesi için yazılır; okurken yok sayılır.
+    /// PS5 kaydı: <c>{"Host","Name","RegistKey"(base64),"Morning"(base64),"WakeCredential"}</c>; PS4 kaydında ayrıca
+    /// <c>"Model":"PS4"</c> (PS5 kaydı eskisiyle bayt bayt aynı kalır). WakeCredential eski sürümlerin okuyabilmesi için
+    /// yazılır; okurken yok sayılır.
     /// </summary>
     public static JsonObject ConsoleToJson(Ps5Console console)
     {
         ulong? wake = console.WakeCredential;
-        return new JsonObject
+        var json = new JsonObject
         {
             ["Host"] = console.Host,
             ["Name"] = console.Name,
@@ -63,6 +67,9 @@ public static class RemotePlayRecords
             ["Morning"] = Convert.ToBase64String(console.Morning),
             ["WakeCredential"] = wake is { } w ? JsonValue.Create(w) : null,
         };
+        if (console.Model == PlayStationModel.Ps4)
+            json[ModelField] = PlayStationModel.Ps4.Label();
+        return json;
     }
 
     public static Ps5Console? ConsoleFromJson(JsonNode? node)
@@ -76,7 +83,10 @@ public static class RemotePlayRecords
         byte[]? morning = Bytes(obj, "Morning");
         if (key is null || morning is null)
             return null;
-        return new Ps5Console(host, Text(obj, "Name") ?? "", key, morning);
+        var model = string.Equals(Text(obj, ModelField), PlayStationModel.Ps4.Label(), StringComparison.OrdinalIgnoreCase)
+            ? PlayStationModel.Ps4
+            : PlayStationModel.Ps5;
+        return new Ps5Console(host, Text(obj, "Name") ?? "", key, morning, model);
     }
 
     public static string ConsoleToJsonText(Ps5Console console) => ConsoleToJson(console).ToJsonString();

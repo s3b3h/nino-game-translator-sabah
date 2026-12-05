@@ -28,12 +28,16 @@ object DecoderChoice {
         preferSoftware(manufacturer) xor (noPictureSessions % 2 == 1)
 }
 
-/** Kayıtlı adres yanıt vermeyince ağda bulunanlardan PS5 seçimi: aynı adlı tek PS5, yoksa ağdaki tek PS5. */
+/**
+ * Kayıtlı adres yanıt vermeyince ağda bulunanlardan konsol seçimi: yalnız kayıtlı türdekiler ([ps4]) sayılır; aynı adlı
+ * tek konsol, yoksa ağdaki o türden tek konsol. Ağda bir PS5 ve bir PS4 varsa eşlenen konsolun adresi öbürüne kaymaz.
+ */
 object HostRelocation {
-    fun pick(found: List<FoundPs5>, savedName: String?): FoundPs5? {
-        val same = if (savedName.isNullOrBlank()) emptyList() else found.filter { it.name == savedName }
+    fun pick(found: List<FoundPs5>, savedName: String?, ps4: Boolean = false): FoundPs5? {
+        val sameType = found.filter { it.ps4 == ps4 }
+        val same = if (savedName.isNullOrBlank()) emptyList() else sameType.filter { it.name == savedName }
         if (same.size == 1) return same[0]
-        if (same.isEmpty() && found.size == 1) return found[0]
+        if (same.isEmpty() && sameType.size == 1) return sameType[0]
         return null
     }
 }

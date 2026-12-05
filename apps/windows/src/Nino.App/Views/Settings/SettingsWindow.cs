@@ -44,6 +44,17 @@ public sealed class SettingsWindow : Window
         return window;
     }
 
+    /// <summary>
+    /// Ayarlar › Çeviri'yi açar ve API anahtarları kartına iner, Gemini satırı açık gelir ("Bu oyun kütüphanede yok"
+    /// uyarısı). Çeviri sayfası zaten açıksa da iner.
+    /// </summary>
+    public static SettingsWindow OpenGeminiKey(NinoController controller, Window? owner)
+    {
+        var window = Open(controller, owner, SettingsPage.Translation);
+        if (window._current is TranslationSection translation) translation.ShowGeminiKey();
+        return window;
+    }
+
     public SettingsWindow(NinoController controller) : this(controller, null) { }
 
     /// <param name="controller">Denetleyici.</param>

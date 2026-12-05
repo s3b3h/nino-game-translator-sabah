@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 Nino contributors
 //
-// PS5 eşleme (kayıt): 8 haneli kod + 8 baytlık hesap kimliği → kayıt anahtarı, morning, takma ad.
+// PS5/PS4 eşleme (kayıt): 8 haneli kod + 8 baytlık hesap kimliği → kayıt anahtarı, morning, takma ad.
+// PS4 (sistem yazılımı 8.0 ve üstü) /sie/ps4 yolundan, PS5 /sie/ps5 yolundan kaydolur.
 #include "nino_rp.h"
 
 #include <chiaki/regist.h>
@@ -86,7 +87,7 @@ static jobject make_result(JNIEnv *env, int code, NinoRpLog *log, const ChiakiRe
 
 JNIEXPORT jobject JNICALL
 Java_com_ninotranslator_mobile_remoteplay_RemotePlayNative_nativeRegister(JNIEnv *env, jclass cls,
-	jstring host, jbyteArray account_id, jint pin)
+	jstring host, jbyteArray account_id, jint pin, jboolean ps4)
 {
 	NinoRpLog log;
 	nino_log_init(&log, "eşleme");
@@ -103,7 +104,7 @@ Java_com_ninotranslator_mobile_remoteplay_RemotePlayNative_nativeRegister(JNIEnv
 	const char *h = (*env)->GetStringUTFChars(env, host, NULL);
 	ChiakiRegistInfo info;
 	memset(&info, 0, sizeof(info));
-	info.target = CHIAKI_TARGET_PS5_1;
+	info.target = ps4 ? CHIAKI_TARGET_PS4_10 : CHIAKI_TARGET_PS5_1;
 	info.host = h;
 	info.broadcast = false;
 	info.psn_online_id = NULL;

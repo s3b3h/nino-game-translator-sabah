@@ -18,8 +18,8 @@ settings:
       ONLY_ACTIVE_ARCH: YES
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "4.6.0"
-    CURRENT_PROJECT_VERSION: "43"
+    MARKETING_VERSION: "4.7.0"
+    CURRENT_PROJECT_VERSION: "44"
     ENABLE_HARDENED_RUNTIME: YES
     # Evrensel: Apple Silicon ve Intel (Remote Play çerçevesi iki mimariyi de taşır). Debug yalnız bu Mac'in mimarisi.
     ARCHS: "arm64 x86_64"

@@ -170,6 +170,8 @@ static void test_registration_layout(void)
     CHECK(reason == 0, "reason reset");
     CHECK(nino_rp_register("127.0.0.1", NULL, 1, &out, NULL, NULL, NULL) == -1, "NULL account");
     CHECK(nino_rp_register("127.0.0.1", account, 1, NULL, NULL, NULL, NULL) == -1, "NULL out");
+    CHECK(nino_rp_register_ex("127.0.0.1", account, 1, 7, &out, &reason, NULL, NULL) == -1, "bad console");
+    CHECK(nino_rp_register_ex(NULL, account, 1, NINO_RP_CONSOLE_PS4, &out, &reason, NULL, NULL) == -1, "ex NULL host");
 }
 
 typedef struct frame_check
@@ -317,6 +319,13 @@ static void count_found_ex(const char *host, const char *name, int awake, const 
     found_count++;
 }
 
+static void count_found_ex2(const char *host, const char *name, int awake, int console, const char *id,
+                            const char *app, void *user)
+{
+    (void)host; (void)name; (void)awake; (void)console; (void)id; (void)app; (void)user;
+    found_count++;
+}
+
 static void test_discovery(void)
 {
     const char *probe[2] = { "127.0.0.1", "not-an-address" };
@@ -336,6 +345,17 @@ static void test_discovery(void)
     CHECK(nino_rp_wake(NULL, 1) == 1, "wake NULL host");
     /* Geçici keşif nesnesiyle gerçek gönderim (geri döngüye; yanıt beklenmez). */
     CHECK(nino_rp_wake("127.0.0.1", 0x1a2b3c4dULL) == 0, "wake loopback sends");
+
+    /* PS5 + PS4 araması ve PS4 uyandırması (987 kapısı). */
+    found_count = 0;
+    r = nino_rp_discover_ex2(probe, 2, 600, count_found_ex2, NULL);
+    CHECK(r == 0 && found_count == 0, "discover_ex2 returns 0, nothing found");
+    CHECK(nino_rp_discover_ex2(probe, 1, 600, NULL, NULL) != 0, "ex2 NULL callback");
+    CHECK(nino_rp_discover_ex2(NULL, 0, 600, count_found_ex2, NULL) != 0, "ex2 no targets");
+    CHECK(nino_rp_wake_ex(NULL, 1, NINO_RP_CONSOLE_PS4) == 1, "wake_ex NULL host");
+    CHECK(nino_rp_wake_ex("127.0.0.1", 1, 7) == 1, "wake_ex bad console");
+    CHECK(nino_rp_wake_ex("127.0.0.1", 0x1a2b3c4dULL, NINO_RP_CONSOLE_PS4) == 0, "wake_ex PS4 loopback sends");
+    CHECK(nino_rp_wake_ex("127.0.0.1", 0x1a2b3c4dULL, NINO_RP_CONSOLE_PS5) == 0, "wake_ex PS5 loopback sends");
 }
 
 typedef struct quit_watch
@@ -402,6 +422,11 @@ static void test_start_then_stop(void)
     nino_rp_session *s = nino_rp_session_start("127.0.0.1", zero16, zero16, zero8, 0, NULL, NULL, NULL, NULL);
     CHECK(s != NULL, "session handle");
     nino_rp_session_stop(s);
+    s = nino_rp_session_start_ex("127.0.0.1", zero16, zero16, zero8, NINO_RP_CONSOLE_PS4, 0, NULL, NULL, NULL, NULL);
+    CHECK(s != NULL, "PS4 session handle");
+    nino_rp_session_stop(s);
+    CHECK(nino_rp_session_start_ex("127.0.0.1", zero16, zero16, zero8, 7, 0, NULL, NULL, NULL, NULL) == NULL,
+          "bad console gives NULL");
     nino_rp_session_stop(NULL);
     CHECK(nino_rp_session_set_login_pin(NULL, (const uint8_t *)"1234", 4) == CHIAKI_ERR_INVALID_DATA, "pin on NULL");
 }

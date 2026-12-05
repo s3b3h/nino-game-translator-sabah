@@ -49,20 +49,20 @@
     <string name="nino_sample">مثال</string>
 
     <!-- PS5 pairing -->
-    <string name="pair_title">اربط جهاز PS5</string>
+    <string name="pair_title">اربط جهاز PS5/PS4</string>
     <string name="pair_body">سجّل الدخول إلى PS5 بالحساب الثاني، وافتح الإعدادات › النظام › Remote Play › إقران الجهاز، ثم اكتب في هذا الحقل الرمز الذي يظهر.</string>
-    <string name="pair_searching">جارٍ البحث عن PS5…</string>
+    <string name="pair_searching">جارٍ البحث عن PS5/PS4…</string>
     <string name="pair_still_searching">شغّل PS5 أو ضعه في وضع الراحة؛ وسيظهر في هذه القائمة فور اكتشافه. يلزم أن يتشارك الهاتف وPS5 شبكة Wi-Fi واحدة.</string>
     <string name="pair_search_again">ابحث مجددًا</string>
     <string name="pair_found">وجدنا %1$s</string>
     <string name="pair_same_wifi">%1$s · على Wi-Fi مشتركة</string>
-    <string name="pair_address">عنوان IP لجهاز PS5 (مثلًا 192.168.1.20)</string>
+    <string name="pair_address">عنوان IP لجهاز PS5/PS4 (مثلًا 192.168.1.20)</string>
     <string name="address_invalid">هذا ليس عنوان IP صالحًا. اكتبه بالشكل 192.168.1.20، دون http:// ودون رقم منفذ.</string>
     <string name="pair_code">رمز من 8 أرقام</string>
     <string name="pair_code_note">الرمز صالح لمدة 5 دقائق. إذا حدثت مشكلة، يظهر سببها هنا.</string>
     <string name="pair_failed">لم ينجح الاتصال: %1$s</string>
     <string name="pair_working">جارٍ الاتصال بـ PS5 (حتى 30 ثانية)…</string>
-    <string name="pair_not_found">لا تجد جهاز PS5؟</string>
+    <string name="pair_not_found">لا تجد جهاز PS5/PS4؟</string>
     <string name="demo_try">جرّب دون PS5</string>
     <string name="pair_button">اتصال</string>
     <string name="regist_wrong_account">حساب PSN هذا غير معروف لدى PS5. تحقّق من أن الرمز مأخوذ من شاشة PS5 التي فتحتها وأنت داخل بالحساب الثاني.</string>
@@ -660,7 +660,7 @@
     <string name="phase_rejected_code">رفض PS5 الاتصال (الرمز %1$s). قد يكون تطبيق PS Remote Play آخر مفتوحًا؛ أغلقه وأعد تشغيل PS5.</string>
     <string name="phase_rejected">لم يبدأ PS5 الجلسة. قد يكون تطبيق PS Remote Play آخر مفتوحًا؛ أغلقه وأعد تشغيل PS5.</string>
     <string name="phase_no_picture">لا توجد صورة من PS5. هل PS Remote Play مغلق، أم أن PS5 في وضع السكون؟ تحقّق من ذلك، ثم ابدأ الترجمة من جديد.</string>
-    <string name="phase_asleep">لم يستيقظ PS5 من وضع الراحة.</string>
+    <string name="phase_asleep">PS5 في وضع الراحة. عند تشغيل PS5 سيتصل Nino تلقائيًا.</string>
     <string name="phase_passcode">يطلب PS5 رمز دخول لهذا الحساب. أدخل رمز الدخول المكوّن من 4 أرقام في الإعدادات.</string>
     <string name="phase_passcode_incorrect">رفض PS5 رمز الدخول المحفوظ في الإعدادات. عدّل الرمز هناك.</string>
     <string name="phase_refused">رفض PS5 الاتصال. يُرجى الإقران مجددًا.</string>
@@ -728,13 +728,15 @@
     <string name="set_section_ask_nino">اسأل Nino</string>
     <string name="set_section_report">الإبلاغ عن خلل</string>
     <string name="set_section_about">حول Nino</string>
+    <string name="key_hint_title">هذه اللعبة ليست في المكتبة</string>
+    <string name="key_hint_detail">ألعاب المكتبة تُترجم مجانًا. لترجمة %1$s يُرجى إضافة مفتاح API الخاص بك؛ مفتاح Gemini المجاني يكفي.</string>
     <string name="set_library_title">مكتبة Nino Game Translator مفعّلة</string>
-    <string name="set_library_detail">تُترجَم الألعاب التالية من المكتبة:</string>
+    <string name="set_library_detail">الألعاب أدناه تُترجم مجانًا. للألعاب الأخرى يُرجى إضافة مفتاح API الخاص بك.</string>
     <string name="set_library_more">و%1$d أخرى</string>
     <string name="set_library_now">الآن: %1$s</string>
     <string name="set_translation_target_language">لغة الترجمة</string>
     <string name="set_api_title">مفاتيح API</string>
-    <string name="set_api_message">لترجمة ترجمات الألعاب الأخرى، أدخل مفتاح API (لا يحتفظ به أي خادم ولا يُشارَك مع أحد).</string>
+    <string name="set_api_message">ألعاب المكتبة تُترجم مجانًا. للألعاب الأخرى يُرجى إضافة مفتاح API الخاص بك.</string>
     <string name="set_api_in_use">قيد الاستخدام</string>
     <string name="set_api_saved">محفوظ</string>
     <string name="set_api_none">لا يوجد</string>

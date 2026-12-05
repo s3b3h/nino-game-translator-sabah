@@ -8,7 +8,7 @@ using Nino.RemotePlay.Bridge;
 
 namespace Nino.RemotePlay;
 
-/// <summary>Yerel ağda PS5 arama (her adrese ayrı ayrı sorulur; genel yayına yanıt gelmeyebilir).</summary>
+/// <summary>Yerel ağda PS5 ve PS4 arama (her adrese ayrı ayrı sorulur; genel yayına yanıt gelmeyebilir).</summary>
 public sealed class Ps5Finder(IRemotePlayBridge bridge)
 {
     public const string Broadcast = "255.255.255.255";
@@ -32,7 +32,10 @@ public sealed class Ps5Finder(IRemotePlayBridge bridge)
         return work.WaitAsync(cancel);
     }
 
-    /// <summary>Bloklayan arama: yanıtlar adrese göre toplanır (sonraki yanıt öncekinin yerine), adrese göre dizilir.</summary>
+    /// <summary>
+    /// Bloklayan arama: yanıtlar adrese göre toplanır (sonraki yanıt öncekinin yerine); önce PS5'ler, sonra PS4'ler, her
+    /// biri adrese göre dizilir (kurulumda ilk satır seçili gelir; evde ikisi de varsa PS5).
+    /// </summary>
     public IReadOnlyList<FoundPs5> Search(IReadOnlyList<string> targets, int timeoutMs) =>
         Collapse(bridge.Discover(targets, timeoutMs));
 
@@ -48,20 +51,25 @@ public sealed class Ps5Finder(IRemotePlayBridge bridge)
         var byHost = new Dictionary<string, FoundPs5>(StringComparer.Ordinal);
         foreach (var reply in replies)
             byHost[reply.Host] = reply;
-        return byHost.Values.OrderBy(r => r.Host, StringComparer.Ordinal).ToArray();
+        return byHost.Values.OrderBy(r => r.Model == PlayStationModel.Ps4)
+            .ThenBy(r => r.Host, StringComparer.Ordinal).ToArray();
     }
 
-    /// <summary>Kurulumdaki aramanın günlük satırı.</summary>
+    /// <summary>Kurulumdaki aramanın günlük satırı (PS4'ler "(PS4)" ile işaretlenir).</summary>
     public static string Summary(IReadOnlyList<FoundPs5> found) =>
         found.Count == 0
             ? "PS5 araması: bulunamadı"
-            : "PS5 araması: " + string.Join(", ", found.Select(f => $"{f.Name} {f.Host}" + (f.Awake ? "" : " (dinlenmede)")));
+            : "PS5 araması: " + string.Join(", ", found.Select(f => $"{f.Name} {f.Host}"
+                + (f.Model == PlayStationModel.Ps4 ? " (PS4)" : "") + (f.Awake ? "" : " (dinlenmede)")));
 
     /// <summary>
     /// Taşınan PS5'i seçer: tek PS5 varsa o; birden çoksa adı tam eşleşen tek PS5; emin olunamazsa null.
+    /// <paramref name="model"/> verilirse yalnız o türdeki konsollar sayılır (ağda hem PS5 hem PS4 varsa kayıtlı olan).
     /// </summary>
-    public static FoundPs5? PickMoved(IReadOnlyList<FoundPs5> found, string? registeredName)
+    public static FoundPs5? PickMoved(IReadOnlyList<FoundPs5> found, string? registeredName, PlayStationModel? model = null)
     {
+        if (model is { } m)
+            found = found.Where(f => f.Model == m).ToArray();
         if (found.Count == 1)
             return found[0];
         if (found.Count == 0 || string.IsNullOrEmpty(registeredName))

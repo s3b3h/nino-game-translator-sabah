@@ -215,6 +215,81 @@ private struct FakeDevice: TranslationProvider {
     }
 }
 
+/// "Bu oyun kütüphanede yok" uyarısı ve Ayarlar'daki kütüphane kartı aynı kuraldan gelir.
+final class LibraryWarningRuleTests: XCTestCase {
+    @MainActor
+    func testCardListAndWarningAgreeInEverySetting() {
+        let packs = [GamePackInfo(id: "rdr2", name: "Red Dead Redemption 2", lines: 100)]
+        for target in MacSettings.targetLanguages {
+            for packsOn in [true, false] {
+                for source in ["en", "ja"] {
+                    var s = MacSettings()
+                    s.targetLanguage = target
+                    s.gamePacks = packsOn
+                    s.sourceLanguage = source
+                    let listed = TranslationNudgeRules.libraryGameNames(packs: packs, settings: s)
+                    XCTAssertEqual(listed.first, "GTA 6", "GTA 6 her zaman listede")
+                    let game = RecognizedGame(id: "rdr2", name: "Red Dead Redemption 2", poolFirst: false, evidence: .screen)
+                    let ready = TranslationNudgeRules.hasReadyTranslations(game, packs: packs, settings: s)
+                    XCTAssertEqual(listed.contains(game.name), ready, "\(target) paket:\(packsOn) \(source)")
+                    let warned = TranslationNudgeRules.keySuggestionGame(game: game, setupComplete: true, engine: nil,
+                                                                         settings: s, packs: packs, dismissed: [])
+                    if listed.contains(game.name) { XCTAssertNil(warned, "kartta görünen oyun uyarı çıkarmaz") }
+                }
+            }
+        }
+        // Arapça paketler de sayılır (önceden yalnız Türkçe sayılıyordu); paketsiz dilde paket listelenmez.
+        var ar = MacSettings()
+        ar.targetLanguage = "ar"
+        XCTAssertTrue(TranslationNudgeRules.libraryGameNames(packs: packs, settings: ar).contains("Red Dead Redemption 2"))
+        var ja = MacSettings()
+        ja.targetLanguage = "ja"
+        XCTAssertEqual(TranslationNudgeRules.libraryGameNames(packs: packs, settings: ja), ["GTA 6"])
+        let other = RecognizedGame(id: "silksong", name: "Hollow Knight Silksong", poolFirst: false, evidence: .screen)
+        XCTAssertEqual(TranslationNudgeRules.keySuggestionGame(game: other, setupComplete: true, engine: nil,
+                                                               settings: ja, packs: packs, dismissed: [])?.id, "silksong")
+    }
+
+    func testWarningTextsInAllLanguages() {
+        let languages = ["tr", "en", "ar", "hi", "id", "th", "vi", "ur", "bn", "ms", "fil", "nl", "ja"]
+        XCTAssertEqual(HomeText.string("home.keySuggestion.title", Locale(identifier: "tr")), "Bu oyun kütüphanede yok")
+        XCTAssertEqual(HomeText.string("home.keySuggestion.detail %@", Locale(identifier: "tr"), "Silksong"),
+                       "Kütüphanedeki oyunlar ücretsiz çevrilir. Silksong için lütfen API anahtarınızı giriniz; "
+                           + "ücretsiz Gemini anahtarı yeterlidir.")
+        XCTAssertEqual(HomeText.string("home.keySuggestion.title", Locale(identifier: "en")), "This game isn't in the library")
+        XCTAssertEqual(SettingsText.string("settings.library.detail", Locale(identifier: "tr")),
+                       "Aşağıdaki oyunlar ücretsiz çevrilir. Diğer oyunlar için lütfen API anahtarınızı giriniz.")
+        XCTAssertEqual(SettingsText.string("settings.api.message", Locale(identifier: "en")),
+                       "Library games are translated for free. For other games, please add your API key.")
+        var titles = Set<String>()
+        for l in languages {
+            let locale = Locale(identifier: l)
+            titles.insert(HomeText.string("home.keySuggestion.title", locale))
+            let detail = HomeText.string("home.keySuggestion.detail %@", locale, "Silksong")
+            XCTAssertTrue(detail.contains("Silksong"), l)
+            XCTAssertTrue(detail.contains("Gemini"), l)
+            XCTAssertFalse(detail.contains("%@"), l)
+            XCTAssertTrue(SettingsText.string("settings.api.message", locale).contains("API"), l)
+        }
+        XCTAssertEqual(titles.count, languages.count, "her dilin kendi başlığı var")
+    }
+
+    /// Uyarıya tıklanınca: Ayarlar › Çeviri, Gemini satırı açık, API anahtarları kartına kaydırılacak.
+    @MainActor
+    func testWarningOpensAPIKeysWithGemini() {
+        let ui = SettingsUIState.apiKeys()
+        XCTAssertEqual(ui.section, .translation)
+        XCTAssertEqual(ui.openProvider, .gemini)
+        XCTAssertEqual(ui.scrollTarget, .apiKeys)
+        let plain = SettingsUIState(section: .translation)
+        XCTAssertNil(plain.openProvider)
+        XCTAssertNil(plain.scrollTarget)
+        let state = AppState()
+        state.open(.settingsAPIKeys)
+        XCTAssertEqual(state.activeSheet, .settingsAPIKeys)
+    }
+}
+
 /// Apple dil çifti durumu → ana ekran uyarısı: yalnız indirilebilir çift "paket eksik"tir.
 final class TranslatorReadinessMappingTests: XCTestCase {
     func testUnsupportedPairIsNotPackMissing() {

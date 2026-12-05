@@ -49,20 +49,20 @@
     <string name="nino_sample">SAMPLE</string>
 
     <!-- PS5 pairing -->
-    <string name="pair_title">Connect Your PS5</string>
+    <string name="pair_title">Connect Your PS5/PS4</string>
     <string name="pair_body">Sign in to the PS5 with the second account, go to Settings › System › Remote Play › Pair Device, then type the code it shows into this field.</string>
-    <string name="pair_searching">Searching for a PS5…</string>
+    <string name="pair_searching">Searching for a PS5/PS4…</string>
     <string name="pair_still_searching">Switch the PS5 on or put it in rest mode; it appears in this list as soon as it\'s found. The phone and the PS5 need to share a Wi-Fi network.</string>
     <string name="pair_search_again">Look Again</string>
     <string name="pair_found">Spotted %1$s</string>
     <string name="pair_same_wifi">%1$s · on your Wi-Fi</string>
-    <string name="pair_address">PS5 IP address, for example 192.168.1.20</string>
+    <string name="pair_address">PS5/PS4 IP address, for example 192.168.1.20</string>
     <string name="address_invalid">That doesn\'t look like an IP address. Type it as 192.168.1.20, with no http:// and no port.</string>
     <string name="pair_code">8-digit code</string>
     <string name="pair_code_note">You have 5 minutes to use the code. If anything fails, you\'ll see why here.</string>
     <string name="pair_failed">Connection failed: %1$s</string>
     <string name="pair_working">Linking with the PS5; this takes 30 s at most…</string>
-    <string name="pair_not_found">PS5 Not Showing Up?</string>
+    <string name="pair_not_found">PS5/PS4 Not Showing Up?</string>
     <string name="demo_try">Demo Without PS5</string>
     <string name="pair_button">Connect</string>
     <string name="regist_wrong_account">This PSN account is unknown to the PS5. Check that the code came from the PS5 screen you opened while signed in to the second account.</string>
@@ -660,7 +660,7 @@
     <string name="phase_rejected_code">The PS5 refused the connection (code %1$s). Another PS Remote Play may be open; close it and restart the PS5.</string>
     <string name="phase_rejected">The PS5 didn\'t start the session. Another PS Remote Play may be open; close it and restart the PS5.</string>
     <string name="phase_no_picture">No picture from the PS5. Is PS Remote Play closed, or is the PS5 asleep? Check, then start translating again.</string>
-    <string name="phase_asleep">The PS5 didn\'t wake from rest mode.</string>
+    <string name="phase_asleep">The PS5 is in rest mode. Turn it on and Nino connects by itself.</string>
     <string name="phase_passcode">The PS5 asks for a login passcode for this account. Enter the 4-digit passcode in Settings.</string>
     <string name="phase_passcode_incorrect">The PS5 rejected the sign-in passcode saved in Settings. Fix the passcode there.</string>
     <string name="phase_refused">The PS5 refused the connection. Please pair again.</string>
@@ -728,13 +728,15 @@
     <string name="set_section_ask_nino">Ask Nino</string>
     <string name="set_section_report">Report an Issue</string>
     <string name="set_section_about">About Nino</string>
+    <string name="key_hint_title">This game isn\'t in the library</string>
+    <string name="key_hint_detail">Library games are translated for free. For %1$s, please add your API key; a free Gemini key is enough.</string>
     <string name="set_library_title">Nino Game Translator Library Is On</string>
-    <string name="set_library_detail">These games are translated from the library:</string>
+    <string name="set_library_detail">The games below are translated for free. For other games, please add your API key.</string>
     <string name="set_library_more">+%1$d more</string>
     <string name="set_library_now">Now playing: %1$s</string>
     <string name="set_translation_target_language">Language to translate into</string>
     <string name="set_api_title">API keys</string>
-    <string name="set_api_message">To translate subtitles in other games, you need an API key (no server keeps it, and it is shared with no one).</string>
+    <string name="set_api_message">Library games are translated for free. For other games, please add your API key.</string>
     <string name="set_api_in_use">In use</string>
     <string name="set_api_saved">Saved</string>
     <string name="set_api_none">None</string>

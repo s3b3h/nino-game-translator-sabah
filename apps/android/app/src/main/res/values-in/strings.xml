@@ -49,20 +49,20 @@
     <string name="nino_sample">CONTOH</string>
 
     <!-- Memasangkan PS5 -->
-    <string name="pair_title">Hubungkan PS5 Anda</string>
+    <string name="pair_title">Hubungkan PS5/PS4 Anda</string>
     <string name="pair_body">Di PS5, dengan akun kedua, pilih Pengaturan › Sistem › Remote Play › Pasangkan perangkat, lalu masukkan kode yang tampil di layar.</string>
-    <string name="pair_searching">Sedang mencari PS5…</string>
+    <string name="pair_searching">Sedang mencari PS5/PS4…</string>
     <string name="pair_still_searching">Hidupkan PS5 atau taruh dalam mode istirahat; begitu terdeteksi, konsol akan tampil di daftar ini. Ponsel dan PS5 perlu memakai satu jaringan Wi-Fi.</string>
     <string name="pair_search_again">Ulangi pencarian</string>
     <string name="pair_found">%1$s terdeteksi</string>
     <string name="pair_same_wifi">%1$s · satu Wi-Fi</string>
-    <string name="pair_address">IP PS5 (contoh: 192.168.1.20)</string>
+    <string name="pair_address">IP PS5/PS4 (contoh: 192.168.1.20)</string>
     <string name="address_invalid">Itu tidak terlihat seperti IP. Isi dengan format 192.168.1.20, tanpa http:// maupun port.</string>
     <string name="pair_code">Kode 8 digit</string>
     <string name="pair_code_note">Kode berlaku selama 5 menit. Jika ada masalah, penyebabnya muncul di sini.</string>
     <string name="pair_failed">Gagal tersambung: %1$s</string>
     <string name="pair_working">Menyambung dengan PS5 (maks. 30 detik)…</string>
-    <string name="pair_not_found">PS5 Anda tidak muncul?</string>
+    <string name="pair_not_found">PS5/PS4 Anda tidak muncul?</string>
     <string name="demo_try">Jajal tanpa PS5</string>
     <string name="pair_button">Hubungkan</string>
     <string name="regist_wrong_account">Akun PSN ini tidak dikenal oleh PS5. Periksa apakah kode berasal dari layar PS5 yang Anda buka saat masuk dengan akun kedua.</string>
@@ -660,7 +660,7 @@
     <string name="phase_rejected_code">PS5 menolak koneksi (kode %1$s). Mungkin PS Remote Play lain sedang terbuka; tutup lalu mulai ulang PS5.</string>
     <string name="phase_rejected">PS5 tidak memulai sesi. Mungkin PS Remote Play lain sedang terbuka; tutup lalu mulai ulang PS5.</string>
     <string name="phase_no_picture">Tidak ada gambar dari PS5. Apakah PS Remote Play tertutup, atau PS5 sedang tidur? Periksa, lalu mulai menerjemahkan lagi.</string>
-    <string name="phase_asleep">PS5 gagal bangun dari mode istirahat.</string>
+    <string name="phase_asleep">PS5 sedang dalam mode istirahat. Nyalakan PS5 dan Nino akan terhubung sendiri.</string>
     <string name="phase_passcode">PS5 meminta kode sandi masuk untuk akun ini. Masukkan kode sandi 4 digit di Pengaturan.</string>
     <string name="phase_passcode_incorrect">PS5 tidak menerima kode sandi di Pengaturan. Perbaiki di Pengaturan.</string>
     <string name="phase_refused">PS5 menolak koneksi. Silakan pasangkan lagi.</string>
@@ -728,13 +728,15 @@
     <string name="set_section_ask_nino">Tanya Nino</string>
     <string name="set_section_report">Laporkan Kendala</string>
     <string name="set_section_about">Seputar Nino</string>
+    <string name="key_hint_title">Game ini tidak ada di perpustakaan</string>
+    <string name="key_hint_detail">Game di perpustakaan diterjemahkan gratis. Untuk %1$s, silakan tambahkan kunci API Anda; kunci Gemini gratis sudah cukup.</string>
     <string name="set_library_title">Perpustakaan Nino Game Translator Aktif</string>
-    <string name="set_library_detail">Game berikut diterjemahkan dari perpustakaan:</string>
+    <string name="set_library_detail">Game di bawah ini diterjemahkan gratis. Untuk game lain, silakan tambahkan kunci API Anda.</string>
     <string name="set_library_more">+%1$d lainnya</string>
     <string name="set_library_now">Sekarang: %1$s</string>
     <string name="set_translation_target_language">Bahasa tujuan</string>
     <string name="set_api_title">Kunci API</string>
-    <string name="set_api_message">Untuk menerjemahkan subtitel game lain, masukkan kunci API (tidak disimpan di server dan tidak dibagikan kepada siapa pun).</string>
+    <string name="set_api_message">Game di perpustakaan diterjemahkan gratis. Untuk game lain, silakan tambahkan kunci API Anda.</string>
     <string name="set_api_in_use">Dipakai</string>
     <string name="set_api_saved">Tersimpan</string>
     <string name="set_api_none">Belum ada</string>

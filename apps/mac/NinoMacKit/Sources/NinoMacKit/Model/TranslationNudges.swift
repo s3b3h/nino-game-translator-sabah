@@ -6,7 +6,7 @@ import NinoCore
 import Observation
 
 // Anahtarsız çeviri için küçük öneriler ve kuralları:
-// - ana ekranda paketsiz bir oyun tanınınca "Bu oyun için çeviri anahtarı ekle" (oyun başına kapatılır),
+// - ana ekranda kütüphanede olmayan bir oyun tanınınca "Bu oyun kütüphanede yok" uyarısı (oyun başına kapatılır),
 // - cihaz içi çevirinin dil paketi eksikse bir kez indirme önerisi,
 // - Sistem sağlığı "Çeviri" satırının hangi yolla çevrildiği.
 
@@ -99,11 +99,19 @@ public enum TranslationNudgeRules {
     }
 
     /// Oyunun Nino'da hazır çevirisi var mı: paketten tanındı, havuz öncelikli (GTA 6) ya da kurulu bir paket.
+    /// Ayarlar'daki kütüphane kartıyla aynı kural (`libraryGameNames`): kartta görünen oyun uyarı çıkarmaz.
+    /// Paketler yalnız kullanıldıkları ayarlarda sayılır (paketler açık, İngilizceden Türkçeye ya da Arapçaya).
     public static func hasReadyTranslations(_ game: RecognizedGame, packs: [GamePackInfo], settings: MacSettings) -> Bool {
         if game.poolFirst { return true }
-        guard settings.gamePacks, settings.sourceLanguage == "en", settings.targetLanguage == "tr" else { return false }
+        guard LiveEngine.packsEnabled(settings) else { return false }
         if game.evidence == .pack { return true }
         return packs.contains { $0.id == game.id || GameTracker.same($0.name, game.name) }
+    }
+
+    /// Ayarlar › Çeviri kütüphane kartındaki oyunlar ("Aşağıdaki oyunlar ücretsiz çevrilir"): GTA 6 her zaman;
+    /// kurulu paketler yalnız bu ayarlarda gerçekten kullanılıyorsa (`hasReadyTranslations` ile aynı koşul).
+    public static func libraryGameNames(packs: [GamePackInfo], settings: MacSettings) -> [String] {
+        NinoLibrary.gameNames(LiveEngine.packsEnabled(settings) ? packs : [])
     }
 
     /// Ana ekrandaki anahtar önerisinin oyunu (gösterilmeyecekse nil).

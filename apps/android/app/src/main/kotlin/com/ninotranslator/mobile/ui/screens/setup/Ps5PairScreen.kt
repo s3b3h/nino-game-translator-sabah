@@ -71,7 +71,8 @@ fun Ps5PairScreen(nav: NinoNavigator) {
 
     // Ekran açık kaldıkça arama (2,5 sn; bulunamazsa 1,5 sn, bulunursa 6 sn sonra yeniden).
     LaunchedEffect(scanKey) {
-        Ps5Finder().pairingScan().collect { list ->
+        Ps5Finder().pairingScan().collect { raw ->
+            val list = Ps5Finder.pairingOrder(raw)
             found = list
             if (list.isNotEmpty() && !userChose) {
                 address = list.first().address
@@ -93,7 +94,8 @@ fun Ps5PairScreen(nav: NinoNavigator) {
         working = true
         scope.launch {
             val r = try {
-                Ps5Pairing().pair(clean, account, code)
+                // Türü aramadan (listede bu adres varsa); elle yazılan adreste Ps5Pairing kısa bir aramayla öğrenir.
+                Ps5Pairing().pair(clean, account, code, found?.firstOrNull { it.address == clean }?.ps4)
             } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e
                 working = false
@@ -103,7 +105,7 @@ fun Ps5PairScreen(nav: NinoNavigator) {
             when (r) {
                 is PairResult.Success -> {
                     val c = r.console
-                    val saved = secrets.setConsole(Ps5Registration(c.host, c.name, c.registKey, c.morning))
+                    val saved = secrets.setConsole(Ps5Registration(c.host, c.name, c.registKey, c.morning, c.ps4))
                     working = false
                     if (saved) nav.finishStep() else error = context.getString(R.string.pair_failed, context.getString(R.string.regist_failed))
                 }

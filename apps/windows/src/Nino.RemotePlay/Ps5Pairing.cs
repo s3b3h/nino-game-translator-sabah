@@ -86,19 +86,24 @@ public sealed class Ps5Pairing(IRemotePlayBridge bridge, RemotePlayLog log)
     /// Eşleşir; başarıda adres = girilen adres olan kayıt döner, değilse <see cref="PairingException"/>.
     /// Uzun ömürlü iş parçacığında koşar; iptal yalnız beklemeyi bırakır.
     /// </summary>
-    public Task<Ps5Console> PairAsync(string host, uint pin, byte[] accountId, CancellationToken cancel = default)
+    public Task<Ps5Console> PairAsync(string host, uint pin, byte[] accountId, CancellationToken cancel = default) =>
+        PairAsync(host, pin, accountId, PlayStationModel.Ps5, cancel);
+
+    /// <summary><see cref="PairAsync(string, uint, byte[], CancellationToken)"/> gibi; konsol türüne göre (PS4: sistem yazılımı 8.0+).</summary>
+    public Task<Ps5Console> PairAsync(string host, uint pin, byte[] accountId, PlayStationModel model,
+                                      CancellationToken cancel = default)
     {
         ArgumentNullException.ThrowIfNull(accountId);
         if (accountId.Length != 8)
             throw new ArgumentException("The account ID must be 8 bytes.", nameof(accountId));
-        var work = Task.Factory.StartNew(() => Pair(host, pin, accountId), CancellationToken.None,
+        var work = Task.Factory.StartNew(() => Pair(host, pin, accountId, model), CancellationToken.None,
                                          TaskCreationOptions.LongRunning, TaskScheduler.Default);
         return work.WaitAsync(cancel);
     }
 
-    Ps5Console Pair(string host, uint pin, byte[] accountId)
+    Ps5Console Pair(string host, uint pin, byte[] accountId, PlayStationModel model)
     {
-        log.Nino($"PS5 kaydı başlıyor: {host}, hesap kimliği {Convert.ToBase64String(accountId)}");
+        log.Nino($"{model.Label()} kaydı başlıyor: {host}, hesap kimliği {Convert.ToBase64String(accountId)}");
         for (int attempt = 1; ; attempt++)
         {
             var errors = new List<string>();
@@ -108,13 +113,13 @@ public sealed class Ps5Pairing(IRemotePlayBridge bridge, RemotePlayLog log)
                 if (level == BridgeLogLevel.Error)
                     lock (errors)
                         errors.Add(line);
-            });
+            }, model);
 
             if (result.Code == 0)
             {
                 var console = new Ps5Console(host, result.Name ?? "", KeyBytes.Fit(result.RegistKey, 16),
-                                             KeyBytes.Fit(result.Morning, 16));
-                log.Nino($"PS5 eşleşmesi kuruldu ({host}): {console.Name}");
+                                             KeyBytes.Fit(result.Morning, 16), model);
+                log.Nino($"{model.Label()} eşleşmesi kuruldu ({host}): {console.Name}");
                 return console;
             }
 

@@ -40,7 +40,7 @@ public sealed partial class NinoController
     /// <summary>Eşleşme iletisi (PS5 adımında Bağlan düğmesinin altı); eşleşme yoksa boş.</summary>
     public string PairedMessage => _console is null
         ? ""
-        : _text.Format("wizard.ps5.paired", _console.Name is { Length: > 0 } n ? n : "PS5", _console.Host);
+        : _text.Format("wizard.ps5.paired", _console.Name is { Length: > 0 } n ? n : _console.DefaultName, _console.Host);
 
     /// <summary>Xbox giriş kodu (giriş sürerken).</summary>
     public XboxSignInCode? XboxCode => _xboxCode;
@@ -217,7 +217,9 @@ public sealed partial class NinoController
         Refresh();
         try
         {
-            var console = await _services.RegisterPs5Async(address, account, pin, cancellationToken).ConfigureAwait(false);
+            var model = await ConsoleModelAsync(address, cancellationToken).ConfigureAwait(false);
+            var console = await _services.RegisterConsoleAsync(address, account, pin, model, cancellationToken)
+                .ConfigureAwait(false);
             await OnUi();
             if (_firewall != FirewallHint.Working) _firewall = FirewallHint.None;
             SaveConsole(console);
@@ -265,6 +267,25 @@ public sealed partial class NinoController
             _pairingPs5 = false;
             Refresh();
         }
+    }
+
+    /// <summary>
+    /// Eşleşilecek konsolun türü: aramada bulunduysa oradaki tür; adres elle yazıldıysa o adrese kısaca (2 sn) sorulur.
+    /// Yanıt yoksa PS5 (önceki davranış).
+    /// </summary>
+    async Task<PlayStationModel> ConsoleModelAsync(string address, CancellationToken cancellationToken)
+    {
+        if (_foundPs5.FirstOrDefault(f => f.Host == address) is { } listed) return listed.Model;
+        try
+        {
+            var reply = await _services.RunningGameAsync(address, cancellationToken).ConfigureAwait(false);
+            if (reply is not null) return reply.Model; // yalnız bu adrese soruldu
+        }
+        catch (Exception e) when (e is not OperationCanceledException)
+        {
+            _logs.RemotePlay("Konsol türü sorulamadı: " + e.Message);
+        }
+        return PlayStationModel.Ps5;
     }
 
     /// <summary>Eşleşmeden kısa süre sonra ekran çağırır: yalnız PS5 adımındaysa ve konsol kayıtlıysa İlerle.</summary>

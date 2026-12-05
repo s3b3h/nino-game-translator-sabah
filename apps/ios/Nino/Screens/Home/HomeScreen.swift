@@ -238,6 +238,13 @@ struct HomeScreen: View {
             } else if model.onDeviceStatus == .unsupported && !model.onlineEngineActive {
                 NoteLine(text: L("translate.error.unsupportedlang"), color: HomeStyle.warning)
             }
+            if !demoOnly, let game = model.libraryWarningGame {
+                LibraryWarningCard(game: game) {
+                    model.keyEntryRequested = true
+                    path.append(contentsOf: [.settings, .translation])
+                }
+                .transition(.opacity)
+            }
             if model.isRunning && !model.isDemo {
                 if model.sessionLines == 0 && !model.isXbox {
                     NoteLine(text: L("psn.controller.warning"), color: HomeStyle.secondary)

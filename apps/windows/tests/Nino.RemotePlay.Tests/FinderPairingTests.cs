@@ -61,6 +61,24 @@ public class FinderTests
     }
 
     [Fact]
+    public void PickMovedKeepsRegisteredConsoleType()
+    {
+        var ps5 = new FoundPs5("192.168.1.5", "PS5-A", true);
+        var ps4 = new FoundPs5("192.168.1.6", "PS4-B", true, Model: PlayStationModel.Ps4);
+        // Ağda tek konsol PS4 ise PS5 kaydı ona taşınmaz (tersi de).
+        Assert.Null(Ps5Finder.PickMoved([ps4], "PS5-A", PlayStationModel.Ps5));
+        Assert.Null(Ps5Finder.PickMoved([ps5], "PS4-B", PlayStationModel.Ps4));
+        Assert.Equal(ps5, Ps5Finder.PickMoved([ps5, ps4], "başka ad", PlayStationModel.Ps5));
+        Assert.Equal(ps4, Ps5Finder.PickMoved([ps5, ps4], "başka ad", PlayStationModel.Ps4));
+        Assert.Equal("PS5 araması: PS4-B 192.168.1.6 (PS4)", Ps5Finder.Summary([ps4]));
+
+        // Önce PS5'ler (kurulumda ilk satır seçili gelir), sonra PS4'ler; adresi önde gelen PS4 de olsa.
+        var early = new FoundPs5("192.168.1.10", "PS4-C", true, Model: PlayStationModel.Ps4);
+        var late = new FoundPs5("192.168.1.9", "PS5-D", true);
+        Assert.Equal([late, early], Ps5Finder.Collapse([early, late]));
+    }
+
+    [Fact]
     public void RepliesAreCollapsedAndSorted()
     {
         var replies = new[]
@@ -185,6 +203,20 @@ public class PairingTests
     }
 
     [Fact]
+    public async Task Ps4PairingRegistersAsPs4()
+    {
+        byte[] key = "abcdef12\0\0\0\0\0\0\0\0"u8.ToArray();
+        var bridge = new FakeBridge { OnRegister = _ => new BridgeRegistration(0, 0, "PS4-555", key, new byte[16]) };
+        var pairing = new Ps5Pairing(bridge, RemotePlayLog.Silent());
+        var ps4 = await pairing.PairAsync("192.168.1.45", 12345678, Samples.Account, PlayStationModel.Ps4);
+        Assert.Equal(PlayStationModel.Ps4, ps4.Model);
+        var ps5 = await pairing.PairAsync("192.168.1.46", 12345678, Samples.Account);
+        Assert.Equal(PlayStationModel.Ps5, ps5.Model);
+        lock (bridge.RegisterModels)
+            Assert.Equal([PlayStationModel.Ps4, PlayStationModel.Ps5], bridge.RegisterModels);
+    }
+
+    [Fact]
     public async Task SuccessKeepsEnteredAddress()
     {
         byte[] key = "abcdef12\0\0\0\0\0\0\0\0"u8.ToArray();
@@ -217,5 +249,16 @@ public class PairingTests
         var pairing = new Ps5Pairing(NativeBridge.Shared, RemotePlayLog.Silent());
         var e = await Assert.ThrowsAsync<PairingException>(() => pairing.PairAsync("127.0.0.1", 12345678, Samples.Account));
         Assert.Equal(PairingOutcome.NoAnswer, e.Outcome);
+    }
+
+    [NeedsNative]
+    public async Task NativePs4PairingAndWakeWithLoopback()
+    {
+        var pairing = new Ps5Pairing(NativeBridge.Shared, RemotePlayLog.Silent());
+        var e = await Assert.ThrowsAsync<PairingException>(
+            () => pairing.PairAsync("127.0.0.1", 12345678, Samples.Account, PlayStationModel.Ps4));
+        Assert.Equal(PairingOutcome.NoAnswer, e.Outcome);
+        NativeBridge.Shared.Wake("127.0.0.1", 0x1a2b3c4d, PlayStationModel.Ps4);
+        NativeBridge.Shared.Wake("127.0.0.1", 0x1a2b3c4d);
     }
 }

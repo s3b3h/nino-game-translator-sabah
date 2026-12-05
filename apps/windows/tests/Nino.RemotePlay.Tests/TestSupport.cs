@@ -34,6 +34,8 @@ sealed class FakeBridge : IRemotePlayBridge
     public bool FailSessionStart { get; set; }
     public List<(BridgeSessionRequest Request, IBridgeSessionCallbacks Callbacks, FakeSession Session)> Sessions { get; } = [];
     public List<(string Host, ulong Credential)> Wakes { get; } = [];
+    public List<PlayStationModel> WakeModels { get; } = [];
+    public List<PlayStationModel> RegisterModels { get; } = [];
     public int RegisterCalls;
     public int DiscoverCalls;
 
@@ -53,15 +55,21 @@ sealed class FakeBridge : IRemotePlayBridge
         return OnDiscover(targets);
     }
 
-    public void Wake(string host, ulong credential)
+    public void Wake(string host, ulong credential, PlayStationModel model = PlayStationModel.Ps5)
     {
         lock (Wakes)
+        {
             Wakes.Add((host, credential));
+            WakeModels.Add(model);
+        }
     }
 
-    public BridgeRegistration Register(string host, byte[] accountId, uint pin, Action<BridgeLogLevel, string>? log)
+    public BridgeRegistration Register(string host, byte[] accountId, uint pin, Action<BridgeLogLevel, string>? log,
+                                       PlayStationModel model = PlayStationModel.Ps5)
     {
         int n = Interlocked.Increment(ref RegisterCalls);
+        lock (RegisterModels)
+            RegisterModels.Add(model);
         foreach (string line in RegisterErrorLines)
             log?.Invoke(BridgeLogLevel.Error, line);
         return OnRegister?.Invoke(n) ?? new BridgeRegistration(1, 0);

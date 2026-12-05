@@ -4,6 +4,7 @@ package com.ninotranslator.mobile.ui.screens.settings
 
 import com.ninotranslator.mobile.ui.screens.settings.SettingsSections.ConnectionCard as Card
 import com.ninotranslator.mobile.data.SubtitleTarget
+import com.ninotranslator.mobile.packs.GameLibrary
 import com.ninotranslator.mobile.packs.PackInfo
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -55,9 +56,9 @@ class SettingsSectionsTest {
     }
 
     @Test fun libraryNamesUnique() {
-        val names = libraryGameNames(listOf(PackInfo("a", "GTA V", 10), PackInfo("b", "gta v ", 5), PackInfo("c", "Red Dead Redemption 2", 3),
-            PackInfo("d", " ", 1)))
-        assertEquals(listOf("GTA V", "Red Dead Redemption 2"), names)
+        val names = GameLibrary.names(GameLibrary.games(listOf(PackInfo("a", "GTA V", 10), PackInfo("b", "gta v ", 5),
+            PackInfo("c", "Red Dead Redemption 2", 3), PackInfo("d", " ", 1)), packsEnabled = true, targetLanguage = "tr", disabled = emptySet()))
+        assertEquals(listOf("GTA 6", "GTA V", "Red Dead Redemption 2"), names)
         assertFalse(names.isEmpty())
         assertTrue("GTA V" in names)
     }

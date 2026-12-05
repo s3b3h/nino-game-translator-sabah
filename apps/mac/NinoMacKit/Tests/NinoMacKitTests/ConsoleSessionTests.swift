@@ -81,20 +81,35 @@ final class ConsoleFakeConnector: RemotePlayConnecting, @unchecked Sendable {
 
     var links: [ConsoleFakeLink] { lock.withLock { _links } }
 
+    /// Açılışta ve uyandırmada kitaplığa gidecek konsol bilgisi (tür/hedef denetimi için).
+    private(set) var openedConsoles: [RegisteredConsoleSummary] = []
+    private(set) var wokenConsoles: [RegisteredConsoleSummary] = []
+
     func open(address: String, pairing: PS5Pairing, console: DiscoveredPS5?) throws -> RemotePlayLink {
         let link = ConsoleFakeLink(address: address, canSubmitPasscode: canSubmitPasscode)
+        let info = try pairing.registeredConsole(discovered: console)
         lock.withLock {
             _links.append(link)
             openTimes.append(clock.now())
+            openedConsoles.append(RegisteredConsoleSummary(isPS5: info.isPS5, target: info.target))
         }
         onOpen?(link)
         return link
     }
 
     func wake(address: String, pairing: PS5Pairing) throws {
-        lock.withLock { wakes.append(address) }
+        let info = try pairing.registeredConsole(discovered: nil)
+        lock.withLock {
+            wakes.append(address)
+            wokenConsoles.append(RegisteredConsoleSummary(isPS5: info.isPS5, target: info.target))
+        }
         onWake?()
     }
+}
+
+struct RegisteredConsoleSummary: Equatable {
+    var isPS5: Bool
+    var target: Int32
 }
 
 /// Uyuyanları ancak `advance` ile uyandıran sanal saat.
@@ -266,6 +281,11 @@ final class ConsoleSessionRulesTests: XCTestCase {
         XCTAssertNil(ConsoleLocator.pick(from: [a, b], name: "Mutfak"))
         XCTAssertNil(ConsoleLocator.pick(from: [a, a], name: "Salon"))
         XCTAssertNil(ConsoleLocator.pick(from: [], name: "Salon"))
+        // Ağda PS5 ve PS4 birlikteyken eşli konsolun türü kazanır.
+        XCTAssertEqual(ConsoleLocator.pick(from: [a, b, ps4], name: "Salon"), a)
+        XCTAssertEqual(ConsoleLocator.pick(from: [a, b, ps4], name: "başka", isPS5: false), ps4)
+        XCTAssertEqual(ConsoleLocator.pick(from: [a, ps4], name: "", isPS5: false), ps4)
+        XCTAssertNil(ConsoleLocator.pick(from: [a, b], name: "Salon", isPS5: false))
         XCTAssertTrue(ConsoleLocator.mayScanWholeNetwork(lastScan: nil, now: 0))
         XCTAssertFalse(ConsoleLocator.mayScanWholeNetwork(lastScan: 10, now: 50))
         XCTAssertTrue(ConsoleLocator.mayScanWholeNetwork(lastScan: 10, now: 70))
@@ -404,6 +424,72 @@ final class ConsoleSessionControllerTests: XCTestCase {
         XCTAssertTrue(connector.links.isEmpty)
         let retried = await drive { self.connector.wakes.count == 2 }
         XCTAssertTrue(retried)
+    }
+
+    /// Oyun sonu: görüntü geldikten sonra PS5 dinlenmeye geçti. Nino onu yeniden açmaz; PS5 açılınca kendisi bağlanır.
+    func testPS5TurnedOffAfterStreamingIsNotWokenAgain() async {
+        discovery.all = [awake()]
+        stream = controller.frames()
+        await drive { self.connector.links.count == 1 }
+        connector.links[0].send(.connected)
+        connector.links[0].send(.frame(Frame(image: consoleTestImage(), index: 1)))
+        await drive { self.statuses.last == .streaming }
+        discovery.all = [DiscoveredPS5(hostID: "H1", name: "Salon PS5", address: "10.0.0.5", asleep: true)]
+        connector.links[0].send(.ended(quitReason: "Remote has disconnected from Stream Connection the because Server shut down", log: []))
+        let start = clock.now()
+        await drive(upTo: start + 120) { false }
+        XCTAssertTrue(connector.wakes.isEmpty, "\(connector.wakes)")
+        XCTAssertEqual(connector.links.count, 1)
+        XCTAssertEqual(statuses.last, .dropped(.asleep))
+        // Oyuncu PS5'i açtı: Nino kendiliğinden bağlanır.
+        discovery.all = [awake()]
+        let reopened = await drive(upTo: clock.now() + 120) { self.connector.links.count == 2 }
+        XCTAssertTrue(reopened)
+        XCTAssertTrue(connector.wakes.isEmpty)
+        // Kullanıcı yeniden başlatınca dinlenmedeki PS5 yine uyandırılır.
+        discovery.all = [DiscoveredPS5(hostID: "H1", name: "Salon PS5", address: "10.0.0.5", asleep: true)]
+        connector.onWake = { [discovery] in discovery!.all = [DiscoveredPS5(hostID: "H1", name: "Salon PS5", address: "10.0.0.5", asleep: false)] }
+        stream = controller.frames()
+        let woke = await drive(upTo: clock.now() + 60) { self.connector.wakes.count == 1 }
+        XCTAssertTrue(woke)
+    }
+
+    func testPS5SessionAndWakeUsePS5Flag() async {
+        discovery.all = [DiscoveredPS5(hostID: "H1", name: "Salon PS5", address: "10.0.0.5", asleep: true)]
+        connector.onWake = { [discovery] in discovery!.all = [DiscoveredPS5(hostID: "H1", name: "Salon PS5", address: "10.0.0.5", asleep: false)] }
+        stream = controller.frames()
+        let opened = await drive { self.connector.links.count == 1 }
+        XCTAssertTrue(opened)
+        XCTAssertEqual(connector.wokenConsoles, [RegisteredConsoleSummary(isPS5: true, target: PS5Target.default)])
+        XCTAssertEqual(connector.openedConsoles, [RegisteredConsoleSummary(isPS5: true, target: PS5Target.default)])
+    }
+
+    /// Eşli PS4 başka adrese geçmiş; ağda bir PS5 de var: PS4 bulunur, PS4 olarak uyandırılır ve oturum PS4'le açılır.
+    func testPS4PairingFindsPS4BesidePS5WakesAndConnectsAsPS4() async throws {
+        controller.stop()
+        var ps4Pairing = pairing
+        ps4Pairing.name = "PS4-Salon"
+        ps4Pairing.isPS5 = false
+        ps4Pairing.target = PS5Target.ps4
+        store = MemoryConsoleRecordStore(pairing: ps4Pairing, accountID: Data(repeating: 1, count: 8))
+        controller = ConsoleSessionController(store: store, discovery: discovery, connector: connector, clock: clock)
+        let ps5 = DiscoveredPS5(hostID: "P5", name: "PS5-Oda", address: "10.0.0.9", asleep: false)
+        func ps4(asleep: Bool) -> DiscoveredPS5 {
+            DiscoveredPS5(hostID: "P4", name: "PS4-Salon", address: "10.0.0.44", asleep: asleep, isPS5: false,
+                          target: PS5Target.ps4)
+        }
+        discovery.all = [ps5, ps4(asleep: true)]
+        connector.onWake = { [discovery] in discovery!.all = [ps5, ps4(asleep: false)] }
+        stream = controller.frames()
+        let opened = await drive { self.connector.links.count == 1 }
+        XCTAssertTrue(opened)
+        XCTAssertEqual(connector.links[0].address, "10.0.0.44")
+        XCTAssertEqual(connector.wakes, ["10.0.0.44"])
+        XCTAssertEqual(connector.wokenConsoles, [RegisteredConsoleSummary(isPS5: false, target: PS5Target.ps4)])
+        XCTAssertEqual(connector.openedConsoles, [RegisteredConsoleSummary(isPS5: false, target: PS5Target.ps4)])
+        let saved = try XCTUnwrap(try store.loadPairing())
+        XCTAssertEqual(saved.host, "10.0.0.44")
+        XCTAssertFalse(saved.isPS5)
     }
 
     func testFindsPS5AtNewAddressAndSavesIt() async throws {

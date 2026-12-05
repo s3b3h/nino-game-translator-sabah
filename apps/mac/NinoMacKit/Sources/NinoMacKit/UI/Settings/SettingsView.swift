@@ -96,6 +96,12 @@ public enum SettingsSection: String, CaseIterable, Identifiable, Sendable {
     var contentWidth: CGFloat { self == .appearance ? 900 : 640 }
 }
 
+/// Ayarlar sayfasında kaydırılarak gidilebilen yerler.
+public enum SettingsScrollTarget: Hashable, Sendable {
+    /// Çeviri › API anahtarları kartı.
+    case apiKeys
+}
+
 /// Ayarlar penceresinin gezinme ve açılır grup durumu (ekran görüntüsü testleri de buradan kurar).
 @MainActor
 @Observable
@@ -106,9 +112,19 @@ public final class SettingsUIState {
     public var openProvider: MacSettings.OnlineEngine?
     /// Yerel model › Sunucu ayarları.
     public var localAdvancedExpanded = false
+    /// Sayfa açılınca bir kez kaydırılacak yer (kaydırıldıktan sonra silinir).
+    public var scrollTarget: SettingsScrollTarget?
 
-    public init(section: SettingsSection? = nil) {
+    public init(section: SettingsSection? = nil, openProvider: MacSettings.OnlineEngine? = nil,
+                scrollTarget: SettingsScrollTarget? = nil) {
         self.section = section
+        self.openProvider = openProvider
+        self.scrollTarget = scrollTarget
+    }
+
+    /// "Bu oyun kütüphanede yok" uyarısının hedefi: Çeviri › API anahtarları, Gemini satırı açık.
+    public static func apiKeys() -> SettingsUIState {
+        SettingsUIState(section: .translation, openProvider: .gemini, scrollTarget: .apiKeys)
     }
 
     func open(_ section: SettingsSection) {
@@ -221,7 +237,8 @@ public struct SettingsView: View {
     @ViewBuilder
     private func page(_ section: SettingsSection?) -> some View {
         let width = section?.contentWidth ?? 640
-        SettingsScroll {
+        SettingsScroll(scrollTo: section == nil ? nil : ui.scrollTarget,
+                       onScrolled: { ui.scrollTarget = nil }) {
             VStack(alignment: .leading, spacing: NinoSpacing.m) {
                 if let section {
                     if section != .packs { SettingsSectionHeader(section: section) }

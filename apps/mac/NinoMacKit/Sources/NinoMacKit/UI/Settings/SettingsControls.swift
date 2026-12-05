@@ -190,18 +190,32 @@ struct SettingsSpinner: View {
 
 /// Kaydırma çubuğu gizli dikey alan. Ekran görüntüsünde düz yığın (üstten hizalı, taşan kesilir).
 struct SettingsScroll<Content: View>: View {
+    /// Açılınca bir kez bu kimliğe (`.id(...)`) kaydırılır; sonra `onScrolled` çağrılır.
+    var scrollTo: SettingsScrollTarget? = nil
+    var onScrolled: () -> Void = {}
     @ViewBuilder let content: Content
     @Environment(\.ninoStaticRendering) private var isStatic
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         if isStatic {
-            // Taşan içerik düzeni büyütmesin diye örtü olarak çizilir.
+            // Taşan içerik düzeni büyütmesin diye örtü olarak çizilir (kaydırma yok).
             Color.clear
                 .overlay(alignment: .top) { content.fixedSize(horizontal: false, vertical: true) }
                 .clipped()
         } else {
-            ScrollView(.vertical) { content }
-                .scrollIndicators(.hidden)
+            ScrollViewReader { proxy in
+                ScrollView(.vertical) { content }
+                    .scrollIndicators(.hidden)
+                    .task(id: scrollTo) {
+                        guard let target = scrollTo else { return }
+                        // Sayfa (ve açılan sağlayıcı satırı) yerleşsin diye kısa bir bekleme.
+                        try? await Task.sleep(for: .milliseconds(150))
+                        guard !Task.isCancelled else { return }
+                        withAnimation(reduceMotion ? nil : NinoMotion.spring(0.4, 0.86)) { proxy.scrollTo(target, anchor: .top) }
+                        onScrolled()
+                    }
+            }
         }
     }
 }

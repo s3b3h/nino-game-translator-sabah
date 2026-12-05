@@ -121,6 +121,7 @@ fun HomeScreen(nav: NinoNavigator, splashRunning: Boolean) {
         if (pendingStart && o != null) { AppSession.pendingUpdateStart.value = false; AppUpdateActions.start(context, o) }
     }
     val bounds = remember { mutableStateMapOf<TourKey, Rect>() }
+    val keyGame = rememberKeySuggestionGame(model)
 
     val hint = rememberPlugHintState()
     fun toggle() = when {
@@ -208,6 +209,11 @@ fun HomeScreen(nav: NinoNavigator, splashRunning: Boolean) {
                                 appOffer?.let { o ->
                                     AppUpdateCard(o, apkState, playState, onUpdate = { AppUpdateActions.start(context, o) },
                                         onDismiss = { AppUpdateFeed.dismiss(context) })
+                                }
+                                // Tanınan oyun kütüphanede değil ve anahtar yok: küçük öneri (oyun başına kapatılabilir).
+                                keyGame?.let { g ->
+                                    KeySuggestionCard(g, onOpen = { AppSession.openApiKeys = true; nav.open(Routes.SETTINGS) },
+                                        onDismiss = { dismissKeySuggestion(g) })
                                 }
                             }
                             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {

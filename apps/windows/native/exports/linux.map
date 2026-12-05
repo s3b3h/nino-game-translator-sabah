@@ -5,9 +5,13 @@
     nino_rp_init;
     nino_rp_discover;
     nino_rp_discover_ex;
+    nino_rp_discover_ex2;
     nino_rp_wake;
+    nino_rp_wake_ex;
     nino_rp_register;
+    nino_rp_register_ex;
     nino_rp_session_start;
+    nino_rp_session_start_ex;
     nino_rp_session_set_login_pin;
     nino_rp_session_stop;
   local:

@@ -141,12 +141,14 @@ public struct ConsolePairer: Sendable {
         self.clock = clock
     }
 
-    /// Ağdaki PS5'ler (yalnız PS5 cevapları). Bulunanlar günlüğe yazılır.
+    /// Ağdaki konsollar: önce PS5'ler, sonra PS4'ler (seçim ekranı ilkini seçili getirir; PS5 kullanıcısı için
+    /// davranış değişmez). Bulunanlar günlüğe yazılır.
     public func search() async -> [DiscoveredPS5] {
-        let found = ((try? await discovery.search(duration: searchDuration)) ?? []).filter(\.isPS5)
-        if found.isEmpty { log.write("PS5 araması: bulunamadı") }
+        let all = (try? await discovery.search(duration: searchDuration)) ?? []
+        let found = all.filter(\.isPS5) + all.filter { !$0.isPS5 }
+        if found.isEmpty { log.write("PS5/PS4 araması: bulunamadı") }
         for c in found {
-            log.write("PS5 bulundu: \(c.name) \(c.address)" + (c.asleep ? " (dinlenmede)" : ""))
+            log.write("\(c.isPS5 ? "PS5" : "PS4") bulundu: \(c.name) \(c.address)" + (c.asleep ? " (dinlenmede)" : ""))
         }
         return found
     }
@@ -169,14 +171,16 @@ public struct ConsolePairer: Sendable {
             attempt += 1
             do {
                 let result = try await registrar.register(address: address, console: known, accountID: accountID, pin: pin)
+                // Konsol türü kaydın kendisinden (kütüphanenin hedefi); oturum ve uyandırma buna göre yapılır.
                 let pairing = PS5Pairing(host: address, name: result.name.isEmpty ? (known?.name ?? "") : result.name,
-                                         registKey: result.registKey, morning: result.morning)
+                                         registKey: result.registKey, morning: result.morning,
+                                         isPS5: result.isPS5, target: result.target)
                 guard pairing.hasUsableKeys else {
                     log.write("PS5 eşleştirmesi başarısız: anahtar boş")
                     throw PairingError(.refused)
                 }
                 try store.savePairing(pairing)
-                log.write("PS5 kaydı kaydedildi: \(pairing.name) \(address)")
+                log.write("\(pairing.isPS5 ? "PS5" : "PS4") kaydı kaydedildi: \(pairing.name) \(address)")
                 return pairing
             } catch let failure as RegistrationFailure {
                 if PairingClassifier.shouldRetry(failure), attempt < maxAttempts {

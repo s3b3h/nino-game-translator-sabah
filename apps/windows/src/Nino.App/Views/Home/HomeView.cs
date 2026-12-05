@@ -219,7 +219,7 @@ public sealed class HomeView : UserControl, IDisposable
         return button;
     }
 
-    // ---- Anahtar önerisi (Mac HomeKeySuggestion) ----
+    // ---- "Bu oyun kütüphanede yok" uyarısı (Mac HomeKeySuggestion) ----
 
     FrameworkElement BuildKeySuggestion()
     {
@@ -255,7 +255,7 @@ public sealed class HomeView : UserControl, IDisposable
         _keyDetail.SetResourceReference(StyleProperty, "Text.Caption");
         _keyDetail.SetResourceReference(TextBlock.ForegroundProperty, "textSecondaryBrush");
         _keyDetail.TextWrapping = TextWrapping.Wrap;
-        _keyDetail.MaxHeight = 34;
+        _keyDetail.MaxHeight = 52; // iki cümle (kural + Gemini notu); uzun dillerde üç satır
         _keyDetail.TextTrimming = TextTrimming.CharacterEllipsis;
         _keyDetail.Margin = new Thickness(0, 1, 0, 0);
         texts.Children.Add(_keyDetail);
@@ -263,7 +263,8 @@ public sealed class HomeView : UserControl, IDisposable
         var open = FlatButton();
         open.Content = body;
         open.HorizontalContentAlignment = HorizontalAlignment.Stretch;
-        open.Click += (_, _) => OpenSettingsAt(Nino.Shell.Panels.SettingsPage.Translation);
+        // Ayarlar › Çeviri › API anahtarları, Gemini anahtar kutusu hazır.
+        open.Click += (_, _) => SettingsWindow.OpenGeminiKey(_controller, Window.GetWindow(this));
         row.Children.Add(open);
 
         _keySuggestion.Child = row;

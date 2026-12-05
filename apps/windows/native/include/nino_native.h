@@ -55,6 +55,10 @@ extern "C" {
 #define NINO_RP_REGIST_FAILED   1
 #define NINO_RP_REGIST_CANCELED 2
 
+/* Konsol türü (_ex işlevlerinde console; arama geri çağrısında da gelir). Eski işlevler hep PS5'tir. */
+#define NINO_RP_CONSOLE_PS5 0
+#define NINO_RP_CONSOLE_PS4 1
+
 typedef void (NINO_CALL *nino_rp_log_cb)(int level, const char *message, void *user);
 
 typedef void (NINO_CALL *nino_rp_found_cb)(const char *host, const char *name, int awake, void *user);
@@ -63,6 +67,10 @@ typedef void (NINO_CALL *nino_rp_found_ex_cb)(const char *host, const char *name
                                               const char *running_app_titleid, const char *running_app_name,
                                               void *user);
 
+/* console: NINO_RP_CONSOLE_PS5 ya da NINO_RP_CONSOLE_PS4. */
+typedef void (NINO_CALL *nino_rp_found_ex2_cb)(const char *host, const char *name, int awake, int console,
+                                               const char *running_app_titleid, const char *running_app_name,
+                                               void *user);
 /* bgra yalnız çağrı süresince geçerlidir. */
 typedef void (NINO_CALL *nino_rp_frame_cb)(const uint8_t *bgra, int width, int height, int stride, void *user);
 
@@ -92,9 +100,14 @@ NINO_API int NINO_CALL nino_rp_discover(const char *const *targets, int target_c
 
 NINO_API int NINO_CALL nino_rp_discover_ex(const char *const *targets, int target_count, int timeout_ms,
                                            nino_rp_found_ex_cb cb, void *user);
+/* PS5 ve PS4 arar (PS4'e 987 kapısından ayrıca sorar); geri çağrıda konsol türü gelir. Dönüşler nino_rp_discover gibi. */
+NINO_API int NINO_CALL nino_rp_discover_ex2(const char *const *targets, int target_count, int timeout_ms,
+                                            nino_rp_found_ex2_cb cb, void *user);
 
 /* Dinlenmedeki PS5'i uyandırır. host NULL ise 1; chiaki hatasında hata kodu. */
 NINO_API int NINO_CALL nino_rp_wake(const char *host, uint64_t credential);
+/* nino_rp_wake gibi; console türüne göre (PS4: 987 kapısı). host NULL ya da console geçersizse 1. */
+NINO_API int NINO_CALL nino_rp_wake_ex(const char *host, uint64_t credential, int console);
 
 /*
  * PS5 ekranındaki 8 rakamlı eşleştirme koduyla kayıt olur (en çok ~30 sn bloklar).
@@ -103,6 +116,10 @@ NINO_API int NINO_CALL nino_rp_wake(const char *host, uint64_t credential);
 NINO_API int NINO_CALL nino_rp_register(const char *host, const uint8_t account_id[8], uint32_t pin,
                                         nino_rp_registration *out, uint32_t *reason,
                                         nino_rp_log_cb log, void *user);
+/* nino_rp_register gibi; console türüne göre (PS4: sistem yazılımı 8.0+). console geçersizse -1. */
+NINO_API int NINO_CALL nino_rp_register_ex(const char *host, const uint8_t account_id[8], uint32_t pin, int console,
+                                           nino_rp_registration *out, uint32_t *reason,
+                                           nino_rp_log_cb log, void *user);
 
 /*
  * Görüntü oturumu açar (1080p, 30 kare/sn H.264 ister; ses ve kumanda kapalı). Kareler en çok max_fps kez
@@ -113,6 +130,12 @@ NINO_API nino_rp_session *NINO_CALL nino_rp_session_start(const char *host, cons
                                                          int max_fps, nino_rp_frame_cb frame_cb,
                                                          nino_rp_event_cb event_cb, nino_rp_log_cb log_cb,
                                                          void *user);
+/* nino_rp_session_start gibi; console türüne göre (PS4 Pro değilse chiaki 720p'ye iner). console geçersizse NULL. */
+NINO_API nino_rp_session *NINO_CALL nino_rp_session_start_ex(const char *host, const uint8_t regist_key[0x10],
+                                                            const uint8_t morning[0x10], const uint8_t account_id[8],
+                                                            int console, int max_fps, nino_rp_frame_cb frame_cb,
+                                                            nino_rp_event_cb event_cb, nino_rp_log_cb log_cb,
+                                                            void *user);
 
 /* PS5 oturum parolasını (ASCII rakamlar) gönderir. Olay geri çağrısının içinden çağrılmamalı. */
 NINO_API int NINO_CALL nino_rp_session_set_login_pin(nino_rp_session *session, const uint8_t *pin, size_t pin_size);

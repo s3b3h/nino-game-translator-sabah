@@ -59,8 +59,9 @@ done < <(objdump -p "$dll" | sed -n 's/^[[:space:]]*DLL Name: //p')
 # Dışa aktarım denetimi (çıktı dosyaya yazılır; büyük metinde bash yerine koyma çok yavaş).
 exports_file="$build/exports.txt"
 objdump -p "$dll" | tr -d '\r' > "$exports_file"
-for fn in nino_rp_init nino_rp_discover nino_rp_discover_ex nino_rp_wake nino_rp_register \
-          nino_rp_session_start nino_rp_session_set_login_pin nino_rp_session_stop; do
+for fn in nino_rp_init nino_rp_discover nino_rp_discover_ex nino_rp_discover_ex2 nino_rp_wake nino_rp_wake_ex \
+          nino_rp_register nino_rp_register_ex nino_rp_session_start nino_rp_session_start_ex \
+          nino_rp_session_set_login_pin nino_rp_session_stop; do
   grep -q "[[:space:]]$fn\$" "$exports_file" || {
     echo "dışa aktarım yok: $fn"
     sed -n '/Export Address Table/,/^$/p;/\[Ordinal\/Name Pointer\] Table/,/^$/p' "$exports_file"

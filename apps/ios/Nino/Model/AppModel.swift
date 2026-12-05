@@ -225,7 +225,10 @@ final class AppModel: ObservableObject {
     /// Geçmişe yazılan satırlar (uzayan/geri gelen satır ikinci kez yazılmaz).
     private var recordedIDs: Set<Int> = []
     /// Ekrandan tanınan oyun (telefon oyunu kararı için; çeviri durunca unutulur).
-    private var screenGame: String?
+    @Published private(set) var screenGame: String?
+    /// PS5/PS4'ün keşif cevabında bildirdiği oyun (yalnız kütüphane uyarısı için; çeviri durunca unutulur).
+    @Published private(set) var consoleGame: LibraryWarning.Game?
+    private var consoleGameTask: Task<Void, Never>?
 
     /// PS5 bağlantısı koptuğunda (kullanıcı durdurmadan) çağrılır.
     var onConnectionLost: (() -> Void)?
@@ -277,6 +280,7 @@ final class AppModel: ObservableObject {
         platform = savedPlatform ?? .playstation
         platformChosen = savedPlatform != nil || accountID != nil || console != nil
         hasLoginPasscode = Self.validPasscode(store.load(String.self, for: Keys.loginPasscode)) != nil
+        dismissedLibraryWarnings = Set(defaults.stringArray(forKey: Keys.dismissedLibraryWarnings) ?? [])
 
         let complete = store.load(Bool.self, for: Keys.setupComplete) == true
         let skipped = defaults.bool(forKey: Keys.setupSkipped)
@@ -600,6 +604,9 @@ final class AppModel: ObservableObject {
             await closing?.stop()
         }
         screenGame = nil
+        consoleGameTask?.cancel()
+        consoleGameTask = nil
+        consoleGame = nil
         recordedIDs = []
         tvConnected = false
         tvClients = 0
@@ -929,6 +936,54 @@ final class AppModel: ObservableObject {
         settings.onlineTranslation && (settings.onlineEngine == .local || TranslationEngines.key(settings.onlineEngine, store: store) != nil)
     }
 
+    // MARK: Kütüphane uyarısı ("Bu oyun kütüphanede yok")
+
+    /// Uyarının kapatıldığı oyunlar (oyun başına bir kez; kalıcı).
+    @Published private(set) var dismissedLibraryWarnings: Set<String> = []
+    /// Uyarıya dokunuldu: Ayarlar › Çeviri'de API anahtarı kartı açık, Gemini anahtarı girişi hazır gelir (bir kez).
+    @Published var keyEntryRequested = false
+
+    /// Kütüphane kartında listelenen paketler (uyarı da aynı listeye bakar).
+    var libraryPacks: [GamePack] {
+        LibraryWarning.listedPacks(packs.packs, settings: settings, disabled: disabledPacks)
+    }
+
+    /// Ana ekrandaki "Bu oyun kütüphanede yok" uyarısının oyunu (çeviri sürerken; gösterilmeyecekse nil).
+    var libraryWarningGame: LibraryWarning.Game? {
+        guard isRunning, !isDemo else { return nil }
+        return LibraryWarning.game(consoleGame ?? screenGame.flatMap(LibraryWarning.Game.init),
+                                   setupComplete: step == .done, onlineEngineActive: onlineEngineActive,
+                                   sourceLanguage: settings.sourceLanguage, listed: libraryPacks,
+                                   playingPack: playingPack, dismissed: dismissedLibraryWarnings)
+    }
+
+    func dismissLibraryWarning(gameID: String) {
+        dismissedLibraryWarnings.insert(gameID)
+        defaults.set(dismissedLibraryWarnings.sorted(), forKey: Keys.dismissedLibraryWarnings)
+    }
+
+    /// Testler: konsolun bildirdiği oyunu verir.
+    func setConsoleGame(_ game: LibraryWarning.Game?) { consoleGame = game }
+
+    /// Konsolun bildirdiği oyunu okur (Mac gibi): bağlandıktan kısa süre sonra, sonra 120 sn'de bir, yalnız eşli
+    /// konsolun adresine. Çeviri zincirine ve sunucuya giden oyun kimliğine dokunmaz.
+    private func watchConsoleGame(host: String) {
+        consoleGameTask?.cancel()
+        guard !ephemeral else { return }
+        consoleGameTask = Task { [weak self] in
+            var wait: Duration = .seconds(10)
+            while !Task.isCancelled {
+                try? await Task.sleep(for: wait)
+                guard !Task.isCancelled, let self else { return }
+                guard self.link == .streaming else { continue }
+                wait = .seconds(120)
+                let reported = await Consoles.runningGame(host: host)
+                guard !Task.isCancelled, self.isRunning else { return }
+                if self.consoleGame != reported { self.consoleGame = reported }
+            }
+        }
+    }
+
     // MARK: Oyun paketleri
 
     @Published private(set) var packs = GamePackLibrary()
@@ -993,10 +1048,14 @@ final class AppModel: ObservableObject {
         runTask?.cancel()
         eventsTask?.cancel()
         let host = console.host
+        watchConsoleGame(host: host)
         runTask = Task { [weak self] in
             var delay: TimeInterval = 2
             var silentSessions = 0
             var retry = 0
+            // Görüntü bir kez geldikten sonra PS5 dinlenmeye geçtiyse oyuncu kapatmıştır: Nino onu yeniden açmaz,
+            // PS5 kendisi açılınca bağlanır. Uyandırma yalnız kullanıcı başlatınca, ilk görüntüye kadar.
+            var everStreamed = false
             while !Task.isCancelled {
                 guard let self else { return }
                 let session = RemotePlaySession(address: host, console: registered)
@@ -1070,6 +1129,7 @@ final class AppModel: ObservableObject {
                 if Task.isCancelled || self.userStopped { return }
 
                 let gotFrames = self.lastFrameAt != nil
+                if gotFrames { everStreamed = true }
                 silentSessions = gotFrames ? 0 : silentSessions + 1
                 var reason = quit.get().map { Self.reason(fromQuit: $0, host: host) } ?? .network
                 if let pin = self.pinFailure { reason = pin; self.pinFailure = nil }
@@ -1091,7 +1151,7 @@ final class AppModel: ObservableObject {
                     AppTelemetry.record(.ps5Connect(result: reason.code, ms: Int(Date().timeIntervalSince(opened) * 1000), via: .lan))
                 }
                 if Self.isPermanent(reason) { return }
-                if reason == .asleep { try? RemotePlaySession.wake(address: host, console: registered) }
+                if reason == .asleep, !everStreamed { try? RemotePlaySession.wake(address: host, console: registered) }
                 if Date().timeIntervalSince(opened) >= 60 && gotFrames { delay = 2 }
                 if reason == .inUse { delay = max(delay, 8) }
                 try? await Task.sleep(for: .seconds(delay))

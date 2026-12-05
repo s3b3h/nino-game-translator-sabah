@@ -49,20 +49,20 @@
     <string name="nino_sample">HALIMBAWA</string>
 
     <!-- PS5 pairing -->
-    <string name="pair_title">Ikonekta ang inyong PS5</string>
+    <string name="pair_title">Ikonekta ang inyong PS5/PS4</string>
     <string name="pair_body">Mag-log in sa PS5 gamit ang ikalawang account, pumunta sa Settings › System › Remote Play › Pair Device, at i-type dito ang code na ipinapakita nito.</string>
-    <string name="pair_searching">Naghahanap ng PS5…</string>
+    <string name="pair_searching">Naghahanap ng PS5/PS4…</string>
     <string name="pair_still_searching">Buksan ang inyong PS5 o iwan ito sa rest mode; kusa itong lalabas dito kapag nahanap. Dapat nasa iisang Wi-Fi ang telepono at ang PS5.</string>
     <string name="pair_search_again">Hanapin muli</string>
     <string name="pair_found">Nahanap ang %1$s</string>
     <string name="pair_same_wifi">%1$s · iisang Wi-Fi</string>
-    <string name="pair_address">IP address ng PS5, halimbawa 192.168.1.20</string>
+    <string name="pair_address">IP address ng PS5/PS4, halimbawa 192.168.1.20</string>
     <string name="address_invalid">Hindi ito wastong IP address. Isulat ito nang ganito: 192.168.1.20, nang walang http:// o numero ng port.</string>
     <string name="pair_code">8-digit na code</string>
     <string name="pair_code_note">May bisa ang code nang 5 minuto. Kapag may nagkamali, dito lalabas ang dahilan.</string>
     <string name="pair_failed">Bigo ang pagkonekta: %1$s</string>
     <string name="pair_working">Kinokonekta ang PS5, 30 s ang pinakamatagal…</string>
-    <string name="pair_not_found">Hindi mahanap ang inyong PS5?</string>
+    <string name="pair_not_found">Hindi mahanap ang inyong PS5/PS4?</string>
     <string name="demo_try">Subukan kahit walang PS5</string>
     <string name="pair_button">Ikonekta</string>
     <string name="regist_wrong_account">Hindi kilala ng PS5 ang PSN account na ito. Siguraduhing galing ang code sa screen ng PS5 na binuksan ninyo habang naka-sign in sa ikalawang account.</string>
@@ -660,7 +660,7 @@
     <string name="phase_rejected_code">Ayaw tanggapin ng PS5 ang koneksyon (code %1$s). Baka may isa pang PS Remote Play na nakabukas; isara ito at i-restart ang PS5.</string>
     <string name="phase_rejected">Hindi sinimulan ng PS5 ang session. Maaaring may ibang PS Remote Play na bukas; isara ito at i-restart ang PS5.</string>
     <string name="phase_no_picture">Walang larawan mula sa PS5. Sarado ba ang PS Remote Play, o naka-sleep ang PS5? Suriin, pagkatapos ay simulan ulit ang pagsasalin.</string>
-    <string name="phase_asleep">Hindi nagising sa rest mode ang PS5.</string>
+    <string name="phase_asleep">Naka-rest mode ang PS5. Kapag binuksan mo ang PS5, kusang kokonekta ang Nino.</string>
     <string name="phase_passcode">Humihingi ang PS5 ng login passcode para sa account na ito. Ilagay ang 4-digit na passcode sa Mga Setting.</string>
     <string name="phase_passcode_incorrect">Hindi tinanggap ng PS5 ang passcode sa Mga Setting. Itama ito sa Mga Setting.</string>
     <string name="phase_refused">Ayaw tanggapin ng PS5 ang koneksyon. Paki-pair itong muli.</string>
@@ -728,13 +728,15 @@
     <string name="set_section_ask_nino">Magtanong kay Nino</string>
     <string name="set_section_report">Iulat ang Problema</string>
     <string name="set_section_about">Tungkol kay Nino</string>
+    <string name="key_hint_title">Wala sa library ang larong ito</string>
+    <string name="key_hint_detail">Libreng isinasalin ang mga laro sa library. Para sa %1$s, pakilagay ang iyong API key; sapat na ang libreng Gemini key.</string>
     <string name="set_library_title">Aktibo ang Nino Game Translator Library</string>
-    <string name="set_library_detail">Mula sa library isinasalin ang mga larong ito:</string>
+    <string name="set_library_detail">Libreng isinasalin ang mga laro sa ibaba. Para sa ibang laro, pakilagay ang iyong API key.</string>
     <string name="set_library_more">+%1$d pa</string>
     <string name="set_library_now">Ngayon: %1$s</string>
     <string name="set_translation_target_language">Wika ng pagsasalin</string>
     <string name="set_api_title">Mga API key</string>
-    <string name="set_api_message">Para maisalin ang subtitle ng ibang laro, maglagay ng API key (walang server na nagtatago nito at hindi ito ibinabahagi kanino man).</string>
+    <string name="set_api_message">Libreng isinasalin ang mga laro sa library. Para sa ibang laro, pakilagay ang iyong API key.</string>
     <string name="set_api_in_use">Ginagamit</string>
     <string name="set_api_saved">Naka-save</string>
     <string name="set_api_none">Wala</string>

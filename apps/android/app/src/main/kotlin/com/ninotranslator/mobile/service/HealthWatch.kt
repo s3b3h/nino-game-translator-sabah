@@ -34,7 +34,11 @@ import kotlinx.coroutines.launch
 
 /**
  * Sorun kayıt kuralları (servis.md 6.1). Saf; [tick] düzenli çağrılır. PS5 kuralları yalnız PS5 Remote Play'de.
- * PS5 kopunca kayıt; 180 sn geri gelmezse "dakikalardır geri gelmiyor" + hemen otomatik bildirim; TV'ye altyazı
+ * PS5 kopunca kayıt; 180 sn geri gelmezse "dakikalardır geri gelmiyor" + hemen otomatik bildirim. Kopma, sorun
+ * sayısına (otomatik bildirim) ancak bağlantı geri gelince, 180 sn dolunca ya da oturum bir hatayla bitince girer:
+ * PS5 ağdan kaybolduysa (NOT_FOUND) ya da dinlenmeye geçtiyse oyuncu PS5'i kapatmıştır, bildirim gitmez (5 Aralık:
+ * Android'in otomatik bildirimlerinin çoğu oyun sonunda kapatılan PS5'ti); kopmadan hemen sonra Nino durdurulursa
+ * da yalnız hata türü kopmalar sayılır. TV'ye altyazı
  * giderken bağlı TV sıfıra iner ve 60 sn geri gelmezse kayıt (o arada PS5 de koptuysa ya da telefon çevrimdışıysa
  * sayılmaz: oyun bitip PS5 ile TV birlikte kapanmıştır; 4.5.1'deki TV bildirimlerinin çoğu buydu); ağ çevrimdışına
  * geçince (ardışıklar bir kez) kayıt.
@@ -47,6 +51,10 @@ class IssueRules(private val ps5Rules: Boolean) {
     }
 
     private var dropAt: Long? = null
+    /** Kopma oldu ama henüz sorun sayılmadı (PS5 kapatılmış olabilir). */
+    private var dropPending = false
+    /** Son kopmanın en güncel nedeni (yeniden denemeler değiştirir, ör. NETWORK → NOT_FOUND). */
+    private var dropReason: String? = null
     private var lastDropAt: Long? = null
     private var tvZeroAt: Long? = null
     private var tvCount = 0
@@ -57,11 +65,28 @@ class IssueRules(private val ps5Rules: Boolean) {
         if (!ps5Rules) return emptyList()
         dropAt = nowMs
         lastDropAt = nowMs
-        issues++
+        dropPending = true
+        dropReason = reason
         return listOf(Out.Issue(HealthIssueKind.PS5_DROPPED, reason))
     }
 
-    fun onStreaming() { dropAt = null }
+    /** Kopukken yeniden denemenin nedeni. */
+    fun onReason(reason: String?) {
+        if (dropPending && reason != null) dropReason = reason
+    }
+
+    fun onStreaming() {
+        if (dropPending) issues++
+        dropPending = false
+        dropAt = null
+    }
+
+    /** Oturum bitti: bekleyen kopma yalnız hata türündeyse sorun sayılır (oyun sonu kapanış sayılmaz). */
+    fun onSessionEnd() {
+        if (dropPending && dropReason !in END_OF_PLAY) issues++
+        dropPending = false
+        dropAt = null
+    }
 
     fun onTvCount(n: Int, toTv: Boolean, nowMs: Long) {
         if (n == 0 && tvCount > 0 && toTv) tvZeroAt = nowMs
@@ -80,8 +105,12 @@ class IssueRules(private val ps5Rules: Boolean) {
         val out = ArrayList<Out>()
         val d = dropAt
         if (d != null && nowMs - d >= PS5_GONE_MS) {
-            dropAt = null; issues++
-            out += Out.Issue(HealthIssueKind.PS5_UNREACHABLE); out += Out.ReportNow
+            dropAt = null; dropPending = false
+            // PS5 ağdan kayboldu ya da dinlenmede: kapatılmıştır, sorun değil.
+            if (dropReason !in PS5_OFF) {
+                issues += 2
+                out += Out.Issue(HealthIssueKind.PS5_UNREACHABLE); out += Out.ReportNow
+            }
         }
         val t = tvZeroAt
         if (t != null && nowMs - t >= TV_GONE_MS) {
@@ -97,6 +126,10 @@ class IssueRules(private val ps5Rules: Boolean) {
         const val TV_GONE_MS = 60_000L
         /** TV'nin kopmasıyla PS5'in kopması bu kadar yakınsa oturum sonu sayılır (TV sorunu değil). */
         const val TV_WITH_PS5_MS = 60_000L
+        /** Bu nedenlerle geri gelmeyen PS5 kapatılmıştır. */
+        val PS5_OFF = setOf("NOT_FOUND", "CONSOLE_ASLEEP")
+        /** Oturum bu nedenlerle bekleyen bir kopmayla biterse oyun sonu sayılır. */
+        val END_OF_PLAY = PS5_OFF + setOf("NETWORK", "OTHER", null)
     }
 }
 
@@ -186,7 +219,7 @@ object HealthWatch {
             is SourceState.Reconnecting, is SourceState.Failed -> {
                 val key = (s as? SourceState.Reconnecting)?.reasonKey ?: (s as SourceState.Failed).reasonKey
                 val reason = DropReasons.of(key)
-                if (meter.onLost(reason)) handle(r.onDrop(reason, System.currentTimeMillis()))
+                if (meter.onLost(reason)) handle(r.onDrop(reason, System.currentTimeMillis())) else r.onReason(reason)
             }
             else -> Unit
         }
@@ -203,6 +236,7 @@ object HealthWatch {
         val r = rules ?: return
         ticker?.cancel(); ticker = null
         meter.stop()
+        r.onSessionEnd()
         val s = meter.snapshot()
         _state.value = s
         LiveStatus.update { it.copy(health = s) }

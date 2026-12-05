@@ -126,6 +126,19 @@ struct AppearanceSettingsScreen: View {
                                                    set: { style.wrappedValue.textColor = $0; model.sendTestSubtitle() }))
             }
             SettingsDivider(inset: 0)
+            // Eski iPhone uygulamasındaki "Altyazının TV'deki yeri" (kullanıcılar istedi): Üzerine seçilince arka plan
+            // en az %60 koyu olur (İngilizce satır görünmesin; `SubtitleStyle` kuralı).
+            VStack(alignment: .leading, spacing: 8) {
+                Text(L("settings.tvposition"))
+                SettingsSegment(options: [("cover", L("subtitle.layout.cover")), ("above", L("subtitle.layout.above")),
+                                          ("below", L("subtitle.layout.below")), ("fixed", L("subtitle.position.fixed"))],
+                                selection: Binding(get: { model.settings.style.placement },
+                                                   set: { style.wrappedValue.setPlacement($0); model.sendTestSubtitle() }))
+                SettingsHint(L("subtitle.layout.hint"))
+            }
+            SettingsDivider(inset: 0)
+            SettingsToggleRow(title: L("settings.stack.lines"), detail: L("settings.stack.detail"), isOn: style.stackPrevious)
+            SettingsDivider(inset: 0)
             SettingsToggleRow(title: L("gorunum.speaker"), detail: L("gorunum.speakerHint"), isOn: $model.settings.showSpeakerNames)
         }
     }
@@ -233,6 +246,7 @@ private struct EngineCard: View {
     @State private var checking = false
     @State private var failed = false
     @State private var expanded = false
+    @FocusState private var keyFocused: Bool
 
     private enum Choice: Hashable { case free, deepL, gemini, other }
 
@@ -280,6 +294,26 @@ private struct EngineCard: View {
             .buttonStyle(.plain)
             if expanded { controls }
         }
+        .onAppear(perform: openKeyEntryIfRequested)
+    }
+
+    /// Ana ekrandaki "Bu oyun kütüphanede yok" uyarısından gelindi: kart açılır, ücretsiz çeviri seçiliyse ve Gemini
+    /// anahtarı kayıtlı değilse Gemini seçilir (kayıtlı bir anahtar kendiliğinden açılmaz), anahtar alanı odaklanır.
+    private func openKeyEntryIfRequested() {
+        guard model.keyEntryRequested else { return }
+        model.keyEntryRequested = false
+        expanded = true
+        if !model.settings.onlineTranslation, TranslationEngines.key(.gemini, store: model.store) == nil {
+            keyText = ""
+            failed = false
+            select(.gemini)
+        }
+        if model.settings.onlineTranslation, !saved {
+            Task {
+                try? await Task.sleep(for: .milliseconds(450))
+                keyFocused = true
+            }
+        }
     }
 
     @ViewBuilder private var controls: some View {
@@ -313,6 +347,7 @@ private struct EngineCard: View {
                 .accessibilityLabel(Text(L("settings.engine.removekey")))
             } else {
                 SecureField(L("settings.engine.key", name), text: $keyText)
+                    .focused($keyFocused)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                 Button(L("common.save")) { Task { await save() } }

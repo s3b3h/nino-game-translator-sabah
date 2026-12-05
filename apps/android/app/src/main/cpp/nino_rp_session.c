@@ -135,7 +135,7 @@ static void free_session(JNIEnv *env, NinoSession *s)
 JNIEXPORT jlong JNICALL
 Java_com_ninotranslator_mobile_remoteplay_RemotePlayNative_nativeOpenSession(JNIEnv *env, jclass cls,
 	jstring host, jbyteArray regist_key, jbyteArray morning, jbyteArray account_id, jint width, jint height,
-	jboolean software, jint min_frame_interval_ms, jobject listener)
+	jboolean software, jint min_frame_interval_ms, jboolean ps5, jobject listener)
 {
 	set_open_error("");
 	if(nino_lib_ready() != 0)
@@ -172,7 +172,9 @@ Java_com_ninotranslator_mobile_remoteplay_RemotePlayNative_nativeOpenSession(JNI
 
 	ChiakiConnectInfo info;
 	memset(&info, 0, sizeof(info));
-	info.ps5 = true;
+	// PS4'te istenen 1080p, temel PS4'te kütüphane tarafından 720p'ye indirilir (video_profile_auto_downgrade);
+	// çözücü çıkış boyutunu kendi okur. PS4 yalnız H.264 verir, zaten H.264 isteniyor.
+	info.ps5 = ps5 ? true : false;
 	if(!copy_bytes(env, regist_key, info.regist_key, sizeof(info.regist_key), false)
 		|| !copy_bytes(env, morning, info.morning, sizeof(info.morning), true)
 		|| !copy_bytes(env, account_id, info.psn_account_id, sizeof(info.psn_account_id), true))

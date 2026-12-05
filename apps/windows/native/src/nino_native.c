@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 Nino contributors
 
-/* nino_native: chiaki-ng v1.10.1 üstünde PS5 arama, uyandırma, kayıt ve görüntü oturumu. */
+/* nino_native: chiaki-ng v1.10.1 üstünde PS5 (ve _ex işlevleriyle PS4) arama, uyandırma, kayıt ve görüntü oturumu. */
 
 #define NINO_NATIVE_BUILDING 1
 #include "nino_native.h"
@@ -103,22 +103,40 @@ typedef struct discover_job
 {
     nino_rp_found_cb found;
     nino_rp_found_ex_cb found_ex;
+    nino_rp_found_ex2_cb found_ex2;
+    /* 0: yalnız PS5 (eski işlevler, davranış aynı); 1: PS4'e de sorulur ve PS4 yanıtları da bildirilir. */
+    int include_ps4;
     void *user;
 } discover_job;
+
+/* Yanıtın konsol türü, arama protokolü sürümüne göre (tam eşleşme); bilinmeyen sürümde -1. */
+static int console_of(ChiakiDiscoveryHost *host)
+{
+    if (chiaki_discovery_host_is_ps5(host))
+        return NINO_RP_CONSOLE_PS5;
+    if (host->device_discovery_protocol_version
+        && !strcmp(host->device_discovery_protocol_version, CHIAKI_DISCOVERY_PROTOCOL_VERSION_PS4))
+        return NINO_RP_CONSOLE_PS4;
+    return -1;
+}
 
 static void on_discovered(ChiakiDiscoveryHost *host, void *user)
 {
     discover_job *job = user;
     if (!host || !host->host_addr)
         return;
-    if (!chiaki_discovery_host_is_ps5(host))
+    int console = console_of(host);
+    if (console == NINO_RP_CONSOLE_PS4 ? !job->include_ps4 : console != NINO_RP_CONSOLE_PS5)
         return;
     const char *label = host->host_name;
     if (!label)
-        label = "PS5";
+        label = console == NINO_RP_CONSOLE_PS4 ? "PS4" : "PS5";
     /* Yalnız READY "uyanık"; başka her durum dinlenme sayılır. */
     int ready = (host->state == CHIAKI_DISCOVERY_HOST_STATE_READY);
-    if (job->found_ex)
+    if (job->found_ex2)
+        job->found_ex2(host->host_addr, label, ready, console, host->running_app_titleid, host->running_app_name,
+                       job->user);
+    else if (job->found_ex)
         job->found_ex(host->host_addr, label, ready, host->running_app_titleid, host->running_app_name, job->user);
     else if (job->found)
         job->found(host->host_addr, label, ready, job->user);
@@ -195,11 +213,23 @@ static int run_discovery(const char *const *targets, int target_count, int timeo
     packet.cmd = CHIAKI_DISCOVERY_CMD_SRCH;
     packet.protocol_version = CHIAKI_DISCOVERY_PROTOCOL_VERSION_PS5;
 
+    /* PS4 başka kapıda (987) ve başka protokol sürümüyle (00020020) dinler; yanıtı aynı sokete gelir. */
+    ChiakiDiscoveryPacket packet_ps4 = packet;
+    packet_ps4.protocol_version = CHIAKI_DISCOVERY_PROTOCOL_VERSION_PS4;
+
     uint64_t deadline = chiaki_time_now_monotonic_ms() + (uint64_t)(timeout_ms > 0 ? timeout_ms : 0);
     do
     {
         for (int i = 0; i < addr_count; i++)
+        {
             chiaki_discovery_send(&discovery, &packet, (struct sockaddr *)&addrs[i], sizeof(addrs[i]));
+            if (job->include_ps4)
+            {
+                struct sockaddr_in ps4 = addrs[i];
+                ps4.sin_port = htons(CHIAKI_DISCOVERY_PORT_PS4);
+                chiaki_discovery_send(&discovery, &packet_ps4, (struct sockaddr *)&ps4, sizeof(ps4));
+            }
+        }
         nino_sleep_ms(500);
     } while (chiaki_time_now_monotonic_ms() < deadline);
 
@@ -214,7 +244,7 @@ NINO_API int NINO_CALL nino_rp_discover(const char *const *targets, int target_c
 {
     if (!targets || target_count <= 0 || !cb)
         return 1;
-    discover_job job = { cb, NULL, user };
+    discover_job job = { cb, NULL, NULL, 0, user };
     return run_discovery(targets, target_count, timeout_ms, &job);
 }
 
@@ -223,21 +253,41 @@ NINO_API int NINO_CALL nino_rp_discover_ex(const char *const *targets, int targe
 {
     if (!targets || target_count <= 0 || !cb)
         return 1;
-    discover_job job = { NULL, cb, user };
+    discover_job job = { NULL, cb, NULL, 0, user };
     return run_discovery(targets, target_count, timeout_ms, &job);
+}
+
+NINO_API int NINO_CALL nino_rp_discover_ex2(const char *const *targets, int target_count, int timeout_ms,
+                                            nino_rp_found_ex2_cb cb, void *user)
+{
+    if (!targets || target_count <= 0 || !cb)
+        return 1;
+    discover_job job = { NULL, NULL, cb, 1, user };
+    return run_discovery(targets, target_count, timeout_ms, &job);
+}
+
+static bool valid_console(int console)
+{
+    return console == NINO_RP_CONSOLE_PS5 || console == NINO_RP_CONSOLE_PS4;
 }
 
 /* ------------------------------------------------------------------ */
 /* Uyandırma                                                           */
 /* ------------------------------------------------------------------ */
 
-NINO_API int NINO_CALL nino_rp_wake(const char *host, uint64_t credential)
+NINO_API int NINO_CALL nino_rp_wake_ex(const char *host, uint64_t credential, int console)
 {
-    if (!host)
+    if (!host || !valid_console(console))
         return 1;
     ChiakiLog log;
     chiaki_log_init(&log, 0, drop_log, NULL);
-    return (int)chiaki_discovery_wakeup(&log, NULL, host, credential, true);
+    /* PS5: 9302 / 00030010, PS4: 987 / 00020020 (chiaki seçer). */
+    return (int)chiaki_discovery_wakeup(&log, NULL, host, credential, console == NINO_RP_CONSOLE_PS5);
+}
+
+NINO_API int NINO_CALL nino_rp_wake(const char *host, uint64_t credential)
+{
+    return nino_rp_wake_ex(host, credential, NINO_RP_CONSOLE_PS5);
 }
 
 /* ------------------------------------------------------------------ */
@@ -299,9 +349,16 @@ NINO_API int NINO_CALL nino_rp_register(const char *host, const uint8_t account_
                                         nino_rp_registration *out, uint32_t *reason,
                                         nino_rp_log_cb log, void *user)
 {
+    return nino_rp_register_ex(host, account_id, pin, NINO_RP_CONSOLE_PS5, out, reason, log, user);
+}
+
+NINO_API int NINO_CALL nino_rp_register_ex(const char *host, const uint8_t account_id[8], uint32_t pin, int console,
+                                           nino_rp_registration *out, uint32_t *reason,
+                                           nino_rp_log_cb log, void *user)
+{
     if (reason)
         *reason = 0;
-    if (!host || !account_id || !out)
+    if (!host || !account_id || !out || !valid_console(console))
         return -1;
 
     regist_job *job = calloc(1, sizeof(*job));
@@ -324,7 +381,8 @@ NINO_API int NINO_CALL nino_rp_register(const char *host, const uint8_t account_
 
     ChiakiRegistInfo ri;
     memset(&ri, 0, sizeof(ri));
-    ri.target = CHIAKI_TARGET_PS5_1;
+    /* PS4: sistem yazılımı 8.0 ve sonrası (PS4_10; hesap kimliğiyle kayıt). Daha eskisi çevrimiçi kimlik ister, desteklenmez. */
+    ri.target = console == NINO_RP_CONSOLE_PS4 ? CHIAKI_TARGET_PS4_10 : CHIAKI_TARGET_PS5_1;
     ri.host = host;
     ri.broadcast = false;
     ri.psn_online_id = NULL;               /* çevrimiçi kimlik yok: yalnız 8 baytlık hesap kimliği */
@@ -486,7 +544,7 @@ static void session_event(ChiakiEvent *event, void *user)
     }
 }
 
-/* PS5 korumalı içerik bildirimi: chiaki bunu koşulsuz çağırır, atanmalıdır. Akış sürer. */
+/* Korumalı içerik bildirimi: chiaki bunu koşulsuz çağırır, atanmalıdır. Akış sürer. */
 static void session_display(void *user, bool cant_display)
 {
     nino_rp_session *s = user;
@@ -500,7 +558,17 @@ NINO_API nino_rp_session *NINO_CALL nino_rp_session_start(const char *host, cons
                                                          nino_rp_event_cb event_cb, nino_rp_log_cb log_cb,
                                                          void *user)
 {
-    if (!host || !regist_key || !morning || !account_id)
+    return nino_rp_session_start_ex(host, regist_key, morning, account_id, NINO_RP_CONSOLE_PS5, max_fps, frame_cb,
+                                    event_cb, log_cb, user);
+}
+
+NINO_API nino_rp_session *NINO_CALL nino_rp_session_start_ex(const char *host, const uint8_t regist_key[0x10],
+                                                            const uint8_t morning[0x10], const uint8_t account_id[8],
+                                                            int console, int max_fps, nino_rp_frame_cb frame_cb,
+                                                            nino_rp_event_cb event_cb, nino_rp_log_cb log_cb,
+                                                            void *user)
+{
+    if (!host || !regist_key || !morning || !account_id || !valid_console(console))
         return NULL;
 
     nino_rp_session *s = calloc(1, sizeof(*s));
@@ -532,11 +600,14 @@ NINO_API nino_rp_session *NINO_CALL nino_rp_session_start(const char *host, cons
 
     ChiakiConnectInfo ci;
     memset(&ci, 0, sizeof(ci));
-    ci.ps5 = true;
+    ci.ps5 = console == NINO_RP_CONSOLE_PS5;
     ci.host = host;
     memcpy(ci.regist_key, regist_key, sizeof ci.regist_key);
     memcpy(ci.morning, morning, sizeof ci.morning);
-    /* 1080p / 30 kare/sn H.264; PS5 desteklemezse chiaki profili kendisi düşürür. */
+    /*
+     * 1080p / 30 kare/sn H.264. Konsol desteklemezse chiaki profili kendisi düşürür (auto_downgrade): sunucu türü
+     * "PS4" (Pro değil) bildirirse 720p'ye iner; PS4 ve PS4 Pro yalnız H.264 bilir, H.264 zaten isteniyor.
+     */
     chiaki_connect_video_profile_preset(&ci.video_profile, CHIAKI_VIDEO_RESOLUTION_PRESET_1080p,
                                         CHIAKI_VIDEO_FPS_PRESET_30);
     ci.video_profile.codec = CHIAKI_CODEC_H264;

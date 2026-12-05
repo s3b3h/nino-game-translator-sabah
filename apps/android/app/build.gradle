@@ -32,8 +32,8 @@ android {
         targetSdk 36
         // Öntanımlı değerler yayındaki Android sürümünden (kod 60) büyük (kullanıcı kararı: 4.5.1); böylece düz bir derleme
         // de eskisinin üstüne kurulur. Yayında -Pnino.versionCode / -Pnino.versionName ile verilir.
-        versionCode((findProperty('nino.versionCode') ?: '69').toString().toInteger())
-        versionName((findProperty('nino.versionName') ?: '4.6.0').toString())
+        versionCode((findProperty('nino.versionCode') ?: '70').toString().toInteger())
+        versionName((findProperty('nino.versionName') ?: '4.7.0').toString())
         ndk { abiFilters(*abis) }
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
         if (!skipNative) {

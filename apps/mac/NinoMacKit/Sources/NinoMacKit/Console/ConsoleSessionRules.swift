@@ -125,13 +125,14 @@ public struct ReconnectPolicy: Equatable, Sendable {
 
 /// PS5'i ağda yeniden bulma kuralları.
 public enum ConsoleLocator {
-    /// Tüm ağ taramasında hangisi bizim PS5: tek PS5 varsa o; birden çoksa adı tek eşleşen; yoksa `nil`.
-    public static func pick(from found: [DiscoveredPS5], name: String) -> DiscoveredPS5? {
-        let ps5s = found.filter(\.isPS5)
-        if ps5s.count == 1 { return ps5s[0] }
+    /// Tüm ağ taramasında hangisi bizim konsol: yalnız eşli konsolun türü (PS5 ya da PS4) sayılır; o türden
+    /// tek konsol varsa o; birden çoksa adı tek eşleşen; yoksa `nil`. Ağdaki öbür türden konsol seçimi bozmaz.
+    public static func pick(from found: [DiscoveredPS5], name: String, isPS5: Bool = true) -> DiscoveredPS5? {
+        let same = found.filter { $0.isPS5 == isPS5 }
+        if same.count == 1 { return same[0] }
         let wanted = name.trimmingCharacters(in: .whitespaces)
         guard !wanted.isEmpty else { return nil }
-        let matches = ps5s.filter { $0.name.compare(wanted, options: .caseInsensitive) == .orderedSame }
+        let matches = same.filter { $0.name.compare(wanted, options: .caseInsensitive) == .orderedSame }
         return matches.count == 1 ? matches[0] : nil
     }
 

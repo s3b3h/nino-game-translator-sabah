@@ -49,20 +49,20 @@
     <string name="nino_sample">เดโม</string>
 
     <!-- PS5 pairing -->
-    <string name="pair_title">เชื่อมต่อ PS5 ของคุณ</string>
+    <string name="pair_title">เชื่อมต่อ PS5/PS4 ของคุณ</string>
     <string name="pair_body">บน PS5 ใช้บัญชีที่สอง เลือก การตั้งค่า › ระบบ › Remote Play › จับคู่อุปกรณ์ แล้วป้อนรหัสที่แสดงบนหน้าจอ</string>
-    <string name="pair_searching">กำลังหา PS5…</string>
+    <string name="pair_searching">กำลังหา PS5/PS4…</string>
     <string name="pair_still_searching">เปิดเครื่อง PS5 หรือพักเครื่องไว้ก็ได้ เจอเมื่อไรจะขึ้นในรายการนี้ทันที มือถือกับ PS5 ต้องใช้ Wi-Fi วงเดียวกัน</string>
     <string name="pair_search_again">หาใหม่</string>
     <string name="pair_found">พบ %1$s แล้ว</string>
     <string name="pair_same_wifi">%1$s · Wi-Fi วงเดียวกัน</string>
-    <string name="pair_address">กรอก IP ของเครื่อง PS5 เช่น 192.168.1.20</string>
+    <string name="pair_address">กรอก IP ของเครื่อง PS5/PS4 เช่น 192.168.1.20</string>
     <string name="address_invalid">IP นี้ดูไม่ถูก กรอกแบบ 192.168.1.20 ไม่ต้องใส่ http:// และไม่ต้องใส่พอร์ต</string>
     <string name="pair_code">รหัส 8 หลัก</string>
     <string name="pair_code_note">ใช้รหัสได้ภายใน 5 นาที ถ้าติดขัดตรงไหน จะบอกเหตุผลไว้ตรงนี้</string>
     <string name="pair_failed">ต่อไม่ติด: %1$s</string>
     <string name="pair_working">กำลังผูกกับ PS5 อย่างช้า 30 วิ…</string>
-    <string name="pair_not_found">ไม่เห็น PS5 ของคุณใช่ไหม</string>
+    <string name="pair_not_found">ไม่เห็น PS5/PS4 ของคุณใช่ไหม</string>
     <string name="demo_try">ลองใช้โดยไม่มี PS5</string>
     <string name="pair_button">เชื่อมต่อ</string>
     <string name="regist_wrong_account">บัญชี PSN นี้ PS5 ไม่รู้จัก เช็กว่ารหัสมาจากจอ PS5 ที่คุณเปิดตอนล็อกอินบัญชีที่สองอยู่</string>
@@ -660,7 +660,7 @@
     <string name="phase_rejected_code">PS5 ไม่รับการเชื่อมต่อ (โค้ด %1$s) อาจมี PS Remote Play ตัวอื่นเปิดค้างอยู่ ปิดมันแล้วปิดเปิด PS5 ใหม่</string>
     <string name="phase_rejected">PS5 ไม่เริ่มเซสชัน อาจมี PS Remote Play อื่นเปิดอยู่ ให้ปิดแล้วรีสตาร์ท PS5</string>
     <string name="phase_no_picture">PS5 ไม่ส่งภาพมา PS Remote Play ถูกปิด หรือ PS5 หลับอยู่หรือเปล่า เช็กดูแล้วกดเริ่มแปลใหม่</string>
-    <string name="phase_asleep">PS5 ไม่ยอมออกจากโหมดพัก</string>
+    <string name="phase_asleep">PS5 อยู่ในโหมดพัก เปิด PS5 แล้ว Nino จะเชื่อมต่อเอง</string>
     <string name="phase_passcode">PS5 ขอรหัสผ่านลงชื่อเข้าใช้สำหรับบัญชีนี้ ป้อนรหัสผ่าน 4 หลักในการตั้งค่า</string>
     <string name="phase_passcode_incorrect">PS5 ไม่รับพาสโค้ดล็อกอินที่บันทึกไว้ในหน้าตั้งค่า ไปแก้พาสโค้ดที่นั่น</string>
     <string name="phase_refused">PS5 ไม่รับการเชื่อมต่อ กรุณาจับคู่ใหม่</string>
@@ -728,13 +728,15 @@
     <string name="set_section_ask_nino">ถาม Nino</string>
     <string name="set_section_report">รายงานปัญหา</string>
     <string name="set_section_about">ข้อมูลเกี่ยวกับ Nino</string>
+    <string name="key_hint_title">เกมนี้ไม่มีในคลัง</string>
+    <string name="key_hint_detail">เกมในคลังแปลฟรี สำหรับ %1$s โปรดเพิ่ม คีย์ API ของคุณ คีย์ Gemini ฟรีก็เพียงพอ</string>
     <string name="set_library_title">คลัง Nino Game Translator เปิดอยู่</string>
-    <string name="set_library_detail">เกมต่อไปนี้แปลจากคลัง:</string>
+    <string name="set_library_detail">เกมด้านล่างแปลฟรี สำหรับเกมอื่น โปรดเพิ่ม คีย์ API ของคุณ</string>
     <string name="set_library_more">อีก %1$d เกม</string>
     <string name="set_library_now">ตอนนี้: %1$s</string>
     <string name="set_translation_target_language">ภาษาที่แปล</string>
     <string name="set_api_title">คีย์ API</string>
-    <string name="set_api_message">ถ้าต้องการแปลซับไตเติลของเกมอื่น ให้ใส่ API key (ไม่มีเซิร์ฟเวอร์ใดเก็บไว้ และไม่แชร์ให้ใคร)</string>
+    <string name="set_api_message">เกมในคลังแปลฟรี สำหรับเกมอื่น โปรดเพิ่ม คีย์ API ของคุณ</string>
     <string name="set_api_in_use">กำลังใช้</string>
     <string name="set_api_saved">เก็บไว้แล้ว</string>
     <string name="set_api_none">ไม่มี</string>

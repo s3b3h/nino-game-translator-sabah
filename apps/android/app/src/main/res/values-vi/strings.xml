@@ -49,20 +49,20 @@
     <string name="nino_sample">MẪU</string>
 
     <!-- PS5 pairing -->
-    <string name="pair_title">Kết nối PS5 của bạn</string>
+    <string name="pair_title">Kết nối PS5/PS4 của bạn</string>
     <string name="pair_body">Đăng nhập PS5 bằng tài khoản thứ hai, mở Settings › System › Remote Play › Pair Device, rồi gõ mã hiện ra vào ô này.</string>
-    <string name="pair_searching">Đang dò tìm PS5…</string>
+    <string name="pair_searching">Đang dò tìm PS5/PS4…</string>
     <string name="pair_still_searching">Hãy bật PS5 hoặc để ở chế độ nghỉ; khi tìm thấy, nó sẽ tự hiện ở đây. Điện thoại và PS5 phải dùng cùng một Wi-Fi.</string>
     <string name="pair_search_again">Tìm lại</string>
     <string name="pair_found">Đã thấy %1$s</string>
     <string name="pair_same_wifi">%1$s · chung Wi-Fi</string>
-    <string name="pair_address">Địa chỉ PS5 (ví dụ 192.168.1.20)</string>
+    <string name="pair_address">Địa chỉ PS5/PS4 (ví dụ 192.168.1.20)</string>
     <string name="address_invalid">Đây không phải là địa chỉ IP hợp lệ. Hãy viết như 192.168.1.20, không có http:// hay số cổng.</string>
     <string name="pair_code">Mã 8 chữ số</string>
     <string name="pair_code_note">Mã dùng được trong 5 phút. Nếu có trục trặc, nguyên nhân sẽ hiện tại đây.</string>
     <string name="pair_failed">Không thể kết nối: %1$s</string>
     <string name="pair_working">Đang liên kết với PS5, mất tối đa 30 giây…</string>
-    <string name="pair_not_found">Không thấy PS5 của bạn?</string>
+    <string name="pair_not_found">Không thấy PS5/PS4 của bạn?</string>
     <string name="demo_try">Thử ngay khi chưa có PS5</string>
     <string name="pair_button">Kết nối</string>
     <string name="regist_wrong_account">PS5 không biết tài khoản PSN này. Hãy xem lại: mã phải lấy từ màn hình PS5 mở khi đang đăng nhập tài khoản thứ hai.</string>
@@ -660,7 +660,7 @@
     <string name="phase_rejected_code">PS5 đã từ chối kết nối (mã %1$s). Có thể một PS Remote Play khác đang mở; hãy đóng nó và khởi động lại PS5.</string>
     <string name="phase_rejected">PS5 không bắt đầu phiên. Có thể một PS Remote Play khác đang mở; hãy đóng nó và khởi động lại PS5.</string>
     <string name="phase_no_picture">Không có hình từ PS5. PS Remote Play đã đóng chưa, hay PS5 đang ngủ? Hãy kiểm tra rồi bắt đầu dịch lại.</string>
-    <string name="phase_asleep">PS5 không ra khỏi chế độ nghỉ.</string>
+    <string name="phase_asleep">PS5 đang ở chế độ nghỉ. Bật PS5 lên, Nino sẽ tự kết nối.</string>
     <string name="phase_passcode">PS5 yêu cầu mật mã đăng nhập cho tài khoản này. Hãy nhập mật mã 4 chữ số trong Cài đặt.</string>
     <string name="phase_passcode_incorrect">PS5 không chấp nhận mật mã trong Cài đặt. Hãy sửa lại trong Cài đặt.</string>
     <string name="phase_refused">PS5 đã từ chối kết nối. Vui lòng ghép nối lại.</string>
@@ -728,13 +728,15 @@
     <string name="set_section_ask_nino">Hỏi Nino</string>
     <string name="set_section_report">Báo lỗi</string>
     <string name="set_section_about">Giới thiệu Nino</string>
+    <string name="key_hint_title">Trò chơi này không có trong thư viện</string>
+    <string name="key_hint_detail">Trò chơi trong thư viện được dịch miễn phí. Với %1$s, vui lòng thêm khoá API của bạn; khoá Gemini miễn phí là đủ.</string>
     <string name="set_library_title">Thư viện Nino Game Translator đang bật</string>
-    <string name="set_library_detail">Các game sau được dịch từ thư viện:</string>
+    <string name="set_library_detail">Các trò chơi dưới đây được dịch miễn phí. Với trò chơi khác, vui lòng thêm khoá API của bạn.</string>
     <string name="set_library_more">+%1$d trò khác</string>
     <string name="set_library_now">Hiện tại: %1$s</string>
     <string name="set_translation_target_language">Ngôn ngữ đích</string>
     <string name="set_api_title">Khoá API</string>
-    <string name="set_api_message">Để dịch phụ đề của các game khác, hãy nhập khoá API (không máy chủ nào giữ khoá, cũng không chia sẻ cho ai).</string>
+    <string name="set_api_message">Trò chơi trong thư viện được dịch miễn phí. Với trò chơi khác, vui lòng thêm khoá API của bạn.</string>
     <string name="set_api_in_use">Đang dùng</string>
     <string name="set_api_saved">Đã lưu</string>
     <string name="set_api_none">Chưa có</string>

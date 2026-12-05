@@ -233,6 +233,63 @@ final class ManualConsoleTests: XCTestCase {
     }
 }
 
+/// Keşif cevabının çevirisi: PS4 (protokol 00020020) da bulunur ve PS4 hedefiyle eşleştirilir.
+final class DiscoveryConvertTests: XCTestCase {
+    private func host(protocolVersion: String, systemVersion: String, type: String,
+                      state: ChiakiDiscoveryHostState) -> (ChiakiDiscoveryHost, [UnsafeMutablePointer<CChar>]) {
+        var owned: [UnsafeMutablePointer<CChar>] = []
+        func c(_ s: String) -> UnsafePointer<CChar> {
+            let p = strdup(s)!
+            owned.append(p)
+            return UnsafePointer(p)
+        }
+        var h = ChiakiDiscoveryHost()
+        h.state = state
+        h.host_request_port = 997
+        h.host_addr = c("192.168.0.30")
+        h.system_version = c(systemVersion)
+        h.device_discovery_protocol_version = c(protocolVersion)
+        h.host_name = c(type + "-Salon")
+        h.host_type = c(type)
+        h.host_id = c("A1B2C3D4E5F6")
+        return (h, owned)
+    }
+
+    func testPS4AnswerBecomesPS4Console() {
+        let (h, owned) = host(protocolVersion: "00020020", systemVersion: "11020001", type: "PS4",
+                              state: CHIAKI_DISCOVERY_HOST_STATE_STANDBY)
+        defer { owned.forEach { free($0) } }
+        let c = ConsoleDiscovery.convert(h)
+        XCTAssertFalse(c.isPS5)
+        XCTAssertEqual(c.target, Int32(CHIAKI_TARGET_PS4_10.rawValue))
+        XCTAssertEqual(c.hostType, "PS4")
+        XCTAssertEqual(c.state, .standby)
+        XCTAssertEqual(c.address, "192.168.0.30")
+        XCTAssertEqual(c.requestPort, 997)
+    }
+
+    func testPS5AnswerStaysPS5() {
+        let (h, owned) = host(protocolVersion: "00030010", systemVersion: "08100001", type: "PS5",
+                              state: CHIAKI_DISCOVERY_HOST_STATE_READY)
+        defer { owned.forEach { free($0) } }
+        let c = ConsoleDiscovery.convert(h)
+        XCTAssertTrue(c.isPS5)
+        XCTAssertEqual(c.target, Int32(CHIAKI_TARGET_PS5_1.rawValue))
+        XCTAssertEqual(c.state, .ready)
+    }
+
+    /// PS4 kaydı Anahtarlık biçiminde türünü ve hedefini korur.
+    func testPS4RegisteredConsoleRoundTrip() throws {
+        let r = RegisteredConsole(hostID: "A1B2C3D4E5F6", nickname: "PS4-Salon", isPS5: false,
+                                  target: Int32(CHIAKI_TARGET_PS4_10.rawValue),
+                                  registKey: Array(repeating: 0x31, count: 16), rpKey: Array(repeating: 7, count: 16),
+                                  serverMAC: [1, 2, 3, 4, 5, 6])
+        let back = try JSONDecoder().decode(RegisteredConsole.self, from: JSONEncoder().encode(r))
+        XCTAssertEqual(back, r)
+        XCTAssertFalse(chiaki_target_is_ps5(ChiakiTarget(rawValue: UInt32(bitPattern: back.target))))
+    }
+}
+
 final class UnicastDiscoveryTests: XCTestCase {
     /// 127.0.0.1'de PS5 yok: cevap gelmez, arama temiz biter.
     func testProbeLocalhostFindsNothing() async throws {

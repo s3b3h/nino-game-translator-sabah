@@ -50,6 +50,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import com.ninotranslator.mobile.ui.shell.AppSession
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -134,7 +135,9 @@ import kotlinx.coroutines.launch
  */
 @Composable
 fun SettingsScreen(nav: NinoNavigator) {
-    var open by rememberSaveable { mutableStateOf<String?>(null) }
+    // Ana ekrandaki "Bu oyun kütüphanede yok" kartından gelindiyse Çeviri bölümü ve API anahtarları açık gelir (bir kez).
+    val apiKeysRequested = remember { AppSession.openApiKeys.also { AppSession.openApiKeys = false } }
+    var open by rememberSaveable { mutableStateOf(if (apiKeysRequested) SettingsSection.TRANSLATION.name else null) }
     val section = SettingsSection.parse(open)
     BackHandler(enabled = section != null) { open = null }
     // Liste ve her bölüm kendi kaydırma yerinden başlar.
@@ -159,7 +162,7 @@ fun SettingsScreen(nav: NinoNavigator) {
                 }
                 else -> {
                     SectionHeader(section)
-                    SectionContent(section, nav)
+                    SectionContent(section, nav, apiKeysRequested)
                 }
             }
         }
@@ -167,13 +170,13 @@ fun SettingsScreen(nav: NinoNavigator) {
 }
 
 @Composable
-private fun SectionContent(section: SettingsSection, nav: NinoNavigator) {
+private fun SectionContent(section: SettingsSection, nav: NinoNavigator, focusApiKeys: Boolean = false) {
     when (section) {
         SettingsSection.CONNECTION -> ConnectionSection(nav)
         SettingsSection.PASSCODE -> PasscodeTile()
         SettingsSection.APPEARANCE -> AppearanceTile()
         SettingsSection.AREA -> { SubtitleAreaTile(); ExtraAreasTile() }
-        SettingsSection.TRANSLATION -> TranslationSection()
+        SettingsSection.TRANSLATION -> TranslationSection(focusApiKeys)
         SettingsSection.DISPLAY -> OutputCard()
         SettingsSection.UPDATES -> UpdatesSection()
         SettingsSection.ABOUT -> AboutSection()

@@ -133,10 +133,20 @@ public interface IShellServices
     /// <summary>PS5'e kayıt (hata: <see cref="PairingException"/>).</summary>
     Task<Ps5Console> RegisterPs5Async(string host, byte[] accountId, uint pin, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// (V) Konsol türüne göre kayıt (PS5 ya da PS4). Varsayılan yalnız PS5'i bilir (<see cref="RegisterPs5Async"/>);
+    /// PS4 için <see cref="NotSupportedException"/>.
+    /// </summary>
+    Task<Ps5Console> RegisterConsoleAsync(string host, byte[] accountId, uint pin, PlayStationModel model,
+                                          CancellationToken cancellationToken = default) =>
+        model == PlayStationModel.Ps5
+            ? RegisterPs5Async(host, accountId, pin, cancellationToken)
+            : Task.FromException<Ps5Console>(new NotSupportedException("PS4 pairing is not available in this build."));
+
     /// <summary>PS5 yayın oturumu.</summary>
     IVideoSource CreatePs5Source(Ps5Console console, byte[] accountId, string? loginPasscode);
 
-    /// <summary>(V) PS5'te çalışan oyun (yalnız bu adrese keşif sorusu).</summary>
+    /// <summary>(V) PS5'te (ya da PS4'te) çalışan oyun (yalnız bu adrese keşif sorusu; yanıtta konsol türü de gelir).</summary>
     Task<FoundPs5?> RunningGameAsync(string host, CancellationToken cancellationToken = default) =>
         Task.FromResult<FoundPs5?>(null);
 

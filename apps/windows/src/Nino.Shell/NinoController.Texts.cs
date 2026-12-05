@@ -40,7 +40,7 @@ public sealed partial class NinoController
         if (_translating && s.Phase == SourcePhase.Connecting) return _text.Get("status.common.connecting");
         if (!_translating)
             return _console is null ? _text.Get("status.common.notConnected")
-                : _text.Format("status.ps5.pairedIdle", _console.Name is { Length: > 0 } n ? n : "PS5");
+                : _text.Format("status.ps5.pairedIdle", _console.Name is { Length: > 0 } n ? n : _console.DefaultName);
         var detail = s.Detail?.Trim();
         return s.Reason switch
         {

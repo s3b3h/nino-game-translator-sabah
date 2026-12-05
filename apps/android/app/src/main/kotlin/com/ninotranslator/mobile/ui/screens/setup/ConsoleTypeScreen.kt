@@ -47,7 +47,7 @@ fun ConsoleTypeScreen(nav: NinoNavigator) {
         ScreenHeader(stringResource(R.string.console_title), body = stringResource(R.string.console_body))
         StageCard(height = 250.dp) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                SelectableGlassBox(Icons.Filled.SportsEsports, "PS5", stringResource(R.string.console_ps5_detail),
+                SelectableGlassBox(Icons.Filled.SportsEsports, "PS5 / PS4", stringResource(R.string.console_ps5_detail),
                     kind == ConsoleKind.PLAYSTATION, { kind = ConsoleKind.PLAYSTATION }, Modifier.weight(1f))
                 SelectableGlassBox(Icons.Filled.Gamepad, "Xbox", stringResource(R.string.console_xbox_detail),
                     kind == ConsoleKind.XBOX, { kind = ConsoleKind.XBOX }, Modifier.weight(1f))

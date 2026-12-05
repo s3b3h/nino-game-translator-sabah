@@ -133,16 +133,21 @@ public static class HomeShortStatus
     ];
 }
 
-/// <summary>Ana ekranın "Bu oyun için çeviri anahtarı ekle" önerisi (kapatılabilir, oyun başına).</summary>
+/// <summary>
+/// Ana ekranın "Bu oyun kütüphanede yok" uyarısı (kapatılabilir, oyun başına). Kural: kütüphanedeki oyunlar (GTA 6 ve
+/// yüklü oyun paketleri) ücretsiz çevrilir; diğer oyunlar için kullanıcının kendi API anahtarını girmesi istenir.
+/// Anahtarsız çeviri yine sürer; bu yalnız bir uyarıdır.
+/// </summary>
 public static class KeySuggestionRule
 {
     /// <summary>Kapatılan oyunların dosyası (veri klasöründe; satır başına bir oyun kimliği).</summary>
     public const string DismissedFile = "key-suggestion-dismissed.txt";
 
     /// <summary>
-    /// Öneri hangi oyun için (gösterilmeyecekse null): kurulum bitti, kullanıcının anahtarlı motoru yok, oyunun dili
-    /// İngilizce, tanınan bir oyun var, o oyunda kapatılmadı ve Nino'da önceden çevrilmiş satırı bulunmuyor (havuz öncelikli değil, paketten
-    /// tanınmadı, aynı adlı kurulu paket yok).
+    /// Uyarı hangi oyun için (gösterilmeyecekse null): kurulum bitti, kullanıcının anahtarlı motoru yok, oyunun dili
+    /// İngilizce, tanınan bir oyun var, o oyunda kapatılmadı ve oyun kütüphanede değil (havuz öncelikli değil, paketten
+    /// tanınmadı, Ayarlar › Çeviri'deki kütüphane kartının listesinde (<see cref="Panels.SettingsLibrary.GameNames"/>) yok).
+    /// Kartta görünen bir oyun bu yüzden hiçbir zaman uyarı çıkarmaz.
     /// </summary>
     public static string? Game(bool setupComplete, bool hasUserEngine, string? sourceLanguage, string? game, bool poolFirst,
         bool recognizedFromPack, IEnumerable<PackInfo> packs, IReadOnlySet<string> dismissed)
@@ -150,8 +155,17 @@ public static class KeySuggestionRule
         if (!setupComplete || hasUserEngine || sourceLanguage != "en" || string.IsNullOrWhiteSpace(game)) return null;
         if (dismissed.Contains(IdOf(game))) return null;
         if (poolFirst || recognizedFromPack) return null;
-        if (packs.Any(p => GameIds.Same(p.Title, game) || GameIds.Same(p.Id, game))) return null;
+        if (InLibrary(game, packs)) return null;
         return game;
+    }
+
+    /// <summary>Oyun kütüphane kartının listesinde mi (GTA 6 her zaman; yüklü paketler adıyla ya da kimliğiyle).</summary>
+    public static bool InLibrary(string game, IEnumerable<PackInfo> packs)
+    {
+        var list = packs as IReadOnlyCollection<PackInfo> ?? packs.ToList();
+        if (Panels.SettingsLibrary.GameNames(list).Any(name => GameIds.Same(name, game))) return true;
+        return list.Any(p => p.Id != PackLibrary.GeneralPackId && (GameIds.Same(p.Title, game) || GameIds.Same(p.Id, game)
+            || (GameIds.ForPack(p.Id, p.Title) is { } id && id == GameIds.FromName(game))));
     }
 
     /// <summary>Oyunun kalıcı kimliği (asıl oyun kimliği; bulunamazsa küçük harfli ad).</summary>

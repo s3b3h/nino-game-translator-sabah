@@ -35,7 +35,8 @@ public static class BridgeQuit
 public sealed record BridgeRegistration(int Code, uint Reason, string? Name = null, byte[]? RegistKey = null, byte[]? Morning = null);
 
 /// <summary>Oturum açma bilgisi. Anahtarlar köprüye sabit uzunlukta gider.</summary>
-public sealed record BridgeSessionRequest(string Host, byte[] RegistKey, byte[] Morning, byte[] AccountId, int MaxFps);
+public sealed record BridgeSessionRequest(string Host, byte[] RegistKey, byte[] Morning, byte[] AccountId, int MaxFps,
+                                          PlayStationModel Model = PlayStationModel.Ps5);
 
 /// <summary>Yerel oturumun geri çağrıları (köprünün iş parçacığında; hızlı dönmeli, istisna atmamalı).</summary>
 public interface IBridgeSessionCallbacks
@@ -65,14 +66,15 @@ public interface IRemotePlayBridge
     /// <summary>Ağ yığınını bir kez hazırlar; hata olursa <see cref="RemotePlayException"/>.</summary>
     void EnsureInitialized();
 
-    /// <summary>Bloklayarak arar; bulunan her yanıt (aynı PS5 birden çok kez gelebilir).</summary>
+    /// <summary>Bloklayarak PS5 ve PS4 arar; bulunan her yanıt (aynı konsol birden çok kez gelebilir).</summary>
     IReadOnlyList<FoundPs5> Discover(IReadOnlyList<string> targets, int timeoutMs);
 
     /// <summary>Uyandırma paketini gönderir; köprü hatasında <see cref="RemotePlayException"/>.</summary>
-    void Wake(string host, ulong credential);
+    void Wake(string host, ulong credential, PlayStationModel model = PlayStationModel.Ps5);
 
     /// <summary>Bloklayarak (en çok ~30 sn) kayıt olur.</summary>
-    BridgeRegistration Register(string host, byte[] accountId, uint pin, Action<BridgeLogLevel, string>? log);
+    BridgeRegistration Register(string host, byte[] accountId, uint pin, Action<BridgeLogLevel, string>? log,
+                                PlayStationModel model = PlayStationModel.Ps5);
 
     /// <summary>Oturum açar; açılamazsa null (neden hata satırı olarak <see cref="IBridgeSessionCallbacks.OnLog"/>'a gelir).</summary>
     IBridgeSession? StartSession(BridgeSessionRequest request, IBridgeSessionCallbacks callbacks);

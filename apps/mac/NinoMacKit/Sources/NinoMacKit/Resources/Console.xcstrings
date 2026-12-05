@@ -744,79 +744,79 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لم يعثر Nino على PS5. تأكد أن الجهاز يعمل وأنه على الشبكة ذاتها التي يتصل بها Mac، أو أدخل عنوانه يدويا."
+            "value": "لم يعثر Nino على PS5/PS4. تأكد أن الجهاز يعمل وأنه على الشبكة ذاتها التي يتصل بها Mac، أو أدخل عنوانه يدويا."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nino কোথাও PS5 পেল না। console অন আছে কি না আর এই Mac-এর network-এই আছে কি না পরখ করুন, নয়তো address-টা হাতে লিখে দিন।"
+            "value": "Nino কোথাও PS5/PS4 পেল না। console অন আছে কি না আর এই Mac-এর network-এই আছে কি না পরখ করুন, নয়তো address-টা হাতে লিখে দিন।"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nino didn't find a PS5. Check that the console is powered on and is on the network this Mac uses, or enter its address by hand."
+            "value": "Nino didn't find a PS5/PS4. Check that the console is powered on and is on the network this Mac uses, or enter its address by hand."
           }
         },
         "fil": {
           "stringUnit": {
             "state": "translated",
-            "value": "Walang PS5 na nahanap ang Nino. Siguraduhing bukas ang console at kapareho ng network nitong Mac, o i-type mo mismo ang address nito."
+            "value": "Walang PS5/PS4 na nahanap ang Nino. Siguraduhing bukas ang console at kapareho ng network nitong Mac, o i-type mo mismo ang address nito."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nino को कोई PS5 मिला नहीं। कंसोल ऑन हो और ठीक उसी network पर हो जिस पर यह Mac है, यह परखें, या उसका पता हाथ से भरें।"
+            "value": "Nino को कोई PS5/PS4 मिला नहीं। कंसोल ऑन हो और ठीक उसी network पर हो जिस पर यह Mac है, यह परखें, या उसका पता हाथ से भरें।"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nino tidak menemukan PS5. Pastikan konsol menyala dan memakai jaringan yang juga dipakai Mac ini, atau isi alamatnya secara manual."
+            "value": "Nino tidak menemukan PS5/PS4. Pastikan konsol menyala dan memakai jaringan yang juga dipakai Mac ini, atau isi alamatnya secara manual."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5が見つかりませんでした。本体の電源が入っていて、このMacと同じネットワークに接続されているか確認するか、アドレスを手動で入力してください。"
+            "value": "PS5/PS4が見つかりませんでした。本体の電源が入っていて、このMacと同じネットワークに接続されているか確認するか、アドレスを手動で入力してください。"
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nino tidak menemui PS5. Pastikan konsol hidup dan menyertai rangkaian yang turut digunakan oleh Mac ini, atau taip alamatnya secara manual."
+            "value": "Nino tidak menemui PS5/PS4. Pastikan konsol hidup dan menyertai rangkaian yang turut digunakan oleh Mac ini, atau taip alamatnya secara manual."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nino vond geen PS5. Kijk of de console aanstaat en met hetzelfde netwerk verbonden is als deze Mac, of vul het adres zelf in."
+            "value": "Nino vond geen PS5/PS4. Kijk of de console aanstaat en met hetzelfde netwerk verbonden is als deze Mac, of vul het adres zelf in."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nino หา PS5 ไม่เจอ ตรวจว่าคอนโซลเปิดอยู่และใช้เน็ตวงเดียวกับ Mac นี้ หรือกรอกที่อยู่เอง"
+            "value": "Nino หา PS5/PS4 ไม่เจอ ตรวจว่าคอนโซลเปิดอยู่และใช้เน็ตวงเดียวกับ Mac นี้ หรือกรอกที่อยู่เอง"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nino bir PS5 bulamadı. Konsol açık mı ve bu Mac'in ağına bağlı mı, kontrol ediniz. Adresi elle de girebilirsiniz."
+            "value": "Nino bir PS5/PS4 bulamadı. Konsol açık mı ve bu Mac'in ağına bağlı mı, kontrol ediniz. Adresi elle de girebilirsiniz."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nino کو PS5 نظر نہیں آیا۔ دیکھیں کہ کنسول آن ہے، نیز اسی نیٹ ورک سے جڑا ہے جس سے یہ Mac جڑا ہے؛ ورنہ پتا خود لکھ دیں۔"
+            "value": "Nino کو PS5/PS4 نظر نہیں آیا۔ دیکھیں کہ کنسول آن ہے، نیز اسی نیٹ ورک سے جڑا ہے جس سے یہ Mac جڑا ہے؛ ورنہ پتا خود لکھ دیں۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nino chưa thấy PS5 nào. Xem máy đã bật và dùng chung mạng với Mac này chưa, hoặc tự gõ địa chỉ PS5."
+            "value": "Nino chưa thấy PS5/PS4 nào. Xem máy đã bật và dùng chung mạng với Mac này chưa, hoặc tự gõ địa chỉ của máy."
           }
         }
       }

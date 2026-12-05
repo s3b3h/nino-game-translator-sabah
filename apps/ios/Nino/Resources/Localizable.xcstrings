@@ -8965,6 +8965,172 @@
         }
       }
     },
+    "library.warning.detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ألعاب المكتبة تُترجم مجانًا. لترجمة %@ يُرجى إضافة مفتاح API الخاص بك؛ مفتاح Gemini المجاني يكفي."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "লাইব্রেরির গেমগুলো বিনা খরচে অনুবাদ হয়। %@-এর জন্য আপনার API key দিন; বিনা খরচের Gemini key-ই যথেষ্ট।"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Library games are translated for free. For %@, please add your API key; a free Gemini key is enough."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Libreng isinasalin ang mga laro sa library. Para sa %@, pakilagay ang iyong API key; sapat na ang libreng Gemini key."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "लाइब्रेरी के गेम मुफ़्त में अनुवाद होते हैं। %@ के लिए कृपया अपनी API key जोड़ें; मुफ़्त Gemini key काफ़ी है।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Game di perpustakaan diterjemahkan gratis. Untuk %@, silakan tambahkan kunci API Anda; kunci Gemini gratis sudah cukup."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ライブラリのゲームは無料で翻訳されます。%@ にはご自身の API キーを追加してください。無料の Gemini キーで十分です。"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permainan dalam pustaka diterjemah secara percuma. Untuk %@, sila tambah kunci API anda; kunci Gemini percuma sudah memadai."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Games in de bibliotheek worden gratis vertaald. Voeg voor %@ je eigen API-sleutel toe; een gratis Gemini-sleutel is genoeg."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เกมในคลังแปลฟรี สำหรับ %@ โปรดเพิ่ม API key ของคุณ คีย์ Gemini ฟรีก็เพียงพอ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kütüphanedeki oyunlar ücretsiz çevrilir. %@ için lütfen API anahtarınızı giriniz; ücretsiz Gemini anahtarı yeterlidir."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لائبریری کی گیمز کا ترجمہ مفت ہوتا ہے۔ %@ کے لیے براہِ کرم اپنی API key شامل کریں؛ مفت Gemini key کافی ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trò chơi trong thư viện được dịch miễn phí. Với %@, vui lòng thêm khóa API của bạn; khóa Gemini miễn phí là đủ."
+          }
+        }
+      }
+    },
+    "library.warning.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذه اللعبة ليست في المكتبة"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই গেমটি লাইব্রেরিতে নেই"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This game isn't in the library"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wala sa library ang larong ito"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह गेम लाइब्रेरी में नहीं है"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Game ini tidak ada di perpustakaan"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このゲームはライブラリにありません"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permainan ini tiada dalam pustaka"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze game staat niet in de bibliotheek"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เกมนี้ไม่มีในคลัง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu oyun kütüphanede yok"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "یہ گیم لائبریری میں نہیں ہے"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trò chơi này không có trong thư viện"
+          }
+        }
+      }
+    },
     "notify.ps5.lost": {
       "extractionState": "manual",
       "localizations": {
@@ -13536,79 +13702,79 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لم نجد PS5. تحقّق أنه شغّال ومتصل بالشبكة ذاتها، أو اكتب عنوان IP له."
+            "value": "لم نجد PS5/PS4. تحقّق أنه شغّال ومتصل بالشبكة ذاتها، أو اكتب عنوان IP له."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5 খুঁজে পাওয়া গেল না। সেটি চালু কিনা, আর একই নেটওয়ার্কে কিনা দেখুন, নয়তো IP ঠিকানা লিখে দিন।"
+            "value": "PS5/PS4 খুঁজে পাওয়া গেল না। সেটি চালু কিনা, আর একই নেটওয়ার্কে কিনা দেখুন, নয়তো IP ঠিকানা লিখে দিন।"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No PS5 turned up. Make sure it's switched on and shares your network, or type in its IP address."
+            "value": "No PS5/PS4 turned up. Make sure it's switched on and shares your network, or type in its IP address."
           }
         },
         "fil": {
           "stringUnit": {
             "state": "translated",
-            "value": "Walang nakitang PS5. Siguraduhing bukas ito at iisa ang network ninyo, o i-type mismo ang IP address."
+            "value": "Walang nakitang PS5/PS4. Siguraduhing bukas ito at iisa ang network ninyo, o i-type mismo ang IP address."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5 नहीं दिखा। देखें कि वह ऑन हो और उसी Wi‑Fi पर हो, वरना उसका IP पता ख़ुद लिखें।"
+            "value": "PS5/PS4 नहीं दिखा। देखें कि वह ऑन हो और उसी Wi‑Fi पर हो, वरना उसका IP पता ख़ुद लिखें।"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5 tak ditemukan. Cek apakah PS5 sudah menyala dan memakai jaringan yang sama. Bisa juga ketik alamat IP-nya."
+            "value": "PS5/PS4 tak ditemukan. Cek apakah PS5 sudah menyala dan memakai jaringan yang sama. Bisa juga ketik alamat IP-nya."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5が見つかりません。電源が入っていて同じネットワークに接続されていることを確認するか、IPアドレスを入力してください。"
+            "value": "PS5/PS4が見つかりません。電源が入っていて同じネットワークに接続されていることを確認するか、IPアドレスを入力してください。"
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5 tidak dijumpai. Pastikan PS5 hidup dan menggunakan rangkaian sama, ataupun taipkan alamat IP-nya."
+            "value": "PS5/PS4 tidak dijumpai. Pastikan PS5 hidup dan menggunakan rangkaian sama, ataupun taipkan alamat IP-nya."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Er is geen PS5 gevonden. Kijk of hij is ingeschakeld en jouw netwerk deelt, of typ zijn IP-adres in."
+            "value": "Er is geen PS5/PS4 gevonden. Kijk of hij is ingeschakeld en jouw netwerk deelt, of typ zijn IP-adres in."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ไม่พบ PS5 โปรดตรวจสอบว่าเปิดอยู่และอยู่ในเครือข่ายเดียวกัน หรือพิมพ์ที่อยู่ IP"
+            "value": "ไม่พบ PS5/PS4 โปรดตรวจสอบว่าเปิดอยู่และอยู่ในเครือข่ายเดียวกัน หรือพิมพ์ที่อยู่ IP"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5 bulunamadı. Cihazın açık ve sizinle aynı ağa bağlı olduğundan emin olunuz veya IP adresini elle giriniz."
+            "value": "PS5/PS4 bulunamadı. Cihazın açık ve sizinle aynı ağa bağlı olduğundan emin olunuz veya IP adresini elle giriniz."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5 نظر نہیں آیا۔ دیکھیں کہ وہ چالو ہو اور اسی Wi‑Fi پر ہو، ورنہ اس کا IP پتہ خود لکھیں۔"
+            "value": "PS5/PS4 نظر نہیں آیا۔ دیکھیں کہ وہ چالو ہو اور اسی Wi‑Fi پر ہو، ورنہ اس کا IP پتہ خود لکھیں۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Không thấy PS5 đâu. Kiểm tra xem máy có đang bật và chung mạng không, hoặc gõ IP của máy."
+            "value": "Không thấy PS5/PS4 đâu. Kiểm tra xem máy có đang bật và chung mạng không, hoặc gõ IP của máy."
           }
         }
       }
@@ -14034,79 +14200,79 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لا يظهر جهاز PS5؟"
+            "value": "لا يظهر جهاز PS5/PS4؟"
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5 দেখা যাচ্ছে না?"
+            "value": "PS5/PS4 দেখা যাচ্ছে না?"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5 not showing up?"
+            "value": "PS5/PS4 not showing up?"
           }
         },
         "fil": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hindi lumalabas ang PS5?"
+            "value": "Hindi lumalabas ang PS5/PS4?"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5 नहीं दिख रहा?"
+            "value": "PS5/PS4 नहीं दिख रहा?"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5 tidak muncul?"
+            "value": "PS5/PS4 tidak muncul?"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5が見つかりませんか？"
+            "value": "PS5/PS4が見つかりませんか？"
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5 tidak kelihatan?"
+            "value": "PS5/PS4 tidak kelihatan?"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5 niet zichtbaar?"
+            "value": "PS5/PS4 niet zichtbaar?"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ไม่พบ PS5 ใช่ไหม"
+            "value": "ไม่พบ PS5/PS4 ใช่ไหม"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5 görünmüyor mu?"
+            "value": "PS5/PS4 görünmüyor mu?"
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5 نظر نہیں آ رہا؟"
+            "value": "PS5/PS4 نظر نہیں آ رہا؟"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Không thấy PS5?"
+            "value": "Không thấy PS5/PS4?"
           }
         }
       }
@@ -14117,79 +14283,79 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لا يظهر جهاز PS5؟"
+            "value": "لا يظهر جهاز PS5/PS4؟"
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5 দেখা যাচ্ছে না?"
+            "value": "PS5/PS4 দেখা যাচ্ছে না?"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5 Not Showing Up?"
+            "value": "PS5/PS4 Not Showing Up?"
           }
         },
         "fil": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hindi Lumalabas ang PS5?"
+            "value": "Hindi Lumalabas ang PS5/PS4?"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5 नहीं दिख रहा?"
+            "value": "PS5/PS4 नहीं दिख रहा?"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5 Tidak Muncul?"
+            "value": "PS5/PS4 Tidak Muncul?"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5が見つかりませんか？"
+            "value": "PS5/PS4が見つかりませんか？"
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5 Tidak Kelihatan?"
+            "value": "PS5/PS4 Tidak Kelihatan?"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5 niet zichtbaar?"
+            "value": "PS5/PS4 niet zichtbaar?"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ไม่พบ PS5 ใช่ไหม"
+            "value": "ไม่พบ PS5/PS4 ใช่ไหม"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5 Görünmüyor mu?"
+            "value": "PS5/PS4 Görünmüyor mu?"
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5 نظر نہیں آ رہا؟"
+            "value": "PS5/PS4 نظر نہیں آ رہا؟"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Không thấy PS5?"
+            "value": "Không thấy PS5/PS4?"
           }
         }
       }
@@ -14283,79 +14449,79 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "نبحث عن PS5…"
+            "value": "نبحث عن PS5/PS4…"
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5 খুঁজছি…"
+            "value": "PS5/PS4 খুঁজছি…"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Searching for the PS5…"
+            "value": "Searching for the PS5/PS4…"
           }
         },
         "fil": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hinahanap ang PS5 ninyo…"
+            "value": "Hinahanap ang PS5/PS4 ninyo…"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5 ढूँढ रहे हैं…"
+            "value": "PS5/PS4 ढूँढ रहे हैं…"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sedang mencari PS5…"
+            "value": "Sedang mencari PS5/PS4…"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5を探しています…"
+            "value": "PS5/PS4を探しています…"
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sedang mencari PS5…"
+            "value": "Sedang mencari PS5/PS4…"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5 wordt gezocht…"
+            "value": "PS5/PS4 wordt gezocht…"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "กำลังหา PS5…"
+            "value": "กำลังหา PS5/PS4…"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5 aranıyor, bekleyiniz…"
+            "value": "PS5/PS4 aranıyor, bekleyiniz…"
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5 ڈھونڈ رہے ہیں…"
+            "value": "PS5/PS4 ڈھونڈ رہے ہیں…"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đang dò tìm PS5…"
+            "value": "Đang dò tìm PS5/PS4…"
           }
         }
       }
@@ -14366,79 +14532,79 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "ليكن PS5 شغّالًا أو بوضع الراحة، ومتصلًا بشبكة Wi-Fi ذاتها"
+            "value": "ليكن PS5/PS4 شغّالًا أو بوضع الراحة، ومتصلًا بشبكة Wi-Fi ذاتها"
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5 চালু রাখুন বা রেস্ট মোডে, একই Wi-Fi-তে"
+            "value": "PS5/PS4 চালু রাখুন বা রেস্ট মোডে, একই Wi-Fi-তে"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Keep the PS5 switched on or resting, on your Wi-Fi"
+            "value": "Keep the PS5/PS4 switched on or resting, on your Wi-Fi"
           }
         },
         "fil": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dapat naka-on o naka-rest mode ang PS5, sa iisang Wi-Fi"
+            "value": "Dapat naka-on o naka-rest mode ang PS5/PS4, sa iisang Wi-Fi"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5 ऑन रहे या रेस्ट मोड पर, और उसी Wi-Fi से जुड़ा हो"
+            "value": "PS5/PS4 ऑन रहे या रेस्ट मोड पर, और उसी Wi-Fi से जुड़ा हो"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5 harus menyala atau sedang mode istirahat, pada Wi-Fi yang sama"
+            "value": "PS5/PS4 harus menyala atau sedang mode istirahat, pada Wi-Fi yang sama"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5の電源を入れるかレストモードにして、同じWi-Fiに接続しておいてください"
+            "value": "PS5/PS4の電源を入れるかレストモードにして、同じWi-Fiに接続しておいてください"
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5 perlu hidup ataupun dalam mod rehat, menggunakan Wi-Fi sama"
+            "value": "PS5/PS4 perlu hidup ataupun dalam mod rehat, menggunakan Wi-Fi sama"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Laat de PS5 aan staan of rusten, op jouw Wi-Fi"
+            "value": "Laat de PS5/PS4 aan staan of rusten, op jouw Wi-Fi"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "เปิด PS5 หรือให้อยู่ในโหมดพัก และอยู่ใน Wi-Fi เดียวกัน"
+            "value": "เปิด PS5/PS4 หรือให้อยู่ในโหมดพัก และอยู่ใน Wi-Fi เดียวกัน"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5 açık veya dinlenmede olsun, Wi-Fi'nize bağlı kalsın"
+            "value": "PS5/PS4 açık veya dinlenmede olsun, Wi-Fi'nize bağlı kalsın"
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5 چالو یا ریسٹ موڈ میں ہو اور اسی Wi-Fi سے جڑا ہو"
+            "value": "PS5/PS4 چالو یا ریسٹ موڈ میں ہو اور اسی Wi-Fi سے جڑا ہو"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5 cần bật hoặc đang nghỉ, chung Wi-Fi"
+            "value": "PS5/PS4 cần bật hoặc đang nghỉ, chung Wi-Fi"
           }
         }
       }
@@ -14449,79 +14615,79 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "اربط جهاز PS5"
+            "value": "اربط جهاز PS5/PS4"
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5 যুক্ত করুন"
+            "value": "PS5/PS4 যুক্ত করুন"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connect Your PS5"
+            "value": "Connect Your PS5/PS4"
           }
         },
         "fil": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ikonekta ang Inyong PS5"
+            "value": "Ikonekta ang Inyong PS5/PS4"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5 से जोड़ें"
+            "value": "PS5/PS4 से जोड़ें"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sambungkan PS5 Anda"
+            "value": "Sambungkan PS5/PS4 Anda"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5を接続"
+            "value": "PS5/PS4を接続"
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sambungkan PS5 Anda"
+            "value": "Sambungkan PS5/PS4 Anda"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Je PS5 koppelen"
+            "value": "Je PS5/PS4 koppelen"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "เชื่อม PS5 ของคุณ"
+            "value": "เชื่อม PS5/PS4 ของคุณ"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5'inizi Eşleştirin"
+            "value": "PS5/PS4'ünüzü Eşleştirin"
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "PS5 سے جوڑیں"
+            "value": "PS5/PS4 سے جوڑیں"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nối với PS5"
+            "value": "Nối với PS5/PS4"
           }
         }
       }
@@ -20010,79 +20176,79 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "اختياري. تُستخدم الترجمة المجانية افتراضيًا؛ أضف مفتاحًا فقط إن أردت محركًا آخر."
+            "value": "ألعاب المكتبة تُترجم مجانًا. للألعاب الأخرى يُرجى إضافة مفتاح API الخاص بك."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "ঐচ্ছিক। আগে থেকেই বিনামূল্যে অনুবাদ চলে; অন্য ইঞ্জিন চাইলে তবেই কী যোগ করুন।"
+            "value": "লাইব্রেরির গেমগুলো বিনা খরচে অনুবাদ হয়। অন্য গেমের জন্য আপনার API key দিন।"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Optional. Nino translates for free out of the box; add a key only if you want another engine."
+            "value": "Library games are translated for free. For other games, please add your API key."
           }
         },
         "fil": {
           "stringUnit": {
             "state": "translated",
-            "value": "Opsyonal. Libreng salin ang gamit bilang default; magdagdag lang ng key kung gusto mo ng ibang engine."
+            "value": "Libreng isinasalin ang mga laro sa library. Para sa ibang laro, pakilagay ang iyong API key."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "वैकल्पिक। पहले से ही मुफ़्त में अनुवाद होता है; दूसरा इंजन चाहिए तभी कुंजी जोड़ें।"
+            "value": "लाइब्रेरी के गेम मुफ़्त में अनुवाद होते हैं। दूसरे गेम के लिए कृपया अपनी API key जोड़ें।"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Opsional. Terjemahan gratis dipakai secara bawaan; tambahkan kunci hanya jika ingin mesin lain."
+            "value": "Game di perpustakaan diterjemahkan gratis. Untuk game lain, silakan tambahkan kunci API Anda."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "任意です。Ninoは最初から無料で翻訳します。別の翻訳エンジンを使いたい場合のみキーを追加してください。"
+            "value": "ライブラリのゲームは無料で翻訳されます。ほかのゲームにはご自身の API キーを追加してください。"
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pilihan. Terjemahan percuma digunakan secara lalai; tambah kunci hanya jika mahu enjin lain."
+            "value": "Permainan dalam pustaka diterjemah secara percuma. Untuk permainan lain, sila tambah kunci API anda."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Optioneel. Standaard wordt gratis vertaling gebruikt; voeg alleen een sleutel toe als je een andere engine wilt."
+            "value": "Games in de bibliotheek worden gratis vertaald. Voeg voor andere games je eigen API-sleutel toe."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ไม่บังคับ ค่าเริ่มต้นใช้การแปลฟรี เพิ่มคีย์เฉพาะเมื่อต้องการเอนจินอื่น"
+            "value": "เกมในคลังแปลฟรี สำหรับเกมอื่น โปรดเพิ่ม API key ของคุณ"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "İsteğe bağlı. Varsayılan olarak ücretsiz çeviri kullanılır; başka bir motor isterseniz anahtar ekleyiniz."
+            "value": "Kütüphanedeki oyunlar ücretsiz çevrilir. Diğer oyunlar için lütfen API anahtarınızı giriniz."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "اختیاری۔ پہلے سے ہی مفت ترجمہ چلتا ہے؛ کوئی اور انجن چاہیں تو ہی کلید شامل کریں۔"
+            "value": "لائبریری کی گیمز کا ترجمہ مفت ہوتا ہے۔ دوسری گیمز کے لیے براہِ کرم اپنی API key شامل کریں۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tùy chọn. Nino dịch miễn phí sẵn; chỉ thêm khóa nếu muốn dùng công cụ khác."
+            "value": "Trò chơi trong thư viện được dịch miễn phí. Với trò chơi khác, vui lòng thêm khóa API của bạn."
           }
         }
       }
@@ -21255,79 +21421,79 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تُستخدم الترجمات الجاهزة لهذه الألعاب مجانًا."
+            "value": "الألعاب أدناه تُترجم مجانًا. للألعاب الأخرى يُرجى إضافة مفتاح API الخاص بك."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "এই গেমগুলোর তৈরি অনুবাদ বিনামূল্যে ব্যবহার হয়।"
+            "value": "নিচের গেমগুলো বিনা খরচে অনুবাদ হয়। অন্য গেমের জন্য আপনার API key দিন।"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ready translations for these games are used free of charge."
+            "value": "The games below are translated for free. For other games, please add your API key."
           }
         },
         "fil": {
           "stringUnit": {
             "state": "translated",
-            "value": "Libreng ginagamit ang mga handang salin para sa mga larong ito."
+            "value": "Libreng isinasalin ang mga laro sa ibaba. Para sa ibang laro, pakilagay ang iyong API key."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "इन गेम्स के तैयार अनुवाद मुफ़्त में इस्तेमाल होते हैं।"
+            "value": "नीचे दिए गए गेम मुफ़्त में अनुवाद होते हैं। दूसरे गेम के लिए कृपया अपनी API key जोड़ें।"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Terjemahan siap pakai untuk game ini digunakan gratis."
+            "value": "Game di bawah ini diterjemahkan gratis. Untuk game lain, silakan tambahkan kunci API Anda."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "これらのゲームの翻訳済みデータを無料で使用します。"
+            "value": "以下のゲームは無料で翻訳されます。ほかのゲームにはご自身の API キーを追加してください。"
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Terjemahan sedia ada untuk permainan ini digunakan secara percuma."
+            "value": "Permainan di bawah diterjemah secara percuma. Untuk permainan lain, sila tambah kunci API anda."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kant-en-klare vertalingen voor deze games worden gratis gebruikt."
+            "value": "De games hieronder worden gratis vertaald. Voeg voor andere games je eigen API-sleutel toe."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ใช้คำแปลสำเร็จรูปของเกมเหล่านี้ได้ฟรี"
+            "value": "เกมด้านล่างแปลฟรี สำหรับเกมอื่น โปรดเพิ่ม API key ของคุณ"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu oyunların hazır çevirileri ücretsiz kullanılır."
+            "value": "Aşağıdaki oyunlar ücretsiz çevrilir. Diğer oyunlar için lütfen API anahtarınızı giriniz."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "ان گیمز کے تیار ترجمے مفت استعمال ہوتے ہیں۔"
+            "value": "نیچے دی گئی گیمز کا ترجمہ مفت ہوتا ہے۔ دوسری گیمز کے لیے براہِ کرم اپنی API key شامل کریں۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Với các game này, Nino dùng sẵn bản dịch không mất phí."
+            "value": "Các trò chơi dưới đây được dịch miễn phí. Với trò chơi khác, vui lòng thêm khóa API của bạn."
           }
         }
       }
@@ -21411,6 +21577,172 @@
           "stringUnit": {
             "state": "translated",
             "value": "Trò chơi trong thư viện"
+          }
+        }
+      }
+    },
+    "settings.stack.detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إن أوقفت هذا الخيار، يأخذ كل سطر جديد مكان الذي قبله. يحتاج تطبيق التلفزيون 0.9.16 أو أحدث."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এটা অফ থাকলে নতুন লাইন এসে আগের লাইনটা সরিয়ে দেয়। এর জন্য TV-র অ্যাপে 0.9.16 বা তার পরের সংস্করণ চাই।"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With this off, every new line takes over from the line before. Needs version 0.9.16 or later of the TV app."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kapag naka-off, ang bawat panibagong linya ang papalit sa nauna. Kailangan ang bersyong 0.9.16 pataas ng TV app."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह बंद हो तो हर नई पंक्ति पुरानी को हटाकर उसकी जगह आती है। इसके लिए टीवी ऐप का 0.9.16 या नया संस्करण चाहिए।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bila dimatikan, tiap baris baru akan menimpa baris terakhir. Butuh aplikasi TV versi 0.9.16 ke atas."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "オフにすると、新しい行が前の行と入れ替わります。TVアプリのバージョン0.9.16以降が必要です。"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jika ini dimatikan, baris baharu akan mengambil tempat baris terdahulu. Perlu apl TV 0.9.16 ke atas."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Staat dit uit, dan komt elke nieuwe regel in plaats van de regel ervoor. Werkt vanaf versie 0.9.16 van de tv-app."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เมื่อปิดไว้ บรรทัดใหม่แต่ละบรรทัดจะแทนที่บรรทัดก่อนหน้า ต้องใช้แอปทีวี 0.9.16 ขึ้นไป"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu kapalı olduğunda her yeni satır bir öncekinin yerine geçer. TV uygulamasının 0.9.16 ya da daha yeni sürümünü ister."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "یہ بند ہو تو ہر نئی لائن پرانی لائن کو ہٹا کر اس کی جگہ آتی ہے۔ اس کے لیے TV ایپ کا ورژن 0.9.16 یا اس سے نیا چاہیے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khi tắt, dòng mới sẽ đè lên chỗ của dòng cũ. Yêu cầu ứng dụng TV bản 0.9.16 hoặc mới hơn."
+          }
+        }
+      }
+    },
+    "settings.stack.lines": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "في الحوار السريع، اترك الأسطر السابقة ظاهرة في الأعلى"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "দ্রুত কথোপকথনে আগের লাইনগুলো উপরে জমা রাখুন"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stack earlier lines on top in quick dialogue"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sa mabilis na usapan, ipatong sa ibabaw ang mga linyang nauna"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तेज़ संवाद में पिछली पंक्तियाँ ऊपर रखें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saat dialog cepat, tumpuk baris lama di bagian atas"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "早い会話では前の行を上に残す"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Susun baris terdahulu di bahagian atas semasa dialog laju"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eerdere regels bovenaan stapelen bij snelle dialogen"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ซ้อนบรรทัดก่อนหน้าไว้ด้านบนเมื่อบทสนทนาเร็ว"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hızlı diyalogda önceki satırları üstte bırak"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تیز بات چیت میں پرانی لائنیں اوپر رکھیں"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xếp các câu trước lên trên khi thoại dồn dập"
           }
         }
       }
@@ -23573,6 +23905,89 @@
         }
       }
     },
+    "settings.tvposition": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "موضع الترجمة على التلفزيون"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TV-তে সাবটাইটেল কোথায় বসবে"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subtitle placement on TV"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puwesto ng subtitle sa inyong TV"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "टीवी पर सबटाइटल कहाँ हों"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Letak subtitle di layar TV"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TVでの字幕の位置"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Letak sari kata di TV"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plaats ondertitels op tv"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ตำแหน่งคำบรรยายบนทีวี"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Altyazının TV'deki yeri"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TV پر سب ٹائٹلز کی پوزیشن"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chỗ đặt phụ đề ở TV"
+          }
+        }
+      }
+    },
     "settings.xbox": {
       "extractionState": "manual",
       "localizations": {
@@ -25146,6 +25561,421 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kích thước"
+          }
+        }
+      }
+    },
+    "subtitle.layout.above": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فوقها"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "উপরে"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Above"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sa itaas"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ऊपर"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di atas"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di atas"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erboven"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ด้านบน"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Üstte"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اوپر"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phía trên"
+          }
+        }
+      }
+    },
+    "subtitle.layout.below": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تحتها"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "নিচে"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Under"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sa ibaba"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "नीचे"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di bawah"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di bawah"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eronder"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ด้านล่าง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Altta"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نیچے"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phía dưới"
+          }
+        }
+      }
+    },
+    "subtitle.layout.cover": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فوق الأصلية"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এর উপরে"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Over it"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sa ibabaw"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "उसके ऊपर"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menutupi"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重ねる"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menutupi"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eroverheen"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ทับต้นฉบับ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Üzerine"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اس کے اوپر"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đè lên"
+          }
+        }
+      }
+    },
+    "subtitle.layout.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فوق الأصلية: تُوضع الترجمة فوق النص الإنجليزي في اللعبة وتخفيه. اختر «فوقها» أو «تحتها» لإبقاء النص الإنجليزي ظاهرًا، مع وضع الترجمة أعلاه أو أسفله مباشرة."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ওপরে চাপা: অনুবাদ গেমের ইংরেজি সাবটাইটেলের ঠিক ওপর বসে সেটি আড়াল করে। ইংরেজিও দেখতে চাইলে উপরে বা নিচে বাছুন, তখন অনুবাদ বসবে তার ঠিক ওপরে কিংবা নিচে।"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Over it: the translation covers the game's English subtitle and hides it. Choose Above or Under to keep the English in view, with the translation sitting just above or under it."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sa ibabaw: ipinapatong ang salin sa English na subtitle at tinatakpan ito. Para makita pa ang English, piliin ninyo ang Sa ibaba o kaya Sa itaas; ilalagay ang salin nang tama sa ilalim o ibabaw nito."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "उसके ऊपर: अनुवाद खेल की अंग्रेज़ी पंक्ति पर आकर उसे ढक देता है। अंग्रेज़ी भी दिखती रहे, तो “ऊपर” या “नीचे” वाला विकल्प लें; फिर अनुवाद अंग्रेज़ी पंक्ति से ज़रा ऊपर या ज़रा नीचे रहेगा।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menutupi: terjemahan diletakkan di atas subtitle Inggris dari game sehingga tidak terlihat. Agar teks Inggris tetap tampak, pilih Di atas maupun Di bawah; terjemahan akan berada persis di atas atau bawahnya."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重ねる：翻訳がゲームの英語字幕を覆って隠します。上または下を選ぶと英語字幕も表示されたまま、翻訳がそのすぐ上または下に表示されます。"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menutupi: terjemahan berada atas teks Inggeris permainan lalu menyembunyikannya. Untuk terus nampak teks Inggeris, pilih Di atas ataupun Di bawah; terjemahan akan diletakkan tepat di atas ataupun di bawah teks itu."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eroverheen: de vertaling dekt de Engelse ondertitel van het spel af. Kies Erboven of Eronder als je het Engels wilt blijven zien; de vertaling staat er dan vlak boven of onder."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ทับต้นฉบับ: คำแปลจะวางทับคำบรรยายภาษาอังกฤษของเกมจนมองไม่เห็น ถ้าเลือก “ด้านบน” หรือ “ด้านล่าง” จะยังเห็นภาษาอังกฤษ โดยคำแปลอยู่ชิดเหนือหรือใต้ต้นฉบับ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Üzerine: çeviri, oyunun İngilizce altyazısını örter ve gizler. Üstte veya Altta'yı seçerseniz İngilizce de görünür kalır; çeviri hemen onun üstünde veya altında durur."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اوپر رکھیں: ترجمہ کھیل کی انگریزی لائن پر آ کر اسے ڈھک دیتا ہے۔ انگریزی بھی نظر آتی رہے تو «اوپر» یا «نیچے» چنیں؛ پھر ترجمہ انگریزی لائن سے ذرا اوپر یا ذرا نیچے رہے گا۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đè lên: bản dịch nằm chồng lên phụ đề gốc tiếng Anh và che nó đi. Muốn vẫn thấy tiếng Anh thì chọn Phía trên hay Phía dưới; bản dịch sẽ nằm sát ngay phía trên hay phía dưới nó."
+          }
+        }
+      }
+    },
+    "subtitle.position.fixed": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ثابت"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "স্থির"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fixed"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nakapirmi"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "स्थिर"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tetap"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "固定"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tetap"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vast"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "คงที่"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sabit"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مقررہ"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cố định"
           }
         }
       }

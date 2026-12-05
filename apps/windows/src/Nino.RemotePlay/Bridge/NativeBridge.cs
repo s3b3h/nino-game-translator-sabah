@@ -110,7 +110,7 @@ public sealed unsafe class NativeBridge : IRemotePlayBridge
                 strings[i] = Marshal.StringToCoTaskMemUTF8(targets[i]);
             fixed (nint* p = strings)
             {
-                int r = Native.DiscoverEx((byte**)p, targets.Count, timeoutMs, &OnFound, GCHandle.ToIntPtr(handle));
+                int r = Native.DiscoverEx2((byte**)p, targets.Count, timeoutMs, &OnFound, GCHandle.ToIntPtr(handle));
                 if (r < 0)
                     throw new RemotePlayException($"PS5 search could not be started ({r})");
             }
@@ -127,7 +127,7 @@ public sealed unsafe class NativeBridge : IRemotePlayBridge
     }
 
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
-    static void OnFound(byte* host, byte* name, int awake, byte* titleId, byte* appName, nint user)
+    static void OnFound(byte* host, byte* name, int awake, int console, byte* titleId, byte* appName, nint user)
     {
         try
         {
@@ -136,7 +136,8 @@ public sealed unsafe class NativeBridge : IRemotePlayBridge
             string? h = Utf8(host);
             if (string.IsNullOrEmpty(h))
                 return;
-            var item = new FoundPs5(h, Utf8(name) ?? "PS5", awake != 0, Utf8(titleId), Utf8(appName));
+            var model = console == (int)PlayStationModel.Ps4 ? PlayStationModel.Ps4 : PlayStationModel.Ps5;
+            var item = new FoundPs5(h, Utf8(name) ?? model.Label(), awake != 0, Utf8(titleId), Utf8(appName), model);
             lock (list)
                 list.Add(item);
         }
@@ -148,15 +149,15 @@ public sealed unsafe class NativeBridge : IRemotePlayBridge
 
     // ---------------- Uyandırma ----------------
 
-    public void Wake(string host, ulong credential)
+    public void Wake(string host, ulong credential, PlayStationModel model = PlayStationModel.Ps5)
     {
         EnsureInitialized();
         byte[] text = NullTerminated(host);
         int r;
         fixed (byte* p = text)
-            r = Native.Wake(p, credential);
+            r = Native.WakeEx(p, credential, (int)model);
         if (r != 0)
-            throw new RemotePlayException($"Sending the wake-up signal to the PS5 failed ({r})");
+            throw new RemotePlayException($"Sending the wake-up signal to the {model.Label()} failed ({r})");
     }
 
     // ---------------- Kayıt ----------------
@@ -166,7 +167,8 @@ public sealed unsafe class NativeBridge : IRemotePlayBridge
         public readonly Action<BridgeLogLevel, string>? Log = log;
     }
 
-    public BridgeRegistration Register(string host, byte[] accountId, uint pin, Action<BridgeLogLevel, string>? log)
+    public BridgeRegistration Register(string host, byte[] accountId, uint pin, Action<BridgeLogLevel, string>? log,
+                                       PlayStationModel model = PlayStationModel.Ps5)
     {
         ArgumentNullException.ThrowIfNull(accountId);
         if (accountId.Length != 8)
@@ -183,7 +185,7 @@ public sealed unsafe class NativeBridge : IRemotePlayBridge
             int r;
             fixed (byte* h = hostText)
             fixed (byte* a = accountId)
-                r = Native.Register(h, a, pin, &output, &reason, &OnRegisterLog, GCHandle.ToIntPtr(handle));
+                r = Native.RegisterEx(h, a, pin, (int)model, &output, &reason, &OnRegisterLog, GCHandle.ToIntPtr(handle));
             if (r != 0)
                 return new BridgeRegistration(r, reason);
             string name = FixedName(new ReadOnlySpan<byte>(output.Name, 0x20));
@@ -280,7 +282,8 @@ public sealed unsafe class NativeBridge : IRemotePlayBridge
         fixed (byte* k = key)
         fixed (byte* m = morning)
         fixed (byte* a = account)
-            session = Native.SessionStart(h, k, m, a, request.MaxFps, &OnFrame, &OnEvent, &OnSessionLog, handle.User);
+            session = Native.SessionStartEx(h, k, m, a, (int)request.Model, request.MaxFps, &OnFrame, &OnEvent, &OnSessionLog,
+                                            handle.User);
         if (session == 0)
         {
             handle.Release();
@@ -363,20 +366,22 @@ public sealed unsafe class NativeBridge : IRemotePlayBridge
         [DllImport(LibraryName, EntryPoint = "nino_rp_init", CallingConvention = CallingConvention.Cdecl)]
         public static extern int Init();
 
-        [DllImport(LibraryName, EntryPoint = "nino_rp_discover_ex", CallingConvention = CallingConvention.Cdecl)]
-        public static extern int DiscoverEx(byte** targets, int count, int timeoutMs,
-            delegate* unmanaged[Cdecl]<byte*, byte*, int, byte*, byte*, nint, void> cb, nint user);
+        // PS5 ve PS4 için _ex işlevleri (console: 0 PS5, 1 PS4). Eski, yalnız PS5 işlevleri köprüde durur; burada kullanılmaz.
 
-        [DllImport(LibraryName, EntryPoint = "nino_rp_wake", CallingConvention = CallingConvention.Cdecl)]
-        public static extern int Wake(byte* host, ulong credential);
+        [DllImport(LibraryName, EntryPoint = "nino_rp_discover_ex2", CallingConvention = CallingConvention.Cdecl)]
+        public static extern int DiscoverEx2(byte** targets, int count, int timeoutMs,
+            delegate* unmanaged[Cdecl]<byte*, byte*, int, int, byte*, byte*, nint, void> cb, nint user);
 
-        [DllImport(LibraryName, EntryPoint = "nino_rp_register", CallingConvention = CallingConvention.Cdecl)]
-        public static extern int Register(byte* host, byte* accountId, uint pin, NativeRegistration* output, uint* reason,
-            delegate* unmanaged[Cdecl]<int, byte*, nint, void> log, nint user);
+        [DllImport(LibraryName, EntryPoint = "nino_rp_wake_ex", CallingConvention = CallingConvention.Cdecl)]
+        public static extern int WakeEx(byte* host, ulong credential, int console);
 
-        [DllImport(LibraryName, EntryPoint = "nino_rp_session_start", CallingConvention = CallingConvention.Cdecl)]
-        public static extern nint SessionStart(byte* host, byte* registKey, byte* morning, byte* accountId, int maxFps,
-            delegate* unmanaged[Cdecl]<byte*, int, int, int, nint, void> frame,
+        [DllImport(LibraryName, EntryPoint = "nino_rp_register_ex", CallingConvention = CallingConvention.Cdecl)]
+        public static extern int RegisterEx(byte* host, byte* accountId, uint pin, int console, NativeRegistration* output,
+            uint* reason, delegate* unmanaged[Cdecl]<int, byte*, nint, void> log, nint user);
+
+        [DllImport(LibraryName, EntryPoint = "nino_rp_session_start_ex", CallingConvention = CallingConvention.Cdecl)]
+        public static extern nint SessionStartEx(byte* host, byte* registKey, byte* morning, byte* accountId, int console,
+            int maxFps, delegate* unmanaged[Cdecl]<byte*, int, int, int, nint, void> frame,
             delegate* unmanaged[Cdecl]<int, int, byte*, nint, void> evt,
             delegate* unmanaged[Cdecl]<int, byte*, nint, void> log, nint user);
 

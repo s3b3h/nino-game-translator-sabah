@@ -7,6 +7,7 @@ using System.Windows.Controls;
 using Nino.App.Strings;
 using Nino.Core.Data;
 using Nino.Core.Logging;
+using Nino.RemotePlay;
 using Nino.Shell;
 
 namespace Nino.App.Views.Setup;
@@ -105,7 +106,7 @@ internal sealed class Ps5PairStep : StepPage
             var host = ps5.Host;
             var radio = new RadioButton
             {
-                Content = $"{ps5.Name} — {ps5.Host}",
+                Content = $"{ps5.Name} — {ps5.Host}" + (ps5.Model == PlayStationModel.Ps4 ? " (PS4)" : ""),
                 GroupName = _group,
                 IsChecked = host == _selected,
             };

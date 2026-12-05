@@ -70,6 +70,20 @@ class SecretsTest {
         assertNull(secrets.console)
     }
 
+    @Test fun consoleTypeIsKept() {
+        // Eski kayıt (model alanı yok) PS5'tir ve PS5 kaydı eskisiyle aynı yazılır.
+        val ps5 = Ps5Registration("10.0.0.2", "PS5", "abc\u0000".toByteArray(), ByteArray(16) { 1 })
+        secrets.setConsole(ps5)
+        assertFalse(secrets.console!!.ps4)
+        assertFalse(secrets.getString("console")!!.contains("model"))
+        val ps4 = Ps5Registration("10.0.0.3", "PS4-123", "abc\u0000".toByteArray(), ByteArray(16) { 1 }, ps4 = true)
+        secrets.setConsole(ps4)
+        assertEquals(ps4, secrets.console)
+        assertTrue(secrets.updateConsoleHost("10.0.0.4"))
+        assertTrue(secrets.console!!.ps4)
+        assertEquals("10.0.0.4", secrets.console!!.host)
+    }
+
     @Test fun passcode() {
         secrets.setLoginPasscode(" 12 34 ")
         assertEquals("1234", secrets.loginPasscode)

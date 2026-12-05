@@ -133,6 +133,39 @@ class SideServiceTest {
         assertTrue(IssueRules(ps5Rules = false).onDrop("NETWORK", 0).isEmpty())
     }
 
+    @Test fun ps5TurnedOffIsNotAnIssue() {
+        // Oyun sonu: PS5 kapatıldı, yeniden denemeler PS5'i ağda bulamıyor; 180 sn sonra bildirim gitmez.
+        val off = IssueRules(ps5Rules = true)
+        off.onDrop("NETWORK", 0); off.onReason("NOT_FOUND")
+        assertTrue(off.tick(180_000).isEmpty())
+        off.onSessionEnd()
+        assertEquals(0, off.issues)
+        // Dinlenmeye geçen PS5 de öyle.
+        val asleep = IssueRules(ps5Rules = true)
+        asleep.onDrop("CONSOLE_ASLEEP", 0)
+        assertTrue(asleep.tick(200_000).isEmpty())
+        assertEquals(0, asleep.issues)
+        // Kopmadan hemen sonra Nino durduruldu: oyun sonu, sorun değil.
+        val stopped = IssueRules(ps5Rules = true)
+        stopped.onDrop("NETWORK", 0); stopped.onSessionEnd()
+        assertEquals(0, stopped.issues)
+        // Ama hata türü kopmayla biten oturum sorundur.
+        val refused = IssueRules(ps5Rules = true)
+        refused.onDrop("NETWORK", 0); refused.onReason("REFUSED"); refused.onSessionEnd()
+        assertEquals(1, refused.issues)
+        // PS5 ağda ama bağlanılamıyor: 180 sn sonra bildirim gider.
+        val stuck = IssueRules(ps5Rules = true)
+        stuck.onDrop("NETWORK", 0); stuck.onReason("OTHER")
+        assertEquals(listOf(IssueRules.Out.Issue(HealthIssueKind.PS5_UNREACHABLE), IssueRules.Out.ReportNow), stuck.tick(180_000))
+        // Geri gelen kopma sorun sayılır; sonra PS5 kapatılırsa ek sorun yok.
+        val flaky = IssueRules(ps5Rules = true)
+        flaky.onDrop("NETWORK", 0); flaky.onStreaming()
+        flaky.onDrop("NETWORK", 1_000_000); flaky.onReason("NOT_FOUND")
+        assertTrue(flaky.tick(1_200_000).isEmpty())
+        flaky.onSessionEnd()
+        assertEquals(1, flaky.issues)
+    }
+
     @Test fun autoReportBody() {
         val day = 86_400_000L
         val issues = (0 until 20).map { HealthIssue(dateMs = 10 * day + it * 1000L, kind = HealthIssueKind.TV_DROPPED, network = "wifi") }.reversed() +

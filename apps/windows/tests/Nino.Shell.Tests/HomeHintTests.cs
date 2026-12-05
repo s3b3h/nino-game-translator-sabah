@@ -264,6 +264,28 @@ public sealed class HomeHintTests
     }
 
     [Fact]
+    public void KeySuggestion_NeverForGamesListedInLibraryCard()
+    {
+        PackInfo[] packs =
+        [
+            new("god-of-war", "God of War", 10), new("gta5", "Grand Theft Auto V", 5),
+            new("imported-the-last-of-us", "The Last of Us Part I", 3), new(PackLibrary.GeneralPackId, "Genel", 99),
+        ];
+        var listed = Nino.Shell.Panels.SettingsLibrary.GameNames(packs);
+        Assert.Contains("GTA 6", listed);
+        foreach (var name in listed)
+        {
+            Assert.True(KeySuggestionRule.InLibrary(name, packs), name);
+            Assert.Null(KeySuggestionRule.Game(true, false, "en", name, false, false, packs, None));
+        }
+        // GTA 6 kartta her zaman var: havuz öncelikli olmasa da uyarı çıkmaz.
+        Assert.Null(KeySuggestionRule.Game(true, false, "en", "GTA 6", false, false, [], None));
+        Assert.Null(KeySuggestionRule.Game(true, false, "en", "Grand Theft Auto VI", false, false, [], None));
+        // Kütüphanede olmayan oyun uyarı çıkarır.
+        Assert.Equal("Hades", KeySuggestionRule.Game(true, false, "en", "Hades", false, false, packs, None));
+    }
+
+    [Fact]
     public void KeySuggestion_DismissedFile()
     {
         Assert.Empty(KeySuggestionRule.ReadDismissed(null));

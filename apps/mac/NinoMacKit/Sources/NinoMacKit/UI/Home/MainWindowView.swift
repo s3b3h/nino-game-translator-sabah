@@ -129,6 +129,7 @@ struct SheetHost: View {
         switch sheet {
         case .settings: SettingsView(state: state, initialSection: nil)
         case .settingsTranslation: SettingsView(state: state, initialSection: .translation)
+        case .settingsAPIKeys: SettingsView(state: state, ui: .apiKeys())
         case .history: HistorySheet(state: state)
         case .about: AboutSheet(state: state)
         case .health: HealthSheet(state: state)

@@ -50,6 +50,31 @@ public class TextCatalogTests
         Assert.Empty(bad);
     }
 
+    /// <summary>
+    /// "Bu oyun kütüphanede yok" metinleri (bütün uygulamalarda aynı anlamda): uyarı oyun adını taşır ve Gemini'yi anar;
+    /// API notu uyarının ilk cümlesiyle başlar ve kütüphane kartı açıklamasının ikinci cümlesiyle biter.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(Languages))]
+    [InlineData("en")]
+    public void LibraryWarningTextsAgree(string language)
+    {
+        var t = Raw(language);
+        var detail = t["home.keySuggestion.detail"];
+        Assert.Equal(["%@"], PrintfFormat.Placeholders(detail));
+        Assert.Contains("Gemini", detail);
+        Assert.Contains("API", t["settings.api.message"]);
+        Assert.Contains("API", t["settings.library.detail"]);
+        Assert.DoesNotContain("%", t["settings.api.message"] + t["settings.library.detail"] + t["home.keySuggestion.title"]);
+        if (language is "th") return; // Tayca cümleleri noktayla ayırmaz
+        static string[] Sentences(string text) =>
+            text.Split(['.', '。', '।', '۔'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var api = Sentences(t["settings.api.message"]);
+        Assert.Equal(2, api.Length);
+        Assert.Equal(Sentences(detail)[0], api[0]);
+        Assert.Equal(Sentences(t["settings.library.detail"])[1], api[1]);
+    }
+
     [Theory]
     [MemberData(nameof(Languages))]
     [InlineData("en")]

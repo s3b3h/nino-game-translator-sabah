@@ -183,12 +183,75 @@ final class ConsolePairingTests: XCTestCase {
         XCTAssertEqual(ok.name, "Salon PS5")
     }
 
-    func testSearchKeepsOnlyPS5s() async {
+    /// PS4'ler de listelenir; PS5'ler önde kalır (seçim ekranı ilkini seçili getirir: PS5 kullanıcısı için aynı).
+    func testSearchListsPS5sFirstThenPS4s() async {
         let d = ConsoleFakeDiscovery()
-        d.all = [DiscoveredPS5(hostID: "A", name: "PS5", address: "10.0.0.2", asleep: true),
-                 DiscoveredPS5(hostID: "B", name: "PS4", address: "10.0.0.3", asleep: false, isPS5: false)]
+        d.all = [DiscoveredPS5(hostID: "B", name: "PS4", address: "10.0.0.3", asleep: false, isPS5: false),
+                 DiscoveredPS5(hostID: "A", name: "PS5", address: "10.0.0.2", asleep: true)]
         let p = ConsolePairer(discovery: d, registrar: ConsoleFakeRegistrar([]), store: MemoryConsoleRecordStore())
         let found = await p.search()
-        XCTAssertEqual(found.map(\.hostID), ["A"])
+        XCTAssertEqual(found.map(\.hostID), ["A", "B"])
+
+        d.all = [DiscoveredPS5(hostID: "B", name: "PS4", address: "10.0.0.3", asleep: false, isPS5: false)]
+        let onlyPS4 = await p.search()
+        XCTAssertEqual(onlyPS4.map(\.hostID), ["B"])
+    }
+
+    /// PS4: arama cevabı → eşleştirme → kayıt (tür ve hedef saklanır) → oturum/uyandırma bilgisi PS4.
+    func testPS4PairingKeepsConsoleTypeThroughSessionInfo() async throws {
+        let ps4 = DiscoveredPS5(hostID: "B1", name: "PS4-Salon", address: "10.0.0.3", asleep: false, isPS5: false,
+                                target: PS5Target.ps4)
+        let d = ConsoleFakeDiscovery()
+        d.all = [DiscoveredPS5(hostID: "A1", name: "PS5-Oda", address: "10.0.0.2", asleep: false), ps4]
+        let store = VaultConsoleStore(records: SecureRecords(vault: MemoryVault()))
+        let reg = ConsoleFakeRegistrar([.success(RegistrationResult(name: "PS4-Salon", registKey: key, morning: morning,
+                                                                    hostID: "B1", isPS5: false, target: PS5Target.ps4))])
+        let pairer = ConsolePairer(discovery: d, registrar: reg, store: store)
+        let found = await pairer.search()
+        XCTAssertEqual(found.last, ps4)
+
+        let pairing = try await pairer.pair(address: ps4.address, code: "12345678", accountID: account, console: ps4)
+        XCTAssertFalse(pairing.isPS5)
+        XCTAssertEqual(pairing.target, PS5Target.ps4)
+        let loaded = try XCTUnwrap(try store.loadPairing())
+        XCTAssertEqual(loaded, pairing, "PS4 türü ve hedefi kasada kalır")
+
+        // Oturum: arama cevabıyla da cevapsız (uyandırma) da PS4.
+        let session = try loaded.registeredConsole(discovered: ps4)
+        XCTAssertFalse(session.isPS5)
+        XCTAssertEqual(session.target, PS5Target.ps4)
+        XCTAssertEqual(session.hostID, "B1")
+        let wake = try loaded.registeredConsole(discovered: nil)
+        XCTAssertFalse(wake.isPS5)
+        XCTAssertEqual(wake.target, PS5Target.ps4)
+        // Aynı adreste PS5 cevabı gelse bile tür değişmez, PS5'in hedefi alınmaz.
+        let wrong = try loaded.registeredConsole(discovered: DiscoveredPS5(hostID: "A1", name: "PS5-Oda",
+                                                                           address: "10.0.0.3", asleep: false))
+        XCTAssertFalse(wrong.isPS5)
+        XCTAssertEqual(wrong.target, PS5Target.ps4)
+        XCTAssertEqual(wrong.hostID, "")
+    }
+
+    /// Eski (alan taşımayan) kayıt PS5'tir; PS5 kaydı eski biçimde yazılır (yeni alan eklenmez).
+    func testOldConsoleRecordIsPS5AndPS5RecordKeepsOldFormat() throws {
+        let old = #"{"host":"10.0.0.5","name":"PS5-9","registKey":"MTExMTExMTExMTExMTExMQ==","morning":"BwcHBwcHBwcHBwcHBwcHBw=="}"#
+        let vault = MemoryVault(["console": Data(old.utf8)])
+        let store = VaultConsoleStore(records: SecureRecords(vault: vault))
+        let p = try XCTUnwrap(try store.loadPairing())
+        XCTAssertTrue(p.isPS5)
+        XCTAssertNil(p.target)
+        XCTAssertTrue(try p.registeredConsole(discovered: nil).isPS5)
+        XCTAssertEqual(try p.registeredConsole(discovered: nil).target, PS5Target.default)
+
+        try store.savePairing(p)
+        let written = try XCTUnwrap(String(data: XCTUnwrap(try vault.data(for: "console")), encoding: .utf8))
+        XCTAssertFalse(written.contains("isPS5"))
+        XCTAssertFalse(written.contains("target"))
+
+        var ps4 = p
+        ps4.isPS5 = false
+        ps4.target = PS5Target.ps4
+        try store.savePairing(ps4)
+        XCTAssertEqual(try store.loadPairing(), ps4)
     }
 }

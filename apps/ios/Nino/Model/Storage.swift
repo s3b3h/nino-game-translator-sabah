@@ -39,6 +39,8 @@ enum Keys {
     /// Oyun odasının adı soruldu mu (bir kez; ilk kurulumda ya da tabelalı sürüme güncelledikten sonra).
     static let roomNameAsked = "roomNameAsked"
     static let outputBothMigrated = "outputBothMigrated"
+    /// "Bu oyun kütüphanede yok" uyarısının kapatıldığı oyunlar (asıl kimlikler).
+    static let dismissedLibraryWarnings = "dismissedLibraryWarnings"
 }
 
 /// Değerleri JSON olarak saklayan güvenli depo.
@@ -117,7 +119,8 @@ final class MemoryStore: SecureStore {
 
 // MARK: Kayıtlı tipler
 
-/// Eşlenen PS5 (önceki sürümle aynı JSON: host, name, registKey, morning).
+/// Eşlenen PS5 ya da PS4 (önceki sürümün JSON'u: host, name, registKey, morning; tür ve hedef sonradan eklendi,
+/// eski kayıtlarda yoksa PS5 sayılır).
 struct PairedConsole: Codable, Equatable {
     var host: String
     var name: String
@@ -125,6 +128,29 @@ struct PairedConsole: Codable, Equatable {
     var registKey: Data
     /// 16 bayt oturum anahtarı.
     var morning: Data
+    /// PS5 mi (değilse PS4).
+    var isPS5: Bool = true
+    /// Remote Play kütüphanesinin sürüm hedefi (eşlemede konsolun bildirdiği).
+    var target: Int32 = Consoles.ps5Target
+
+    init(host: String, name: String, registKey: Data, morning: Data, isPS5: Bool = true, target: Int32? = nil) {
+        self.host = host
+        self.name = name
+        self.registKey = registKey
+        self.morning = morning
+        self.isPS5 = isPS5
+        self.target = target ?? Consoles.defaultTarget(isPS5: isPS5)
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        host = try c.decode(String.self, forKey: .host)
+        name = try c.decode(String.self, forKey: .name)
+        registKey = try c.decode(Data.self, forKey: .registKey)
+        morning = try c.decode(Data.self, forKey: .morning)
+        isPS5 = try c.decodeIfPresent(Bool.self, forKey: .isPS5) ?? true
+        target = try c.decodeIfPresent(Int32.self, forKey: .target) ?? Consoles.defaultTarget(isPS5: isPS5)
+    }
 }
 
 /// Altyazının gideceği TV (önceki sürümle aynı JSON: name, host, brand).
