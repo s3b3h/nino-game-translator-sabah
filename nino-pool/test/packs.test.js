@@ -124,6 +124,8 @@ test("kimlik kuralı: havuz oyun kimliği istemcinin kuralına uyar, uymayan ist
   assert.equal(packId("---"), null);
   assert.equal(packId(""), null);
   assert.equal(packTitle("red-dead-redemption-ii"), "Red Dead Redemption II");
+  assert.equal(packTitle("pool-grand-theft-auto-v"), "Grand Theft Auto V");
+  assert.equal(packTitle("pool-pool-red-dead-redemption-2"), "Red Dead Redemption 2");
   assert.equal(PACK_ID.source, ID.source);
 
   const { get } = setup();

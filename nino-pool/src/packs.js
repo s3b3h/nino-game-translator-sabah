@@ -95,7 +95,8 @@ export function packId(game) {
 
 /** Oyun kimliğinden okunur ad: `grand-theft-auto-vi` → `Grand Theft Auto VI` (uygulama oyunu bu adla da eşler). */
 export function packTitle(game) {
-  return String(game).split(/[-._]+/).filter(Boolean)
+  // Uygulamalar paket kimliğini (pool-…) gönderebiliyor; önek ada girmesin ("Pool Grand Theft Auto V").
+  return String(game).replace(/^(?:pool[-._]+)+/i, "").split(/[-._]+/).filter(Boolean)
     .map((w) => (ROMAN.has(w) ? w.toUpperCase() : w.charAt(0).toUpperCase() + w.slice(1))).join(" ");
 }
 
