@@ -52,6 +52,7 @@ import com.ninotranslator.mobile.ui.components.NinoSlider
 import com.ninotranslator.mobile.ui.components.NinoSwitch
 import com.ninotranslator.mobile.ui.components.NinoTile
 import com.ninotranslator.mobile.ui.components.StatusDot
+import com.ninotranslator.mobile.ui.components.TileLabel
 import com.ninotranslator.mobile.ui.screens.SmallNote
 import com.ninotranslator.mobile.ui.theme.NinoColors
 import com.ninotranslator.mobile.ui.theme.ninoColors

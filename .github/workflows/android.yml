@@ -65,7 +65,32 @@ jobs:
           unzip -q gradle.zip
           echo "$RUNNER_TEMP/gradle-${GRADLE_VERSION}/bin" >> "$GITHUB_PATH"
       - name: Testler ve debug derlemesi
-        run: gradle --no-daemon -Pnino.skipNative=true :core:test :app:testPlayDebugUnitTest :app:testSideloadDebugUnitTest :app:assembleDebug
+        shell: bash
+        run: |
+          set -o pipefail
+          gradle --no-daemon -Pnino.skipNative=true :core:test :app:testPlayDebugUnitTest :app:testSideloadDebugUnitTest :app:assembleDebug 2>&1 | tee build.log
+      # Derleme ve test hataları işaret (annotation) olarak görünsün: iş günlüğü imzasız okunamıyor.
+      - name: Hataları bildir
+        if: failure()
+        run: |
+          python3 - <<'PY'
+          import glob, os, xml.etree.ElementTree as ET
+          def say(msg):
+              print("::error::" + msg.replace('%', '%25').replace('\r', '').replace('\n', ' ')[:900])
+          if os.path.exists('build.log'):
+              for line in open('build.log', errors='replace'):
+                  if line.startswith('e: '):
+                      say(line.strip())
+          for f in sorted(glob.glob('**/build/test-results/**/*.xml', recursive=True)):
+              try:
+                  root = ET.parse(f).getroot()
+              except Exception:
+                  continue
+              for tc in root.iter('testcase'):
+                  for bad in list(tc.findall('failure')) + list(tc.findall('error')):
+                      first = (bad.get('message') or '').strip().splitlines()
+                      say("%s.%s: %s" % (tc.get('classname'), tc.get('name'), first[0] if first else ''))
+          PY
       - name: Test raporları
         if: failure()
         uses: actions/upload-artifact@v4
@@ -143,7 +168,27 @@ jobs:
 
       - name: Debug derlemesi (yerel kütüphaneyle)
         working-directory: apps/android
-        run: gradle --no-daemon :app:assembleDebug
+        shell: bash
+        run: |
+          set -o pipefail
+          gradle --no-daemon :app:assembleDebug 2>&1 | tee build.log
+      # Derleme hataları işaret (annotation) olarak görünsün: iş günlüğü imzasız okunamıyor.
+      - name: Hataları bildir
+        if: failure()
+        run: |
+          python3 - <<'PY'
+          import os
+          def say(msg):
+              print("::error::" + msg.replace('%', '%25').replace('\r', '').replace('\n', ' ')[:900])
+          log = 'apps/android/build.log'
+          if os.path.exists(log):
+              tail = open(log, errors='replace').read().splitlines()
+              for line in [l for l in tail if l.startswith('e: ')][:40]:
+                  say(line.strip())
+              for line in tail[-40:]:
+                  if 'error' in line.lower():
+                      say(line.strip())
+          PY
       - name: Debug APK
         uses: actions/upload-artifact@v4
         with:
