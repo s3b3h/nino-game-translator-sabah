@@ -76,9 +76,18 @@ object SubtitleFonts {
                         variationSettings = FontVariation.Settings(FontVariation.weight(650)))
                 },
             ),
+            SubtitleFont.TAJAWAL to arabic(assets, "Tajawal-Bold"),
+            SubtitleFont.ALMARAI to arabic(assets, "Almarai-Bold"),
+            SubtitleFont.AMIRI to arabic(assets, "Amiri-Bold"),
+            SubtitleFont.IBM_PLEX_AR to arabic(assets, "IBMPlexSansArabic-Bold"),
+            SubtitleFont.SCHEHEREZADE to arabic(assets, "ScheherazadeNew-Bold"),
             SubtitleFont.SYSTEM to FontFamily.Default,
         )
     }
+
+    /** Arapça yazı tipi: tek kalın dosya (assets/fonts/<ad>.ttf); yoksa sistem yazısı. */
+    private fun arabic(assets: AssetManager, name: String): FontFamily =
+        runCatching { FontFamily(Font("fonts/$name.ttf", assets, FontWeight.Bold)) }.getOrDefault(FontFamily.Default)
 }
 
 /** Arapça yazıda harf aralığı 0 olur (birçok yerde). */

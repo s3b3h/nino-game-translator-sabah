@@ -201,6 +201,8 @@ class ScreenTranslator(
     private val tv: () -> TvOutput,
     private val streaming: () -> Boolean,
     private val resendStyle: () -> Unit,
+    /** "Ekranı çevir" yazılarının ekranda kalma süresi, saniye; 0 = otomatik. */
+    private val holdSeconds: () -> Int = { 0 },
     /** Yapay zekâ çevirmeni (havuz öncelikli oyunda değil) varsa bütün parçalar tek istekte; yoksa null. */
     private val batch: suspend (List<String>) -> List<String>?,
     private val translate: suspend (String) -> LineResult?,
@@ -249,7 +251,8 @@ class ScreenTranslator(
             if (lines == null) { finishEmpty(gen); return }
             val groups = ScreenPlan.groups(lines)
             if (groups.isEmpty()) { finishEmpty(gen); return }
-            val duration = ScreenPlan.durationMs(groups)
+            // Ayarlar'da "Ekranı çevir" yazılarının kalma süresi verildiyse o, yoksa yazı miktarına göre.
+            val duration = holdSeconds.let { if (it > 0) it * 1000L else ScreenPlan.durationMs(groups) }
             val placed = ArrayList<Pair<ScreenPlan.Group, String>>()
             fun push() {
                 if (gen != generation.get()) return

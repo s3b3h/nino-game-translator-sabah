@@ -29,12 +29,13 @@ enum class SubtitleTarget {
 enum class HomeStyle { LIVING_ROOM, TOGGLE }
 
 /** Çeviri motoru. `secrets` içindeki anahtar adı `key.<ad>`. */
-enum class Engine { FREE, DEEPL, GEMINI, OPENAI, CLAUDE }
+enum class Engine { FREE, DEEPL, GOOGLE, GEMINI, OPENAI, CLAUDE }
 
 enum class TextColor { WHITE, YELLOW }
 
 enum class SubtitleFont(val wire: String) {
-    CONDENSED("condensed"), MODERN("modern"), ROUNDED("rounded"), SYSTEM("system");
+    CONDENSED("condensed"), MODERN("modern"), ROUNDED("rounded"), SYSTEM("system"),
+    TAJAWAL("tajawal"), ALMARAI("almarai"), AMIRI("amiri"), IBM_PLEX_AR("ibm_plex_ar"), SCHEHEREZADE("scheherazade");
 
     companion object {
         /** Büyük/küçük harf fark etmez; tanınmayan → condensed. */

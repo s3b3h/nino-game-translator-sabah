@@ -367,6 +367,7 @@ class TranslationService : Service() {
 
         private fun engineLabel(online: OnlineLineTranslator?): String = when (online?.engine?.service) {
             OnlineService.DEEPL -> "DeepL"
+            OnlineService.GOOGLE -> "Google Translate"
             OnlineService.GEMINI -> "Gemini"
             OnlineService.OPENAI -> "OpenAI"
             OnlineService.CLAUDE -> "Claude"
@@ -474,7 +475,8 @@ class TranslationService : Service() {
             val side = SharedReader(sideMl ?: return)
             val screenReader = SharedReader(screenMl ?: return, timeoutMs = 10_000)
             extras = ExtraAreaReader(io, clock, side, { settings.extraAreas }, ::translateSide, tvOut)
-            screen = ScreenTranslator(io, screenReader, ch, texts, tvOut, { streamingNow }, { pushStyle(force = true) }, ::batchSide, ::translateSide)
+            screen = ScreenTranslator(io, screenReader, ch, texts, tvOut, { streamingNow }, { pushStyle(force = true) },
+                holdSeconds = { settings.screenHoldSeconds }, batch = ::batchSide, translate = ::translateSide)
             // Telefon ve harita klipte de okunur (okuma gerçekteki gibi); oyun teması ve oyun tanıma klipte kapalı kalır.
             run {
                 gta = GtaReader(

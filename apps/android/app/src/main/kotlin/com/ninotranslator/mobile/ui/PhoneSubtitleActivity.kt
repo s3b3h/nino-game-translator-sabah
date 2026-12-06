@@ -31,14 +31,20 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.FormatBold
+import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Text
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -194,6 +200,8 @@ private fun PhoneSubtitleContent(onClose: () -> Unit) {
     val rev by settings.revision.collectAsState()
     val font = remember(rev) { SubtitleFonts.family(context.assets, settings.subtitleFont) }
     val scalePct = remember(rev) { settings.subtitleScale }
+    // Kalın yazı düğmesi (B) canlı altyazıyı kalın/ince yazar.
+    val liveBold = remember(rev) { settings.liveBold }
     val color = remember(rev) { if (settings.textColor == TextColor.YELLOW) NinoColors.SubtitleYellow else Color.White }
     val stack = remember(rev) { settings.stackPrevious }
     val rtl = AppLanguage.isRtl(remember(rev) { settings.targetLanguage })
@@ -218,6 +226,19 @@ private fun PhoneSubtitleContent(onClose: () -> Unit) {
                 }
                 live.packTitle?.let { NinoTag(stringResource(R.string.running_pack, it), style = TagStyle.PACK) }
                 Spacer(Modifier.weight(1f))
+                // Yazı boyu: A− / A+ (telefon ekranındaki yazı; altyazı boyu ayrı, 40–160).
+                NinoIconButton(Icons.Filled.Remove, stringResource(R.string.set_style_size_small), {
+                    settings.subtitleScale = (scalePct - 10).coerceAtLeast(40)
+                }, size = 36.dp, iconSize = 16.dp)
+                NinoIconButton(Icons.Filled.Add, stringResource(R.string.set_style_size_large), {
+                    settings.subtitleScale = (scalePct + 10).coerceAtMost(160)
+                }, size = 36.dp, iconSize = 16.dp)
+                // Kalın yazı (B): canlı altyazı kalın/ince.
+                NinoIconButton(Icons.Filled.FormatBold, stringResource(R.string.set_style_bold), {
+                    settings.liveBold = !liveBold
+                }, size = 36.dp, iconSize = 16.dp,
+                    tint = if (liveBold) NinoColors.Accent else NinoColors.Ink)
+                // "Ekranı çevir": bağlıyken bütün ekranı bir kez okuyup çevirir.
                 if (connected) {
                     if (live.screenTranslations.isEmpty()) {
                         NinoIconButton(Icons.Filled.Search, stringResource(if (live.screenTranslating) R.string.screen_working else R.string.screen_translate),
@@ -260,25 +281,26 @@ private fun PhoneSubtitleContent(onClose: () -> Unit) {
                     }
                     val baseSp = subtitleBase * scalePct / 100f * ratio
                     if (stack && current != null && !prev.isNullOrBlank() && prev != current && current.length < 90) {
-                        Text(withKeys(prev), style = subtitleStyle(font, MirrorColors.Previous, baseSp * 0.8f, rtl, textLocale), maxLines = 2,
+                        Text(withKeys(prev), style = subtitleStyle(font, MirrorColors.Previous, baseSp * 0.8f, rtl, textLocale, bold = liveBold), maxLines = 2,
                             inlineContent = keyInline(MirrorColors.Previous),
                             overflow = TextOverflow.Ellipsis)
                     }
-                    if (text != null) FittedSubtitle(withSpeaker(body), subtitleStyle(font, color, baseSp, rtl, textLocale))
+                    if (text != null) FittedSubtitle(withSpeaker(body), subtitleStyle(font, color, baseSp, rtl, textLocale, bold = liveBold))
                 }
             }
             Text(stringResource(R.string.subtitle_screen_note), Modifier.align(Alignment.CenterHorizontally), fontSize = 13.sp,
                 color = Color.White.copy(alpha = 0.45f))
         }
-        PlacedOverlays(live.screenTranslations)
+        PlacedOverlays(live.screenTranslations, rtl)
     }
 }
 
 private fun subtitleStyle(
     font: androidx.compose.ui.text.font.FontFamily, color: Color, sizeSp: Float, rtl: Boolean,
-    locale: androidx.compose.ui.text.intl.LocaleList? = null,
+    locale: androidx.compose.ui.text.intl.LocaleList? = null, bold: Boolean = true,
 ) = TextStyle(
-    fontFamily = font, fontWeight = FontWeight.SemiBold, fontSize = sizeSp.sp, lineHeight = (sizeSp * 44f / 36f).sp, color = color,
+    fontFamily = font, fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal, fontSize = sizeSp.sp,
+    lineHeight = (sizeSp * 44f / 36f).sp, color = color,
     textAlign = TextAlign.Center, textDirection = if (rtl) TextDirection.Rtl else TextDirection.Content, localeList = locale,
 )
 
@@ -308,23 +330,32 @@ private fun FittedSubtitle(text: AnnotatedString, style: TextStyle) {
     )
 }
 
-/** "Ekranı çevir" sonuçları: oyundaki yerinde (görüntüye oranla). Ek alanlar altyazının üstünde ince satırdır. */
+/**
+ * "Ekranı çevir" sonuçları: oyundaki yerinde (görüntüye oranla). Ek alanlar altyazının üstünde ince satırdır.
+ * Sağdan sola dilde (Arapça, Urduca) kutu yatayda aynalanır: oyunda soldaki yazı sağda çıkar, yazı sağa yaslanır.
+ */
 @Composable
-private fun PlacedOverlays(screen: List<PlacedText>) {
+private fun PlacedOverlays(screen: List<PlacedText>, rtl: Boolean) {
     if (screen.isEmpty()) return
     val density = LocalDensity.current
-    BoxWithConstraints(Modifier.fillMaxSize()) {
-        val w = constraints.maxWidth.toFloat()
-        val h = constraints.maxHeight.toFloat()
-        screen.forEach { p ->
-            val l = (p.left ?: 0f) * w; val t = (p.top ?: 0f) * h
-            val bw = ((p.right ?: 1f) - (p.left ?: 0f)) * w
-            val bh = ((p.bottom ?: 1f) - (p.top ?: 0f)) * h
-            val sizeSp = with(density) { (bh * 0.7f).toSp().value }.coerceIn(10f, 28f)
-            Text(p.text, fontSize = sizeSp.sp, color = Color.White,
-                modifier = Modifier.offset { IntOffset(l.roundToInt(), t.roundToInt()) }
-                    .widthIn(min = 60.dp, max = with(density) { maxOf(bw, 60.dp.toPx()).toDp() })
-                    .clip(RoundedCornerShape(4.dp)).background(Color.Black.copy(alpha = 0.85f)).padding(4.dp))
+    CompositionLocalProvider(LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr) {
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            val w = constraints.maxWidth.toFloat()
+            val h = constraints.maxHeight.toFloat()
+            screen.forEach { p ->
+                val l = (p.left ?: 0f) * w; val t = (p.top ?: 0f) * h
+                val bw = ((p.right ?: 1f) - (p.left ?: 0f)) * w
+                val bh = ((p.bottom ?: 1f) - (p.top ?: 0f)) * h
+                val sizeSp = with(density) { (bh * 0.7f).toSp().value }.coerceIn(10f, 28f)
+                // Sağdan solda aynı yer görüntüde kalır: soldan ölçülen yer, sağdan ölçülene çevrilir.
+                val x = if (rtl) w - l - bw else l
+                Text(p.text, fontSize = sizeSp.sp, color = Color.White,
+                    textAlign = if (rtl) TextAlign.End else TextAlign.Start,
+                    style = TextStyle(textDirection = if (rtl) TextDirection.Rtl else TextDirection.Content),
+                    modifier = Modifier.offset { IntOffset(x.roundToInt(), t.roundToInt()) }
+                        .widthIn(min = 60.dp, max = with(density) { maxOf(bw, 60.dp.toPx()).toDp() })
+                        .clip(RoundedCornerShape(4.dp)).background(Color.Black.copy(alpha = 0.85f)).padding(4.dp))
+            }
         }
     }
 }

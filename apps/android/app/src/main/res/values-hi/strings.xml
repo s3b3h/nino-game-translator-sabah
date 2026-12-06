@@ -858,4 +858,17 @@
     <string name="room_name_question">आपके गेमिंग रूम का नाम क्या हो?</string>
     <string name="room_sign">गेमिंग रूम का साइनबोर्ड</string>
     <string name="room_name">रूम का नाम</string>
+    <string name="set_font_title">Subtitle font</string>
+    <string name="set_screen_hold">How long screen text stays</string>
+    <string name="set_screen_hold_auto">Automatic</string>
+    <string name="set_style_bold">Bold text</string>
+    <string name="font_condensed">Condensed</string>
+    <string name="font_modern">Modern</string>
+    <string name="font_rounded">Rounded</string>
+    <string name="font_system">System font</string>
+    <string name="font_tajawal">Tajawal (Arabic)</string>
+    <string name="font_almarai">Almarai (Arabic)</string>
+    <string name="font_amiri">Amiri (Arabic)</string>
+    <string name="font_ibm_plex_ar">IBM Plex (Arabic)</string>
+    <string name="font_scheherazade">Scheherazade (Arabic)</string>
 </resources>

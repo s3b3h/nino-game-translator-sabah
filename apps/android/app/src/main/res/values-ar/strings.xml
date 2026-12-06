@@ -858,4 +858,17 @@
     <string name="room_name_question">ما اسم غرفة الألعاب الخاصة بك؟</string>
     <string name="room_sign">لافتة غرفة الألعاب</string>
     <string name="room_name">اسم الغرفة</string>
+    <string name="set_font_title">خط الترجمة</string>
+    <string name="set_screen_hold">مدة بقاء ترجمة الشاشة</string>
+    <string name="set_screen_hold_auto">تلقائي</string>
+    <string name="set_style_bold">خط عريض</string>
+    <string name="font_condensed">Condensed</string>
+    <string name="font_modern">Modern</string>
+    <string name="font_rounded">Rounded</string>
+    <string name="font_system">خط النظام</string>
+    <string name="font_tajawal">Tajawal (عربي)</string>
+    <string name="font_almarai">Almarai (عربي)</string>
+    <string name="font_amiri">Amiri (عربي)</string>
+    <string name="font_ibm_plex_ar">IBM Plex (عربي)</string>
+    <string name="font_scheherazade">Scheherazade (عربي)</string>
 </resources>

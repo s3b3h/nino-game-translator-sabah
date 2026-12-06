@@ -6,7 +6,7 @@ import com.ninotranslator.core.json.Json
 
 /** Kullanıcının kendi anahtarıyla seçebildiği çevrimiçi hizmetler. Adlar ayardaki `engine` değeriyle aynı. */
 enum class OnlineService(val settingName: String, val modelGroup: String?) {
-    DEEPL("DEEPL", null), GEMINI("GEMINI", "gemini"), OPENAI("OPENAI", "openai"), CLAUDE("CLAUDE", "claude");
+    DEEPL("DEEPL", null), GOOGLE("GOOGLE", null), GEMINI("GEMINI", "gemini"), OPENAI("OPENAI", "openai"), CLAUDE("CLAUDE", "claude");
 
     companion object {
         /** `engine` ayarından; `FREE` ya da tanınmayan değer null (cihaz içi). */

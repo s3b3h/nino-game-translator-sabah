@@ -863,4 +863,17 @@
     <string name="room_name_question">Oyun odanın adı ne olsun?</string>
     <string name="room_sign">Oyun odası tabelası</string>
     <string name="room_name">Oda adı</string>
+    <string name="set_font_title">Altyazı yazı tipi</string>
+    <string name="set_screen_hold">Ekranı çevir yazısı ne kadar kalsın</string>
+    <string name="set_screen_hold_auto">Otomatik</string>
+    <string name="set_style_bold">Kalın yazı</string>
+    <string name="font_condensed">Condensed</string>
+    <string name="font_modern">Modern</string>
+    <string name="font_rounded">Rounded</string>
+    <string name="font_system">Sistem yazısı</string>
+    <string name="font_tajawal">Tajawal (Arapça)</string>
+    <string name="font_almarai">Almarai (Arapça)</string>
+    <string name="font_amiri">Amiri (Arapça)</string>
+    <string name="font_ibm_plex_ar">IBM Plex (Arapça)</string>
+    <string name="font_scheherazade">Scheherazade (Arapça)</string>
 </resources>

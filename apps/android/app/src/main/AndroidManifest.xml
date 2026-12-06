@@ -22,7 +22,7 @@
         android:name=".NinoApplication"
         android:allowBackup="false"
         android:icon="@mipmap/icon"
-        android:label="Nino Game Translator"
+        android:label="Nino Mod"
         android:localeConfig="@xml/locales_config"
         android:supportsRtl="true"
         android:largeHeap="true"

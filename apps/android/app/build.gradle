@@ -27,7 +27,8 @@ android {
     ndkVersion '27.0.12077973'
 
     defaultConfig {
-        applicationId 'com.ninotranslator.mobile'
+        // Düzenlenmiş sürüm: resmi uygulamayla yan yana kurulabilmesi için farklı kimlik.
+        applicationId 'com.ninotranslator.mobile.mod'
         minSdk 26
         targetSdk 36
         // Öntanımlı değerler yayındaki Android sürümünden (kod 60) büyük (kullanıcı kararı: 4.5.1); böylece düz bir derleme
@@ -78,6 +79,7 @@ android {
     kotlinOptions { jvmTarget = '17' }
     buildFeatures { compose true; buildConfig true }
     sourceSets.main.assets.srcDirs += layout.buildDirectory.dir('generated/nino-assets')
+    sourceSets.main.assets.srcDirs += layout.buildDirectory.dir('generated/nino-fonts')
     sourceSets.main.assets.srcDirs += layout.buildDirectory.dir('generated/nino-tv-packages')
     // BouncyCastle kavanozlarındaki çoklu sürüm bildirimleri çakışır.
     packaging { resources { excludes += ['META-INF/versions/*/OSGI-INF/MANIFEST.MF', 'META-INF/DEPENDENCIES'] } }
@@ -95,6 +97,29 @@ tasks.register('copyNinoAssets', Sync) {
     from(repoRoot) { include 'NOTICE' }
 }
 preBuild.dependsOn 'copyNinoAssets'
+
+// Arapça altyazı yazı tipleri (OFL, Google Fonts): derleme anında indirilir; indirilemeyen yazı sistem yazısına düşer.
+tasks.register('fetchArabicFonts') {
+    def out = layout.buildDirectory.dir('generated/nino-fonts')
+    outputs.dir(out)
+    doLast {
+        def dir = new File(out.get().asFile, 'fonts')
+        dir.mkdirs()
+        def base = 'https://raw.githubusercontent.com/google/fonts/main/ofl'
+        ['tajawal/Tajawal-Bold', 'almarai/Almarai-Bold', 'ibmplexsansarabic/IBMPlexSansArabic-Bold',
+         'amiri/Amiri-Bold', 'scheherazadenew/ScheherazadeNew-Bold'].each { p ->
+            def file = new File(dir, p.substring(p.lastIndexOf('/') + 1) + '.ttf')
+            if (file.exists()) return
+            try {
+                new URL("$base/${p}.ttf").withInputStream { i -> file.withOutputStream { it << i } }
+            } catch (Exception e) {
+                logger.warn("Nino: yazı tipi indirilemedi (${p}): ${e.message}")
+                file.delete()
+            }
+        }
+    }
+}
+preBuild.dependsOn 'fetchArabicFonts'
 
 // TV paketleri (telefondan TV'ye kurulum, tv.md 3.5): Android TV APK, LG IPK, Samsung WGT ve Samsung ara sertifikaları.
 // Her türden en yüksek sürümlü dosya alınır; paket yoksa uyarı verilir, derleme bozulmaz (uygulama "paket yok" der).

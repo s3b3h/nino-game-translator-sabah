@@ -119,6 +119,58 @@ class DeepLEngine(private val key: String, private val http: HttpTransport, priv
     }
 }
 
+// ============================ Çeviri hizmeti 2 (Google Cloud Translation v2) ============================
+
+/**
+ * Google Cloud Translation (v2, API anahtarıyla). Tek istekte en çok 128 metin; terim işaretleme yok (düz metin gönderilir).
+ * Dil kodları Nino'nun kodlarıyla aynıdır; Filipince "fil" yerine "tl" kullanılır.
+ */
+class GoogleEngine(private val key: String, private val http: HttpTransport, private val timeoutMs: Int = 4_000) : OnlineEngine {
+    override val service = OnlineService.GOOGLE
+    override val cacheName = "google"
+    override fun supports(target: TargetLanguage) = true
+
+    private val url get() = "https://translation.googleapis.com/language/translate/v2?key=${key.trim()}"
+
+    fun requestBody(r: OnlineRequest): String = Json.write(linkedMapOf<String, Any?>(
+        "q" to r.sentences,
+        "source" to "en",
+        "target" to r.target.code,
+        "format" to "text",
+    ))
+
+    override fun translate(request: OnlineRequest): List<String> {
+        val r = send(http, HttpRequest.json(url, requestBody(request), emptyMap(), timeoutMs, timeoutMs))
+        if (!r.ok) throw OnlineError(statusOf(r))
+        val list = ((runCatching { Json.parseObject(r.text) }.getOrNull()?.get("data") as? Map<*, *>)?.get("translations") as? List<*>)
+            ?.map { ((it as? Map<*, *>)?.get("translatedText") as? String) ?: throw OnlineError(KeyStatus.UNREACHABLE) }
+            ?: throw OnlineError(KeyStatus.UNREACHABLE, message = "bozuk cevap")
+        if (list.size != request.sentences.size) throw OnlineError(KeyStatus.UNREACHABLE, message = "sayı tutmuyor")
+        return list
+    }
+
+    override fun testKey(): KeyStatus = try {
+        translate(OnlineRequest(listOf("Hello"), TargetLanguage.TR)).let { KeyStatus.VALID }
+    } catch (e: OnlineError) { e.status }
+
+    companion object {
+        /** Google hatası: 400 (geçersiz anahtar ya da istek), 403 (yetki ya da kota), 429 (kota). */
+        fun statusOf(r: HttpResponse): KeyStatus {
+            val reason = (((runCatching { Json.parseObject(r.text) }.getOrNull()?.get("error") as? Map<*, *>)
+                ?.get("errors") as? List<*>)?.firstOrNull() as? Map<*, *>)?.get("reason") as? String
+            return when {
+                r.status == 400 && reason == "keyInvalid" -> KeyStatus.INVALID_KEY
+                r.status == 400 -> KeyStatus.MODEL_REJECTED
+                r.status == 401 -> KeyStatus.INVALID_KEY
+                r.status == 403 && (reason == "dailyLimitExceeded" || reason == "rateLimitExceeded") -> KeyStatus.QUOTA
+                r.status == 403 -> KeyStatus.INVALID_KEY
+                r.status == 429 -> KeyStatus.QUOTA
+                else -> KeyStatus.UNREACHABLE
+            }
+        }
+    }
+}
+
 // ============================ Yapay zekâ hizmetleri ============================
 
 /** Dakikalık istek hakkı: kayan 60 sn pencere; uygulama genelinde model başına ortak. */
@@ -365,6 +417,7 @@ class AiEngine(
 object OnlineEngines {
     fun create(service: OnlineService, key: String, http: HttpTransport, models: AiModels?, modelSetting: String?, now: () -> Long = System::currentTimeMillis): OnlineEngine? = when (service) {
         OnlineService.DEEPL -> DeepLEngine(key, http)
+        OnlineService.GOOGLE -> GoogleEngine(key, http)
         else -> models?.select(service, modelSetting)?.let { AiEngine(service, it, key, http, now) }
     }
 }

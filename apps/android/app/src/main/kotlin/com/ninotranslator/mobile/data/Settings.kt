@@ -181,6 +181,12 @@ class Settings(prefs: SharedPreferences, private val deviceLanguage: () -> Strin
     var subtitleFont: SubtitleFont
         get() = SubtitleFont.parse(store.string(K.SUBTITLE_FONT))
         set(value) = store.putString(K.SUBTITLE_FONT, value.wire)
+    /** Telefondaki canlı altyazı kalın mı (telefon ekranındaki "B" düğmesi). */
+    var liveBold by bool(K.LIVE_BOLD, true)
+    /** "Ekranı çevir" yazılarının ekranda kalma süresi, saniye; 0 = otomatik (yazı miktarına göre). */
+    var screenHoldSeconds: Int
+        get() = store.int(K.SCREEN_HOLD_SECONDS, 0).coerceIn(0, 300)
+        set(value) = store.putInt(K.SCREEN_HOLD_SECONDS, value.coerceIn(0, 300))
     var tvBackground: Int
         get() = store.int(K.TV_BACKGROUND, 100).coerceIn(0, 100)
         set(value) = store.putInt(K.TV_BACKGROUND, value.coerceIn(0, 100))
@@ -365,6 +371,8 @@ class Settings(prefs: SharedPreferences, private val deviceLanguage: () -> Strin
         const val PHONE_TEXT_SIZE = "phoneTextSize"
         const val TEXT_COLOR = "textColor"
         const val SUBTITLE_FONT = "subtitleFont"
+        const val LIVE_BOLD = "liveBold"
+        const val SCREEN_HOLD_SECONDS = "screenHoldSeconds"
         const val TV_BACKGROUND = "tvBackground"
         const val TV_BACKGROUND_SHAPE = "tvBackgroundShape"
         const val STACK_PREVIOUS = "stackPrevious"

@@ -165,6 +165,7 @@ object HomeStripText {
     fun engineName(engine: Engine): String? = when (engine) {
         Engine.FREE -> null
         Engine.DEEPL -> "DeepL"
+        Engine.GOOGLE -> "Google Translate"
         Engine.GEMINI -> "Gemini"
         Engine.OPENAI -> "ChatGPT"
         Engine.CLAUDE -> "Claude"
