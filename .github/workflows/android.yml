@@ -219,3 +219,14 @@ jobs:
           name: nino-android-debug
           path: apps/android/app/build/outputs/apk/debug/*.apk
           retention-days: 7
+      # İş dosyaları (artifacts) imzasız indirilemiyor: APK doğrudan sürüm (Releases) sayfasına da konur.
+      - name: APK'yı Sürümler sayfasına koy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "apk-${{ github.run_number }}" \
+            apps/android/app/build/outputs/apk/play/debug/*.apk \
+            apps/android/app/build/outputs/apk/sideload/debug/*.apk \
+            --title "Nino Mod APK #${{ github.run_number }}" \
+            --notes "Otomatik derleme: ${GITHUB_SHA:0:7}. Telefona kurmak için app-sideload-debug.apk dosyasını indir." \
+            --latest
