@@ -252,7 +252,8 @@ class ScreenTranslator(
             val groups = ScreenPlan.groups(lines)
             if (groups.isEmpty()) { finishEmpty(gen); return }
             // Ayarlar'da "Ekranı çevir" yazılarının kalma süresi verildiyse o, yoksa yazı miktarına göre.
-            val duration = holdSeconds.let { if (it > 0) it * 1000L else ScreenPlan.durationMs(groups) }
+            val hold = holdSeconds()
+            val duration = if (hold > 0) hold * 1000L else ScreenPlan.durationMs(groups)
             val placed = ArrayList<Pair<ScreenPlan.Group, String>>()
             fun push() {
                 if (gen != generation.get()) return
