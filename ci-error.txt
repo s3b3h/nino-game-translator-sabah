@@ -1,0 +1,268 @@
+```
+
+Welcome to Gradle 9.9.1!
+
+Here are the highlights of this release:
+ - Performance improvements for Kotlin DSL compilation
+ - Test filtering for non-method JUnit Platform tests
+ - Wrapper settings preserved on upgrade
+ - Predefined groups in the Problems API
+
+For more details see https://docs.gradle.org/9.9.1/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+WARNING: We recommend using a newer Android Gradle plugin to use compileSdk = 36
+
+This Android Gradle plugin (8.7.3) was tested up to compileSdk = 35.
+
+You are strongly encouraged to update your project to use a newer
+Android Gradle plugin that has been tested with compileSdk = 36.
+
+If you are already using the latest version of the Android Gradle plugin,
+you may need to wait until a newer version with support for compileSdk = 36 is available.
+
+For more information refer to the compatibility table:
+https://d.android.com/r/tools/api-level-support
+
+To suppress this warning, add/update
+    android.suppressUnsupportedCompileSdk=36
+to this project's gradle.properties.
+> Task :core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:processResources NO-SOURCE
+> Task :core:processTestResources
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:copyNinoAssets
+
+> Task :app:copyTvPackages
+Nino: apk TV paketi bulunamadı (klasör yok); telefon bu marka için 'paket yok' diyecek.
+Nino: ipk TV paketi bulunamadı (klasör yok); telefon bu marka için 'paket yok' diyecek.
+Nino: wgt TV paketi bulunamadı (klasör yok); telefon bu marka için 'paket yok' diyecek.
+Nino: Samsung ara sertifikaları bulunamadı (/home/runner/work/nino-game-translator-sabah/nino-game-translator-sabah/windows/src/Nino.TvInstall/Samsung/ca); Samsung imzası kurulamaz.
+
+> Task :app:fetchArabicFonts
+> Task :app:preBuild
+> Task :app:prePlayDebugBuild
+> Task :app:generatePlayDebugBuildConfig
+> Task :app:generatePlayDebugResValues
+> Task :app:checkPlayDebugAarMetadata
+> Task :app:mapPlayDebugSourceSetPaths
+> Task :app:generatePlayDebugResources
+> Task :app:mergePlayDebugResources
+> Task :app:packagePlayDebugResources
+> Task :app:createPlayDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksPlayDebug
+> Task :app:parsePlayDebugLocalResources
+> Task :app:processPlayDebugMainManifest
+> Task :app:processPlayDebugManifest
+> Task :app:prePlayDebugUnitTestBuild
+> Task :app:javaPreCompilePlayDebug
+> Task :app:processPlayDebugManifestForPackage
+> Task :app:javaPreCompilePlayDebugUnitTest
+> Task :app:preSideloadDebugBuild
+> Task :app:generateSideloadDebugBuildConfig
+> Task :app:generateSideloadDebugResValues
+> Task :app:checkSideloadDebugAarMetadata
+> Task :app:mapSideloadDebugSourceSetPaths
+> Task :app:generateSideloadDebugResources
+> Task :app:processPlayDebugResources
+> Task :core:compileKotlin
+> Task :app:packageSideloadDebugResources
+> Task :app:createSideloadDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksSideloadDebug
+> Task :app:parseSideloadDebugLocalResources
+> Task :app:processSideloadDebugMainManifest
+> Task :app:processSideloadDebugManifest
+> Task :app:processSideloadDebugManifestForPackage
+> Task :app:preSideloadDebugUnitTestBuild
+> Task :app:javaPreCompileSideloadDebug
+> Task :app:mergePlayDebugNativeDebugMetadata NO-SOURCE
+> Task :app:javaPreCompileSideloadDebugUnitTest
+> Task :app:mergePlayDebugShaders
+> Task :app:compilePlayDebugShaders NO-SOURCE
+> Task :app:generatePlayDebugAssets UP-TO-DATE
+> Task :app:mergeSideloadDebugResources
+> Task :app:mergePlayDebugAssets
+> Task :app:compressPlayDebugAssets
+> Task :app:processSideloadDebugResources
+> Task :app:desugarPlayDebugFileDependencies
+> Task :app:mergePlayDebugJniLibFolders
+> Task :app:checkPlayDebugDuplicateClasses
+> Task :app:validateSigningPlayDebug
+
+> Task :core:compileKotlin
+w: file:///home/runner/work/nino-game-translator-sabah/nino-game-translator-sabah/apps/android/core/src/main/kotlin/com/ninotranslator/core/json/Json.kt:22:21 Unchecked cast of 'kotlin.Any?' to 'kotlin.collections.Map<kotlin.String, kotlin.Any?>'.
+w: file:///home/runner/work/nino-game-translator-sabah/nino-game-translator-sabah/apps/android/core/src/main/kotlin/com/ninotranslator/core/translation/LineTranslator.kt:100:26 Condition is always 'true'.
+
+> Task :app:mergeExtDexPlayDebug
+> Task :core:compileJava NO-SOURCE
+> Task :core:classes UP-TO-DATE
+> Task :core:jar
+> Task :app:mergeLibDexPlayDebug
+> Task :app:mergePlayDebugNativeLibs
+
+> Task :app:stripPlayDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libjingle_peerconnection_so.so, libmlkit_google_ocr_pipeline.so, libtranslate_jni.so.
+
+> Task :app:writePlayDebugAppMetadata
+> Task :app:writePlayDebugSigningConfigVersions
+> Task :app:mergeSideloadDebugNativeDebugMetadata NO-SOURCE
+> Task :app:mergeSideloadDebugShaders
+> Task :app:compileSideloadDebugShaders NO-SOURCE
+> Task :app:generateSideloadDebugAssets UP-TO-DATE
+> Task :app:mergeSideloadDebugAssets
+> Task :core:compileTestKotlin
+> Task :core:compileTestJava NO-SOURCE
+> Task :core:testClasses
+> Task :app:compressSideloadDebugAssets
+
+> Task :core:test
+
+DisplayHubTest > androidTvReconnectResendsStyleAndLastSubtitle FAILED
+    java.lang.AssertionError at DisplayHubTest.kt:67
+
+> Task :app:compilePlayDebugKotlin
+e: file:///home/runner/work/nino-game-translator-sabah/nino-game-translator-sabah/apps/android/app/src/main/kotlin/com/ninotranslator/mobile/service/SideReaders.kt:255:53 Unresolved reference 'compareTo'.
+e: file:///home/runner/work/nino-game-translator-sabah/nino-game-translator-sabah/apps/android/app/src/main/kotlin/com/ninotranslator/mobile/service/SideReaders.kt:255:61 Unresolved reference 'times' for operator '*'.
+
+> Task :app:compilePlayDebugKotlin FAILED
+
+> Task :app:compileSideloadDebugKotlin FAILED
+e: file:///home/runner/work/nino-game-translator-sabah/nino-game-translator-sabah/apps/android/app/src/main/kotlin/com/ninotranslator/mobile/service/SideReaders.kt:255:53 Unresolved reference 'compareTo'.
+e: file:///home/runner/work/nino-game-translator-sabah/nino-game-translator-sabah/apps/android/app/src/main/kotlin/com/ninotranslator/mobile/service/SideReaders.kt:255:61 Unresolved reference 'times' for operator '*'.
+
+> Task :core:test
+
+RealGta6FramesTest > tiltedPhoneCutByTheBottomEdgeReachesTheEdge FAILED
+    java.lang.IllegalStateException at RealGta6FramesTest.kt:20
+
+RealGta6FramesTest > mapScreenAndCardAreFound FAILED
+    java.lang.IllegalStateException at RealGta6FramesTest.kt:285
+
+RealGta6FramesTest > findsThePhoneInEveryPhoneFrame FAILED
+    java.lang.IllegalStateException at RealGta6FramesTest.kt:20
+
+RealGta6FramesTest > messagesListIsNotTranslated FAILED
+    java.lang.IllegalStateException at RealGta6FramesTest.kt:20
+
+RealGta6FramesTest > samePhoneRegionKeepsThePanelAfterManyMisses FAILED
+    java.lang.IllegalStateException at RealGta6FramesTest.kt:20
+
+RealGta6FramesTest > donnieChatIsReadAsAChatWithTheBlueReplyOutgoing FAILED
+    java.lang.IllegalStateException at RealGta6FramesTest.kt:20
+
+RealGta6FramesTest > chatListIsNotTranslated FAILED
+    java.lang.IllegalStateException at RealGta6FramesTest.kt:20
+
+RealGta6FramesTest > fishCardWithDistanceLabel FAILED
+    java.lang.IllegalStateException at RealGta6FramesTest.kt:312
+
+RealGta6FramesTest > darkPhoneHoldFollowsTheFiftyPercentRule FAILED
+    java.lang.IllegalStateException at RealGta6FramesTest.kt:20
+
+RealGta6FramesTest > subtitleStaysAndPhoneTextGoesWhenTheGameIsUnknown FAILED
+    java.lang.IllegalStateException at RealGta6FramesTest.kt:20
+
+RealGta6FramesTest > markerViewCardKeepsThePlaceName FAILED
+    java.lang.IllegalStateException at RealGta6FramesTest.kt:332
+
+RealGta6FramesTest > titleChangeScrollAndChatListStillRemoveThePanelAtOnce FAILED
+    java.lang.IllegalStateException at RealGta6FramesTest.kt:20
+
+RealGta6FramesTest > phonePanelGoesAfterThreeMissesFourSecondsAndAChangedRegion FAILED
+    java.lang.IllegalStateException at RealGta6FramesTest.kt:20
+
+RealGta6FramesTest > closeDarkPhoneMessageIsNotASubtitle FAILED
+    java.lang.IllegalStateException at RealGta6FramesTest.kt:20
+
+RealGta6FramesTest > fishCardStaysWhileThePictureIsTheSameAndGoesWhenItChanges FAILED
+    java.lang.IllegalStateException at RealGta6FramesTest.kt:392
+
+RealGta6FramesTest > findIsFastEnough FAILED
+    java.lang.NullPointerException at RealGta6FramesTest.kt:104
+
+RealGta6FramesTest > donniePhoneMessageIsNotASubtitle FAILED
+    java.lang.IllegalStateException at RealGta6FramesTest.kt:20
+
+RealGta6FramesTest > missionObjectiveIsReadByAnExtraArea FAILED
+    java.lang.IllegalStateException at RealGta6FramesTest.kt:371
+
+RealGta6FramesTest > oneOrTwoMissedPhoneReadsDoNotRemoveThePanel FAILED
+    java.lang.IllegalStateException at RealGta6FramesTest.kt:20
+
+RealGta6FramesTest > knownAppLinesAreNotSubtitlesEvenWithoutAPhone FAILED
+    java.lang.IllegalStateException at RealGta6FramesTest.kt:20
+
+RealGta6FramesTest > phoneAndMapCardShareOneBoard FAILED
+    java.lang.IllegalStateException at RealGta6FramesTest.kt:392
+
+RealGta6FramesTest > glarePhoneFrameKeepsTheSubtitle FAILED
+    java.lang.IllegalStateException at RealGta6FramesTest.kt:20
+
+RealGta6FramesTest > findsThePhoneThroughYuvLikeTheDevice FAILED
+    java.lang.IllegalStateException at RealGta6FramesTest.kt:20
+
+RealGta6FramesTest > rydemeIsAnAppScreen FAILED
+    java.lang.IllegalStateException at RealGta6FramesTest.kt:20
+
+RealGta6FramesTest > noPhoneWhereThereIsNone FAILED
+    java.lang.IllegalStateException at RealGta6FramesTest.kt:20
+
+RealGta6NoticeFramesTest > textInsideTheOpenPhoneIsNotAQuestOrCall FAILED
+    java.lang.IllegalStateException at RealGta6NoticeFramesTest.kt:217
+
+398 tests completed, 27 failed, 1 skipped
+
+> Task :core:test FAILED
+
+[Incubating] Problems report is available at: file:///home/runner/work/nino-game-translator-sabah/nino-game-translator-sabah/apps/android/build/reports/problems/problems-report.html
+
+FAILURE: Build completed with 3 failures.
+
+1: Task failed with an exception.
+-----------
+* What went wrong:
+Execution failed for task ':app:compilePlayDebugKotlin' (registered by plugin 'org.jetbrains.kotlin.android').
+> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction
+   > Compilation error. See log for more details
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+==============================================================================
+
+2: Task failed with an exception.
+-----------
+* What went wrong:
+Execution failed for task ':app:compileSideloadDebugKotlin' (registered by plugin 'org.jetbrains.kotlin.android').
+> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction
+   > Compilation error. See log for more details
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+==============================================================================
+
+3: Task failed with an exception.
+-----------
+* What went wrong:
+Execution failed for task ':core:test'.
+> There were failing tests. See the report at: file:///home/runner/work/nino-game-translator-sabah/nino-game-translator-sabah/apps/android/core/build/reports/tests/test/index.html
+
+* Try:
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+==============================================================================
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.9.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD FAILED in 3m 16s
+58 actionable tasks: 58 executed
+```
