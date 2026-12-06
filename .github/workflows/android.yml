@@ -65,7 +65,7 @@ jobs:
           unzip -q gradle.zip
           echo "$RUNNER_TEMP/gradle-${GRADLE_VERSION}/bin" >> "$GITHUB_PATH"
       - name: Testler ve debug derlemesi
-        run: gradle --no-daemon -Pnino.skipNative=true :core:test :app:testDebugUnitTest :app:assembleDebug
+        run: gradle --no-daemon -Pnino.skipNative=true :core:test :app:testPlayDebugUnitTest :app:testSideloadDebugUnitTest :app:assembleDebug
       - name: Test raporları
         if: failure()
         uses: actions/upload-artifact@v4
@@ -126,6 +126,9 @@ jobs:
           key: remoteplay-android-arm64-${{ env.NDK_VERSION }}-${{ hashFiles('core/NinoRemotePlay/scripts/fetch-deps.sh', 'apps/android/scripts/build-remoteplay.sh') }}
       - name: Remote Play kaynakları ve derleme
         if: steps.rp.outputs.cache-hit != 'true'
+        env:
+          # Kaynaklar fetch-deps.sh ile deponun içine iner; betik varsayılan olarak geliştiricinin masaüstüne bakıyor.
+          NINO_RP_VENDOR: ${{ github.workspace }}/core/NinoRemotePlay/Vendor
         run: |
           core/NinoRemotePlay/scripts/fetch-deps.sh
           python3 -m venv core/NinoRemotePlay/.tools/venv
