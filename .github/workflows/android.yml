@@ -25,7 +25,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -100,6 +100,18 @@ jobs:
             apps/android/core/build/reports/tests
             apps/android/app/build/reports/tests
           if-no-files-found: ignore
+      # İş günlüğü imzasız okunamıyor: derleme günlüğünün sonu depoya yazılır (ci-error.txt).
+      - name: Derleme günlüğünü depoya yaz
+        if: failure()
+        run: |
+          if [ -f build.log ]; then
+            { printf '```\n'; tail -300 build.log; printf '```\n'; } > ../../ci-error.txt
+            git -C ../.. config user.name 'nino-ci'
+            git -C ../.. config user.email 'ci@nino.invalid'
+            git -C ../.. add ci-error.txt
+            git -C ../.. commit -m 'CI: derleme günlüğü' || true
+            git -C ../.. push origin HEAD:${{ github.ref_name }} || true
+          fi
 
   # PS5 Remote Play kütüphanesiyle tam debug derlemesi. build-remoteplay.sh macOS'a özgü
   # (zsh, sysctl, NDK'nın darwin-x86_64 araçları), bu yüzden macOS'ta koşar.
